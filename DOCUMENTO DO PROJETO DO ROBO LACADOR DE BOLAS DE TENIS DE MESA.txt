@@ -1,0 +1,1195 @@
+# DOCUMENTO DO PROJETO DO ROBO LACADOR DE BOLAS DE TENIS DE MESA
+
+# Visão geral das etapas — complexidade, exigências e viabilidade
+ 
+Versão 1.1 — 19/11/2026
+ 
+Objetivo: enxergar o projeto inteiro antes de entrar na Fase 1 — o que cada etapa exige, onde está a dificuldade real e se o projeto é tecnicamente viável.
+ 
+Escala de complexidade: 1 (simples) a 5 (difícil).
+ 
+---
+ 
+## Veredito de viabilidade
+ 
+**Viável.** Cada peça do robô já foi feita por alguém fora da indústria:
+- Lançador de 3 rodas com controle de efeito: AIMY (Max Planck, open source) e Rhea (TCC, impresso em 3D) chegaram a desempenho comparável a robôs comerciais.
+- Coluna de bolas em cano de PVC + balde: é a arquitetura do TT-Robot by CBTM, que nasceu numa startup universitária em SC com PVC e PLA.
+- Componentes (ESP32, A2212, ESC, NEMA17, TMC2209, fonte 12 V) são comuns, baratos e muito documentados.
+- O Allan tem formação em eletrotécnica e já tem ferro de solda e multímetro — reduz o risco da parte elétrica.
+O que **não** tem referência pronta é o alimentador do fundo do balde — é a parte de projeto próprio e o maior risco técnico.
+ 
+**Maiores incógnitas, em ordem:**
+1. Confiabilidade do alimentador + coluna (travamento) — Fase 2
+2. Consistência do efeito e da velocidade entre bolas — Fase 1
+3. Precisão da cabeça: concentricidade das rodas e distância entre elas (aperto na bola) — Fase 1
+4. Integração do firmware (tudo funcionando ao mesmo tempo, com segurança) — Fase 5
+---
+ 
+## Por fase
+ 
+### Fase 0 — Definições · complexidade 1
+- **Exige:** medir a mesa, instalar ferramentas, teste do cano.
+- **Allan:** medições, instalação, compras. **Claude:** documentação, pesquisa, BOM.
+- **Risco:** baixo.
+### Fase 1 — Lançador (prova de conceito) · complexidade 4
+- **Envolve:** desenho da cabeça (3 motores a 120°, distância exata entre rodas), adaptadores roda–motor, primeiro contato com brushless + ESC, firmware básico com página web de controle.
+- **Exige do Allan:** soldar conectores (bullet 3,5 mm, XT60) e fios; ligar a fonte 12 V na tomada; gravar firmware no ESP32; medir com paquímetro; testar com óculos de proteção.
+- **Claude:** geometria e desenho OpenSCAD, código do ESP32, cálculos (rpm × velocidade × efeito), roteiro de testes.
+- **Dificuldades reais:**
+  - Rodas concêntricas e sem batimento (vibra em alta rotação).
+  - Aperto certo da bola entre as 3 rodas: pouco = escorrega; muito = amassa e perde energia. Exige ajuste fino → desenho com regulagem.
+  - ESCs de aeromodelismo não dão rpm exato por padrão; consistência pode exigir ESC com leitura de rpm ou tacômetro para calibrar.
+- **Segurança:** rodas a ~4.500 rpm — proteção mecânica e teste sem a mão perto.
+### Fase 2 — Alimentação, coluna e cadência · complexidade 5
+- **Envolve:** balde, agitador, empurrador que insere uma bola por vez no cano, sensor IR, reversão automática quando trava.
+- **Exige do Allan:** montagem mecânica, cortar e preparar o PVC, muitos testes repetitivos com bolas.
+- **Claude:** conceitos e comparação de mecanismos, desenho das peças, lógica anti-travamento.
+- **Dificuldades reais:**
+  - É projeto próprio (sem open source de referência).
+  - Bolas se acomodam em "ponte" sobre a entrada → precisa do agitador.
+  - Força para empurrar a coluna (~20 bolas) é baixa, mas o atrito nas curvas soma.
+- **Mitigação:** testar cedo com protótipos baratos (o teste 0.5 do cano já ajuda), começar no modo mesa, iterar várias versões.
+### Fase 3 — Mira em 2 eixos · complexidade 3
+- **Envolve:** base giratória (horizontal) e inclinação (vertical) da cabeça, motores de passo com correia, fins de curso para achar o "zero".
+- **Exige do Allan:** montar correias e rolamentos, ajustar drivers TMC2209, sessões de calibração na mesa.
+- **Claude:** desenho, cálculo de redução, firmware dos motores, rotina e tabela de calibração.
+- **Dificuldades reais:** folga mecânica (diminui precisão) e calibração trabalhosa (zona × efeito). Técnica bem conhecida (impressoras 3D usam o mesmo).
+### Fase 4 — Coleta (rede/aparador) · complexidade 2
+- **Envolve:** rede do Allan com furo central despejando no balde; ciclo fechado.
+- **Exige do Allan:** construção da rede (já está com ele).
+- **Dificuldades reais:** bolas que escapam da rede ou param em cantos; ajuste de inclinação.
+### Fase 5 — Firmware integrado · complexidade 4
+- **Envolve:** ESP32 controlando ao mesmo tempo 3 ESCs, 2 motores de passo, motor do alimentador, sensores e Bluetooth; máquina de estados; segurança.
+- **Exige do Allan:** gravar versões, testar e relatar comportamento; versionar no GitHub.
+- **Claude:** praticamente todo o código, com explicações para o aprendizado do Allan.
+- **Dificuldades reais:** tarefas simultâneas sem uma travar a outra (o ESP32 tem 2 núcleos e FreeRTOS — ajuda), tratamento de erros (travou, motor não respondeu), nunca religar motores sozinho.
+### Fase 6 — App no celular · complexidade 3
+- **Envolve:** página web que conversa com o ESP32 por Bluetooth (Web Bluetooth no Chrome do Android): controle manual, editor de treinos, diagrama da mesa, aleatório, "encher o cano".
+- **Exige do Allan:** testar no celular, dizer o que quer nos treinos.
+- **Claude:** código do app.
+- ✅ Celular do Allan é Android → Web Bluetooth confirmado (19/11/2026).
+### Fase 7 — Integração e testes · complexidade 3
+- **Envolve:** treinos reais, ajuste fino da calibração, durabilidade (desgaste das rodas, aquecimento), documentação final.
+---
+ 
+## Habilidades e ferramentas do Allan
+ 
+| Item | Para quê | Situação |
+|---|---|---|
+| Soldar (ferro de solda, estanho) | Conectores dos motores/ESCs, fios | ✅ Tem |
+| Multímetro | Conferir tensões e ligações antes de energizar | ✅ Tem |
+| Segurança elétrica | Ligação da fonte (bornes 127/220 V expostos na colmeia) | ✅ Curso de eletrotécnica |
+| Paquímetro digital | Medir tudo | Na BOM |
+| Óculos de proteção | Testes com rodas em alta rotação | Na BOM |
+| Chaves (Allen M3, fenda) | Montagem | Confirmar |
+ 
+---
+ 
+## Divisão de trabalho
+ 
+- **Claude:** pesquisa, geometria e desenhos (OpenSCAD), cálculos, todo o firmware e o app, roteiros de teste, documentação.
+- **Allan:** compras, impressão (serviço), montagem, solda, parte elétrica, testes reais, medições, fotos/vídeos e relatos — é quem traz o "mundo real" para o projeto.
+## Esforço estimado
+~5–6 meses em ritmo de hobby. Fases 1 e 2 concentram o risco; o resto é trabalho conhecido.
+ 
+ 
+ # Compras — balde (alimentador), mecanismo da cabeça (mira) e demais itens do projeto
+ 
+Versão 0.5 — 20/11/2026 · Cobre a Fase 2 (alimentador), a mira da Fase 3 e, na seção D, o que ainda falta nas outras fases (revisão de 20/11/2026).
+Base (decidido em 20/11/2026): alimentador no modelo TT-Robot (disco de baixo fixo + disco de cima giratório com 2 cavidades em cunha + defletor fixo); eletrônica no fundo falso do balde; fonte em caixa separada; **mira por 2 servos** (como TT-Robot e AIMY). Ver claude/referencias-mercado-e-opensource.md e claude/diagrama-de-blocos.md.
+ 
+Preços são estimativas (não pesquisados); as cotações reais do Allan prevalecem. Compras locais ficam para depois.
+ 
+## A. Balde — alimentador (online)
+ 
+| # | Item | Especificação | Estimativa |
+|---|---|---|---|
+| 1 | Motorredutor do disco | JGB37-520, 12 V, **~60 rpm** na saída, **com encoder hall**, eixo 6 mm em D. Cadência 20–80 bolas/min = 10–40 rpm no disco (2 bolas/volta). Encoder conta bolas e detecta disco parado. | R$ 60–100 |
+| 2 | Ponte H | **BTS7960 (IBT-2)**. Dois sentidos (ré em travamento) + saída de medição de corrente (proteção da bola). | R$ 40–60 |
+| 3 | Acoplamento do disco | Flange de acoplamento em alumínio para eixo **6 mm**, com parafusos de trava. | R$ 15–25 |
+| 4 | Sensores de passagem | Par emissor/receptor IR (barreira), 2–3 un.: saída do balde e chegada na cabeça. | R$ 10–25 |
+| 5 | Motorredutor reserva (opcional) | Igual ao item 1. | R$ 60–100 |
+ 
+## B. Cabeça — mira por servos (online)
+ 
+| # | Item | Especificação | Estimativa |
+|---|---|---|---|
+| 6 | Servos | **DS3218MG** (ou equivalente digital, engrenagem metálica), **versão 180°**, ~20 kg·cm, 2 un. **+1 reserva**. Conferir se vem braço de alumínio 25T. **Não usar MG996R** (folga e tremor). | R$ 150–270 |
+| 7 | Buck dos servos | **XL4015, 5 A**, regulado em **6,0 V**. Fica na cabeça, alimentado pelo 12 V dos motores (a emergência também desliga os servos). | R$ 15–25 |
+| 8 | Capacitores | Eletrolítico **1000 µF / 16 V**, 3–5 un. | R$ 5–10 |
+| 9 | Rolamentos dos eixos da mira | **608ZZ** (8 × 22 × 7 mm), 4–6 un. O servo só gira; o peso da cabeça fica nos rolamentos. | R$ 15–25 |
+ 
+## C. Energia, cabos e conectores (online)
+ 
+Arranjo: fonte fora do balde (caixa com cabo de força, interruptor, fusível 15 A e emergência) → **cabo 3 vias** (+12 V permanente, +12 V motores, GND) → balde. Extensor balde ↔ cabeça: **energia por XT60** (já temos 3 pares) + **sinais por 1 cabo de rede RJ45** (3 ESCs, 2 servos, IR, GND ≈ 8 vias). ESCs e buck dos servos ficam na cabeça.
+ 
+| # | Item | Por quê | Estimativa |
+|---|---|---|---|
+| 10 | +1 pack de conectores de alavanca 4 vias (5 un.) | Mais pontos de +12 V e GND (BTS7960, cabeça). | ~R$ 12 |
+| 11 | Conector **Amass MR60** (3 vias), 2 pares | Entrada de energia do balde. 1 em uso + 1 reserva. | R$ 15–25 |
+| 12 | Emenda RJ45 fêmea-fêmea de painel/keystone, 3 un. | Tomada de sinais no balde e na cabeça (+1 reserva). | R$ 10–25 |
+| 13 | Cabos de rede prontos: 1 de ~1,5–2 m + 1 de ~0,3 m | Extensor no modo chão (longo) e no modo mesa (curto). | R$ 15–30 |
+| 14 | Cabos JST-XH 2,54 mm já crimpados (kit 2–5 vias) | Ligações internas firmes (encoder, sensores, servos dentro da cabeça). | R$ 15–25 |
+| 15 | Caixa plástica de montagem (tipo Patola), ~15 × 10 × 7 cm | Caixa da fonte, com furos para botoeira, interruptor e cabo; ventilação. | R$ 25–45 |
+ 
+## D. Demais itens do projeto — revisão de todas as fases (20/11/2026)
+ 
+### Essenciais
+| # | Item | Fase | Por quê | Onde | Estimativa |
+|---|---|---|---|---|---|
+| 16 | **Placa de expansão (shield) para ESP32 DevKit 30 pinos**, com bornes de parafuso | 2 | A protoboard é só para bancada; no fundo do balde o ESP32 precisa de montagem firme. Alternativa: placa perfurada ilhada + barra de pinos fêmea + bornes KF301. | Online | R$ 20–35 |
+| 17 | **Ventosas** Ø 40–50 mm com pino roscado M4/M5, 4 un. | 2 | Prender o balde na mesa no modo mesa (o TT-Robot usa). | Online | R$ 15–30 |
+| 18 | **Pés de borracha** para o balde | 2 | Apoio no chão (modo chão) sem escorregar. | Local | R$ 10–20 |
+| 19 | **Eixos dos rolamentos da mira**: parafusos M8 (ou barra de aço 8 mm) + porcas M8 autotravantes + arruelas | 3 | Eixo de giro e de inclinação apoiados nos 608ZZ. | Local | R$ 10–20 |
+| 20 | **Braçadeiras para o cano Ø 50 mm** (tipo U ou D) + **manípulos/borboletas M6** para a braçadeira da mesa | 2 | Fixar o cano na borda da mesa no modo chão (a peça que abraça a borda é impressa). | Local | R$ 20–40 |
+ 
+### Condicionais (só se precisar)
+| # | Item | Fase | Quando | Estimativa |
+|---|---|---|---|---|
+| 21 | Tacômetro laser (DT-2234C+) | 1 | Se o Bluejay não funcionar na LittleBee (já previsto, adiado). | ~R$ 60 |
+| 22 | Arduino Nano (ponte USB para gravar o Bluejay) | 1 | Se o ESP32 não servir de ponte no esc-configurator (a confirmar no 1.6). | ~R$ 30 |
+| 23 | Rolamento para apoiar o disco dosador | 2 | Se o disco de Ø ~23 cm balançar só no eixo do motorredutor. Definir no desenho. | R$ 10–20 |
+| 24 | Serra copo 50 mm | 2 | Para o furo de saída no cesto, se o Allan não tiver. | R$ 20–40 |
+ 
+### Opcionais (conforto)
+| # | Item | Fase | Por quê | Estimativa |
+|---|---|---|---|---|
+| 25 | Buzzer ativo 5 V + LED de estado (ex.: WS2812 ou LED RGB) | 5 | Aviso sonoro/visual de travamento, escorva e emergência sem olhar o celular. | R$ 10–20 |
+| 26 | Malha trançada (espaguete) para o feixe de cabos da cabeça | 3 | Acabamento e proteção dos cabos que descem pelo cano (como no TT-Robot). | R$ 10–20 |
+ 
+### Sem compra prevista
+- Fase 4 (coleta): rede/aparador é construção própria do Allan — materiais por conta dele.
+- Fases 5–7 (firmware, app, integração): só software e testes.
+## Total estimado
+- A (sem reserva): ~R$ 125–210
+- B (com 1 servo reserva): ~R$ 185–330
+- C: ~R$ 90–160
+- D essenciais: ~R$ 75–145 · condicionais: até ~R$ 170 · opcionais: ~R$ 20–40
+- **Total A–D essenciais: ~R$ 475–845**
+## Fora da lista (decisões de 20/11/2026)
+- Motores de passo NEMA17, drivers TMC2209, correias/polias e fins de curso — **substituídos pelos servos**.
+- Conector GX16 — substituído por MR60 + RJ45.
+## Depois do desenho (sob encomenda / impressão)
+- Discos de cima e de baixo, defletor, flange da saída, fundo falso, suporte do MR60.
+- Suporte fixo da cabeça (no balde e na ponta do cano) com encaixe + parafuso de trava; peças da mira com alojamento dos 608ZZ; proteção das rodas; bucha centralizadora; braçadeira da mesa.
+- O disco de Ø ~23 cm fica no limite das impressoras (mesa ~25 cm): imprimir na Neo3D/NT3D, em partes, ou cortar a laser em acrílico/MDF.
+## Já comprado
+- Cesto 23 L (balde); XT60 (3 pares); insertos M3; kit M3 (compra local da Fase 1).
+## Local, depois
+- Cabo PP 3 × 1,5 mm² (~2 m): caixa da fonte → balde.
+- Fio 1,5–2,5 mm² vermelho/preto (~2 m de cada): energia até a cabeça; fio 1,0 mm² para o motor do disco.
+- Resistores para divisores (saídas IS da BTS7960 podem passar de 3,3 V).
+- Prensa-cabos; parafuso borboleta/manípulo M4 ou M5 para travar a cabeça no suporte.
+- Mecânica: cano PVC DN 50 + 2 curvas longas, massa epóxi, compensado 15 mm do fundo, parafusos M4–M5 com arruelas largas para fixar no cesto.
+## Cuidados elétricos
+- **Encoder em 3,3 V** (em 5 V as saídas chegam a 5 V e o ESP32 não tolera).
+- BTS7960: VCC lógico 5 V; entradas aceitam 3,3 V do ESP32 (confirmar no teste).
+- **Servos nunca no buck do ESP32** (picos de ~2 A cada derrubam o ESP32): sempre no XL4015 dedicado, com GND comum.
+- Regular o XL4015 para 6,0 V com o multímetro **antes** de ligar os servos.
+ 
+ 
+ # Compras pendentes — checklist do projeto inteiro (impressões 3D agora feitas em casa na A1)
+ 
+Atualizado 22/11/2026 (22h55) · **Pedido do AliExpress fechado em 22/11 (13 itens, Black Friday)** — anel de LED, resistores, JST XH, 74AHCT125, 683ZZ, acopladores RJ45, rótulas (reserva), fio de silicone 16 AWG, extensões de servo, pontas de inserto térmico, organizador de cabos. **Falta:** impressora A1 + filamento, cabo C13 (Amazon — confirmar se foi fechado), 2 patch cords de 1 m, fusíveis T2A, capacitores 100 nF, cabo USB, Lote 2 (quando o motor chegar) e compras locais. Especificações em claude/compras-fase-1.md e claude/compras-fase-2.md; arquitetura em claude/plano-macro.md (v3.9) e claude/diagrama-de-blocos.md (v7).
+ 
+## 0. Já comprado
+### Fase 1 (conferido nos pedidos em 21/11/2026)
+- Mercado Livre: rodas Kyosho 36237-42B (2 un. — conferir se são 4 rodas), ESP32 DevKit, fonte colmeia 12 V 10 A, 2 bucks LM2596; botoeira Metaltex CP1-E (2 — uso na oficina, fora do robô), jumpers 120, paquímetro digital, protoboard 830, 10 conectores de alavanca 4 vias, testador de servo, 10 pares bullet 3,5 mm. Possível 2º ESP32 (19/11) = reserva.
+- AliExpress: 4 motores A2212 KV1000, 4 ESCs LittleBee 30A DSHOT.
+- Shopee: fusível lâmina 15 A com porta-fusível.
+- Amazon: insertos M3 4,6 × 5,7 (50), Durepoxi.
+- Magazine Luiza: cesto.
+- Já tinha: bolas (60 + 50), rolamentos 608ZZ (4), bucha americana M6 (100), fita de feltro adesiva, parafusos M6 × 40, rebitador, grampos sargento, interruptor, cabo de força (bancada), fonte Dell 19,5 V (reserva de bancada), ferro de solda, multímetro, óculos de proteção.
+### Fase 2 / mira (21/11/2026)
+- AliExpress: motorredutor JGB37-520 12 V 60 rpm com encoder e suporte (**o cabo do encoder PH2.0 6P, ~20 cm, deve vir incluso — confirmar ao receber**); **2 flanges rígidas 6 mm**; LEDs IR 5 mm (10 pares); placa de expansão ESP32 30P; **3 servos DS3218 PRO 20 kg 180°**; XL4015 CC/CV (2); **XT60H (5 pares)**; **MT60 (2 pares — mantido para imprevistos)**; **emendas RJ45 keystone (3)**; **tomada IEC C14 com interruptor e porta-fusível**.
+- Mercado Livre: ponte H BTS7960; 2 manípulos M6 × 110 mm; caixa de passagem termoplástica 25 × 19,6 × 10 cm.
+- Shopee: capacitores 1000 µF / 25 V (10).
+- **Cabos de rede prontos: 1 de 2 m + 1 de 1 m (comprados 21/11) — serão CORTADOS, ver "Plano dos cabos de rede" na seção 1.**
+### Pedido AliExpress de 22/11/2026 (fechado ~22h50, Black Friday)
+- **Anel de LED WS2812B 24 LEDs, White PCB, Ø 72 / 54 mm — 2 un.** (1 + reserva).
+- **Kit de resistores 1/4 W 1% metal film DIYGBA, 30 valores (variante 300 pcs ≈ 10 de cada)** — substitui o QJSET. **Traz os valores originais: 150 Ω, 330 Ω, 3,3 kΩ, 10 kΩ** (e também 220 Ω, 4,7 kΩ etc.).
+- **JST XH 2,54 mm com fio, 30 cm: 1 pack 2P + 1 pack 3P** (5 conjuntos cada). Conferir ao receber se vem macho para soldar.
+- **SN74AHCT125N DIP-14 — 5 un.**
+- **Rolamentos 683ZZ (3 × 7 × 3), Standard — pacote de 10** (usa 4).
+- **Acopladores keystone RJ45 Cat6 fêmea-fêmea — 3 un. (brancos)** → com os 3 já comprados, sobram emendas (precisa de 4).
+- **Fio de silicone paralelo (vermelho + preto) 16 AWG — 3 m** — 12 V da cabeça (rabicho, que passa pelos laços da mira) e extensor XT60 do modo chão. 16 AWG porque o fusível é de 15 A (18 AWG ficaria abaixo) e para limitar a queda de tensão (~0,8 V a 10 A em ~3 m de cabo).
+- **Extensões de servo JR fêmea → macho, 30 cm, 22 AWG 60 fios — 5 un.** — servos até a placa/cabo de rede; flexíveis nos laços da mira.
+- **Pontas para inserto térmico (adaptador + 6 pontas M2–M6) para ferro 936/937/900M** — usar a M3 nos insertos 4,6 × 5,7. **Conferir se encaixa no ferro do Allan.**
+- **Rótulas Mibidao M3 27 mm — 4 un.: RESERVA / plano B da mira** (se as bielas impressas com 683ZZ derem problema). Não fazem parte do projeto principal.
+- Organizador de cabos (velcro) 5 m, preto — opcional, para o feixe da cabeça.
+## 1. Falta comprar
+ 
+### Pendentes
+- [ ] **Cabo de força com conector C13 — 1 un.** — estava no carrinho da Amazon (R$ 10,29, 1,5 m, plugue NBR 14136 10 A) — **confirmar se foi fechado**. Conferir bitola (≥ 3 × 0,75 mm²). O cabo da fonte Dell provavelmente é "trevo" C5 e não serve.
+- [ ] **2 patch cords de 1 m** (extensores), de cores diferentes, Cat5e/Cat6 redondo, **cobre puro (evitar CCA)** — ver "Plano dos cabos de rede". Conferir a distância cesto → cabeça no modo chão (1 m serve se ≤ ~0,8 m; senão 1,5 m).
+- [ ] **Fusíveis de vidro 5 × 20 mm, 2 A retardado (T2A), 250 V — 5 un.** — tomada IEC (trocar o de 10 A que vem nela).
+- [ ] **Capacitor cerâmico 100 nF — 2 un.** (1 + reserva) — para o 74AHCT125; loja de eletrônica local (ou conferir se já tem).
+- [ ] **Cabo micro-USB de dados — 1 un., ~1 m** — só se não tiver (de dados, não só de carga).
+- ~~Emenda RJ45 fêmea-fêmea~~ — **resolvido** pelo pedido de 22/11 (3 acopladores).
+- ~~Adaptadores de hélice de reserva~~ — **não comprar (decisão do Allan, 22/11)**: usar o adaptador do 4º motor se algum der vibração.
+### Resistores — valores do kit DIYGBA (voltaram aos originais)
+- Emissores IR: **150 Ω × 3** (2 + 1 reserva) → ~23 mA. Se faltar alcance, 100 Ω.
+- DIN do anel de LED: **330 Ω × 2**.
+- Receptores IR: **10 kΩ × 3**.
+- Divisor para detectar fusível queimado (e, se preciso, saída IS da BTS7960): **10 kΩ (topo) + 3,3 kΩ (embaixo) → 12 V vira ~2,98 V** no pino.
+### Conversor de nível 74AHCT125 — ligação
+Pino **14 = VCC (5 V do 2º LM2596)**, **7 = GND**, **1 (/1OE) = GND**, **2 (1A) = pino de dados do ESP32**, **3 (1Y) → resistor 330 Ω → DIN do anel**. Canais não usados: entradas **5, 9, 12 ao GND** e seus OE **4, 10, 13 também ao GND**. Capacitor cerâmico **100 nF** entre o pino 14 e o GND, junto ao chip. Montagem na caixa elétrica, perto do ESP32 (o 330 Ω pode ficar junto ao anel).
+ 
+### JST XH — uso
+- **3P:** 1 para o anel de LED (5V, DIN, GND) + 2 para os receptores IR (VCC, GND, sinal); sobram 2.
+- **2P:** 2 para os emissores IR (+ e GND, com o resistor); sobram 3.
+- Fios finos (~26 AWG): só sinal, nunca os 12 V.
+### Plano dos cabos de rede (decidido 21/11/2026) — sem alicate de crimpar
+**Duas linhas, cada uma com 3 trechos:** **sinais** (3 ESCs, 2 servos, IR, GND) e **LED** (5 V, DIN, GND). Por linha: **cabo interno** (caixa → painel), **rabicho** (cabeça) e **extensor** (só no modo chão). Pontos de conexão por linha: **P** (emenda no painel frontal) e **J** (emenda que junta o extensor ao rabicho no modo chão).
+- Cabo de **2 m** (já comprado) → **cortado ao meio = 2 × 1 m**, cada um com 1 plugue → **2 cabos internos** (sinais e LED): plugue no lado do painel; outra ponta cortada e **soldada** no lado da caixa.
+- Cabo de **1 m** (já comprado) → **cortado ao meio = 2 × 0,5 m**, cada um com 1 plugue → **2 rabichos da cabeça** (sinais e LED): plugue no lado do painel; ponta cortada e **soldada** dentro da cabeça.
+- **2 patch cords prontos de 1 m** (a comprar), de cores diferentes → **2 extensores**.
+- **Emendas RJ45 fêmea-fêmea:** 4 no total (P e J por linha) — **6 disponíveis** (3 + 3). Conferir se as 3 primeiras são acopladores fêmea-fêmea (as do pedido de 22/11 são).
+- **Etiquetar** os dois cabos nas duas pontas: plugue de LED (5 V) na tomada dos ESCs leva 5 V aos sinais.
+- **Pinagem da linha do LED:** **DIN = pino 1** (branco/laranja); **GND = pinos 2, 7 e 8**; **5 V = pinos 3, 4, 5 e 6**. Queda a ~0,4 A em ~3 m: ~0,1 V.
+- Cortar o plugue e soldar: descascar 2–3 cm, estanhar, soldar e isolar com termorretrátil.
+- O painel frontal tem **XT60 + 2 tomadas RJ45** (sinais e LED).
+### Impressora e filamento
+- [ ] **Impressora Bambu Lab A1 (sem AMS)** — decidida em 21/11/2026. Preços vistos: ~R$ 2.533 (Amazon, Pix — conferir vendedor) e R$ 2.697 (Mercado Livre, Pix). Conferir nota fiscal e garantia no Brasil (3Deras é parceira oficial). Não comprar o Combo com AMS nem a P1S.
+- [ ] **Filamento, em duas etapas:**
+  - **Etapa 1 — protótipos: 1 rolo de PETG 1,75 mm mais barato (~R$ 110, 1 kg)**, cor qualquer: nariz + tubo, gabaritos, cupom de folgas/insertos, primeiras versões.
+  - **Etapa 2 — peças finais: PETG 2–3 kg branco** (~R$ 110–135/kg; ex.: Voolt3D, Masterprint, Zarpar), depois de validar ajuste e temperatura. **1 rolo branco/natural translúcido** (difusor do LED). **TPU 95A (1 rolo)** — batentes da mira, buchas e passa-fios.
+## 2. Lote 2 — quando o motor A2212 chegar
+- [ ] 17. Sextavados 12 mm com aperto (kit 4), furo 5 ou 6 mm conforme o adaptador — ~R$ 50
+- [ ] 18. Porcas M5 autotravantes com flange + trava-rosca azul — ~R$ 15
+## 3. Local
+### Fase 1 (bancada)
+- [ ] 19. **Fio flexível de cobre** (trechos fixos, dentro da caixa elétrica): 2,5 mm² — **2 m vermelho + 2 m preto**; 1,0–1,5 mm² — **1 m vermelho + 1 m preto**. (Trechos que se movem: fio de silicone 16 AWG, já comprado.) **Termorretrátil:** 1 kit sortido 2–10 mm. **Estanho** (~50 g, 0,8–1,0 mm, com fluxo), se faltar.
+- [ ] 20. Kit de parafusos M3 (6–30 mm) + porcas + arruelas; chave Allen 2,5 mm (se faltar). **A cabeça é toda M3** (placas de motor também). Mira: 8 × M3 × 8 (servos nas mesas), 4 × M3 × 12–16 + arruelas (pinos das bielas nos 683ZZ), 2 porcas M3 (braços de metal dos servos), 2 × M3 × 12 (colunas da tampa); 3 × M3 × 12 no tubo móvel; placas de motor ~9 M3 (comprimento a definir).
+- [ ] 21. Capacitores 100 nF (ver seção 1).
+- [ ] 22. Cabo USB de dados micro-USB (se não tiver).
+### Fases 2–3
+- [ ] 25. Cano PVC esgoto DN 50 + 2 curvas longas
+- [ ] 27. Compensado 15 mm — só se o fundo falso/contrapeso pedir
+- [~] 28. Fixação da caixa e das peças no cesto — rebites/parafusos M4–M5 com arruelas largas (M6 × 40 e rebitador já existem)
+- [ ] 29. Pés de borracha antiderrapantes para o cesto
+- [ ] 30. **Mira — parafusos M8 de cabeça sextavada: 1 × M8 × 40 (giro — mudou de 30 para 40 em 22/11, ponte mais alta) + 2 × M8 × 25 (inclinação), 3 porcas M8 (presas nas peças), arruelas M8** (+ trava-rosca azul).
+- ~~32. Manípulo/borboleta M4 ou M5 (trava da cabeça)~~ — **não precisa (22/11 21h15)**: encaixe da cabeça só por cunha + peso.
+- [ ] 34. Passa-fio de borracha (ou bucha impressa) para os furos caixa ↔ cesto
+## 4. Condicionais (só se precisar)
+Elétricos:
+- [ ] **Ventoinha 40 × 40 × 10 mm, 12 V, 2 fios** — se a caixa elétrica esquentar
+- [ ] **Arduino Nano** (ATmega328P com USB) — ponte para gravar o Bluejay, se o ESP32 não servir
+- [ ] **Tacômetro laser DT-2234C+** (~R$ 60) — se o Bluejay não funcionar (1.6/1.7)
+- [ ] **Motorredutor reserva** — JGB37-520 12 V 60 rpm com encoder e suporte (R$ 60–100)
+- [ ] **Botão de parada remoto** (sugestão: cogumelo 22 mm com trava, contato NF) — se fizer falta parar do lado do jogador
+- [ ] **Alicate de crimpar RJ45 + plugues** (~R$ 50–80) — não necessário no plano atual
+- ~~Cabo PH2.0 6 vias~~ — descartado (vem com o motorredutor; conferir).
+- ~~Insertos M4 curtos~~ — não precisa (placas de motor em M3).
+Outros:
+- [ ] **Mola de compensação da inclinação** — só se o servo esquentar/tremer na Fase 3
+- [ ] Rolamento de apoio do disco — se o disco balançar
+- [ ] Serra copo 50 mm — se não tiver
+- [ ] **Placas de motor em ASA ou nylon-CF por serviço (ou alumínio)** — só se o PETG esquentar demais
+- [ ] **Bico de aço temperado para a A1** — só para filamento com fibra
+- [ ] **Fechamento/ambiente da A1** — só para ASA/ABS (não recomendado)
+## 5. Opcionais
+- [ ] Buzzer ativo 5 V — o anel de LED pode substituir o LED de estado
+- [ ] Malha trançada para o feixe de cabos da cabeça (~10 mm; o organizador de velcro comprado pode bastar)
+## Pontos em aberto (elétrica)
+1. **Comprimento do extensor** (1 m ou 1,5 m): medir a distância cesto → cabeça no modo chão.
+2. **Posição na caixa elétrica** do 2º LM2596 e da plaquinha do 74AHCT125 (perto do ESP32).
+3. **Tipo das 3 primeiras emendas keystone** (acoplador vs. punção) — não é mais crítico (há 3 acopladores novos).
+4. **Berço do anel no desenho:** 72/54 mm já no `estetica.scad`; prever a passagem dos 3 fios até o furo da base.
+5. **Pontas de inserto:** conferir se o adaptador 900M encaixa no ferro do Allan.
+## 6. Impressões 3D (em casa, na A1; depois dos desenhos; PETG)
+Estimativa: **~1,7 kg de peças prontas** (1,3–2,2 kg); consumo 2–3 kg com suportes, testes e reimpressões. **Ordem:** protótipos no rolo barato → peças finais nos rolos definitivos.
+- Primeiro teste: **nariz + tubo móvel** (~100 g); gabaritos de aperto; cupom de folga dos trilhos e dos insertos.
+- Cabeça (Fase 1, ~450 g): corpo das 3 rodas, suportes dos motores, câmara de transferência, proteção das rodas.
+- Capa da cabeça: triângulo + disco da frente (Ø 84) com berço do anel de LED (72/54 mm) + difusor translúcido + aro da boca.
+- Mira (Fase 3, ~350 g): placa fixa com ponte (2 × 608), garfo com mesa do servo da inclinação, mesa do servo do giro, alavanca da inclinação, 2 bielas (683ZZ), colar redondo r 104 (~216 g), tampa rente (~23 g), batentes em TPU.
+- Cesto (Fase 2, ~700 g): disco giratório, disco fixo, defletor, fundo falso/suporte do motor, moldura da saída, painel frontal (XT60 + 2 × RJ45), suportes curvos da caixa elétrica, buchas de passagem.
+- Cano (Fase 2, ~250 g): buchas centralizadoras, apoios da braçadeira da mesa, suporte em U com cunha.
+- Caixa elétrica: tampa isolante dos bornes de 220 V, suportes internos.
+## Notas de montagem
+- XT60: lado reto = negativo, chanfrado = positivo.
+- XL4015: regular **6,5 V** sem carga e corrente ~3,5 A antes de ligar os servos.
+- LM2596: regular 5,0–5,1 V antes de ligar o ESP32. O 2º LM2596 (anel de LED) também em 5,0–5,1 V, medido antes de ligar o anel.
+- Encoder do motorredutor em 3,3 V. Cabo PH2.0 6P: branco = motor + (M2) → BTS7960; azul = VCC encoder → 3,3 V; verde = A e amarelo = B → ESP32; preto = GND; vermelho = motor − (M1) → BTS7960. Conferir pelo mapa da placa (M+, Vcc, A, B, G, M−).
+- Capacitores eletrolíticos: faixa clara = negativo.
+- Anel de LED: capacitor 1000 µF entre 5V e GND junto ao anel; resistor **330 Ω** no DIN; ligar o GND antes do 5V; brilho ~30% no firmware (~0,4 A). Dado: ESP32 → 74AHCT125 (na caixa) → cabo de rede do LED (pino 1) → 330 Ω → DIN.
+- 12 V da cabeça: **fio de silicone 16 AWG** nos trechos que se movem (laços da mira) e no extensor.
+- Insertos M3: ponta M3 do kit 900M, ferro em ~220–240 °C para PETG, inserir reto e devagar.
+- Mira: arruela M3 entre o anel interno de cada 683ZZ e a peça vizinha; trava-rosca azul nos M8; zero de cada eixo no estriado do servo + ajuste fino no firmware.
+- 220 V só dentro da caixa elétrica; bornes cobertos; carcaça da fonte no terra; parada pelo interruptor da IEC; esperar as rodas pararem antes de mexer na cabeça.
+ 
+ 
+ # Diagrama de blocos — Robô de Tênis de Mesa (v7)
+ 
+v1: 19/11/2026 · v2–v3: 20/11 — eletrônica no balde, extensor, mira por servos · v4: 21/11 — sem botão de emergência · v5: 21/11 — caixa-base (descartada) · v6: 21/11/2026 — caixa elétrica na traseira do cesto (decisão do Allan) · **v7: 21/11/2026 — LED da cabeça por um 2º cabo de rede (linha própria), com 2º buck 5 V e conversor 74AHCT125 na caixa** (decisão do Allan).
+ 
+## Onde fica cada coisa
+ 
+| Módulo | Conteúdo |
+|---|---|
+| **Caixa elétrica** — caixa de passagem termoplástica autoextinguível 25 × 19,6 × 10 cm (interno 24 × 19 × 9 cm), **presa na traseira do cesto** por suportes impressos (curvos, Ø 24 cm), **baixa** (perto do fundo), **tampa voltada para fora** (manutenção) | Tomada IEC C14 com interruptor (parada) e porta-fusível na lateral, fonte colmeia 12 V / 10 A (deitada), fusível 15 A (12 V), buck 5 V (ESP32 + sensores), **2º buck 5 V (LM2596) só para o anel de LED**, **74AHCT125 (nível 3,3 → 5 V do DIN do anel)**, ESP32 (placa de expansão 30P), ponte H BTS7960, conectores de alavanca. Frestas de ventilação embaixo e no alto (ventoinha 40 mm só se esquentar). |
+| **Cesto** (Ø ~23,5 cm internos × ~50 cm) | Bolas; disco fixo + disco giratório (2 cavidades em cunha) + defletor, elevados acima do fundo; **fundo falso** abaixo do disco com o **motorredutor do disco** e a passagem de cabos; sensor IR da saída; **painel de conexão da cabeça na face frontal** (XT60 fêmea + **2 emendas RJ45 keystone: sinais e LED**), abaixo da saída da bola. |
+| **Cabeça** (módulo destacável, com **2 rabichos curtos**: sinais e LED) | 3 ESCs + 3 brushless, buck 6 V (XL4015) + 2 servos, sensor IR de chegada, **anel de LED WS2812B (24 LEDs, Ø 72/54) em volta da boca**, proteção das rodas |
+ 
+## Passagem de cabos (decidido 21/11/2026)
+- **Furo(s) alinhados na parede do cesto e na parede da caixa, abaixo da linha do fundo falso** — os cabos passam da caixa direto para o espaço sob o disco, onde as bolas não chegam.
+- Bordas dos furos com **passa-fio / bucha impressa** (protege os cabos); cabos presos por clipes no fundo falso, longe do disco e do motor.
+- Pelo espaço sob o disco correm: motor do disco + encoder, IR da saída, e os **dois cabos internos** até o **painel frontal da cabeça** (12 V + GND em fio 1,5–2,5 mm² até o XT60; **cabo de rede de sinais e cabo de rede do LED** até as emendas RJ45).
+- **220 V só dentro da caixa elétrica.** Para o cesto saem apenas 12 V, 5 V (LED) e sinais.
+## Visão geral
+ 
+```
+[Tomada 220 V] ── cabo de força de PC
+     │
+[CAIXA ELÉTRICA — traseira do cesto]
+  IEC C14 (interruptor + fusível) → fonte 12 V → fusível 15 A → +12 V / GND
+  +12 V ──┬→ buck 5 V (nº 1) → ESP32 (+ sensores)          [Celular — app] ⇄ BLE ⇄ ESP32
+          ├→ buck 5 V (nº 2) → 74AHCT125 + 5 V do anel de LED
+          ├→ BTS7960 ─────────┐
+          └→ 12 V da cabeça ──┤   (furo abaixo do fundo falso)
+     ESP32 sinais ────────────┤
+     ESP32 dado do LED → 74AHCT125 ┤
+                              ▼
+[CESTO — espaço sob o disco]
+  motorredutor do disco (encoder → ESP32) · IR da saída
+  painel frontal: XT60 fêmea (12 V) + RJ45 (sinais) + RJ45 (LED)
+     │  2 rabichos da cabeça (direto no modo mesa) / 2 extensores ~1 m (modo chão)
+     ▼
+[CABEÇA]
+  12 V → 3× ESC → 3× brushless · 12 V → XL4015 (6 V) → 2× servo · IR de chegada
+  LED: 5 V + DIN (via 220 Ω) + GND → anel de LED (cap. 1000 µF junto ao anel)
+```
+ 
+## Segurança (sem botoeira)
+- **Parada = interruptor da tomada IEC** na caixa elétrica.
+- Bornes de 220 V da fonte com **tampa isolante**; carcaça da fonte no **terra**.
+- Depois de desligar, **esperar as rodas pararem**; **nunca mexer na cabeça ligada**.
+- **Proteção impressa em volta das rodas.**
+- Firmware: em travamento, para o disco e **desliga as rodas**; botão **"Pausar"** no app; nunca religar motores sozinho.
+## Extensor base ↔ cabeça
+- **Rabichos da cabeça (~0,5 m, 2 unidades):** XT60 macho + **cabo de rede de sinais** e **cabo de rede do LED**, cada um com RJ45 macho → painel frontal do cesto. Na cabeça, a outra ponta do cabo de rede é cortada e soldada (sem alicate de crimpar).
+- **Modo mesa:** rabichos direto no painel. **Modo chão:** **2 extensores de ~1 m** (um por linha, patch cords prontos de cores diferentes, plugue nas duas pontas; confirmar o comprimento no desenho) + XT60 fêmea–macho; as linhas se juntam por emendas RJ45 (**P** no painel, **J** na junção do extensor com o rabicho).
+- **Sinais (8 vias):** 3 sinais de ESC, 2 de servo, sensor IR (sinal + 3,3 V), GND.
+- **Linha do LED (8 vias, pino a pino):** **DIN = pino 1** (par trançado com o GND do pino 2); **GND = pinos 2, 7, 8**; **5 V = pinos 3, 4, 5, 6**. Queda de tensão a ~0,4 A em ~3 m: ~0,1 V. Brilho do anel limitado a ~30% (~0,4 A).
+- **Etiquetar** os dois cabos nas duas pontas: o plugue do LED (5 V) na tomada dos ESCs leva 5 V aos sinais.
+- Cabos internos (caixa → painel): 2 × ~1 m, plugue no painel e ponta soldada na caixa.
+## Orçamento de pinos do ESP32 (estimativa)
+| Função | Pinos |
+|---|---|
+| 3 ESCs | 3 |
+| 2 servos | 2 |
+| Motor do disco (BTS7960) | 2 |
+| Encoder do disco (A/B) | 2 |
+| Corrente da ponte H (IS) | 1 |
+| Sensores IR | 2 |
+| Fusível (opcional) | 1 |
+| **Dado do anel de LED (via 74AHCT125)** | **1** |
+| **Total** | **~13–14** |
+ 
+## Pontos a definir no desenho
+- Altura do disco acima do fundo do cesto (moldura da saída + curva do pescoço); saída a ~10–15 cm do fundo → cabeça baixa no modo mesa.
+- Mira: inclinação de **pelo menos 35° para baixo** (bolas que quicam primeiro do lado do robô).
+- Suportes curvos da caixa; posição dos furos de passagem; **painel frontal da cabeça com XT60 + 2 RJ45**.
+- **Comprimento do extensor no modo chão** (1 m ou 1,5 m) e posição do 2º LM2596 e do 74AHCT125 na caixa.
+- Estabilidade: caixa (~1 kg) baixa, na traseira; cabeça na frente equilibra no modo mesa.
+## Por fase
+- Fase 1: fonte, fusível, interruptor, buck, ESP32, 3 ESCs + brushless — na bancada.
+- Fase 2: + caixa elétrica, BTS7960, motorredutor com encoder, sensores IR, disco dosador, fundo falso.
+- Fase 3: + 2 servos, buck 6 V, suporte da cabeça com rolamentos; rabichos, painel frontal e extensores; anel de LED com 2º buck e 74AHCT125.
+ 
+ 
+ # Disco dosador — rascunho v1 (22/11/2026; material, pedestais, acoplamento, saída e defletor em 25/11)
+ 
+Arquivos: `claude/cad/disco_v1.scad` (`peca = "montagem" | "disco" | "dxf2d"`), `claude/cad/pedestal_v1.scad` (inclui o disco_v1; `peca = "pedestal_montagem" | "aberta" | "corte" | "pedestal" | "explodido"`), `claude/cad/lamina_v1.scad` (**lâmina de saída**; inclui o pedestal_v1; `peca = "lamina" | "peca" | "pecas" | "topo"`, parâmetro `alfa`) e `claude/cad/defletor_v1.scad` (**defletor de alimentação + montagem com a lâmina**; inclui o lamina_v1; `peca = "montagem" | "defletor" | "pecas_defletor" | "vista_topo" | "teste"`). Histórico da saída: `saida_v1.scad` (orelha) e `coletor_v1.scad` (chapéu em cunha) — **superados**. Rascunho grosso; conferir com o cesto e o motor reais. **O disco_v1 ainda está na versão toda impressa** — falta separar gabarito da cavidade e cúpula (ver "Falta").
+ 
+## Modelo (definido pelo Allan)
+- **Dois discos finos:** base fixa embaixo (piso) + disco giratório em cima, **na meia altura da bola**, com **2 cavidades a 180°**. A bola cai na cavidade, apoia na base fixa e a face que estreita empurra a bola para o furo de saída.
+- **Duas peças fixas acima do disco (Allan, 25/11):** **lâmina** do lado da saída (tira a bola de cima) e **defletor** do lado oposto (garante que caia bola na cavidade).
+## Material — DECISÃO 25/11 (Allan): 2 pratos de bolo de MDF de 25 cm (~5 mm)
+- **Disco de baixo cortado em 2 (ideia do Allan):**
+  - **Anel de piso r 65–115** (5 cm de largura) — onde a bola roda (centro da bola entre r 95 e 115; fundo da cavidade começa em r 73). O vão do corte (2–3 mm) não deixa bola passar; o disco de cima tampa o centro.
+  - **Círculo interno (Ø ~130) preso no fundo do cesto = base do motor.**
+  - Furar o centro antes do corte interno. Selar face de cima e bordas (verniz/seladora); tirar/lixar revestimento de papel/alumínio.
+- **Disco de cima: versão mista**
+  - **MDF:** só o recorte 2D das 2 cavidades com a cunha em espiral — tico-tico/serra copo + lima, riscado com **gabarito impresso**.
+  - **Ponta da cunha no MDF: ~3 mm de largura** e borda endurecida com cola branca ou cianoacrilato.
+  - **PETG (A1): cúpula com as estrias** por cima do MDF e **cubo** por baixo, em sanduíche (3 parafusos M3 atravessando o MDF).
+- Na compra: espessura real 5–6 mm (os de 3 mm flexionam/empenam); conferir se é plano.
+- Histórico: compensado 6 mm na base e disco de cima todo em PETG (22/11); acrílico 5 mm (~R$ 44 os dois) cogitado e descartado.
+## Pedestais — DECISÃO 25/11 (Allan, aprovado): 4 pedestais com 683ZZ
+- **4 pedestais a 45°, 135°, 225°, 315°** (o furo de saída fica em 0°), impressos em PETG.
+- Cada um: **pé** no fundo do cesto, fora do círculo do motor (r 66–92), com **2 insertos M3** e parafusos por baixo, atravessando o PP, com arruela larga → **coluna** (r 66–76) → **prateleira sob a borda interna do anel** (r 66–80; inserto M3, parafuso escareado por cima do anel) → **braço para dentro** → **garfo em r ≈ 57** com **1 rolamento 683ZZ** (eixo radial, M3 + porca). Usa 4 dos 683ZZ que sobraram do pacote de 10.
+- **Por que r ≈ 57:** no vão de 17,5 mm entre o anel e o disco de cima a bola ocupa r ≈ 75–115; os rolamentos ficam por dentro do anel, embaixo da cúpula, fora do caminho das bolas.
+- **O 683ZZ rola numa pista de PETG** (anel r 51–63, 1,5 mm) colada embaixo do disco de cima — evita marcar o MDF. Eixo do rolamento em z 12,5 (z 0 = face de cima do anel; disco de cima em z 17,5).
+- **Quem define a altura do disco de cima são os rolamentos**; o motor só transmite o giro. O peso das bolas (~300 g ≈ 75 g por rolamento) não vai para o redutor.
+## Acoplamento com folga vertical — DECISÃO 25/11 (Allan, aprovado)
+- **Flange rígida 6 mm (já comprada, 2 un.) no eixo do motor + 2 pinos M3.** Os pinos são parafusos **M3 × 20** enfiados por baixo em 2 furos opostos da flange (círculo de 16 mm, conferir), saindo ~14 mm para cima.
+- **Cubo do disco (PETG)** Ø 30, preso embaixo do MDF (aba Ø 50 com 3 furos M3, em sanduíche com a cúpula), com **2 furos Ø 3,6** onde os pinos **deslizam na vertical**.
+- **Folga:** 2 mm entre o topo da flange e o cubo (o disco pode descer 2 mm e subir ~12 mm sem desengatar). Os 2 pinos opostos centram o disco no eixo.
+- Vantagens: o disco **sai levantando** (limpeza/destravar); peso e desalinhamento pequeno não vão para o motor; o torque passa por metal (flange) — a reversão para destravar não gasta furo de PETG.
+- Alternativa descartada: furo em D impresso direto no eixo (~20 mm mais baixo, mas o PETG gasta/folga com as reversões).
+- **Fixação do motor:** o JGB37-520 se prende **pela face do redutor** (furos M3), não pela traseira do encoder → **copo impresso** apoiado no círculo interno, motor pendurado pela face, eixo para cima.
+- **Altura:** `H` (face de cima do anel até o fundo do cesto) **~90 mm** no rascunho (antes 70). Conferir com o motor e a flange reais.
+## Saída: LÂMINA (modelo TT-Robot) — 25/11 (Allan) — `lamina_v1.scad`
+- **Como funciona (TT-Robot, vídeo da CBTM):** a bola da cavidade **entra no furo empurrada pela espiral do disco** (termina em r ≈ 133). A lâmina fica **logo depois do furo**, rente ao disco de cima, e só **desvia para o centro as bolas que estão em cima do disco**, para não entalarem na parte de cima do furo (acima do disco sobra ~27 mm de furo, menos que a bola).
+- **Lâmina:** espiral logarítmica com **ângulo `alfa` constante com o caminho da bola** (uma reta mudaria o ângulo ao longo do comprimento e, a 30–40°, nem chegaria perto do eixo). A ponta de dentro fica **voltada para o eixo**, depois do furo (r 78). Começa na parede a **14°** (a borda do furo fica em ~12,3°). PETG **4 mm**, de **z 24** (1,5 mm acima do disco de cima) **a z 52**, com reforço no topo alargando 3 mm **para trás** (chanfro de 45°, imprime em pé sem suporte).
+- **Três versões para testar:** 30° (vai até 53°, mais suave e mais longa), **40° (vai até 41°, padrão)**, 50° (até 33°, curta e mais brusca, mais "radial").
+- **Fixação:** **aba curva na parede** de 13° a 38°, z 24–78, 4 mm, **3 furos M3** (parafuso + porca ou rebite, podendo usar o sanduíche do suporte em U de fora) + **mão-francesa** entre a aba e o topo da lâmina.
+- Colisão testada: a bola de cima encostada na face (centro z 42,5) fica livre.
+- **A testar:** a bola da cavidade precisa ter entrado inteira no furo quando a cavidade passa sob a lâmina (14°). Folga de 1,5 mm do disco (MDF empenado?). Lábio de TPU opcional se fizer barulho. Se a bola não entrar inteira: ajustar o fim da espiral da cavidade ou adiantar a lâmina alguns graus.
+- A **"moldura por dentro" do item 4 não cabe** na altura dos discos: por dentro, abaixo de z ~24, fica só a parede de PP com o chanfro do furo.
+## Defletor de alimentação (lado oposto à saída) — 25/11 (Allan) — `defletor_v1.scad`
+- **Função:** pega as bolas soltas na cúpula e leva até a faixa da cavidade, para garantir que caia uma bola em cada cavidade. Do lado oposto ao furo não há onde a bola entalar: ela segue junto à parede e cai na próxima cavidade. Um defletor serve as 2 cavidades.
+- **Formato:** espiral com a **mão contrária à da lâmina** (empurra **para fora**), **ângulo `beta` = 35°** com o caminho da bola, de **r 35 a r 70**, centrada em **180°** (vai de ~152° a ~208°). A bola que bate na face sai na ponta com centro em r ≈ 92, sobre a faixa da cavidade.
+- **Não chega na parede (ponta em r 70, não passar de ~72):** não prende bola contra a parede e não toca na bola que já está na cavidade (ela ocupa r ≥ 76 na altura do defletor).
+- **Altura:** fundo acompanhando a cúpula + estrias com **1,5 mm de folga** (z 33 em r 35 → z 24 em r 70); topo em **z 58** (bola em cima da cúpula tem centro em ~43–52). PETG 4 mm.
+- **Fixação:** **haste Ø 10** no meio do defletor (inserto M3 no topo) → **braço** 10 mm de largura em **z 72–80** (acima da 1ª camada de bolas sobre a cúpula), radial até a parede a 180° → **aba curva na parede** (±12°, z 62–100, 3 furos M3) + mão-francesa. O braço fica enterrado no monte de bolas (ajuda a mexer a pilha).
+- **Impressão:** 2 peças. **Defletor + haste de cabeça para baixo** (topo plano na mesa, sem suporte; o fundo em degrau segue a cúpula). **Braço + aba** deitado de lado. Unidos por 1 M3 no topo da haste (permite girar/ajustar o ângulo na montagem).
+- Colisões testadas (vazio): defletor × bola da cavidade em r 95 e 97 ao longo de todo o defletor; defletor × disco/cúpula/estrias; defletor × bola encostada na face.
+- **Opcional:** se a cúpula com as estrias já enche bem as cavidades (no vídeo do TT parece que sim), testar sem o defletor.
+## Peças e ferragens (disco dosador)
+- 2 pratos de bolo MDF 25 cm × 5–6 mm.
+- Impressas (PETG): 4 pedestais, pista do rolamento, cúpula com estrias, cubo, copo do motor, **lâmina de saída (3 versões: 30/40/50°)**, **defletor + braço**; gabarito da cavidade (PLA).
+- 4 × 683ZZ (sobra do pacote), 4 parafusos M3 × 20 + porcas (eixos dos rolamentos).
+- 2 × M3 × 20 (pinos do acoplamento); 3 × M3 (sanduíche cúpula/MDF/cubo); 4 × M3 escareados (anel nos pedestais); 8 × M3 + arruelas largas (pés, por baixo do cesto); parafusos M3 do motor no copo; 3 × M3 + porcas (lâmina); 3 × M3 + porcas (aba do defletor) + 1 × M3 com inserto (haste).
+- Insertos M3: 8 (pés) + 4 (prateleiras) + 1 (haste do defletor) + os do copo/cubo — dos 50 já comprados.
+- Flange rígida 6 mm (já comprada).
+## Medidas do rascunho
+- Cesto interno ~234 (R 117, conferir); discos R 115 (folga 2 mm).
+- Disco de cima: chapa de 5 mm (MDF), face de baixo a 17,5 mm da base (meio da chapa a 20 = centro da bola). No disco_v1 ainda está 6 mm / 17 mm (pedestal_v1, lamina_v1 e defletor_v1 usam 5 / 17,5).
+- Cavidade: largura 44, fundo R 22 com centro em r 95; bola no início em r 97 (encostada na parede).
+- **Face de empurrão em espiral logarítmica a 30°** com o sentido do giro (reta daria até ~56° na ponta). Recuo ~45° de giro; bola termina em r ≈ 133, no furo. A 45 rpm ≈ 0,17 s de empurrão por bola (janela de 0,67 s a 90/min).
+- Ponta da cunha ~3 mm (MDF); cantos internos R 2.
+- Furo de saída Ø 50 com centro a 25 mm acima da face de cima do anel.
+- **Cúpula central (peça impressa):** de r 70 para dentro, sobe 9 mm (topo plano r 20) — leva as bolas para a borda.
+- **Estrias: 12 curvas varridas para trás** (espiral a 20° com o raio; parâmetro `curva`, 0 = radiais), 3 × 2,5 mm, pontas arredondadas, só na cúpula.
+## Atenção
+- Desenho assume giro **anti-horário visto de cima**; se o motor girar ao contrário, espelhar cavidades, estrias, a lâmina (vai para o outro lado do furo) e o defletor.
+- MDF: selar tudo (inclusive as bordas cortadas das cavidades) antes de montar.
+## Falta
+- **Ajustar o disco_v1 para a versão MDF:** gabarito impresso da cavidade (para riscar), cúpula + estrias como peça separada com furos de fixação, chapa 5 mm, ponta 3 mm.
+- **Medir ao chegar:** motor (comprimento, face do redutor e furos, comprimento do eixo e se é em D), flange (Ø, altura, círculo dos furos e rosca) → ajustar `H`, copo do motor e cubo.
+- Diâmetro interno real do cesto; testar o ângulo de 30° da cavidade (25° se faltar força; não passar de ~40°).
+- Teste: cortar/imprimir um setor de ~90° e girar à mão com bolas; imprimir 1 pedestal e conferir a altura do rolamento; imprimir as 3 lâminas e testar com o cesto cheio; testar com e sem o defletor.
+ 
+ 
+ # Geometria da cabeça — item 1.3
+ 
+Versão 1.4 — 22/11/2026 · **APROVADA pelo Allan (v1.0)**; v1.1 corrige o aperto inicial com base no AIMY; v1.2 muda L de 60 para ~100 mm; v1.3 muda L para 125 mm; **v1.4 registra a mira B, as capas finais e a confirmação de L = 125** · base para o OpenSCAD (1.4)
+- v0.2: comparação com o mercado (claude/referencias-mercado-e-opensource.md, seção "Mira e treinos") → faixa de inclinação revista.
+- v0.3: prints do TT-Robot (cabeça fixa a ~20 cm do tampo) → altura da cabeça e conta do ângulo de saque.
+- v1.0: Allan concordou com todos os pontos; acrescentadas as lições do protótipo inicial do TT-Robot (seção 6).
+- v1.1: conferência com a documentação do AIMY (paper ICRA 2023) e do Rhea (TCC Tartu 2024) — seção 7. Mudou: aperto inicial δ 2,5 → 1,25 mm (R 49,5 → 50,75 mm) e gabaritos.
+- v1.2: L ≈ 100 mm, giro em cima (modelo TT-Robot), câmara projetada para 35°, encaixe em trilhos em U com funil — seção 4.
+- v1.3: L = 125 mm — "pescoço" maior para a capa traseira; o chanfro na traseira da capa da frente foi descartado porque cortaria as abas/batentes das rodas — seção 4.
+- **v1.4 (21–22/11): mira B** (servos fora dos eixos, bielas com 683ZZ, estilo AIMY); **L = 125 confirmado** (L 105–115 simulados e descartados); sem pré-inclinação trocável; servos a 6,5 V; **parafusos M3 em toda a cabeça** (placas de motor também); capas finais: frente (triângulo + disco + anel de LED), colar redondo r 104 com parede 1,8, tampa rente, traseira aberta — seção 4.
+Todas as medidas são parâmetros do OpenSCAD. Onde estiver "conferir", trocar pelo valor medido quando a peça chegar.
+ 
+## 1. Entradas
+| Item | Valor | Origem |
+|---|---|---|
+| Bola | Ø 40,0 mm (40+ ≈ 40,0–40,6) | ITTF |
+| Roda Kyosho 36237-42B | Ø 64 × 26 mm, espuma Shore 42, sextavado 12 mm | anúncio (conferir) |
+| Motor A2212 | Ø 27,5 × 30 mm, cruzeta M3 a 16/19 mm | anúncio (conferir) |
+| Tubo guia | DI ~42 mm (o Rhea usa 42 mm, "folga solta") | 1.2 |
+| Encaixe padrão | **trilhos em U (modelo TT-Robot)** no cesto e na ponta do cano; placa da cabeça com funil 47,5 → 42 | revisto 21/11 |
+| Mira | 2 × DS3218 PRO (6,5 V) + 4 × 608ZZ (Ø 8 × 22 × 7) + 4 × 683ZZ (3 × 7 × 3) nas bielas | decisões 20–21/11 |
+| Altura da cabeça (modo chão) | **~20 cm acima do tampo, fixa, sem regulagem** | decisão 21/11 |
+| Faixa da mira | **inclinação −30° a +25°; giro ±25°** (projeto testado até ±30° no giro) | decisão 21/11 |
+| Velocidade | até 15 m/s | plano-macro |
+ 
+## 2. Rodas
+- **3 rodas a 120°: 1 em cima (12 h) + 2 embaixo (4 h e 8 h).** A bola parada se apoia nas duas de baixo e fica centrada; top/back = roda de cima × par de baixo; lateral = esquerda × direita. (AIMY e Rhea também usam 3 rodas a 120°.)
+- **Distância eixo da bola → eixo da roda:** R = 20 + 32 − δ, onde δ = compressão da espuma em cada roda. **Diâmetro de aperto** (círculo inscrito entre as 3 rodas) = 40 − 2δ.
+  - **Inicial δ = 1,25 mm → aperto Ø 37,5 mm → R = 50,75 mm** (v1.1; antes 2,5 mm).
+  - O AIMY testou aperto de **Ø 35,3 a 38,6 mm** (δ ≈ 0,7–2,35 mm); o mais apertado (35,3) foi o de **maior dispersão**, e tanto aperto pequeno quanto grande pioraram um pouco.
+  - Testar **δ = 0,75 / 1,25 / 1,75 / 2,25 mm** (aperto 38,5 / 37,5 / 36,5 / 35,5). Ressalva: as rodas do AIMY são de espuma dura Butterfly (as do Amicus); a Kyosho pode ser mais macia — a faixa ideal pode ser um pouco diferente.
+  - A bola é "pega" quando o centro dela está a ~11 mm antes do plano das rodas (com δ = 1,25).
+- **Rotação:** 15 m/s ÷ (π × 0,064 m) ≈ **4.480 rpm** (A2212 1000KV a 12 V ≈ 12.000 rpm sem carga → sobra).
+- **Motores "em catavento":** cada motor fica do mesmo lado da sua roda (mesmo sentido de giro). Com as 3 rodas na mesma rotação, os torques de reação se anulam.
+- **Sem colisão** entre roda, motor e roda vizinha; envelope ≈ **Ø 165–170 mm**, com proteção **≈ Ø 180–190 mm**.
+- **Perfil:** reto (como vem). Côncavo/TPU só se faltar efeito. (Rhea: roda mais firme — silicone Shore A 22 — foi mais precisa que a macia Shore A 5.)
+## 3. Regulagem do aperto e concentricidade
+- Cada motor numa **placa com trilho na aba** (curso de ±3 mm → R de 47,75 a 53,75 → δ de −1,75 a +4,25 mm), **M3 + inserto M3** (22/11: antes M4; usa os insertos M3 já comprados), com parafuso de ajuste no batente (detalhes em claude/proxima-sessao-cad.md).
+- As 3 abas se ajustam com um **gabarito impresso** para manter a bola centrada. Gabaritos para δ = 0,75 / 1,25 / 1,75 / 2,25.
+- Medida de controle: com o paquímetro, distância da superfície de cada roda ao centro.
+- Conferir diferença de diâmetro entre as rodas (< 0,3 mm, como no checklist de recebimento).
+## 4. Câmara de transferência e mira (revisto na v1.2–v1.4)
+- **Pivô no centro da bola** dentro da câmara: tudo antes é fixo (placa nos trilhos + funil + nariz), tudo depois gira (tubo móvel + corpo + rodas + motores + ESCs).
+- **Regra da "bolha":** girar em torno do pivô não muda distâncias, então as peças paradas perto do pivô (nariz, rolamentos, garfo, servos) só não batem se ficarem mais perto do pivô do que o ponto mais próximo da cabeça. Com L = 60 a base do corpo ficava a 19 mm do pivô → não cabia nada.
+- **Distância pivô → plano das rodas: L = 125 mm** (base do corpo a ~84 mm do pivô). O corpo v2 não muda; entre a câmara e o corpo entra um **tubo móvel** (Ø 54, furo Ø 42) com ~75 mm.
+  - **L 105–120 simulados em 22/11:** com 105, 110 e 115 a capa da frente bate no servo do giro (cabeça para cima + giro 30) e no servo da inclinação (cabeça para baixo); 120 passa, mas ganha só ~4 % de torque → **fica 125**. Para chegar a ~105 seria preciso recuar os 2 servos ~20 mm, atravessando o fundo do colar.
+  - **Carga na inclinação:** cabeça ~0,8 kg com centro de massa a ~11,5 cm do pivô → **~9 kgf·cm** contra 20 do DS3218 (margem ~2,1×; um pouco mais a 6,5 V). Inércia ~1,6× a de L = 100 → troca canto a canto ~0,4–0,45 s (cabe na janela de 0,67 s a 90/min). Firmware com rampa de movimento. Se o servo esquentar/tremer: **mola de compensação** presa na alavanca da inclinação (testar na Fase 3).
+- **Câmara (claude/cad/camara_v1.scad, conferida no OpenSCAD):**
+  - **Nariz fixo:** funil Ø 47,5 → 42, furo Ø 42, ponta esférica R 23, chanfro na boca até o lábio (r 22,9 a 2,2 mm antes do pivô), externo Ø 50 limitado por um cone de 77° (a partir de trás).
+  - **Tubo móvel:** concha R 24 (folga 1 mm) e borda de trás em cone de 65° (a partir da frente); furo Ø 42 começa 11,6 mm à frente do pivô; flange Ø 66 × 4 com 3 M3 na base do corpo + espiga de 1,4 mm no rebaixo de centragem.
+  - **Desvio de projeto 35°** (combinado). Firmware começa limitando em 30°.
+  - A bola atravessa um vão de ~16 mm no piso entre o nariz e o tubo móvel → afunda ~1,8 mm e volta pela concha.
+- **Inclinação −30° a +25°:** **sem pré-inclinação trocável** (22/11) — o curso do servo pela biela 1:1 cobre a faixa; o zero se acerta no estriado do servo + ajuste fino no firmware.
+  - Conta do saque com a cabeça a 20 cm: 8 m/s com quique a 0,6 m → ~16° para baixo; 10 m/s com quique a 0,4 m → ~26° para baixo. −30° basta.
+  - Mercado: Halo S Pro −20° a +40°; Pusun Dora ±30°; Nova S Pro −20° a +30°. AIMY: 6,5° a 37°; Rhea: 0/10/20° manual.
+- **Altura:** fixa, ~20 cm acima do tampo no modo chão. No modo mesa a cabeça fica mais baixa (saída a ~10–15 cm do fundo do cesto).
+- **Giro: ±25°** (zonas da grade 3×3 pedem ~±17°; mercado ±22° a ±30°).
+- **Mancais (modelo TT-Robot):** **giro em cima** — ponte da placa fixa por cima da câmara com **2 × 608ZZ** no eixo vertical do pivô (a afastar de 16 para ~26 mm, aprovado em 21/11); **garfo pendurado** num parafuso **M8 × 30** (cabeça no 608 de cima, porca presa no cubo do garfo), com os braços descendo pelos lados até o eixo da inclinação (1 × 608ZZ de cada lado; eixos = **parafusos M8 × 25** com porca presa na orelha).
+- **Mira B — acionamento (21/11, aprovado; referência AIMY; arquivo claude/cad/mira_b.scad):**
+  - Os servos ficam **fora dos eixos** e movem cada eixo por uma **biela impressa com 2 rolamentos 683ZZ** (paralelogramo 1:1, alavancas de 25 mm, sem folga na ligação). Rótulas descartadas (folga).
+  - **Giro:** servo **fixo ao lado da ponte** (eixo vertical, braço para baixo); biela curta (~28 mm) entre o braço do servo e um **pino na própria barra do garfo, 25 mm para o lado** (a alavanca para a frente batia no tubo com a cabeça para cima).
+  - **Inclinação:** servo **preso no garfo, embaixo da câmara**; alavanca na cabeça sextavada do M8, por fora do braço, apontando para cima e 25° para a frente; biela de ~66 mm.
+  - **Batentes de TPU** nos limites (aprovado; a modelar). Insertos M3 em mesas dos servos, pinos e tampa.
+  - Folgas medidas nos extremos: 1,4–3,6 mm nos pontos mais apertados (colar × cabeça, colar × servo do giro, colar × placa/suporte U) — conferir nas peças impressas.
+- **Capas (finais, 22/11):**
+  - **Frente:** triângulo de pontas arredondadas + **disco Ø 84 com anel de LED (72/54) e aro na boca Ø 46** — layout final (claude/cad/estetica.scad).
+  - **Traseira (colar):** redondo em volta do eixo da bola, **preso no garfo** (gira com o giro, não inclina), **r 104, parede 1,8 mm**, frente chanfrada pela capa da frente; **~212 × 208 × 113 mm, ~216 g** (claude/cad/mira_b125r.scad).
+  - **Tampa fixa rente** no furo de cima do colar (mesma superfície do colar no giro 0 → de lado o círculo é contínuo; fresta 0,8 mm).
+  - **Traseira aberta** (abertura do pescoço virada para o cesto) — decisão do Allan, 22/11.
+- **Rolar para trás:** conferir no modo mesa com a cabeça para cima (+25°); batente leve no tubo móvel se precisar.
+## 5. Outros elementos
+- **Sensor IR de chegada:** par emissor/receptor 5 mm atravessando o tubo guia do corpo (z = −30); o tubo móvel também pode receber um.
+- **Proteção das rodas:** capa aprovada (triângulo de pontas arredondadas), aberta atrás.
+- **Bocal de saída:** curto, levemente cônico, sem tocar a bola.
+- **ESCs:** na traseira da cabeça, no fluxo de ar.
+- **Buck 6,5 V (XL4015):** na cabeça, perto dos servos.
+## 6. Lições do protótipo inicial do TT-Robot (prints do vídeo "Apresentação - TTRobot by CBTM", 21/11/2026)
+- **Corpo da cabeça numa peça só** (impresso): tubo da bola com janela onde as rodas tocam a bola e **3 abas de motor** com furos oblongos — mesma solução da nossa regulagem radial.
+- **2ª versão:** base em **U/garfo** com berço circular, **3 rodas impressas côncavas** e um **defletor em lâmina curva com pino** (Fase 2).
+- A versão final trocou as rodas impressas por **espuma** → reforça a escolha das Kyosho.
+- Prints de 21/11 (09h): suporte em U com trilhos no cesto + conector logo abaixo; adaptador do cano = luva de PVC + placa quadrada (mesma interface); servo do giro em cima da cabeça (no nosso, desde a mira B, fica ao lado da ponte).
+## 7. Conferência com os projetos documentados (21/11/2026)
+### AIMY — Max Planck (paper arXiv 2210.06048, ICRA 2023)
+- 3 rodas a 120°, espuma dura Butterfly; motores T-Motor MN5008/MN4004; ESC T-Motor AIR 40A; **sem leitura de rpm** — curvas medidas de cada motor.
+- **Aperto testado: Ø 35,3–38,6 mm**; o mais apertado teve a maior dispersão → δ inicial 1,25 mm.
+- Giro ±16–17° (servo Hitec **fora do eixo, com haste e 2 terminais rotulares**, base num rolamento de anel grande); inclinação 6,5°–37° (atuador linear; pinos com rolamentos 61700). Base da nossa mira B.
+- Alimentação por manivela a servo; sensor óptico de nível; **agitador no reservatório**.
+- Resultados: 15,4 m/s e 192 r/s; dispersão 0,7–2,3 cm.
+- **Firmware:** rampa das rodas ≥ 0,5 s; ~3 s de espera depois de religar.
+### Rhea — TCC Univ. de Tartu 2024 (CC BY-NC-ND: só estudar)
+- 3 BLDC de drone a 120°, rodas de silicone; tubo da bola **42 mm**; 1ª revisão com rasgos.
+- Giro ±30° (SG90 + redução 1:2); inclinação manual 0/10/20°.
+- Revisões: gancho com servo; câmara mais íngreme contra bola voltando; proteção depois que as rodas soltaram.
+- Precisão: Rhea σ 2,8–4,3 cm × Amicus Prime 1,7–2,6 cm; roda Shore A 22 mais precisa que A 5.
+### MAKE 06/2022 "PingpongTrainer"
+- Ângulo de lançamento trocado **por peça trocável** (ideia da pré-inclinação — não usada desde 22/11).
+## 8. Pendente só de medida
+- Rodas (Ø, largura, profundidade do sextavado), motor (comprimento total com adaptador), servo (corpo, furação e furos do braço de metal).
+ 
+ 
+ # Plano macro — Robô de Tênis de Mesa
+ 
+Versão 3.9 — 21/11/2026 (v3.9: **mira B** — servos ligados por bielas com 683ZZ, servo do giro fixo ao lado da ponte, servo da inclinação no garfo embaixo da câmara, tampa fixa no lugar do chapéu; **L = 125 confirmado** (L 105 simulado e descartado); sem pré-inclinação trocável; servos a 6,5 V; colar r 104 com parede 1,8; batentes TPU e 608 do giro mais afastados a modelar; placas de motor com M3 · v3.8: impressão 3D em casa: Bambu Lab A1 sem AMS, PETG; v3.7: metas niveladas com os PongBot Nova/Omni/Halo S Pro: cadência até 90/min, efeito 60–100 r/s, efeito 360°; v3.6: sincronismo mira × disco no firmware; v3.4: encaixe em trilhos em U com funil 47,5 → 42; câmara projetada para 35°)
+ 
+## Visão
+Robô lançador de 3 rodas, com mira por zonas, efeitos programáveis, coleta automática (rede + cesto + coluna de bolas) e app no celular. Custo previsto do projeto completo: **~R$ 1.950–2.550** (estimativa de 21/11/2026, sem condicionais/opcionais e **sem a impressora**; a A1 custa ~R$ 2.530–2.700 à parte e serve a outros projetos; filamento PETG ~R$ 300–400). Gasto até 21/11: Fase 1 completa + compras online da Fase 2/mira — detalhes em claude/compras-pendentes.md.
+- Visão geral de complexidade, exigências e viabilidade por fase: claude/visao-geral-etapas.md (parte da Fase 3 desatualizada: agora servos)
+## Requisitos de ambiente e uso (0.1)
+- **Mesa:** Klopf 1084 — medidas oficiais ITTF (2,74 × 1,525 m, 76 cm de altura), tampo MDF 18 mm, dobrável com função paredão.
+  - **Borda/saia da cabeceira (medido 19/11/2026): ~42 mm de altura × ~30 mm de espessura.**
+- **Espaço:** até 1 m livre atrás da cabeceira do robô.
+- **Aparador/rede:** em construção pelo Allan; furo central que despeja as bolas dentro do cesto (cesto centralizado atrás da mesa, sob a rede).
+- **Energia:** tomada disponível perto da mesa.
+- **Usuário:** só o Allan treina (sem perfis; "espelhar" prioridade baixa).
+- **Celular:** Android → Web Bluetooth no Chrome.
+- **Allan (perfil técnico):** curso de eletrotécnica; tem ferro de solda, multímetro, óculos de proteção, paquímetro, rebitador, oficina (policorte, furadeira de bancada).
+- **Bolas:** 60 bolas 3 estrelas (+ 50 Huieson 3 estrelas).
+## Arquitetura geral (inspirada no TT-Robot by CBTM)
+- **Rede/aparador** despeja as bolas num **cesto** (Ø ~24 × ~50 cm, cilíndrico).
+- No fundo do cesto, **disco dosador** (disco fixo + disco giratório com **2 cavidades opostas em cunha** + **defletor fixo**), **elevado** acima do fundo (espaço para a moldura da saída); **motorredutor do disco no fundo falso**, embaixo do disco. Cadência = 2 × rpm do disco.
+- **Modo chão:** saída lateral → **cano PVC DN 50 vertical** (pescoço) preso na borda da mesa → curva no topo → cabeça **fixa a ~20 cm acima do tampo**. Cada bola empurrada embaixo empurra a coluna.
+- **Modo mesa:** cabeça encaixada direto na saída lateral do cesto (cabeça baixa, ~10–15 cm do fundo).
+- **Caixa elétrica na traseira do cesto** (caixa de passagem termoplástica autoextinguível 25 × 19,6 × 10 cm, presa por suportes impressos, baixa, tampa para fora): tomada IEC C14 com interruptor e fusível, fonte colmeia 12 V, fusível 15 A, buck 5 V, ESP32, ponte H BTS7960. **220 V só dentro dela.**
+- **Cabos caixa ↔ cesto** por furos alinhados **abaixo do fundo falso**; **painel da cabeça (XT60 + RJ45) na face frontal do cesto**, ligado por dentro.
+- **Cabeça leve e destacável:** 3 rodas (brushless) + ESCs + mira por **2 servos** + buck **6,5 V**; rabicho curto com XT60 macho + cabo de rede.
+- **A bola chega à cabeça na horizontal**, apontando para a mesa.
+- Diagrama: claude/diagrama-de-blocos.md · Observações do TT-Robot e do mercado: claude/referencias-mercado-e-opensource.md · Geometria da cabeça e conferência com AIMY/Rhea/MAKE: claude/geometria-cabeca.md · Andamento do CAD: claude/proxima-sessao-cad.md
+### Dois modos de alimentação
+- **Modo chão (com retroalimentação):** coluna de ~80 cm ≈ ~20 bolas; **escorva** antes do 1º lançamento (app: "encher o cano"); meia volta do disco = 1 bola; encoder + IR na cabeça confirmam chegada e detectam travamento.
+- **Modo mesa (sem retroalimentação):** sem escorva; bom para testes das Fases 1–2.
+## Metas técnicas (v2 — niveladas com os top de linha, 21/11/2026)
+Referência: PongBot Nova S Pro / Omni S Pro / Halo S Pro (15 m/s; efeito 60 r/s no Nova e 100 r/s no Omni/Halo; 90 bolas/min; 9 variações de efeito no Nova e "360°" no Omni/Halo).
+- **Velocidade da bola:** 2–15 m/s (roda a ~4.500 rpm; A2212 1000KV a 12 V ≈ 12.000 rpm sem carga → sobra)
+- **Efeito máximo:** **60 r/s como mínimo aceitável, 100 r/s como alvo** (100 r/s ≈ 12,6 m/s de diferença de velocidade na superfície entre a roda de cima e as de baixo). AIMY chegou a 192 r/s com 3 rodas. Medir com câmera lenta do celular e marca na bola (Fase 1.7). Se faltar: perfil côncavo / TPU / silicone.
+- **Cadência:** **20–90 bolas/min** (disco a 10–45 rpm; motorredutor de 60 rpm sem carga). **90/min só com a mesma bola repetida**; com troca de efeito/velocidade bola a bola a cadência cai (rampa ≥ 0,5 s — ver Fase 5).
+- **Efeitos: "360°"** — eixo do efeito em qualquer direção, combinando as rotações das 3 rodas (top, back, lateral esq./dir., sem efeito e qualquer mistura). Calibração: tabela efeito × rpm de cada roda.
+- Mira: grade 3×3 de zonas; **inclinação ≈ −30° a +25°, giro ±25°** (revisado em 21/11/2026 com base no mercado e na cabeça a 20 cm do tampo; substitui "≥ 35° para baixo")
+- Precisão de referência: AIMY 0,7–2,3 cm, Amicus Prime 1,7–2,6 cm, Rhea 2,8–4,3 cm (desvio-padrão do ponto de queda) — para zonas de ~50 cm, ≤ 5 cm basta
+- Coleta contínua: ~60 bolas em circulação sem travar
+- Controle: app Android (Web Bluetooth), treinos em sequência e aleatório
+## Fases
+ 
+### Fase 0 — Definições ✅ CONCLUÍDA (19/11/2026)
+- [x] 0.1 Requisitos · [x] 0.3 Diagrama (v6 em 21/11) · [x] 0.4 BOM v1 (desatualizada; valores reais em claude/compras-pendentes.md) · [x] 0.5 Teste do cano · [x] 0.6 Visão geral
+- [~] 0.2 Ferramentas: OpenSCAD, VS Code + PlatformIO, GitHub — Allan instala no PC. **Pronto antes do 1.4 (OpenSCAD) e do 1.6 (PlatformIO).**
+### Fase 1 — Prova de conceito do lançador (3–4 semanas) · complexidade 4 ← EM ANDAMENTO
+- [~] 1.1 Compras
+  - [x] Online **toda comprada** (conferido nos pedidos em 21/11/2026).
+  - [ ] Compra local: fios, termorretrátil, kit M3, resistores, cabo USB de dados (ver claude/compras-pendentes.md).
+  - [ ] Lote 2 (quando o motor chegar): sextavados 12 mm (furo 5 ou 6 mm) + porcas M5 autotravantes + trava-rosca azul.
+  - [ ] **Impressora: Bambu Lab A1 sem AMS** (decidido 21/11/2026) + **PETG 2–3 kg**. Lote 3 (depois do 1.4): imprimir a cabeça **em casa**.
+  - [ ] Conferência no recebimento (checklist em claude/compras-fase-1.md).
+- [x] 1.2 Encaixe padrão e passagem da bola pela mira (19/11/2026; encaixe revisto em 21/11 — ver Decisões)
+- [x] 1.3 Geometria da cabeça (21/11/2026) — claude/geometria-cabeca.md: 1 roda em cima + 2 embaixo, **aperto inicial Ø 37,5 mm (δ 1,25 mm, R = 50,75 mm)** com regulagem ±3 mm e gabaritos δ 0,75–2,25 (faixa testada pelo AIMY), motores em catavento, pivô no centro da bola com **L = 125 mm** (v1.3; L 105 simulado em 21/11 e descartado — não cabe com os servos), inclinação −30° a +25° (**sem pré-inclinação trocável**: zero no estriado do servo + firmware), giro ±25°, cabeça fixa a ~20 cm do tampo, **giro em cima + garfo pendurado**. Medidas reais das peças entram como ajuste de parâmetros.
+- [ ] 1.4 Desenho OpenSCAD v1 da cabeça + adaptadores → conferência → **impressão em casa na A1** (insertos M3: furo Ø 4,0 × ≥ 6,7 mm) ← **EM ANDAMENTO** (corpo, placa, gabaritos, capa da frente, câmara, capa traseira redonda e mira B prontos; próximo: batentes, 608 do giro, M3 nas placas de motor, fixação do colar, cabos — andamento em claude/proxima-sessao-cad.md)
+- [ ] 1.5 Montagem elétrica de bancada: fonte colmeia, fusível, interruptor, buck, ESP32; começar com 1 ESC + 1 motor (testador de servo antes do firmware)
+- [ ] 1.6 Firmware v0: 3 ESCs + página web de controle; testar Bluejay nas LittleBee. **Rampa de aceleração das rodas ≥ 0,5 s** e espera de ~3 s depois de religar as rodas antes de lançar (AIMY). Se não houver leitura de rpm, plano B do AIMY: **curva medida de cada motor** (comando × rpm) para compensar diferenças.
+- [ ] 1.7 Testes: velocidade, topspin, backspin, lateral, consistência; bola à mão; **comparar os gabaritos de aperto** (δ 0,75–2,25) pela dispersão do ponto de queda
+  - **Medir o efeito máximo (meta 60–100 r/s):** filmar em câmera lenta (celular, 240 fps) a bola com uma faixa pintada, contar voltas por quadro. Testar top e back no máximo; anotar a velocidade da bola junto.
+  - **Queda de rpm por bola:** quanto cada roda perde ao lançar e quanto tempo leva para voltar (define se 90/min é viável sem perder consistência).
+  - **Temperatura dos motores e das placas de PETG** (medir com a mão/termômetro após testes longos; PETG amolece ~70 °C).
+- Entregável: lançador que dispara bola manual com efeito controlado
+### Fase 2 — Alimentação, coluna e cadência (2–3 semanas) · complexidade 5
+- Compras online já feitas (claude/compras-pendentes.md); faltam locais e impressões.
+- Caixa elétrica na traseira do cesto + suportes impressos + furos de passagem + painel frontal da cabeça.
+- Fundo falso com o motorredutor; disco dosador (fixo + giratório com 2 cavidades em cunha + defletor); BTS7960. Referências: nervuras concêntricas no disco e defletor em lâmina curva do TT-Robot; disco de vários furos do RetroBuiltGames (claude/referencias-mercado-e-opensource.md).
+- **Trecho de empurrão curto:** desenhar a cunha para empurrar a bola num trecho pequeno de cada meia volta (o resto é "janela livre" para a mira e as rodas mudarem — ver Fase 5). Medir esse trecho no encoder.
+- **Entupimento no reservatório:** AIMY e Rhea precisaram de agitador (bolas ásperas/funil entupindo). No nosso disco, o giro e o defletor fazem esse papel; observar nos testes.
+- Começar no modo mesa; depois modo chão com cano e escorva; teste de empurrar a coluna (~20 bolas).
+- **Teste de cadência máxima (meta 90/min):** disco a 45 rpm empurrando a coluna no modo chão — conferir se o motorredutor mantém a rotação com carga (encoder), se a cunha não trava e se a chegada da bola na cabeça (IR) acompanha. Se o motor não sustentar, alternativas: disco com 3 cavidades ou motorredutor de 100 rpm.
+- Detecção de travamento (encoder parado / corrente alta / IR) com reversão automática; desliga rodas.
+- Entregável: disparo contínuo na cadência programada.
+### Fase 3 — Mira (2 semanas) · complexidade ~2 (servos)
+- **2 servos DS3218 PRO** (giro e inclinação) a **6,5 V**; eixos em rolamentos 608ZZ; ambos girando em torno do ponto de transferência da bola; inclinação −30° a +25°, giro ±25°. **Giro em cima** (ponte da placa fixa) e **garfo pendurado** com a inclinação.
+- **Mira B (21/11/2026, estilo AIMY):** cada servo move o eixo por uma **biela impressa com 2 rolamentos 683ZZ** (paralelogramo 1:1, alavancas de 25 mm, sem folga na ligação). Servo do giro **fixo ao lado da ponte**; servo da inclinação **preso no garfo, embaixo da câmara**. Eixos = parafusos M8 (1 × 30 no giro, 2 × 25 na inclinação) com porca presa no garfo/orelha. **Batentes de TPU** nos limites (proteção contra pulso falso). **Mola de compensação** na inclinação: testar se o servo esquentar/tremer.
+- Suporte fixo da cabeça = **placa que desce nos trilhos em U** (+ parafuso de trava + conector), igual no cesto e na ponta do cano.
+- Conferir se a bola volta no tubo móvel com a cabeça para cima (problema do Rhea); batente leve se precisar.
+- **Medir o tempo real dos servos** (movimento + assentamento, com a cabeça montada) para a tabela de tempos da Fase 5.
+- Calibração: zero de cada eixo (estriado + ajuste fino no firmware); tabela zona × efeito → ângulos e rpm.
+### Fase 4 — Coleta (2 semanas) · complexidade 2
+- Rede/aparador do Allan descarregando no cesto; ciclo fechado com ~60 bolas.
+### Fase 5 — Firmware integrado (paralelo às fases 2–4) · complexidade 4
+- Máquina de estados (parado, escorvando, treinando, pausado, erro); protocolo BLE; treinos em JSON.
+- Segurança: **sem botoeira** — limites de rpm; disco só gira com as 3 rodas na rotação certa; em travamento para disco e rodas; nunca religar motores sozinho; botão "Pausar" no app.
+- Limite do desvio combinado (giro + inclinação) na câmara: 30° (a câmara é projetada para 35°; para cima o degrau da câmara fica apertado acima de 30°). Limites de cada servo no firmware (além dos batentes de TPU).
+- **Efeito 360°:** conversão (velocidade da bola, intensidade do efeito, direção do eixo em graus) → rpm de cada uma das 3 rodas; tabela de calibração medida na Fase 1.7.
+- **Sincronismo mira × disco (21/11/2026):** a cabeça só se move na **janela livre** entre um lançamento e o próximo empurrão da cunha (a bola atravessa a câmara durante o empurrão, com a cabeça parada).
+  - Tempo por bola = 60 ÷ cadência: 90/min → 0,67 s; 80/min → 0,75 s; 60/min → 1,0 s; 40/min → 1,5 s.
+  - Servos (estimativa, a medir na Fase 3): zona vizinha ~0,2 s; canto a canto ~0,35 s (inclusive assentamento). Cabem em 0,67 s se o empurrão for curto.
+  - **Troca de efeito/velocidade das rodas é o limite real:** rampa ≥ 0,5 s (AIMY). Em 80–90/min não dá para trocar efeito bola a bola.
+  - Regra: para cada bola, tempo necessário = maior entre (movimento dos servos, troca de rpm); se não couber na janela, o firmware **segura o disco** (encoder) até a cabeça e as rodas ficarem prontas — a cadência cai só naquela bola. O app mostra a cadência real possível do treino.
+- Ideias de treino do mercado (sequência de bolas, aleatórios, pausa de saque, intervalado): claude/referencias-mercado-e-opensource.md.
+### Fase 6 — App (3–4 semanas, pode começar após a Fase 1) · complexidade 3
+- Web Bluetooth; controle manual, editor de treinos, diagrama da mesa, aleatório, "encher o cano", "Pausar" grande.
+- Seletor de efeito 360° (direção + intensidade), além dos atalhos top/back/lateral.
+### Fase 7 — Integração e testes (2 semanas) · complexidade 3
+- Treinos reais, calibração, durabilidade, documentação.
+## Riscos principais
+- Travamento na saída (rodas paradas, bola amassada, ponto de corte disco ↔ furo da parede, juntas das curvas)
+- Força/curso da cunha para empurrar a coluna no modo chão (testar na Fase 2), principalmente a 90/min
+- Consistência do efeito (rpm, desgaste das rodas) — rpm em malha fechada via Bluejay, se a LittleBee aceitar; senão curvas por motor (AIMY)
+- Efeito máximo abaixo de 100 r/s por escorregamento da espuma Kyosho — medir na 1.7; plano: côncavo / TPU / silicone
+- Precisão da cabeça (concentricidade, aperto da bola, centralização na entrada) — aperto fora da faixa Ø 35,3–38,6 mm piora a dispersão (AIMY)
+- Passagem da bola pela câmara de transferência com a cabeça virada/inclinada (câmara projetada para 35°; para cima, contato no degrau 53° a +25°, 58° a +30°, trava ~68°; limite de 30° no firmware; teste impresso de nariz + tubo)
+- Tempo entre bolas em cadência alta (troca de efeito ≥ 0,5 s) — firmware segura o disco quando precisar
+- Precisão da mira por servos (~2–5 cm a 2,5 m; aceitável para zonas de ~50 cm). Com as bielas de 683ZZ, a folga que sobra é a das engrenagens do servo.
+- **Folgas apertadas na mira (21/11/2026):** colar × cabeça/servo do giro/placa/suporte U entre 1,4 e 2,8 mm nos extremos (medido no OpenSCAD) — conferir com as peças impressas; abrir 1 mm no colar se precisar.
+- **Calor no PETG perto dos motores (21/11/2026):** PETG amolece ~70 °C; se as placas de motor/corpo passarem disso por tempo prolongado, o aperto das rodas pode derivar. Medir na 1.5–1.7. Plano: placas de motor (34 × 42 × 7 mm) em ASA/nylon-CF por serviço ou alumínio; ventilação dos ESCs/motores.
+- **Peso da cabeça móvel (estimativa de 21/11/2026):** ~0,8 kg (peças impressas ~0,45 kg + 3 motores + rodas + ESCs) → torque da inclinação ~9 kgf·cm com L = 125 (margem ~2,1× sobre os 20 do DS3218; um pouco mais a 6,5 V). Reduzir: capa com parede de ~1,8 mm, infill menor, mola de compensação. Confirmar exportando os volumes do OpenSCAD.
+- Calor na caixa elétrica (frestas de ventilação; ventoinha 40 mm se precisar)
+- Segurança: rodas em alta rotação (óculos nos testes; desligar e esperar as rodas pararem antes de mexer na cabeça; proteção impressa obrigatória — no Rhea as rodas soltaram); 220 V só dentro da caixa, bornes cobertos, carcaça no terra
+## Decisões
+ 
+### Fechadas
+- **Metas niveladas com os top de linha (21/11/2026, decisão do Allan):** 15 m/s; efeito 60–100 r/s; cadência até 90/min (bola repetida); efeito 360° por combinação das 3 rodas. Referência: PongBot Nova/Omni/Halo S Pro.
+- **Geometria da cabeça (21/11/2026, aprovada pelo Allan)** — claude/geometria-cabeca.md: 3 rodas, 1 em cima + 2 embaixo; **R = 50,75 mm (aperto Ø 37,5)** com regulagem ±3 mm; inclinação −30° a +25°; giro ±25°; cabeça fixa a ~20 cm do tampo no modo chão, sem regulagem de altura; **L = 125 mm** (regra da "bolha": peças paradas perto do pivô precisam ficar mais perto dele do que a cabeça; L 105–115 testados em 21/11 batem a capa nos servos, L 120 passa com ganho desprezível); **giro em cima, garfo pendurado** (modelo TT-Robot).
+- **Alimentador (20/11/2026):** disco fixo + disco giratório com 2 cavidades opostas em cunha + defletor fixo (modelo TT-Robot). Motor **JGB37-520 12 V 60 rpm com encoder hall** (3,3 V) + ponte H **BTS7960**. Flange rígida 6 mm (2 un.).
+- **Mira: 2 servos (20/11/2026)** — **DS3218 PRO 20 kg 180°** (3 un., com braço de metal 25T), buck **XL4015 CC/CV** em **6,5 V** (21/11; antes 6,0; o servo aceita até 6,8 V) (~3,5 A) na cabeça, rolamentos 608ZZ (Allan tem 4). Substitui NEMA17 + TMC2209 + correias + fins de curso. TT-Robot e AIMY usam servos.
+- **Mira B — ligação por biela (21/11/2026, aprovada pelo Allan; referência AIMY):** servos fora dos eixos; **biela impressa com 2 × 683ZZ** em cada eixo (paralelogramo 1:1, alavancas de 25 mm); servo do giro fixo ao lado da ponte (o chapéu sai; **tampa fixa** rente ao colar); servo da inclinação no garfo, embaixo da câmara; eixos = parafusos M8 com porca presa; **batentes de TPU**; **sem pré-inclinação trocável**; insertos M3 em mesas, pinos e tampa. Rótulas descartadas (folga). Detalhes: claude/proxima-sessao-cad.md e claude/cad/mira_b.scad.
+- **Capa traseira redonda (21/11/2026, aprovada pelo Allan):** colar redondo preso no garfo + tampa fixa no furo de cima; **r 104, parede 1,8 mm (~212 × 208 × 113 mm, ~216 g)**.
+- **Sem botão de emergência (21/11/2026, decisão do Allan):** parada pelo **interruptor da tomada IEC C14** (com porta-fusível; trocar o fusível de 10 A por **T2A 5 × 20 mm**). As 2 botoeiras Metaltex compradas vão para a policorte e a furadeira de bancada.
+- **Caixa elétrica (21/11/2026):** caixa de passagem termoplástica autoextinguível 25 × 19,6 × 10 cm (interno 24 × 19 × 9) **na traseira do cesto**, baixa, tampa para fora, presa por suportes impressos curvos; frestas de ventilação; fonte colmeia deitada; cabo de força de PC (C13). Descartadas: caixa separada no chão, base de madeira, cesto de 8 L invertido, fonte dentro do cesto, fonte de notebook Dell (19,5 V / 65 W — fica de reserva de bancada).
+- **Passagem de cabos e painel da cabeça (21/11/2026):** furos alinhados caixa ↔ cesto abaixo do fundo falso (com passa-fio); painel **XT60 fêmea + emenda RJ45 keystone** na face frontal do cesto; rabicho da cabeça ~30–50 cm (XT60 macho + cabo de rede); modo chão com extensor ~2 m.
+- **Placa do ESP32:** placa de expansão 30P tipo S/V/G (jumper em 3,3 V; servos e ESCs encaixam direto; sensores IR com jumper cortado + solda + cola quente).
+- **Sensores:** LEDs IR 940 nm 5 mm (emissor + receptor; 150 Ω e 10 kΩ).
+- **Conectores:** XT60H (5 pares), MT60 (2 pares, reserva para imprevistos), emendas RJ45 keystone (3), capacitores 1000 µF / 25 V (10).
+- **Fixação do cano na mesa (modelo TT-Robot):** apoio de cima fixo + apoio de baixo móvel, apertados por **2 manípulos M6 × 110 mm** (comprados); porcas = bucha americana M6; feltro nas faces.
+- **Ventosas:** descartadas (difíceis de soltar).
+- **Compras da Fase 1 (20/11/2026)** — detalhes em claude/compras-fase-1.md: 4 × A2212 1000KV; 4 × LittleBee 30A-S DSHOT (Bluejay a confirmar no 1.6); ESP32 DevKit V1 30 pinos; fonte colmeia 12 V / 10 A; 2 × LM2596 (5,0–5,1 V antes de ligar o ESP32); fusível lâmina 15 A; conectores de alavanca 4 vias (10); bullets 3,5 mm (10 pares); testador de servo; insertos M3 Ø 4,6 × 5,7 (furo Ø 4,0 × ≥ 6,7 mm); paquímetro digital; protoboard + jumpers; rodas Kyosho 36237-42B (conferir 4 rodas); tacômetro laser adiado.
+- **Parafusos da cabeça: M3 em tudo (21/11/2026, aprovado pelo Allan)** — inclusive as placas de motor (antes M4), usando os insertos M3 já comprados; uma medida de parafuso/inserto/chave. Trocar no `cabeca_v2.scad`.
+- **Impressão 3D: impressora própria — Bambu Lab A1 sem AMS (21/11/2026, decisão do Allan; substitui "por serviço").** Preços vistos em 21/11: ~R$ 2.530 (Amazon) a R$ 2.697 (Mercado Livre) no Pix; o Combo com AMS (R$ 3.626) e a P1S fechada (R$ 4.229) foram descartados. Conferir vendedor, nota fiscal e garantia no Brasil (a 3Deras é parceira oficial da Bambu Lab).
+  - **Tudo cabe na mesa de 256 mm** (maior peça ~212 mm; discos do cesto Ø ~230 → manter ≤ 240 mm). O limite de 210 mm era do serviço e deixa de valer.
+  - **Material: PETG** em toda a estrutura (nunca PLA perto da fonte/motores); TPU nas buchas, passa-fios e **batentes da mira**; PLA só em gabaritos e testes. **ASA/ABS/nylon: fora do plano** (A1 é aberta). Folga 0,2–0,3 mm em encaixes, ajustada com cupom de teste.
+  - **Serviço só como reserva** para peças em ASA/nylon-CF (ex.: placas de motor se o PETG esquentar): Neo 3D Print (Mogi das Cruzes/SP; PLA, PETG, ABS, TPU; preço na hora), NT3D (Florianópolis; ABS, PLA, PETG; orçamento por WhatsApp), Akmon e Objeto3D (citam ASA).
+  - **Fechamento próprio da A1 (ideia do Allan):** opcional; a Bambu **não recomenda** (limite ~45 °C citado por usuários; o wiki oficial desaconselha ABS/ASA na A1). Se construir (projetos de usuários, ex.: MakerWorld): ventilação com exaustão, sensor de temperatura, nunca sem supervisão. Não é necessário para o plano em PETG.
+  - **Estimativa de massa (21/11/2026):** ~1,7 kg de peças prontas (faixa 1,3–2,2 kg) — cabeça ~450 g, mira ~350 g, cesto ~700 g (depende do disco), cano/mesa ~250 g; consumo de filamento 2–3 kg com suporte, testes e reimpressões. Detalhe e riscos (calor, peso da cabeça) em "Riscos principais".
+- **CAD:** OpenSCAD paramétrico escrito pelo Claude; Allan confere e mede peças reais.
+- **App: Web Bluetooth.**
+- **Encaixe padrão da cabeça (revisto em 21/11/2026, decisão do Allan): trilhos em U, modelo TT-Robot.** Um **suporte em U** com trilhos verticais fica **preso na parede do cesto**, em volta do furo de saída; um suporte em U **igual** fica na **ponta do cano** (depois da curva do topo). A cabeça tem uma **placa** que desce nos trilhos, travada por **1 parafuso**, com o **conector** logo abaixo. Substitui a ponta macho Ø 50 ("prolongador", achado ruim pelo Allan).
+  - **Funil na placa da cabeça:** entrada no DI do cano (~47,5 mm) afunilando até o Ø 42 do alinhamento das rodas, emendando no nariz fixo da câmara de transferência. Os eixos da mira cruzam no centro da bola, na câmara (tipo junta cardã).
+  - **Câmara de transferência projetada para 35°** de desvio combinado (21/11/2026, aprovado pelo Allan). Desenho: claude/cad/camara_v1.scad.
+- **Cesto:** Magazine Luiza, cilíndrico ~Ø 24 cm (≈ 23,4–23,5 internos) × ~50 cm (conferir — anúncio diz "33 cm / 15 L", provável erro). Fixação só mecânica (parafuso/rebite; PP/PEAD não aceita cola). Furo da saída com serra copo 50 mm + suporte em U impresso (por fora) e moldura (por dentro).
+- **Cano:** PVC esgoto DN 50 (DI 47,5 mm) + 2 curvas longas; suporte em U impresso na ponta de cima (encaixado no cano); juntas com Durepoxi (já comprado), lixadas; chanfrar a borda interna da ponta do cano.
+- **Alimentação elétrica: 12 V.**
+- **Rodas: Kyosho 36237-42B** (espuma Shore 42, Ø 64 × 26 mm, sextavado 12 mm), ~4.500 rpm para 15 m/s; fixação por adaptador de hélice tipo pinça (M5) + sextavado 12 mm + porca M5 autotravante. Perfil: côncavo > reto > arredondado; evolução em TPU/silicone se faltar efeito.
+### Pendentes (decidir no momento certo)
+- **Furo do sextavado: 5 ou 6 mm** — quando o motor chegar.
+- **Bluejay na LittleBee** (1.6) — se não aceitar, tacômetro laser + curvas por motor.
+- **Geometria do disco dosador e altura do disco** (Fase 2) — diâmetro, cunha (trecho de empurrão curto), folga disco–parede, altura acima do fundo (moldura da saída), suporte do motor; material (impressão em partes ou corte a laser). Considerar a meta de 90/min (45 rpm com carga). Com a A1, discos de até Ø ~240 mm saem inteiros.
+- **Suportes da caixa elétrica e posição dos furos de passagem** (Fase 2).
+- **Braçadeira da mesa** — desenhar com o suporte do cano (Fase 1 ou 2).
+- **Suporte em U no cesto curvo** — base curva que acompanha a parede (Ø ~24 cm), presa por parafuso/rebite (item 4 do 1.4).
+- **Peso real da cabeça** — exportar os volumes do OpenSCAD (corpo, capa, tubo, garfo, placa) e refazer a estimativa de massa e de torque.
+- **Mola de compensação da inclinação** — testar na Fase 3, depois de medir corrente/temperatura do servo.
+- **Teste impresso de nariz + tubo** (à mão, nos ângulos máximos) assim que a A1 chegar.
+- **Medidas reais ao receber:** cesto (diâmetro interno e altura), flange (Ø, furos), fonte (bornes), rodas, motor (comprimento com adaptador), servo (corpo, furação e furos do braço de metal).
+ 
+ 
+ # Próxima sessão — OpenSCAD da cabeça (1.4)
+ 
+Atualizado 22/11/2026 (15h) · documento de passagem entre sessões · ler junto com `claude/plano-macro.md` (v3.8), `claude/geometria-cabeca.md` (**v1.3, L = 125**), `claude/referencias-capas.md`, `claude/cad/cabeca_v2.scad`, `claude/cad/camara_v1.scad`, `claude/cad/mira_v1.scad`, `claude/cad/capa_servos_v2.scad`, `claude/cad/capa_servos_v3.scad` **`claude/cad/mira_b.scad`** (mira atual) e **`claude/cad/mira_b125r.scad`** (colar r 104 / parede 1,8 — atual)
+ 
+## Regra de impressão
+- **Impressora própria: Bambu Lab A1 (mesa 256 × 256 × 256 mm)** — decisão do Allan em 21/11. **Limite de peça: 240 mm** (`max_peca = 240`).
+- Capa da frente (~198 × 207) sai inteira; capa traseira redonda (223 × 219 × 114) também, perto do limite.
+- Material: **PETG** na estrutura; TPU em buchas/passa-fios; PLA só em gabaritos e testes. Folga 0,2–0,3 mm ajustada com **cupom de teste** na própria A1.
+- Primeiras impressões sugeridas: cupom de folgas/insertos → **nariz + tubo móvel** (teste da bola à mão) → resto.
+## Onde paramos
+- **v2** (`cabeca_v2.scad`) — corpo e placa **aprovados**:
+  - **Placa de motor separada** (34 × 42 × 7 mm); **trilho na aba** (folga 0,25); **parafusos M4** (2 de fixação nos rasgos + 1 de ajuste no batente; 9 insertos M4 curtos ≈ Ø 6 × 6, furo Ø 5,6 × 6,5).
+  - Aba com 7 mm; insertos M3 no topo para a capa; furo de cabo Ø 7 na base.
+  - **Base no mesmo contorno da capa** (triângulo de pontas arredondadas R 48): corpo **191 × 200 × 68 mm, ~213 cm³**. **Abas, nervuras e batentes chegam a ~99–100 mm do centro nas pontas** (capa a ~105–110) → não dá para chanfrar a traseira da capa da frente.
+- **Capa da frente: forma aprovada** (≈ 198 × 207 mm). Detalhamento depois. Ver `claude/referencias-capas.md`.
+- **LED da capa: anel WS2812B de 24 LEDs** no disco da frente, com difusor — ver `claude/referencias-capas.md`. Com o fundo redondo, a frente fica: triângulo + boca de saída + disco redondo com o anel de LED, que conversa com o disco de trás.
+- **Câmara v1 (`camara_v1.scad`)** — conferida:
+  - **L agora = 125** (geometria v1.3; os arquivos usam `L` como parâmetro — `capa_servos_v2/v3.scad` definem 125; `camara_v1.scad`/`mira_v1.scad` sozinhos ainda abrem com 100).
+  - **Nariz fixo**: funil Ø 47,5 → 42, furo Ø 42, ponta esférica R 23, lábio r 22,9 a u −2,2, externo Ø 50, cone de 77°.
+  - **Tubo móvel**: concha R 24 (folga 1), cone de 65°, furo Ø 42 desde u 11,6; externo Ø 54; flange Ø 66 × 4 com 3 M3 + espiga; comprimento acompanha L (~75 mm com L = 125).
+  - **corpo_v3** = corpo v2 + 3 ressaltos Ø 9 × 3 + rebaixo Ø 54,5 × 1,5 embaixo.
+  - Vistas: `peca = "corte"` (`-D tilt=`, `-D giro=`; **tilt positivo = para baixo**).
+- **Mira v1 (`mira_v1.scad`)** — rascunho com servos diretos nos eixos; **substituído pela mira B** (abaixo). Continua sendo a base (placa fixa, ponte com 2 × 608, garfo, orelhas); coordenadas no pivô: x lateral, y para cima, z para a frente.
+## Capa traseira — **APROVADA: REDONDA (v3)** (Allan, 21/11 13h46)
+- Arquivo: `capa_servos_v3.scad`. **Capa redonda (colar)** presa no garfo (gira, não inclina): raio interno 109, parede 2,4, fundo plano com borda R 10, frente fechada e chanfrada pela capa da frente; furo de cima r 45 no eixo do giro; aberturas para o tubo/orelhas e para o pescoço. **223 × 219 × 114 mm, ~252 cm³ ≈ 320 g**.
+- **O chapéu alto saiu**: com a mira B o servo do giro cabe dentro do contorno → no furo de cima vai a **tampa fixa** de `mira_b.scad` (ver abaixo).
+- **A detalhar:** fixação do colar no garfo (abas/parafusos); passagem de cabos; parede 1,8 mm?; **fechar a fresta de trás em cima** (o furo r 45 corta a parede do fundo — hoje fica aberto atrás, virado para o cesto, mostrando as colunas da tampa); regenerar o colar com o raio menor se valer a pena (canto do servo agora a ~101 mm).
+- STL locais: `colar3.stl`, `chapeu3.stl`, `tampa_b.stl`.
+## Estética (22/11, Allan)
+- **Frente: LAYOUT FINAL aprovado** — triângulo + disco Ø 84 com anel de LED (72/54) + aro na boca Ø 46 (`estetica.scad`). Cores depois (tudo será impresso em branco por enquanto).
+- **Tampa rente ao colar — FEITA** (`tampa_rente()` em `mira_b125r.scad` → `tampa_rente.stl`, ~18 cm³): mesma superfície do colar com giro 0 (de lado o círculo fica contínuo); r 45 dentro do furo r 45,8 (fresta 0,8). Testes sem colisão: × colar (giro −30/0/30), × garfo, × servo do giro, × cabeça (−25/0, −25/±24, −18/±30, 0/30). Substitui `tampa_b`.
+- **Traseira: FICA ABERTA (decisão do Allan, 22/11 11h57) — capa traseira ENCERRADA.** A abertura do pescoço fica atrás, virada para o cesto.
+  - Rascunho do fundo em arco + escudo fixo (`traseira_rascunho.scad`) **descartado** ("ficou bem estranho"). Também descartados: capa única (teria de virar esfera em volta do pivô e entraria no pescoço) e capa redonda fixa no pescoço (precisaria de concha na frente → vão visível em volta do triângulo).
+  - Lembrete de quem se move: **giro** = cabeça + garfo + servo da inclinação + colar; **inclinação** = só a cabeça (triângulo); fixos = pescoço, ponte, servo do giro, tampa.
+## Pendentes do item 3 — FEITOS em 22/11 (tarde) — `mira_b.scad` (+ `mira_b125r.scad` para colar/tampa)
+- **608 do giro afastados:** caixa da ponte y 50–76 (antes 50–66) → **19 mm entre centros** (antes 9). A ponte continua com topo em y 66 até a placa; só a caixa sobe (senão batia no colar a giro ±30). Garfo pendurado num **M8 × 40** (antes 30). `ch_y0 = 67` fixo (furo do colar igual).
+- **Batentes de TPU (laranja no desenho):**
+  - Giro: **dedo no cubo do garfo** (aponta para trás) + 2 batentes pendurados na caixa dos 608 a **±57°** (de trás) → livre até 30°, encosta a ~32,5°.
+  - Inclinação: **came na cabeça do M8 do lado −x** (sem alavanca) + 2 batentes na **frente** do braço −x a **20° e 156°** → livre de −25 a +30, encosta a −28 e +33. (Atrás bateriam na placa fixa com giro 30.)
+- **Placas de motor M3:** `cabeca_v2.scad` (versão do projeto, completa) — `furo_fix` 3,4, `ins_fix_d` 4,0 × `ins_fix_p` 6,7; `max_peca` 240. Colisão da cabeça: vazia.
+- **Colar preso no garfo por 4 braços** (`bracos_colar()`): em cima nos 2 lados (y 40, na **frente** da barra — atrás batia no suporte U a giro ±30), embaixo +x saindo da mesa do servo (y −76) e embaixo −x (o braço −x do garfo agora desce até y −80). Bloco com **inserto M3 radial**; parafuso **escareado por fora do colar** → **falta furar o colar** (4 furos Ø 3,4 + escareado) quando regenerar o STL.
+- **Passagem dos cabos** (`cabos()`, feixe Ø 10 = XT60 12 V + cabos de rede + LED): entra pela abertura de trás **embaixo do suporte U** → cruza o **giro embaixo da câmara, perto do eixo (laço 1: 19–24 mm)** → sobe pelo **braço −x** → cruza a **inclinação perto do eixo (laço 2: 22–32 mm)** → vai pela parte de baixo do tubo móvel → **furo novo Ø 11 na base do corpo, embaixo (270°)** (já no `cabeca_v2.scad`). O cabo do servo da inclinação sai do feixe no garfo. **XL4015 na placa fixa** (aceito pelo Allan, 22/11 17h39), não na cabeça — só o fio do servo da inclinação cruza o giro.
+- **Testes (todos sem colisão):** garfo × fixo e colar × fixo (giro ±30); batentes (livre no curso, encostam no limite); bielas; came × fixo/colar; braços do colar × cabeça (−25/0/+30), × peças móveis, × fixo (±30), × colar; cabos F/G/H × peças das outras molduras em 6 poses; tampa rente × colar/garfo/servo/cabeça.
+## Mira B — **APROVADA e DETALHADA** (Allan, 21/11 20h03) — `claude/cad/mira_b.scad`
+Ligação por haste, estilo AIMY (referências: AIMY usa haste com 2 rótulas IGUS no giro e atuador linear na inclinação; Rhea, engrenagem 1:2; TT-Robot, servo direto). Ganhos/perdas explicados ao Allan: servo sem carga lateral, servo onde for melhor, relação ajustável, ajuste do zero, proteção em batida × folga das rótulas (~0,5° com alavanca de 20 → por isso 25 mm), elasticidade (haste de metal, alavancas grossas), mais peças.
+- **Alavancas de 25 mm, tudo 1:1 (paralelogramos).** `alav = 25`.
+- **Giro:**
+  - Servo **fixo**, eixo vertical para baixo, ao lado da ponte (eixo em x 27, z −6; corpo y 56–96; braço y 50–52). Preso por uma **mesa** que sai da caixa dos 608 (janela do corpo + 4 furos M3 Ø 2,5 nas abas, 49,5 × 10).
+  - **Biela impressa curta** (~28 mm entre centros, curta demais para 2 rótulas) com **2 rolamentos 683ZZ (3×7×3)**, y 45,5–49,5, entre a barra do garfo e a ponte; pinos M3 na **alavanca do garfo** (na frente da barra) e no braço do servo.
+  - **Barra do garfo agora y 38–45** (`garfo_y1 = 45`, antes 47) para caber a biela.
+  - **Garfo pendurado num parafuso M8 × 30** de cima para baixo: cabeça no 608 de cima, **porca presa no cubo do garfo**.
+- **Inclinação:**
+  - Servo **preso no garfo, embaixo da câmara** (eixo ∥ x em y −66, corpo x 22–62); braço +x do garfo prolongado (z −4..12, não bate no suporte U) + **mesa com janela** (x 52,5–57,5) e 4 furos M3.
+  - **Eixos = parafusos M8 × 25 de fora para dentro, porca presa num rasgo da orelha.** Do lado +x a cabeça sextavada encaixa na **alavanca** (por fora do braço, x 63–70).
+  - Alavanca e braço do servo apontam **para cima, 25° para a frente** (`phi_i = 25`): para baixo a haste saía do colar; reta para cima batia na placa fixa com giro 30 + cabeça para cima.
+  - **Biela impressa com 2 × 683ZZ** (decisão do Allan, 20h59: zerar a folga também na inclinação), ~66 mm entre centros, 12 × 5 mm, em x 71–76. **Rótulas descartadas** (eram M3 27 mm — as de 19/26 mm do anúncio são M2). Zero da inclinação: estriado do servo + ajuste fino no firmware.
+- **Insertos M3 (comprados: Ø 4,6 × 5,7 → furo Ø 4,0 × 6,7, `ins_d`/`ins_p`)** em: mesas dos servos (4 + 4, com ressaltos Ø 8), alavanca do garfo (1, passante), alavanca da inclinação (1, passante), colunas da tampa (2). Braços de metal dos servos: parafuso + porca. Entre anel interno do 683 e a peça: arruela M3.
+- **Tampa fixa** (`tampa()` → `tampa_b.stl`, ~4 min para gerar): casca de 2,4 mm que segue o colar girando ±30 (folga 0,8), r ~48 no furo de cima, frente recortada pela capa da frente subindo; **2 colunas Ø 9 na ponte** (M3 por baixo). Visual: disco baixo em sela (bem mais baixo que o chapéu).
+- **Testes sem colisão (71):** servo/mesa do giro × colar, × garfo, × cabeça; biela × fixo/garfo (giro −30/0/+30); tampa × colar, × garfo, × servo, × cabeça (−25/±24, −18/±30, +30/±30); servo/mesa/braço da inclinação × cabeça (−25/0/+30), × colar, × fixo/suporte U/cesto (tilt −25/0/+30 com giro ±30); alavanca × garfo, × colar; haste × garfo/colar/cabeça. Scripts: `diagb.py` (caixa em coordenadas da cabeça; pivô em z −125).
+- **Montagem (resumo):** porcas M8 nas orelhas e no cubo do garfo → garfo pendurado na ponte com o M8 × 30 → cabeça entre os braços com os 2 M8 × 25 (alavanca no +x) → servos nas mesas → biela e haste → zero ajustado na rótula (inclinação) e no estriado/firmware (giro).
+- **Ainda falta:** espaçadores/arruelas entre anéis internos dos 608 e alavanca/orelha/cubo; travas (porca autotravante ou trava-rosca); confirmar furo de 25 mm no braço de metal do DS3218 (senão braço impresso); fixação do colar no garfo; passagem de cabos; fresta de trás da tampa.
+## Revisão geral (21/11 20h59) — **TUDO APROVADO pelo Allan (22h26)**
+1. **Batentes macios (TPU) na mira** — aprovado; **falta modelar** (garfo × alavanca da inclinação; ponte × garfo no giro).
+2. **608 do giro mais afastados (16 → ~26 mm)**, subindo o de cima — aprovado; **falta modelar** (ponte mais alta; conferir mesa do servo do giro e tampa).
+3. **Reduzir L** — **SIMULADO (22h26–23h40): L = 105 NÃO CABE; mínimo ~120; mantido L = 125.**
+   - L 105: a capa da frente, com a cabeça para cima (−25) e giro 30, entra no servo do giro e na mesa dele; com a cabeça para baixo (+30) entra no servo/mesa da inclinação; o colar refeito também passa pelo servo do giro. L 110 e 115: mesmas colisões (cabeça × servo da inclinação a +30 e cabeça × servo do giro a −25/30). L 120: passa nos testes críticos, mas o ganho seria só ~4 % de torque → não vale.
+   - Para chegar a ~105 seria preciso recuar os 2 servos ~20 mm, atravessando a parede do fundo do colar → refazer o layout. Descartado.
+   - **Erro achado e corrigido na simulação:** a alavanca do giro (31 mm para a frente) batia no tubo com a cabeça acima de ~17° para cima (já em L 125). **Agora o pino da biela fica NA BARRA do garfo, 25 mm para o lado (+x)**; braço do servo também para +x (paralelogramo 1:1 igual).
+4. **Mola de compensação na inclinação** — aprovada; testar depois de medir o servo (Fase 3).
+5. **Sem pré-inclinação trocável** — aprovado (zero no estriado + firmware).
+6. **Placas de motor com M3** (insertos M3 já comprados) — aprovado; **falta trocar no `cabeca_v2.scad`** (furos, rasgos e parafuso de ajuste).
+7. **Servos a 6,5 V** (XL4015) — aprovado.
+8. **Colar com parede 1,8 mm** — aprovado e feito: **colar r 104** (servos fora do eixo → canto mais longe no garfo ~100 mm) + parede 1,8 + furo de cima r 45,8 (`ch_r = 41,5`) → **212 × 208 × 113 mm, ~170 cm³ ≈ 216 g** (antes 223 × 219 × 114, 320 g). Tampa ~26 g. Arquivo `mira_b125r.scad` (`colar_125r.stl`, `tampa_125r.stl`).
+### Folgas medidas nos extremos (L 125, colar r 104; `dist.py` + `x_dist.scad`, pontos na superfície, erro ~0,5 mm)
+| Par | Pior pose | Folga |
+|---|---|---|
+| capa/cabeça × colar | +30 (embaixo, na frente) / −25 (em cima, atrás) | 1,4 / 2,8 mm |
+| cabeça × garfo (orelha × braço) | qualquer | 2,0 mm |
+| cabeça × servo/mesa da inclinação | −25 e +30 | 3,6 mm |
+| cabeça × servo/mesa do giro | −25/g0 e −18/±24 | ~17 mm |
+| cabeça × tampa | −25/g0 | 6,0 mm |
+| cabeça × biela do giro | −25/g0 | 17,6 mm |
+| colar × servo do giro (canto de cima) | g ±30 | 1,4 mm |
+| colar × tampa | g ±30 | 1,8 mm |
+| colar × placa/ponte, × suporte U | g ±30 | 2,0 mm |
+| mesa do servo da inclinação × suporte U | g +30 | 2,0 mm |
+| biela da inclinação × colar / × placa | — | ≥ 8,6 / ≥ 19 mm |
+Poses da cabeça × fixo limitadas a desvio combinado ≤ 30° (firmware); a câmara não foi medida aqui (folga de projeto 1 mm). Folgas de 1,4–2 mm são apertadas para impressão: conferir com as peças reais; se precisar, abrir 1 mm no colar (`folga_m`).
+ 
+## Item 4 — RASCUNHO GROSSO aguardando o Allan (22/11 18h) — `item4_rascunho.scad`
+- **Mesmo U nos dois lugares** (cesto e ponta do cano): a placa da cabeça desce nos trilhos, assenta no degrau de baixo; as abas da frente seguram.
+- **Trava: lingueta de encaixe (snap) no degrau de baixo** + entalhe na borda de baixo da placa. Um manípulo M5 por baixo batia no colar com giro 30 → descartado.
+- **Trilhos cortados por fora da aba** (x > 40 só até a frente da placa): o braço do garfo passava 0,4 mm dentro do U com giro 30 (erro antigo, não testado antes) → agora 3,6 mm.
+- **Costas limitadas a x ±38** (o colar varre atrás do U com giro 30).
+- **Cesto:** costas curvas (r 120, casam com a parede) + **moldura por dentro** (sanduíche da parede de PP, com chanfro da saída da bola) + **4 parafusos M5/rebites**; **painel (XT60 + 2 RJ45)** na frente do cesto, abaixo do U (y −146…−106; mais alto batia no colar).
+- **Cano:** o mesmo U com **luva para o cano DN 50 (OD 50, 35 mm de encaixe)**, colada/parafusada; depois a curva longa.
+- Testes: colar × U/painel/cano (giro ±30) e garfo × U — sem colisão.
+- **22/11 20h57 (Allan): trilhos em CUNHA aprovados, SEM ímã.** Cunha 1:20 na largura (1 mm a cada 40 mm de cada lado) + rampa de 0,5 mm nas abas da frente (aperta a placa contra o fundo); o peso da cabeça mantém o aperto. Esquema: `u_cunha.scad` e imagem `cunha_lingueta.png`.
+- **Lingueta** explicada (trava tipo tampa de pilha): haste flexível com dente no topo de um trilho + entalhe na lateral da placa; soltar apertando a haste com o dedo, por cima.
+- **Alavanca de engate rápido de bicicleta M5 × 32 (AliExpress, ~R$ 13) — avaliada:** funciona na ponta do CANO (alavanca atrás do U, ao lado da luva; haste num rasgo aberto embaixo da placa, porca serrilhada na frente); **no CESTO ficaria dentro do balde, no meio das bolas e perto do disco** (e para soltar teria de pôr a mão dentro). Dos lados/embaixo bate no colar. → 22/11 21h02: chegou a ser esquematizada no U do cano (`alavanca_rapida()` em `item4_rascunho.scad`): haste M5 a y −38, num **rasgo aberto embaixo da placa** (a placa desce por cima da haste); came + alavanca atrás do fundo do U, deitada para baixo ao lado da luva; porca serrilhada + arruela na frente da placa. Fechar puxa a placa contra o fundo (a cunha centraliza). Testes sem colisão (colar, garfo, cabeça a giro ±30 / tilt −25 e +30; feixe de cabos).
+- **Lingueta DESCARTADA** (dúvida do Allan sobre desgaste/fadiga do PETG e atrito a cada encaixe).
+- **DECISÃO FINAL (Allan, 22/11 21h15): SÓ A CUNHA, nos dois U (cesto e cano) — SEM alavanca, sem lingueta, sem ímã.** A placa fica presa pela cunha + peso da cabeça; sai levantando com a mão. O esquema da alavanca fica no arquivo só como registro (plano B se o teste impresso mostrar folga). Nada a comprar.
+## Risco de entupir na câmara (pergunta do Allan, 21/11 09h36)
+- Para cima: +25° → contato 53°, +30° → 58°, +35° → 63° (trava ~68°); para baixo sem risco. Medidas: desvio ≤ 30° no firmware; pré-inclinação 0°; mira só na janela livre; bordas R 2; teste impresso de nariz + tubo.
+## Decisões de 21/11
+- Encaixe padrão: trilhos em U; funil 47,5 → 42.
+- **L = 125** (12h03; antes 100) e giro em cima. Chanfro na traseira da capa da frente descartado.
+- 3 peças da mira: placa fixa (+ ponte + servo do giro), garfo pendurado (+ servo da inclinação), cabeça (corpo + tubo móvel).
+- Desvio de projeto 35°; firmware limita em 30°.
+- Sincronismo mira × disco — plano-macro, Fase 5.
+- LED: anel de 24 LEDs no disco da frente.
+- Impressora própria: Bambu Lab A1 — limite 240 mm; PETG.
+- Capa traseira redonda (v3) (13h46).
+- **Mira B: servos ligados por haste/biela, 1:1, alavancas de 25 mm; servo do giro fixo ao lado da ponte; servo da inclinação no garfo embaixo da câmara; tampa fixa no lugar do chapéu** (20h03).
+## Compras a acrescentar (quando revisar as listas)
+- Insertos M4 curtos: 9 + reserva. Parafusos M4: 6 × M4 × 12 + 3 × M4 × 16–20, com arruelas.
+- Tubo móvel: 3 parafusos M3 × 12.
+- Mira: **1 × M8 × 30 + 2 × M8 × 25 (cabeça sextavada)**, 3 porcas M8 (presas) + arruelas M8; 4 × 608 (o Allan já tem).
+- Mira B: **683ZZ 3×7×3, pacote de 10, versão Standard** (AliExpress, CHYQLY, ~R$ 13; usa 4 — 2 bielas); **sem rótulas e sem barra roscada**; parafusos M3: 8 × M3 × 8 (servos), 4 × M3 × 12–16 + arruelas (pinos das bielas), 2 porcas M3 (braços de metal), 2 × M3 × 12 (tampa). Insertos M3: já comprados (50).
+## Como trabalhar
+- OpenSCAD (`apt-get install openscad`, 2021.01); imagens com `xvfb-run -a openscad -o x.png ...`; a área de trabalho tem só 2 CPUs → capa redonda/tampa levam ~4 min (usar STL nos testes: `colar3.stl`, `tampa_b.stl`).
+- Teste de colisão: exportar a interseção e procurar "empty" (`diag*.py`: caixa da colisão e aviso de CGAL error).
+- OpenSCAD: redefinir um módulo depois do `include` vale (o último ganha); reatribuir variável vale para o programa todo, mas é avaliada na posição original (usar valores literais).
+- Para propostas de forma, o Allan prefere ver **opinião + rascunho grosso antes** de renderizar.
+- Referência AIMY: repositório de hardware no GitHub; `launch_unit.STEP` lido com `cadquery-ocp`.
+## Próximas peças do 1.4
+1. ~~Corpo + abas~~ ✔ · ~~Gabaritos~~ ✔ · ~~placa com trilho e ajuste (M4)~~ ✔ · ~~forma da capa~~ ✔
+2. ~~Câmara + tubo móvel + ligação no corpo~~ ✔ (falta arredondar bordas R 2; refazer vistas com L = 125)
+3. Mira: ~~rascunho~~ ✔ · ~~capa traseira~~ ✔ · ~~mira B (ligações, mesas, eixos, tampa)~~ ✔. Falta só: furos do colar para os 4 braços (ao regenerar o STL), espaçadores/arruelas e travas, clipes do feixe. ← quase pronto
+4. Placa fixa detalhada + suportes em U do cesto (base curva) e da ponta do cano.
+5. Bocal de saída.
+6. Colisão no curso completo (refazer depois do detalhamento).
+7. Detalhamento da capa da frente (disco com anel de LED + difusor, fixação, cabo). Com a A1, imprimir inteira.
+## Documentos a sincronizar
+- `plano-macro.md` v3.9, `geometria-cabeca.md` v1.4 e `compras-pendentes.md` atualizados em 22/11 (13h). Depois disso: M8 do giro passou a **M8 × 40** (ponte mais alta) — compras item 30 já avisa.
+## Pontos em aberto para o Allan
+- Medidas reais das rodas, motor e servo quando chegarem (e do anel de LED; furos do braço de metal do DS3218).
+- Tabela de cores por tipo de efeito (firmware).
+## Frase para abrir a próxima sessão
+"Leia `claude/proxima-sessao-cad.md` e continue o 1.4 pelo item 3 (fixação do colar, cabos e fresta da tampa)."
+ 
+ 
+ # Referências — capas das cabeças (prints do Allan, 21/11/2026)
+ 
+Objetivo: inspirar a capa da cabeça (fase futura). Desenho no `claude/cad/cabeca_v2.scad` (`peca = "capa"` / `"capa_explodida"`), ver seções "Capa aprovada" e "Disco da frente + anel de LED" no fim.
+ 
+## 1. "PING PONG ROBOT" (Shorts @SkyradarPI) — robô de mesa com bacia
+- Reservatório = **bacia metálica** em cima de uma base preta; a cabeça fica numa **coluna preta** presa na lateral da base.
+- Cabeça **cilíndrica e compacta**, com o eixo da bola na horizontal; a capa envolve as rodas bem justa.
+- Na saída, um **anel/disco preto com marcações em volta** e uma **faixa laranja** — serve para mostrar e girar a orientação do efeito.
+- Controle remoto com visor LCD (números de velocidade/efeito).
+## 2. Robô de US$ 1.299 (Shorts @PingBrothersTR, "$35 vs $1299") — com rede de recolhimento
+- Cabeça **preta, alta e estreita** no centro da linha de fundo, com rede envolvendo a mesa.
+- Na frente da cabeça, um **círculo laranja com ponteiro**: indicador visual da direção/efeito.
+## 3. Newgy Robo-Pong 2050 (tt-training.de; Shorts @DustinLaBarge)
+- Capa preta de plástico em **duas metades**, com nervuras e forma arredondada.
+- **Anel na boca de saída** com TOPSPIN / SIDESPIN / BACKSPIN: a cabeça gira no próprio eixo para escolher o efeito.
+- A cabeça fica no alto de uma coluna que é o próprio tubo de bolas, com rede em volta.
+## 4. Suzi S201 "Upgrade Version"
+- Cabeça em **dois blocos arredondados** (em cima e embaixo da boca), pretos com contorno dourado.
+- **Anel na saída** com TOPSPIN / SIDESPIN / BACKSPIN.
+- Coluna com janela de acrílico mostrando a fila de bolas; manípulos recartilhados.
+## 5. Pongbot Nova S Pro (prints de vídeo de review)
+- Vista aberta: **2 rodas com pneu de borracha com cravos**; a capa de cima é uma **cúpula** que se abre.
+- Capa fechada: corpo preto **arredondado**, com face frontal **oval cinza** em volta da boca.
+- **LED: só 2 barras laranja, uma acima e outra abaixo da boca** (observação do Allan).
+- **Anel laranja recartilhado** na base da cabeça para girar/travar a orientação.
+## 6. Pongbot Omni S Pro (pedido do Allan, 21/11 10h31)
+- Referência para os LEDs da cabeça. Visual exato da luz não confirmado nas fotos; adotado **anel de luz em volta da boca**.
+## Lições para a nossa capa
+- Face frontal com **moldura em volta da saída** (padrão de todos).
+- **LED: anel de LEDs em volta da boca, no disco da frente** (decisão do Allan, 21/11 10h36) — substitui as 3 barras/janelas nos vãos entre as rodas. Detalhes na seção "Disco da frente + anel de LED".
+- **Cano transparente: descartado nesta versão** (decisão do Allan, 21/11 — gasto estético com pouco efeito).
+## Capa aprovada — TRIÂNGULO COM PONTAS ARREDONDADAS (Allan, 21/11/2026, 07h40)
+- Histórico das tentativas: contorno triangular irregular (estranho) → redonda Ø 205 → 3 cápsulas redondas (estranho) → trevo contínuo de frente plana (rascunho) → **triângulo de lados retos com pontas arredondadas, frente plana — aprovado**.
+- **Contorno:** casco convexo de 3 círculos (um em cada ponta, raio **48 mm**), centrados na direção de cada módulo roda/motor; a ponta tangencia o lóbulo do módulo. Raio 48 é o menor em que a roda, no curso máximo (+3 mm), não encosta na lateral.
+- **Frente plana** (z = 45), **borda arredondada R 10**, parede 2,4 mm, folga 1 mm para o corpo.
+- **Base do corpo** aparada no mesmo triângulo: 176 × 175 × 68 mm, ~175 cm³. A nervura externa de cada aba fica de fora (removida); aba, trilho, batente e placa inteiros.
+- **4 peças:** 3 terços iguais (≈ 129 × 103 × 87 mm, emendas no meio dos lados) + **disco da frente** (Ø 84 no furo, aba de apoio Ø 92 por dentro) com a saída (Ø 46), anel de 3 mm e o **anel de LEDs com difusor** (antes: 3 janelas de LED — o CAD ainda mostra as janelas; atualizar). Conjunto ≈ **198 × 207 mm**.
+- Fixação: 6 parafusos M3 escareados pela frente nos insertos do topo das abas (2 por terço). Fendas de ventilação nas laterais, na frente de cada motor. Traseira aberta.
+- Colisão conferida (capa + disco × corpo, rodas, motores, placas, com a placa no curso todo): nenhuma.
+- Pendente (fase da capa): como o disco prende (a aba de apoio fica presa entre a frente e…? — definir parafusos ou encaixe), berço do anel de LED e encaixe do difusor, passagem do cabo até o furo da base, e conferir a capa contra a mira (garfo/mesa giratória) no curso todo.
+- Obs.: a prévia com cores no OpenSCAD usa `render()` nas peças da capa (senão a prévia fica vazia por excesso de operações).
+## Disco da frente + anel de LED (aprovado pelo Allan, 21/11/2026, 10h36–10h40)
+ 
+### Peças
+- **Anel WS2812B de 24 LEDs, 5 V** (≈ Ø 52 interno / Ø 66 externo — confirmar no anel comprado). Fica na coroa entre a saída Ø 46 e o disco Ø 84 (~3 mm de parede de cada lado). Na compra: interno > 49 mm e externo < 78 mm.
+- **Difusor:** anel separado em PETG branco/natural translúcido, ~1,5 mm, encaixado na frente do disco. LEDs 6–8 mm atrás do difusor (luz contínua, sem pontos).
+- **Berço impresso** atrás do disco segura o anel de LEDs.
+- **Cabo:** 3 fios (5V, GND, DIN) por dentro da capa até o furo Ø 7 da base. **Conferir um condutor livre no RJ45 da cabeça para o DIN** ao fechar a pinagem.
+### Elétrica
+- Cada LED é **controlado individualmente** (cor e brilho), com 1 fio de dados. Biblioteca FastLED (ou Adafruit NeoPixel) no ESP32; no código o anel é `leds[0]`…`leds[23]` + `show()`.
+- Brilho limitado a **~30%** no firmware (máx. teórico ~1,4 A em branco).
+- Capacitor **1000 µF** entre 5V e GND junto ao anel (já comprados); resistor **330 Ω** no DIN; conversor de nível 3,3 → 5 V só se o sinal de 3,3 V falhar. Ligar o GND antes do 5V.
+### O que o anel mostra (firmware)
+- **Direção do efeito:** arco aceso (≈ 5 LEDs) apontando o eixo do efeito — a versão em luz do ponteiro laranja das referências 1 e 2.
+- **Cor por tipo de efeito** (ideia aprovada 21/11 10h40): ex. topspin, backspin, sidespin e sem efeito com cores fixas. Com o tempo o jogador "lê" a bola pela cor, como se lê a raquete do adversário. Tabela de cores a definir.
+- **Modo sem luz** (treino sem a dica): o anel não antecipa o efeito; só mostra estado/erro.
+- **Contagem antes de lançar:** a luz dá a volta no anel e a bola sai quando fecha o círculo.
+- **Velocidade:** quanto do anel fica aceso (preenchimento) ou intensidade.
+- **Estado:** cor = modo; **vermelho piscando = travamento/erro** (ligado à detecção de travamento por IR + encoder).
+- Conflito a resolver no firmware: se a cor indica o efeito, a velocidade usa só preenchimento/intensidade.
+ 
+ 
+ # Referências — Robô de Tênis de Mesa
+ 
+Levantamento feito em 18/11/2026 para servir de base ao projeto. Seção "Mira e treinos" acrescentada em 21/11/2026; prints do TT-Robot e do RetroBuiltGames acrescentados em 21/11/2026 (03h30); **seção "CAD das referências — medições" acrescentada em 21/11/2026 (04h30).**
+ 
+## CAD das referências — medições (21/11/2026, arquivos baixados e medidos)
+ 
+### AIMY (Max Planck) — STEP/desenhos medidos
+- Os STEP do GitHub estão no **Git LFS** (o clone traz só "ponteiros"); os arquivos reais saem de `https://media.githubusercontent.com/media/intelligent-soft-robots/ball_launcher_hardware/main/3d_models/<arquivo>.STEP`. `launch_unit.STEP` = 57 MB.
+- **Roda Butterfly: Ø 99 × 22,5 mm.** Motor MN5008: Ø 55,6 × 28. Capa de proteção de cada roda: Ø 108, com grade de fendas na frente.
+- **Eixo da roda → eixo da bola: 67,5 mm** → aperto Ø 36,0 mm (δ = 2,0 mm). Confere com a faixa testada no paper (35,3–38,6).
+- **Cada roda é um módulo:** placa do motor 45 × 100 × 8 mm, presa ao "tubo de direção" por **2 parafusos M4 em rasgos de 10 mm (±5 mm de regulagem radial)**, com Helicoil na peça fixa. Manípulo estrela na placa.
+- **Tubo de direção** = gaiola: placa traseira + placa frontal + 3 longarinas ("Holm") unidas por 3 barras roscadas M3 × 108; furo da bola Ø 41 (tubo Ø 45 externo); "Ball centering" = lâmina flexível que centraliza a bola antes das rodas.
+- **Caminho da bola:** sobe por um tubo vertical que passa **pelo centro do rolamento de giro** (anel Franke LEL, Ø 100) → curva fixa Ø 42 (≈25°) → tubo móvel. **O pivô da inclinação fica exatamente no cruzamento dos dois eixos (no eixo da bola)** — mesma ideia da nossa câmara esférica.
+- **Pivô → plano das rodas: 64 mm** (nós: L ≈ 60). Mancais do pivô: 2 buchas/rolamentos laterais (20 × 10 mm).
+- Fixação: parafusos escareados DIN 7991 M3/M4 com Helicoil; tolerâncias gerais ISO 2768-m.
+### MAKE 06/2022 — PingpongTrainer (STL medidos; sem licença declarada → só estudar)
+- Bem mais simples: **2 rodas Ø 39** (impressas, com O-ring apertado entre 3 discos), motores DC pequenos em "conchas" presas com elástico.
+- **Distância roda–bola ajustada enrolando borracha (câmara de bicicleta, ~2 mm) no motor** — regulagem grosseira.
+- **Curvas trocáveis de 25°, 40° e 55°** encaixadas no braço giratório e travadas por parafuso recartilhado → confirma a nossa peça de pré-inclinação trocável.
+- Montagem com **M3 + porcas quadradas em rasgos** impressos; impressora de 200 mm; ~1 kg de PLA.
+### olevasseur/ping-pong-ball-thrower (licença MIT) ★ referência de OpenSCAD
+- Já é **OpenSCAD paramétrico** (`cad/launcher_base.scad`, `cad/lib/motor_cradle.scad`, `cad/wheel_57mm.scad`).
+- 1 roda Ø 57 sobre a bola; canal da bola **42 mm**; a roda fica **2 mm abaixo do topo da bola** (δ = 2).
+- Boas práticas copiadas: todos os números como parâmetros, `assert()` para validar medidas, seletor de peça ("print"/"assembly"), folga de encaixe 0,2 mm (porta de 2,0 em rasgo de 2,2), folga do motor 0,5 mm.
+- Os outros dois (Solvete, sarkeraumio) não têm arquivos de CAD.
+### O que muda no nosso projeto
+- **Geometria (v1.1): nada muda.** AIMY confirma pivô no eixo da bola, L ≈ 60–64 mm e aperto ~Ø 36–37,5.
+- Regulagem radial: AIMY usa ±5 mm; mantivemos ±3 mm (parâmetro `curso`), que já cobre δ de −1,75 a +4,25.
+- Ideia a avaliar depois: como o AIMY, fazer **cada motor numa placa separada** com rasgos (troca de motor sem desmontar a cabeça). Na v1 ficou peça única (abas integradas), como o protótipo do TT-Robot.
+## Mira e treinos no mercado (pesquisa de 21/11/2026)
+ 
+### Ângulos (inclinação e giro)
+| Robô | Inclinação | Giro (esq./dir.) | Obs. |
+|---|---|---|---|
+| Pongbot Nova S Pro (~US$ 300) | trajetória −20° a +30° (manual); ângulo mecânico 17°–33° | ±22° automático (mecânico ±25°) | 2 rodas; a "trajetória" anunciada não é só o ângulo da cabeça |
+| Pongbot Omni S Pro (~US$ 1.100–1.300) | automática e contínua (sem número publicado) | automático, contínuo | preso na mesa, 2 rodas, cabeça gira no próprio eixo para orientar o efeito (360°) |
+| Pongbot Halo S Pro (~US$ 1.500) | **−20° a +40°**, automática e contínua | ±22°, com 3 posições do robô (centro, +4…+48°, −48…−4°) | de chão; efeito lateral 0–135°; quique simples/duplo |
+| Pusun Dora / Dora Max | **−30° a +30°** | −30° a +30° | de chão |
+| Waymark/Huipang S6-Pro (barato) | ~0–45° manual, 7 posições | oscilação automática | — |
+| Butterfly Amicus Prime (~US$ 2.000–2.200) | "trajetória" sem graus (exemplos de −20 a 12 no manual); 0 = reto com leve subida; valores baixos quicam primeiro do lado do robô | 17 posições (−8 a +8) | 3 rodas; **altura da cabeça com 4 posições** |
+| Power Pong Omega | sem graus no manual | arrastar no desenho da mesa | 4 alturas de cabeça |
+| Newgy Robo-Pong | manual, "de baixo (saques) a alto (balões)" | oscilação | — |
+| TT-Robot by CBTM | não publicado | não publicado | **cabeça fixa a ~20 cm do tampo** (observação do Allan, 21/11) |
+ 
+**Conclusão:** o mercado cobre de **−20/−30° a +30/+40°**. Ninguém publica ≥ 35° para baixo; o "saque" (quica primeiro do lado do robô) sai com −20/−30°, e depende da altura da cabeça sobre a mesa (Amicus e Power Pong têm altura regulável justamente por isso). Para cima, +30/+40° serve para balão e bola alta.
+ 
+### Velocidade, efeito e cadência
+- Velocidade: 2–15 m/s em todos os Pongbot; AIMY até 15,4 m/s.
+- Efeito: Nova 60 r/s; Omni/Halo 100 r/s; AIMY 192 r/s.
+- Cadência: Pongbot 30–90/min; Amicus 5–120/min; Power Pong 10–120/min.
+- Troca de efeito/trajetória: Pongbot anuncia 0,66 s.
+- Amicus: velocidade 1–25; topspin 1–7, sem efeito 0, backspin −1 a −5; lateral em passos de 15° de orientação.
+### Programação de treinos
+- **Treino = sequência de bolas**, cada bola com velocidade, efeito (tipo + intensidade), ponto de queda e trajetória. Amicus: 1–10 bolas por exercício, até 10 exercícios por sequência. Power Pong: até 8 bolas por treino, grupos de até 32 treinos.
+- **Aleatório:** Amicus — Scatter (área de ~13 cm vira ~40 cm), Place RND, Type RND, combináveis, e Sector (aleatório por bola). Power Pong — Random, Shuffle Placement, Scatter (~20 cm).
+- **Saque:** pausa antes da bola marcada como saque (Amicus 1,5 s; Power Pong 1–3 s).
+- **Intervalado (Amicus):** jogar 10–120 s, pausar 5–60 s.
+- **Biblioteca:** centenas de treinos prontos (Pongbot 198–700+), compartilhamento no app, visualização da trajetória e do ponto de queda (Pongbot), desenhos de cima e de lado (Amicus).
+- **Calibração:** Power Pong pede ajuste de profundidade (~40 cm da linha de fundo) e de simetria esquerda/direita (diferença ≤ 5 cm).
+## Modelos comerciais
+ 
+### TT-Robot by CBTM (referência nacional)
+- Startup nascida em universidade de Santa Catarina; licenciado pela CBTM.
+- Materiais: PVC e PLA (impressão 3D); fonte bivolt 12 V / 6 A.
+- Versão 3.0 com 4 motores independentes; efeitos topspin, backspin, sidespin e sem efeito.
+- App Android/iOS via Bluetooth; retroalimentação pela rede; 120–150 bolas.
+- Preço: ~R$ 3.199 (com aparador) a R$ 3.855.
+- Links: https://www.drivett.com.br/tt-robot-by-cbtm-com-4-motores · Manual: https://www.slideshare.net/slideshow/manual-ttrobot-by-cbtmpdf/252235895
+#### Observações do vídeo "Apresentação - TTRobot by CBTM" (prints do Allan, 20/11/2026; leitura do alimentador corrigida pelo Allan no mesmo dia)
+- **Reservatório:** tubo branco largo (parece PVC de grande diâmetro, ordem de 20–25 cm), com ventosas na base. Saída lateral baixa, na altura do disco.
+- **Dois modos confirmados no vídeo:**
+  - **Modo mesa:** a cabeça encaixa direto na lateral do balde (balde em cima da mesa, preso por ventosas).
+  - **Modo chão:** balde no chão → curva 90° na saída → cano vertical preso na borda/quina da mesa por braçadeiras → curva no topo → cabeça na borda da mesa.
+- **Eletrônica e energia:** nada aparece por fora → provavelmente no **fundo falso do balde**. No vídeo de montagem há um **cabo de força comum (220 V)** solto ao lado do balde → a fonte parece ficar **dentro** do balde. (No nosso projeto decidimos o contrário: fonte em caixa separada.)
+- **Cabos:** no modo chão saem da cabeça, descem presos ao cano com abraçadeiras e se ligam embaixo do balde por um **cabo extensor**.
+- **Alimentador = disco em dois níveis + defletor fixo:**
+  - **Disco de baixo: fixo e inteiro** — é o piso onde a bola apoia.
+  - **Disco de cima: gira** e tem **duas cavidades opostas** (180°).
+  - **Defletor fixo** direciona as bolas para dentro da cavidade.
+  - **A cavidade afina numa das extremidades:** ao girar, a ponta em cunha empurra a bola para a saída. Empurrão positivo, não por atrito. Funciona igual nos dois modos.
+  - **A velocidade do disco define a cadência** (2 bolas por volta → bolas/min = 2 × rpm do disco).
+- **Cabeça (vídeo de montagem, passos 1–4):**
+  - **Módulo destacável:** no tubo fica um **suporte fixo** (peça branca retangular, parafusada), com encaixe vertical. A cabeça desce encaixando nesse suporte (passo 1 "Encaixar o lançador") e é travada por um **parafuso** com inserto de latão na parte de baixo.
+  - **Um único conector:** todos os fios da cabeça saem num feixe com capa preta e terminam num **conector preto multipinos**, que se liga embaixo do suporte (passo 3 "Conectar os fios"). Cabeça = ~10 fios (3 motores escovados × 2 + 2 servos).
+  - **Motores:** 3 DC escovados pequenos, com **tampas traseiras impressas vazadas** (ventilação/proteção).
+  - **Rodas:** cubo branco impresso com ponta cônica + pneu de **espuma azul** largo.
+  - **Saída:** bocal impresso em forma de **trompete**, com janela oval na lateral; na frente das rodas, anel guia. Olhando pela cabeça vê-se o interior do tubo → a saída do balde fica alinhada com o eixo da cabeça.
+  - **Mira:** **2 servos de hobby tamanho padrão** (um de giro, um de inclinação) entre o suporte e a cabeça.
+- Lições para o nosso projeto:
+  - Rodas de espuma confirmam a escolha das Kyosho.
+  - Alimentador = **roda dosadora** com piso fixo separado e cavidade em cunha. Substitui o funil.
+  - Travamento real só com a saída obstruída.
+  - **Cabeça como módulo:** suporte fixo no balde e na ponta do cano (mesmo encaixe nos dois modos) + 1 parafuso + **1 conector**. Combina com o nosso "encaixe padrão horizontal".
+  - **Mira por servos** simplifica muito (sem drivers, sem fins de curso, posição absoluta, 3 fios cada) — reavaliar contra os motores de passo na Fase 3. Contras: folga e repetibilidade menores, servo precisa de 5–6 V com corrente própria.
+#### Prints de 21/11/2026 (Allan)
+- **Altura da cabeça no modo chão: fixa, ~20 cm acima do tampo** (estimativa do Allan). O cano sobe **por fora da cabeceira**, e a cabeça fica sobre a linha de fundo.
+- **Fixação na mesa:** cano preso por **duas peças impressas** (uma acima e uma abaixo do tampo, apertadas por barras roscadas compridas e manípulos), com o cabo da cabeça correndo ao lado do cano. Confirma o nosso modelo (apoio fixo + apoio móvel + 2 manípulos M6 × 110). Em outra foto aparece também um **pé/suporte preto parafusado em cima da borda do tampo**, onde o cano termina e a cabeça encaixa.
+- **Cabeça:** corpo preto compacto, **3 rodas de espuma verde** com cubos impressos, saída em anel preto logo à frente das rodas, **servo de tamanho padrão em cima** (vermelho). As rodas ficam **muito perto do encaixe** → distância curta entre a mira e as rodas.
+- **Disco dosador visto de cima:** disco escuro com **nervuras concêntricas** na face superior e as cavidades na borda — as nervuras provavelmente ajudam a mexer/acomodar as bolas (anotar para a Fase 2).
+## Projetos caseiros
+ 
+### RetroBuiltGames — "Table Tennis Serving Machine" (YouTube, 3 partes)
+- Parte 1 (mecânica): https://www.youtube.com/watch?v=pkwm-V7icT0 · Parte 3 (prévia, 12/11/2026): https://www.youtube.com/watch?v=stnD6lCvr6c
+- Feito a partir de um **cesto de lixo IKEA**; controle por IR; topspin/backspin, alimentação automática, rodas de atrito. GitHub e PCB prometidos, ainda sem link.
+- No print: **2 rodas (pneus de RC) em cima e embaixo** — só top/back, sem lateral; **disco dosador com vários furos** (não 2 cavidades) girando sobre o fundo; cabeça presa **direto na lateral do cesto** por barras de alumínio; **ESP32 em PCB própria** com drivers e borneiras, presa por fora do cesto.
+- Lição: o disco com vários furos é alternativa ao nosso de 2 cavidades em cunha (mais bolas por volta, menos empurrão positivo) — avaliar na Fase 2.
+### Lançador de 2 rodas preso no cesto (print do Allan, origem não identificada)
+- 2 rodas de aeromodelo (pneu preto, cubo impresso), uma em cima e outra embaixo, num **anel verde preso por parafusos num anel cinza** colado ao cesto. Parece permitir **girar o lançador no próprio eixo** (como o Omni) para orientar o efeito. Com 3 rodas, a gente faz isso pela rotação das rodas.
+## Pongbot Nova S Pro (~US$ 300)
+- 2 rodas, Bluetooth, 2–15 m/s, 30–90 bolas/min.
+- Protocolo (descoberto pela comunidade): treino = sequência de até 9 bolas; cada bola tem rpm da roda de cima (≈500–7200), rpm da roda de baixo, altura, ponto de queda e frequência.
+- Fórmula empírica: spin = (Uw − Lw)/700 ; speed = (Uw + Lw)/1777.
+- Controladores web alternativos (Web Bluetooth no Chrome): https://smee.github.io/nova-s-custom-drills/index.html
+- Fórum: https://www.tabletennisdaily.com (thread "Pongbot Nova S Pro owners' review")
+### Pongbot Omni S Pro / Halo S Pro
+- Omni: preso na mesa, rede de recolhimento, 250 bolas, inclinação e giro automáticos, efeito 360° até 100 r/s. https://store.pongbotsports.com/products/omni-s-pro
+- Halo: de chão, parâmetros técnicos em https://revspin.net/robot/pongbot-halo-s-pro.html
+### Butterfly Amicus Prime (~US$ 2.000–2.500)
+- 3 rodas; defletor ajusta ângulo vertical e rotação (yaw).
+- App: diagrama de cada exercício na mesa; botão "Espelhar" (destro/canhoto).
+- https://revspin.net/robot/butterfly-amicus-prime.html · Manual: https://www.megaspin.net/download/butterfly/butterfly-amicus-prime-manual.pdf
+### Power Pong Omega
+- Manual: https://www.megaspin.net/download/powerpong/powerpong-omega-manual.pdf
+### Newgy Robo-Pong 3050XL (~US$ 2.000)
+- 2 rodas, rede de reciclagem, 100 posições de oscilação, controle de aleatoriedade, app Bluetooth.
+## Projetos open source
+ 
+### AIMY — Max Planck Institute (ICRA 2023) ★ base do lançador
+- 3 rodas, 2 graus de liberdade; até 15,4 m/s e 192 rps de spin; controle via Ethernet/Wi-Fi.
+- Licença BSD-3 (uso livre).
+- Hardware (CAD STEP/SolidWorks, desenhos, datasheets): https://github.com/intelligent-soft-robots/ball_launcher_hardware (medições na seção "CAD das referências" acima)
+- Controle (Python/Raspberry Pi): https://github.com/intelligent-soft-robots/ball_launcher_beepy — usa empurrador de bola, agitador no funil e sensor do agitador.
+- Página: https://webdav.tuebingen.mpg.de/aimy/ · Paper: https://arxiv.org/abs/2210.06048
+### Rhea — TCC Universidade de Tartu (2024)
+- Lançador impresso em 3D, comparável a robô comercial; documenta revisões do empurrador (biela-manivela).
+- Licença CC BY-NC-ND (estudar, não derivar).
+- https://dspace.ut.ee/items/0b823408-815c-4fba-bc23-a508f055c488
+### Projetos menores com ESP32
+- olevasseur/ping-pong-ball-thrower — ESP32 serve página de controle no celular via Wi-Fi; **MIT, com OpenSCAD paramétrico**: https://github.com/olevasseur/ping-pong-ball-thrower
+- Solvete/4-ping-pong — dois ESP32 com funções separadas, interface web (sem CAD): https://github.com/Solvete/4-ping-pong
+- sarkeraumio/Ping-Pong_Ball_Throwing_Robot — brushless + ESP32, botão de emergência, distribuição 24V→12/6/5V (sem CAD): https://github.com/sarkeraumio/Ping-Pong_Ball_Throwing_Robot
+- Robô da revista MAKE 06/2022 (STL + software no GitHub): https://github.com/MakeMagazinDE/PingpongTrainer · https://hackaday.io/project/189887
+### Dicas de componentes
+- Motor brushless A2212 1000KV + ESC 30A: usado por makers; sobra potência (reduzir velocidade).
+## Lacuna identificada
+Nenhum projeto open source encontrado resolve a coleta/elevador automático de bolas → será desenvolvimento próprio (referências: Newgy e TT-Robot).
+ 
+ 
+ # Revisão beta dos desenhos da cabeça (1.4)
+ 
+Atualizado 23/11/2026 · complementa `claude/proxima-sessao-cad.md` (22/11) — ler os dois juntos.
+ 
+Ordem: 1) cupom ✔ · 2) nariz + tubo móvel ✔ (beta) · 3) gabarito de aperto + placa do motor · 4) corpo · 5) capa da frente · 6) mira (placa fixa, garfo, bielas, tampa, colar) · 7) suportes em U (cunha) e disco dosador. Medidas finais só depois do paquímetro.
+- **Cupom de folgas** (`claude/cad/cupom_teste.scad`): furos de insertos/M3/M4/M8/608/683, ranhuras de folga e pinos.
+- **Câmara beta** (`claude/cad/camara_beta.scad`, inclui `camara_v1.scad`, L = 125): lábio do nariz arredondado (R 0,5), tubo imprimível (frente plana na mesa, chanfro de 45° sob o flange).
+  - **Chanfro duplo de 45°** no lugar das calotas esféricas: canto interno do nariz em u −4,9 (`c_nariz`), do tubo em u +9 (`c_tubo`; 8 já bate a 37°) → **vão no piso 16,5 → 13,9 mm**. 58 poses até 35° sem colisão (nariz × tubo, nariz × bola, tubo × bola). STLs: `nariz_beta.stl`, `tubo_beta.stl`.
+  - Simulação 2D (bola empurrada no piso, tubo para CIMA): rampa máxima ~49° a +25°, ~55° a +30°, ~60° a 35° (trava ~70°). Funil na boca do tubo, boca mais larga ou esférica **não ajudam** (o degrau vem do piso do tubo subindo ~6 mm acima do nariz).
+- **Alternativas avaliadas:** lingueta flexível no piso (PET/PP 0,3 mm afilada, presa por fora, embutida num rebaixo; problema: com o tubo 30° para baixo precisa ser pré-curvada para acompanhar o piso) e **pivô da inclinação no piso** (`claude/cad/camara_piso.scad`: piso sem vão, rampa = inclinação do tubo; mas teto ~31 mm e laterais ~25 mm de vão, teto > 40 mm a 30° para baixo, e muda a mira). Meio-termo com pivô ~6 mm acima do piso só calculado em 2D.
+- **DECISÃO (Allan, 23/11): primeiro teste físico com o chanfro duplo** (nariz + tubo, ~95 cm³ de PETG), com calços de ângulo fixo (0°, +25° para cima, −30° para baixo, giro 25°, combinado) e fila de 4–5 bolas empurradas. Se travar só para cima → lingueta ou limite no firmware; se travar em outros ângulos → pivô deslocado.
+- **Nariz ainda sem fixação:** vai na placa fixa (item 4 / revisão da mira).
+- **A FAZER na revisão do corpo (Allan, 23/11, opção 1):** os furos M3 do flange do tubo estão a r 29 e o poço da cabeça (Ø 6,2) come 1,1 mm da parede externa do tubo (r 27; sobra 4,9 mm até o furo da bola). **Afastar os furos para r ≈ 30,5 e aumentar o flange de Ø 66 para Ø 71** (`flange_r` 35,5); mover os insertos/ressaltos do corpo para o mesmo raio; reconferir colisões da mira (flange 2,5 mm maior).
+- Impressão: fatiador **Bambu Studio**; PETG Basic/Generic, camada 0,2, 3–4 paredes, 15–25 % gyroid, sem suporte, **brim no nariz** (boca com parede de 1,25 mm), placa PEI texturizada.
+ 
+ 
+ # Visão geral das etapas — complexidade, exigências e viabilidade
+ 
+Versão 1.1 — 19/11/2026
+ 
+Objetivo: enxergar o projeto inteiro antes de entrar na Fase 1 — o que cada etapa exige, onde está a dificuldade real e se o projeto é tecnicamente viável.
+ 
+Escala de complexidade: 1 (simples) a 5 (difícil).
+ 
+---
+ 
+## Veredito de viabilidade
+ 
+**Viável.** Cada peça do robô já foi feita por alguém fora da indústria:
+- Lançador de 3 rodas com controle de efeito: AIMY (Max Planck, open source) e Rhea (TCC, impresso em 3D) chegaram a desempenho comparável a robôs comerciais.
+- Coluna de bolas em cano de PVC + balde: é a arquitetura do TT-Robot by CBTM, que nasceu numa startup universitária em SC com PVC e PLA.
+- Componentes (ESP32, A2212, ESC, NEMA17, TMC2209, fonte 12 V) são comuns, baratos e muito documentados.
+- O Allan tem formação em eletrotécnica e já tem ferro de solda e multímetro — reduz o risco da parte elétrica.
+O que **não** tem referência pronta é o alimentador do fundo do balde — é a parte de projeto próprio e o maior risco técnico.
+ 
+**Maiores incógnitas, em ordem:**
+1. Confiabilidade do alimentador + coluna (travamento) — Fase 2
+2. Consistência do efeito e da velocidade entre bolas — Fase 1
+3. Precisão da cabeça: concentricidade das rodas e distância entre elas (aperto na bola) — Fase 1
+4. Integração do firmware (tudo funcionando ao mesmo tempo, com segurança) — Fase 5
+---
+ 
+## Por fase
+ 
+### Fase 0 — Definições · complexidade 1
+- **Exige:** medir a mesa, instalar ferramentas, teste do cano.
+- **Allan:** medições, instalação, compras. **Claude:** documentação, pesquisa, BOM.
+- **Risco:** baixo.
+### Fase 1 — Lançador (prova de conceito) · complexidade 4
+- **Envolve:** desenho da cabeça (3 motores a 120°, distância exata entre rodas), adaptadores roda–motor, primeiro contato com brushless + ESC, firmware básico com página web de controle.
+- **Exige do Allan:** soldar conectores (bullet 3,5 mm, XT60) e fios; ligar a fonte 12 V na tomada; gravar firmware no ESP32; medir com paquímetro; testar com óculos de proteção.
+- **Claude:** geometria e desenho OpenSCAD, código do ESP32, cálculos (rpm × velocidade × efeito), roteiro de testes.
+- **Dificuldades reais:**
+  - Rodas concêntricas e sem batimento (vibra em alta rotação).
+  - Aperto certo da bola entre as 3 rodas: pouco = escorrega; muito = amassa e perde energia. Exige ajuste fino → desenho com regulagem.
+  - ESCs de aeromodelismo não dão rpm exato por padrão; consistência pode exigir ESC com leitura de rpm ou tacômetro para calibrar.
+- **Segurança:** rodas a ~4.500 rpm — proteção mecânica e teste sem a mão perto.
+### Fase 2 — Alimentação, coluna e cadência · complexidade 5
+- **Envolve:** balde, agitador, empurrador que insere uma bola por vez no cano, sensor IR, reversão automática quando trava.
+- **Exige do Allan:** montagem mecânica, cortar e preparar o PVC, muitos testes repetitivos com bolas.
+- **Claude:** conceitos e comparação de mecanismos, desenho das peças, lógica anti-travamento.
+- **Dificuldades reais:**
+  - É projeto próprio (sem open source de referência).
+  - Bolas se acomodam em "ponte" sobre a entrada → precisa do agitador.
+  - Força para empurrar a coluna (~20 bolas) é baixa, mas o atrito nas curvas soma.
+- **Mitigação:** testar cedo com protótipos baratos (o teste 0.5 do cano já ajuda), começar no modo mesa, iterar várias versões.
+### Fase 3 — Mira em 2 eixos · complexidade 3
+- **Envolve:** base giratória (horizontal) e inclinação (vertical) da cabeça, motores de passo com correia, fins de curso para achar o "zero".
+- **Exige do Allan:** montar correias e rolamentos, ajustar drivers TMC2209, sessões de calibração na mesa.
+- **Claude:** desenho, cálculo de redução, firmware dos motores, rotina e tabela de calibração.
+- **Dificuldades reais:** folga mecânica (diminui precisão) e calibração trabalhosa (zona × efeito). Técnica bem conhecida (impressoras 3D usam o mesmo).
+### Fase 4 — Coleta (rede/aparador) · complexidade 2
+- **Envolve:** rede do Allan com furo central despejando no balde; ciclo fechado.
+- **Exige do Allan:** construção da rede (já está com ele).
+- **Dificuldades reais:** bolas que escapam da rede ou param em cantos; ajuste de inclinação.
+### Fase 5 — Firmware integrado · complexidade 4
+- **Envolve:** ESP32 controlando ao mesmo tempo 3 ESCs, 2 motores de passo, motor do alimentador, sensores e Bluetooth; máquina de estados; segurança.
+- **Exige do Allan:** gravar versões, testar e relatar comportamento; versionar no GitHub.
+- **Claude:** praticamente todo o código, com explicações para o aprendizado do Allan.
+- **Dificuldades reais:** tarefas simultâneas sem uma travar a outra (o ESP32 tem 2 núcleos e FreeRTOS — ajuda), tratamento de erros (travou, motor não respondeu), nunca religar motores sozinho.
+### Fase 6 — App no celular · complexidade 3
+- **Envolve:** página web que conversa com o ESP32 por Bluetooth (Web Bluetooth no Chrome do Android): controle manual, editor de treinos, diagrama da mesa, aleatório, "encher o cano".
+- **Exige do Allan:** testar no celular, dizer o que quer nos treinos.
+- **Claude:** código do app.
+- ✅ Celular do Allan é Android → Web Bluetooth confirmado (19/11/2026).
+### Fase 7 — Integração e testes · complexidade 3
+- **Envolve:** treinos reais, ajuste fino da calibração, durabilidade (desgaste das rodas, aquecimento), documentação final.
+---
+ 
+## Habilidades e ferramentas do Allan
+ 
+| Item | Para quê | Situação |
+|---|---|---|
+| Soldar (ferro de solda, estanho) | Conectores dos motores/ESCs, fios | ✅ Tem |
+| Multímetro | Conferir tensões e ligações antes de energizar | ✅ Tem |
+| Segurança elétrica | Ligação da fonte (bornes 127/220 V expostos na colmeia) | ✅ Curso de eletrotécnica |
+| Paquímetro digital | Medir tudo | Na BOM |
+| Óculos de proteção | Testes com rodas em alta rotação | Na BOM |
+| Chaves (Allen M3, fenda) | Montagem | Confirmar |
+ 
+---
+ 
+## Divisão de trabalho
+ 
+- **Claude:** pesquisa, geometria e desenhos (OpenSCAD), cálculos, todo o firmware e o app, roteiros de teste, documentação.
+- **Allan:** compras, impressão (serviço), montagem, solda, parte elétrica, testes reais, medições, fotos/vídeos e relatos — é quem traz o "mundo real" para o projeto.
+## Esforço estimado
+~5–6 meses em ritmo de hobby. Fases 1 e 2 concentram o risco; o resto é trabalho conhecido.
+ 

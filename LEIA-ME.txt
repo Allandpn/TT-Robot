@@ -1,0 +1,35 @@
+# LEIA-ME — Robô de Tênis de Mesa
+ 
+Ponto de partida para qualquer sessão deste projeto. Atualizado 22/11/2026 (22h55).
+ 
+## Como trabalhamos
+- **Sessão principal:** conduz o fluxo do plano, fase por fase, sem pular etapas.
+- **Outras sessões:** discutem itens específicos (ex.: rodas, firmware, app). Ao chegar a uma conclusão, registrar no `claude/plano-macro.md` — em "Decisões" (fechadas ou pendentes) — para a sessão principal enxergar.
+- Decisões que surgirem fora de hora viram **pendentes**, com o momento certo de decidir.
+- Todo documento atualizado leva a data na linha de versão.
+## ▶ Próxima sessão de desenho
+"Leia `claude/proxima-sessao-cad.md` e continue o 1.4 pelo item 3 (fixação do colar, cabos e fresta da tampa)" — na prática o item 3 está quase pronto; depois vem o item 4 (placa fixa + suportes em U com cunha).
+ 
+## Documentos
+| Documento | Para quê |
+|---|---|
+| `claude/plano-macro.md` | **Fonte da verdade (v3.9):** fases, status, requisitos, decisões fechadas e pendentes |
+| `claude/proxima-sessao-cad.md` | **Andamento detalhado do desenho (1.4)** e próximos passos do CAD |
+| `claude/geometria-cabeca.md` | Geometria da cabeça (v1.4, L = 125) |
+| `claude/compras-pendentes.md` | Checklist de compras do projeto inteiro (atualizado 22/11 22h55, com o pedido do AliExpress) |
+| `claude/compras-fase-1.md` / `claude/compras-fase-2.md` | Especificações e conferência no recebimento |
+| `claude/diagrama-de-blocos.md` | Energia, controle, atuadores, sensores, pinos do ESP32 (v7: 2º cabo de rede para o LED) |
+| `claude/referencias-capas.md` | Referências e decisões de estética das capas |
+| `claude/referencias-mercado-e-opensource.md` | Robôs comerciais, TT-Robot, projetos caseiros e open source |
+| `claude/visao-geral-etapas.md` | Complexidade e viabilidade por fase (parte da Fase 3 desatualizada: agora servos) |
+| `claude/cad/*.scad` | Arquivos OpenSCAD (cabeça v2, câmara v1, mira B, colar r 104, estética, item 4) |
+| Planilha BOM: https://claude.ai/artifact/M1uyvMbhHCyXU6xjkcbFvB | BOM v1 (desatualizada — valores reais nos documentos de compras) |
+ 
+## Status atual (22/11/2026)
+- **Fase 0 — concluída**, exceto 0.2: o Allan ainda instala OpenSCAD e PlatformIO em casa (necessários para conferir os desenhos e no 1.6).
+- **Fase 1 — em andamento.**
+  - 1.1 Compras: componentes maiores todos comprados; **pedido de itens pequenos no AliExpress fechado em 22/11** (anel de LED, resistores DIYGBA com 150/330/3,3k, JST XH, 74AHCT125, 683ZZ, acopladores RJ45, fio de silicone 16 AWG, extensões de servo, pontas de inserto, rótulas de reserva). Faltam: impressora A1 + PETG, cabo C13 (confirmar), 2 patch cords, fusíveis T2A, capacitores 100 nF, Lote 2 e compras locais — ver `claude/compras-pendentes.md`.
+  - 1.2 e 1.3 concluídos (L = 125).
+  - **1.4 Desenho:** itens 1–2 prontos; item 3 (mira B + capa traseira) aprovado e quase pronto; item 4 (suportes em U) com decisão final: **só cunha, sem trava**. Faltam: furos do colar, espaçadores/travas, placa fixa detalhada, U do cesto e do cano, bocal, colisão final, detalhamento da capa da frente.
+- **Decisões de 22/11:** traseira da cabeça fica aberta; frente = triângulo + disco Ø 84 com anel de LED; tampa rente ao colar; colar r 104 com parede 1,8; servos a 6,5 V; placas de motor em M3; encaixe da cabeça só por cunha + peso (sem alavanca/lingueta/ímã); M8 do giro = M8 × 40; 12 V da cabeça em fio de silicone 16 AWG; adaptadores de hélice de reserva não serão comprados.
+ 
