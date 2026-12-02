@@ -28,7 +28,8 @@ gama     = 77;           // limite do nariz fixo: cone de 77 graus a partir de t
 r_ext    = 27;           // raio externo do tubo movel (Ø 54)
 r_nariz  = 25;           // raio externo do nariz (Ø 50): folga para as orelhas no giro
 u_flange = L + z_base;   // 59: base do corpo, medida a partir do pivo
-flange_r = 33;
+flange_r = 35.5;         // DEC-024 (23/11): Ø 71 (antes 66) para afastar furos da parede do tubo
+r_furo_flange = 30.5;    // DEC-024: antes tubo_de/2 + 5 = 29 (poco Ø 6,2 mordia 1,1 mm na parede r=27)
 flange_t = 4;
 espiga_h = 1.4;          // entra no rebaixo da base do corpo
 rebaixo_d = 2*r_ext + 0.5;
@@ -68,7 +69,7 @@ module nariz() { no_pivo() rotate_extrude($fn=120) nariz_2d(); }
 module tubo() {
     no_pivo() difference() {
         rotate_extrude($fn=120) tubo_2d();
-        for (a=[30,150,270]) rotate([0,0,a]) translate([tubo_de/2 + 5, 0, 0]) {
+        for (a=[30,150,270]) rotate([0,0,a]) translate([r_furo_flange, 0, 0]) {
             cylinder(d=3.4, h=200);
             translate([0,0,u_flange - flange_t - 1]) cylinder(d=6.2, h=1 + 2);   // cabeca do M3 por baixo
         }
@@ -79,9 +80,9 @@ module corpo_v3() {
     difference() {
         union() {
             corpo();
-            for (a=[30,150,270]) rotate([0,0,a]) translate([tubo_de/2 + 5, 0, z_base + base_t - 0.01]) cylinder(d=9, h=3);
+            for (a=[30,150,270]) rotate([0,0,a]) translate([r_furo_flange, 0, z_base + base_t - 0.01]) cylinder(d=9, h=3);
         }
-        for (a=[30,150,270]) rotate([0,0,a]) translate([tubo_de/2 + 5, 0, z_base - 1]) cylinder(d=4.0, h=base_t + 3 + 0.5);
+        for (a=[30,150,270]) rotate([0,0,a]) translate([r_furo_flange, 0, z_base - 1]) cylinder(d=4.0, h=base_t + 3 + 0.5);
         translate([0,0,z_base - 0.01]) cylinder(d=rebaixo_d, h=rebaixo_h + 0.01);
     }
 }

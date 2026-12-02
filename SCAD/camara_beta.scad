@@ -73,7 +73,7 @@ com_furos = true;    // false so nos testes de colisao (furos ficam em r > 25,9,
 module tubo_local() {      // no referencial do pivo (u = z)
     difference() {
         rotate_extrude($fn=120) tubo_2d();
-        if (com_furos) for (a=[30,150,270]) rotate([0,0,a]) translate([tubo_de/2 + 5, 0, 0]) {
+        if (com_furos) for (a=[30,150,270]) rotate([0,0,a]) translate([r_furo_flange, 0, 0]) {
             cylinder(d=3.4, h=200);                                                  // passagem M3
             translate([0,0,u_flange - flange_t - gus - 1]) cylinder(d=6.2, h=gus + flange_t + 1 - 2);   // poco da cabeca (piso 2 mm antes da face)
         }
