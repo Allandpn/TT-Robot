@@ -1,0 +1,87 @@
+# Registro de Decisões do Projeto
+
+Versão 1.0 — 02/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+
+> Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
+
+---
+
+## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 02/12/2026 — Alinhamento estrutural e resolução de conflitos pré-CAD final
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-035** | **Reorganização modular da documentação em `docs/` e limpeza de `SCAD/`** | O arquivo compilado único tinha duplicações e contradições entre datas. Separado em documentos temáticos + este registro de decisões; originais preservados em `docs/arquivo/` e versões CAD superadas em `SCAD/arquivo/`. |
+| **DEC-034** | **Altura da saída no cesto: `H = 155 mm` (centro do furo Ø 50 a `180 mm` do fundo)** | No modo mesa apoiado direto no tampo, a cabeça (`L = 125 mm`) inclinada a `+30°` para baixo desce `172,3 mm` abaixo do eixo do furo, e o colar desce `105,8 mm`. Com `H = 90 mm` (saída a `115 mm`), a cabeça batia na mesa e o painel `XT60 + 2×RJ45` (`y = -146..-106`) ficava abaixo do fundo. Em `H = 155 mm`, libera curso total de `-30°` a `+25°`, acomoda o painel a `34–74 mm` da mesa, iguala quase exatamente a altura da boca nos dois modos (~18 cm mesa vs. ~20 cm chão) e mantém ~210 bolas de capacidade num cesto de 50 cm (parametrizável após medição real). |
+| **DEC-033** | **Adaptador `U → PVC 50` deslizável no `u_cesto` para Modo Chão** | Confirmado pelas fotos do TT-Robot (`docs/imagens/referencias/tt_robot_adaptador_u_pvc.png`). O `u_cesto` fica parafusado fixo no cesto; no Modo Mesa encaixa a cabeça direto e no Modo Chão desliza uma placa macho em cunha com luva DN 50 conectada à curva longa inferior. Troca rápida sem soltar parafusos no PP. |
+| **DEC-032** | **Encaixe em cunha com furo passante opcional M3/M4 no topo do trilho** | Mantém o encaixe limpo por cunha 1:20 (sem lingueta elástica e sem alavanca de bike), mas adiciona 1 furo passante no topo do trilho (fora da varredura do colar) para inserção opcional de pino/parafuso de segurança contra subida acidental sob vibração a 4.500 rpm (~1,2–1,4 kg em balanço). |
+| **DEC-031** | **Alojamento do buck `XL4015` (51 × 26 mm) validado no CAD** | Priorizar a **placa fixa** (evita somar massa na inclinação); caso não haja folga segura contra o colar/garfo no curso completo, mover para a traseira do corpo da cabeça junto aos 3 ESCs (somando ~25 g). |
+| **DEC-030** | **Uso de 2 canais livres do `SN74AHCT125N` para os 2 servos; 3 ESCs diretos no ESP32** | O `74AHCT125` tem 4 canais e só 1 era usado (LED). Usar 2 canais nos servos eleva o PWM para 5 V (maior imunidade a ruído no cabo RJ45 de 2–3 m) sem comprometer os 3 pinos dos ESCs, que ficam livres em 3,3 V direto no ESP32 para testar **Bluejay / DSHOT bidirecional** na Fase 1.6. |
+
+### 25/11/2026 — Alimentador (Fase 2)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-029** | **Disco dosador em 2 pratos de bolo de MDF 25 cm × 5–6 mm** | Base cortada em anel de piso (`r 65–115`) + círculo interno (`Ø ~130`) para base do motor. Disco superior misto: recorte 2D em MDF (ponta de cunha ~3 mm endurecida com cola/CA) + cúpula com 12 estrias curvas e cubo impressos em PETG em sanduíche (3 × M3). Descartados: acrílico 5 mm e disco todo impresso. |
+| **DEC-028** | **4 pedestais impressos em PETG com rolamentos `683ZZ` (`r ≈ 57 mm`)** | Posicionados a 45°/135°/225°/315°. Os rolamentos rodam numa pista de PETG (`1,5 mm`) colada sob o MDF, suportando o peso do disco e das bolas (~300 g) fora do redutor do motor. |
+| **DEC-027** | **Acoplamento do disco com folga vertical (flange 6 mm + 2 pinos M3 × 20)** | Pinos deslizam em furos Ø 3,6 no cubo PETG (folga 2 mm abaixo, 12 mm acima). Permite sacar o disco puxando para cima (limpeza), evita desgaste de furo em D no PETG nas reversões e absorve pequenos desalinhamentos. |
+| **DEC-026** | **Lâmina de saída + defletor de alimentação em espiral logarítmica** | Modelo TT-Robot: lâmina (`alfa` 30°/40°/50°, padrão 40°) logo após o furo (14°) desvia bolas sobre o disco; defletor (`beta` 35°, r 35–70 em 180°, opcional nos testes) guia bolas da cúpula para a faixa da cavidade. `moldura_dentro()` descartada abaixo de `z ~24` (colide com os discos). |
+
+### 23/11/2026 — Revisão beta da câmara e flange do tubo
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-025** | **Primeiro teste físico da câmara com chanfro duplo de 45° (`camara_beta.scad`)** | Reduz o vão no piso de 16,5 para 13,9 mm; sem colisão em 58 poses até 35°. Imprimir `nariz_beta` + `tubo_beta` com calços de ângulo fixo; só adotar lingueta flexível ou pivô deslocado (`SCAD/arquivo/camara_piso.scad`) se travar fisicamente. |
+| **DEC-024** | **Afastar parafusos do flange do tubo móvel para `r ≈ 30,5` (flange Ø 71)** | Em `r = 29` o poço Ø 6,2 comia 1,1 mm da parede externa do tubo (`r = 27`). Aumentar `flange_r` para `35,5`, mover ressaltos do corpo e retestar colisões na mira. |
+
+### 22/11/2026 — Fechamento da Mira B, estética, cabeamento e compras AliExpress
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-023** | **Encaixe da cabeça nos trilhos em U por cunha 1:20 (sem lingueta, sem alavanca, sem ímã)** | Lingueta PETG descartada por fadiga/desgaste; alavanca de bicicleta descartada no cesto (ficaria no meio das bolas) e mantida só como plano B. Refinada pela **DEC-032** (furo opcional de segurança no topo). |
+| **DEC-022** | **Estética final da cabeça: frente triângulo + disco Ø 84 com anel LED 72/54; tampa rente ao colar; traseira aberta** | Colar redondo `r = 104`, parede `1,8 mm` (~216 g) preso ao garfo por 4 braços com insertos M3; tampa rente (`fresta 0,8 mm`); traseira aberta (rascunho de escudo descartado). |
+| **DEC-021** | **Eixo do giro com 608ZZ mais afastados (`y 50–76`, 19 mm entre centros) + parafuso `M8 × 40`** | Reduz balanço/jogo do garfo; M8 do giro passou de 30 para 40 mm. Batentes macios em TPU modelados para giro (±32,5°) e inclinação (−28°/+33°). |
+| **DEC-020** | **12 V da cabeça em fio de silicone paralelo 16 AWG; adaptadores de hélice de reserva não comprados** | 16 AWG suporta o fusível de 15 A com queda ~0,8 V em 3 m e flexibilidade nos laços da mira. Adaptador do 4º motor serve de reserva. |
+| **DEC-019** | **Servos alimentados a 6,5 V (XL4015); parafusos M3 em toda a cabeça (inclusive placas de motor)** | DS3218 PRO aceita até 6,8 V (ganha torque/velocidade). Unificação para M3 elimina insertos/parafusos M4 e usa os 50 insertos M3 já comprados. |
+| **DEC-018** | **`L = 125 mm` confirmado; sem pré-inclinação trocável; mola de compensação condicional** | Simulações com `L = 105–115 mm` colidem capa da frente com os servos; `L = 120` ganha só ~4% de torque. Zero acertado no estriado + firmware. Pino da biela do giro movido para a barra do garfo (`+x = 25 mm`). |
+
+### 21/11/2026 — Arquitetura elétrica, Mira B, impressora própria e metas top de linha
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-017** | **2º cabo de rede dedicado ao anel de LED + 2º buck LM2596 (5 V) + conversor `SN74AHCT125N`** | Evita faltar vias no RJ45 de sinais e garante alimentação limpa para 24 LEDs WS2812B (~30% brilho ≈ 0,4 A) e nível lógico 5 V no DIN. Cabos comprados prontos (2 m e 1 m) serão cortados ao meio e soldados (sem alicate de crimpar). |
+| **DEC-016** | **Mira B: servos fora dos eixos ligados por bielas impressas com `683ZZ` (1:1, alavancas 25 mm)** | Referência AIMY; elimina carga lateral nos servos e zera folga de rótulas (rótulas M3 compradas só como plano B). Servo do giro fixo ao lado da ponte; servo da inclinação no garfo sob a câmara. |
+| **DEC-015** | **Impressão 3D em casa com Bambu Lab A1 (sem AMS), estrutural em PETG** | Substitui impressão por serviço. Mesa 256 mm (`max_peca = 240 mm`). PETG em toda a estrutura; TPU em batentes/buchas; PLA só em gabaritos. Serviço fica apenas como reserva para ASA/nylon-CF se as placas de motor aquecerem demais. |
+| **DEC-014** | **Caixa elétrica termoplástica (25 × 19,6 × 10 cm) na traseira do cesto, sem botão de emergência dedicado** | 220 V isolado dentro da caixa; parada pelo interruptor da tomada IEC C14 (trocar fusível 10 A por **T2A 5 × 20 mm**). Botoeiras Metaltex compradas ficam para a oficina. Furos caixa ↔ cesto abaixo do fundo falso. |
+| **DEC-013** | **Metas niveladas aos robôs top de linha (PongBot Nova/Omni/Halo S Pro)** | Velocidade 2–15 m/s; efeito 60 r/s mínimo / 100 r/s alvo com controle 360° pelas 3 rodas; cadência 20–90 bolas/min (90/min para bola repetida; com troca de efeito o firmware segura o disco durante a rampa ≥ 0,5 s). |
+| **DEC-012** | **Geometria da cabeça v1.1–1.4 + trilhos em U + câmara para 35° (limite firmware 30°)** | 3 rodas a 120° (1 em cima + 2 embaixo), aperto inicial Ø 37,5 mm (`δ = 1,25 mm`, `R = 50,75 mm`, regulagem ±3 mm, gabaritos `δ = 0,75–2,25`), inclinação `−30° a +25°`, giro `±25°`, altura fixa ~20 cm no modo chão. Ventosas descartadas; fixação na mesa por braçadeira com 2 manípulos `M6 × 110 mm`. |
+| **DEC-011** | **Capa frontal triangular de pontas arredondadas + anel de LED em volta da boca; cano transparente descartado** | Contorno mínimo (`R = 48 mm` nas pontas) sem colisão das rodas no curso máximo; anel WS2812B 24 LEDs com difusor translúcido substitui 3 janelas laterais. |
+
+### 19–20/11/2026 — Arquitetura base e compras iniciais
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-010** | **Mira por 2 servos `DS3218 PRO` 20 kg 180° + rolamentos `608ZZ`** | Substitui NEMA17 + TMC2209 + correias + fins de curso. Reduz custo, complexidade e peso na cabeça (mesma abordagem TT-Robot/AIMY). |
+| **DEC-009** | **Alimentador modelo TT-Robot com motorredutor `JGB37-520` 12 V 60 rpm + encoder Hall (3,3 V) + ponte H `BTS7960`** | Empurrão positivo em cunha (2 bolas/volta) em vez de funil; encoder conta bolas e detecta travamento; BTS7960 permite reversão automática. |
+| **DEC-008** | **Lançador 3 rodas: 3 × `A2212 1000KV` + `LittleBee 30A-S DSHOT` + rodas espuma `Kyosho 36237-42B` (Ø 64 × 26 mm, Shore 42)** | Potência com sobra (~12.000 rpm sem carga para alvo de ~4.500 rpm); 3 rodas permitem efeito 360° sem girar a cabeça no próprio eixo. |
+| **DEC-007** | **Controle por `ESP32 DevKit V1 30P` + App Web Bluetooth (Android Chrome)** | Celular do Allan é Android → Web Bluetooth confirmado. Alimentação principal em 12 V (fonte colmeia 12 V / 10 A + fusível lâmina 15 A). |
+| **DEC-006** | **Cano PVC esgoto DN 50 (DI 47,5 mm) + 2 curvas longas; cesto cilíndrico Ø ~24 cm** | Validado no teste 0.5 do cano; juntas alisadas com Durepoxi; fixação no cesto apenas mecânica (PP não aceita cola). |
+
+---
+
+## 2. Decisões pendentes (com gatilho definido)
+
+| ID | Pendência | Quando decidir |
+|---|---|---|
+| **PEND-01** | **Ajuste fino de parâmetros CAD com medidas reais** (cesto — inclusive verificar conicidade —, motor A2212 + perfil do adaptador de hélice, rodas Kyosho, DS3218 + braço 25T, JGB37-520 + flange, anel de LED, XL4015) | Ao retornar de viagem (~09/12/2026) usando [`docs/medicoes-reais.md`](medicoes-reais.md) |
+| **PEND-02** | **Furo do sextavado 12 mm (5 ou 6 mm) e validação de concentricidade no adaptador de hélice** | Ao medir o adaptador real do A2212 (antes do Lote 2) |
+| **PEND-03** | **Posição final do `XL4015` (placa fixa vs. traseira do corpo) e suporte dos 3 ESCs** | Etapa B (revisão CAD 1.4 em andamento) |
+| **PEND-04** | **Teste físico da câmara `nariz_beta` + `tubo_beta`** (definir se precisa lingueta no piso, limite de inclinação para cima ou pivô deslocado) | Primeira impressão na Bambu Lab A1 |
+| **PEND-05** | **Bluejay / DSHOT bidirecional nas `LittleBee 30A-S` (inclusive com cabo RJ45 de 2 m)** vs. curvas calibradas por motor (AIMY) + tacômetro laser | Fase 1.6 (bancada) |
+| **PEND-06** | **Gabarito ideal de aperto (`δ = 0,75 / 1,25 / 1,75 / 2,25 mm`) e perfil de roda (reto vs. côncavo/TPU)** | Fase 1.7 (testes de dispersão e spin 60–100 r/s em 240 fps) |
+| **PEND-07** | **Material definitivo das placas de motor (PETG vs. ASA/nylon-CF/alumínio)** | Fase 1.7 (após medir temperatura em uso contínuo) |
+| **PEND-08** | **Comprimento exato dos 2 patch cords extensores (1 m vs. 1,5 m)** | Ao fechar o desenho da coluna no modo chão e medir a distância real cesto → cabeça |
+| **PEND-09** | **Necessidade de defletor de alimentação, ângulo da lâmina (30°/40°/50°) e retenção axial do disco dosador na reversão** | Fase 2 (testes físicos no cesto cheio) |
+| **PEND-10** | **Mola de compensação na inclinação** | Fase 3 (se o servo DS3218 aquecer/tremer sob carga) |
+| **PEND-11** | **Tabela de cores e animações do anel de LED WS2812B por tipo de efeito** | Fase 5 (firmware integrado) |
