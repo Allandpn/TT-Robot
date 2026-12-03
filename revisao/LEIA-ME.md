@@ -11,7 +11,7 @@ Atualizado em **02/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ### Testes iniciais (primeiras impressões na Bambu Lab A1)
 | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|
-| [`cupom_teste.scad`](cupom_teste.scad) | Cupom de folgas (insertos M3, 608ZZ, 683ZZ, M8, trilhos) | `"tudo"` \| `"furos"` \| `"ranhuras"` \| `"chave"` |
+| [`cupom_teste.scad`](cupom_teste.scad) | Cupom de folgas rev. 2 (`234 × 160 mm` p/ A1: insertos M3, M3/M4/M6/M8, `608ZZ`/`683ZZ` c/ extração, trilhos e machos individuais) | `"tudo"` \| `"furos"` \| `"ranhuras"` \| `"chave"` |
 | [`camara_beta.scad`](camara_beta.scad) | Câmara com chanfro duplo 45° + flange Ø 71 (**DEC-024**) | `"corte"` \| `"nariz_imp"` \| `"tubo_imp"` |
 | [`gabarito_camara_teste.scad`](gabarito_camara_teste.scad) | Berço angular fixo (25° / 30° / 0°) p/ testar `nariz_beta` + `tubo_beta` | `"gab_montagem"` \| `"gab_imp"` (`ang_teste = -25`) |
 
