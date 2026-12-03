@@ -1,10 +1,10 @@
-# Pasta `Para impressao` — Peças Aprovadas para Bambu Studio
+# Pasta `Para impressao` — STLs Finais Aprovados para Bambu Studio
 
-Esta pasta contém **exclusivamente** os arquivos `.stl` **aprovados pelo Allan** após revisão na pasta [`revisao/`](../revisao/) (conforme **DEC-036**).
+Esta pasta contém **exclusivamente** os arquivos **`.stl` definitivos** gerados após o Allan revisar, ajustar e aprovar os respectivos arquivos `.scad` na pasta [`revisao/`](../revisao/) (**DEC-036**).
 
 ## Regras
-1. Nenhuma peça entra aqui automaticamente — ela passa primeiro por `revisao/` (STL + vistas renderizadas).
-2. Após aprovação explícita do Allan (e ajuste final das medidas reais de [`docs/medicoes-reais.md`](../docs/medicoes-reais.md), quando aplicável), o STL final é copiado/movido para cá.
+1. A revisão e os ajustes de geometria acontecem nos `.scad` dentro de [`revisao/`](../revisao/).
+2. Somente quando você disser **"aprovado para impressão"** para uma peça (ou grupo de peças), eu gero o `.stl` final diretamente aqui em `Para impressao/` e promovo o `.scad` aprovado para `SCAD/`.
 3. Configurações base no **Bambu Studio** (Bambu Lab A1): PETG Basic/Generic, camada `0,20 mm`, `3–4` paredes, `15–25%` gyroid, placa PEI texturizada.
 
-*(Nenhuma peça promovida ainda — aguardando revisão inicial das peças em [`revisao/`](../revisao/).)*
+*(Nenhum `.stl` gerado ainda — aguardando sua revisão dos `.scad` em [`revisao/`](../revisao/).)*
