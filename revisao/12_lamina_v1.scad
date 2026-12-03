@@ -9,7 +9,7 @@
 //       "topo" (vista de cima das 3 laminas sobrepostas)
 // Precisa de pedestal_v1.scad e disco_v1.scad na mesma pasta.
 // =====================================================================
-include <pedestal_v1.scad>
+include <11_pedestal_v1.scad>
 peca = "lamina";
 
 /* [Lamina] */

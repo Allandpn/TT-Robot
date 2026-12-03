@@ -8,7 +8,7 @@
 //   - servo do giro baixado 6 mm (acoplamento afundado na ponte) ->
 //     chapeu baixo, centrado no topo do circulo.
 // =====================================================================
-include <capa_servos_v2.scad>
+include <93_capa_servos_v2.scad>
 
 peca = "c3_montagem";
 usar_stl = false;

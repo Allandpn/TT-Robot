@@ -10,7 +10,7 @@
 // Chapeu redondo FIXO sobre o servo do giro, centrado no eixo do giro
 // (o colar gira em volta dele sem desalinhar).
 // =====================================================================
-include <mira_v1.scad>
+include <92_mira_v1.scad>
 
 peca = "c2_montagem";
 usar_stl = false;  // usa colar2.stl ja calculado (gerar com peca="c2_colar" -D usar_stl=false)

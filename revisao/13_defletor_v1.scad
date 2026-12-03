@@ -12,7 +12,7 @@
 //       "vista_topo" (vista de cima) | "teste" (colisao: deve sair vazio)
 // Precisa de lamina_v1.scad, pedestal_v1.scad e disco_v1.scad na mesma pasta.
 // =====================================================================
-include <lamina_v1.scad>
+include <12_lamina_v1.scad>
 peca = "montagem";
 
 /* [Defletor] */

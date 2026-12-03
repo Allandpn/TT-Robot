@@ -1,5 +1,5 @@
 // estetica.scad — visual da cabeca: triangulo com disco (boca + anel de LED) e colar redondo atras
-include <mira_b125r.scad>
+include <07_mira_b125r.scad>
 cor_tri = "#5b6470";  cor_disco = "#1c1f24";  cor_led = "#35e0ff";  cor_aro = "#c9ced6";
 anel_de = 72; anel_di = 54;   // anel WS2812B 24 LEDs (anuncio): difusor por cima
 module frente() {

@@ -6,7 +6,7 @@
 // INCLINACAO: servo PRESO NO GARFO, embaixo da camara; alavanca de 25 mm na cabeca do parafuso M8 (por fora do braco +x)
 //       + biela impressa com 2 rolamentos 683ZZ ate o braco do servo (1:1, sem folga; 21/11 20h59). Eixos M8 = parafusos com porca presa na orelha.
 // TAMPA fixa rente ao colar no furo de cima (r 45), no lugar do chapeu.
-include <capa_servos_v3.scad>
+include <94_capa_servos_v3.scad>
 
 peca = "b_montagem";
 mostrar_capas = true;

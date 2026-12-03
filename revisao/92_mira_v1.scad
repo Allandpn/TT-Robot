@@ -10,7 +10,7 @@
 // Cadeia: fixo (U + placa + ponte + servo do giro)
 //         -> garfo (gira no giro)  -> cabeca (inclina no garfo).
 // =====================================================================
-include <camara_v1.scad>
+include <91_camara_v1.scad>
 
 peca  = "montagem";
 tilt  = 0;

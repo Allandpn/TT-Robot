@@ -18,7 +18,7 @@
 //       | "contra_chapas" | "montagem_mesa" | "montagem_chao"
 // =====================================================================
 
-include <mira_b125r.scad>
+include <07_mira_b125r.scad>
 
 peca = "montagem_mesa";
 

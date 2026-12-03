@@ -18,7 +18,7 @@
 // Nada mais foi mudado: as demais medidas sao as da camara_v1.
 // peca: "corte" | "nariz_imp" | "tubo_imp" | "perfis" | "teste_*" (da camara_v1)
 // =====================================================================
-include <camara_v1.scad>
+include <91_camara_v1.scad>
 
 peca = "corte";
 L = 125;

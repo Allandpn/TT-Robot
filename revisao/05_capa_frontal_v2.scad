@@ -19,7 +19,7 @@
 //       | "corpo_v4_imp" | "t_colisao_disco" | "t_colisao_escs"
 // =====================================================================
 
-include <camara_v1.scad>
+include <91_camara_v1.scad>
 
 peca = "montagem";
 L = 125;

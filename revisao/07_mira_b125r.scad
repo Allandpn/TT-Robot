@@ -1,5 +1,5 @@
 // mira_b125r.scad — L 125, colar r 104 + parede 1,8 com 4 furos radiais M3 (DEC-038), tampa rente (colunas na ponte y=66 livres do XL4015)
-include <mira_b.scad>
+include <06_mira_b.scad>
 L = 125;
 c3_r = 104;      // canto mais longe no garfo: mesa/servo da inclinacao ~99-100 mm
 c2_t = 1.8;

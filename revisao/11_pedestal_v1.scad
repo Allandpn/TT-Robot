@@ -9,7 +9,7 @@
 // z = 0 = face de cima do anel (piso da bola). Unidades: mm.
 // peca: "pedestal_montagem" | "aberta" | "corte" | "pedestal" | "explodido" (acoplamento)  (precisa de disco_v1.scad na mesma pasta)
 // =====================================================================
-include <disco_v1.scad>
+include <10_disco_v1.scad>
 peca = "pedestal_montagem";      // desliga a montagem do disco_v1
 t    = 5;                        // MDF 5 mm -> face de baixo do disco de cima a 17,5
 

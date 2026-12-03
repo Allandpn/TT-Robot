@@ -14,7 +14,7 @@
 // peca: "gabarito" | "montagem"
 // =====================================================================
 
-include <camara_beta.scad>
+include <02_camara_beta.scad>
 
 peca      = "gab_imp";
 ang_teste = -25;    // -25 = 25° para cima (critico!)

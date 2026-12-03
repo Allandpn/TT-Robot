@@ -1,42 +1,55 @@
-# Pasta `revisao` — Arquivos `.scad` em Revisão
+# Pasta `revisao` — Arquivos `.scad` em Revisão (Numerados na Ordem de Revisão/Impressão)
 
-Atualizado em **02/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
+Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
 
-> **Fluxo:** abra o `.scad` no OpenSCAD → peça ajustes de forma/medidas → assim que você aprovar a peça, geramos o `.stl` definitivo diretamente em [`Para impressao/`](../Para%20impressao/) e promovemos o `.scad` aprovado para [`SCAD/`](../SCAD/).
+> **Fluxo:** abra o `.scad` no OpenSCAD seguindo a ordem `01 → 13` → peça ajustes de forma/medidas → assim que você aprovar a peça, geramos o `.stl` definitivo diretamente em [`Para impressao/`](../Para%20impressao/) e promovemos o `.scad` aprovado para [`SCAD/`](../SCAD/).
 
-*(Todos os `.scad` em revisão ficam juntos nesta pasta para que os `include <...>` funcionem sem erro ao abrir no OpenSCAD.)*
+*(Todos os `.scad` em revisão ficam juntos nesta pasta para que os `include <...>` funcionem sem erro ao abrir no OpenSCAD. Os arquivos `90–94` são apenas visualizações completas ou bases internas usadas pelos outros arquivos e não imprimem peças diretamente.)*
 
-## Arquivos `.scad` em revisão
+---
 
-### Testes iniciais (primeiras impressões na Bambu Lab A1)
-| Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
+## Ordem recomendada de revisão e impressão (`01 → 13`)
+
+### Etapa 1 — Testes iniciais (primeiras impressões na Bambu Lab A1)
+| # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) | Status |
+|---|---|---|---|---|
+| 01 | [`01_cupom_teste.scad`](01_cupom_teste.scad) | Cupom de folgas rev. 2 (`234 × 160 mm` p/ A1: insertos M3, M3/M4/M6/M8, `608ZZ`/`683ZZ` c/ extração, trilhos e machos individuais) | `"tudo"` \| `"furos"` \| `"ranhuras"` \| `"chave"` | ✅ STL gerado |
+| 02 | [`02_camara_beta.scad`](02_camara_beta.scad) | Câmara com chanfro duplo 45° + flange Ø 71 (**DEC-024**) | `"corte"` \| `"nariz_imp"` \| `"tubo_imp"` \| `"perfis"` | ✅ STLs gerados |
+| 03 | [`03_gabarito_camara_teste.scad`](03_gabarito_camara_teste.scad) | Berço angular fixo (25° / 30° / 0°) p/ testar `nariz_beta` + `tubo_beta` *(opcional — pode testar na mão sobre risco no papel)* | `"gab_montagem"` \| `"gab_imp"` (`ang_teste = -25`) | ⏭️ Opcional |
+
+### Etapa 2 — Cabeça lançadora (placas de motor, gabaritos de aperto, corpo e capa frontal)
+| # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
+|---|---|---|---|
+| 04 | [`04_cabeca_v2.scad`](04_cabeca_v2.scad) | **Próximo passo:** gabaritos de aperto (`δ = 0,75–2,25`) + placas de motor M3 (imprimir 1 placa + gabaritos p/ testar motor A2212 e roda Kyosho) | `"montagem"` \| `"placa"` \| `"gabarito"` |
+| 05 | [`05_capa_frontal_v2.scad`](05_capa_frontal_v2.scad) | Corpo definitivo `corpo_v4` (3 ESCs + IR) + capa frontal inteira A1 + `disco_led` (Ø 84, anel 72/54, bocal Ø 46, cap. 1000 µF) + `difusor_led` | `"montagem"` \| `"explodido"` \| `"corpo_v4_imp"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` |
+
+### Etapa 3 — Mira B e colar traseiro
+| # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
+|---|---|---|---|
+| 06 | [`06_mira_b.scad`](06_mira_b.scad) | Mira B: bielas `683ZZ`, `608ZZ` afastados, `M8 × 40`, batentes TPU, suporte `XL4015` (**DEC-037**), 4 braços radiais (**DEC-038**) *(conferir medidas reais do servo DS3218 / braço 25T antes dos STLs)* | `"b_montagem"` \| `"b_zoom"` \| `"b_cabos"` |
+| 07 | [`07_mira_b125r.scad`](07_mira_b125r.scad) | Colar traseiro redondo (`r 104` / parede `1,8`, 4 furos radiais M3) + `tampa_rente()` na ponte `y = 66` | `"x_colar"` \| `"b_tampa_rente"` |
+
+### Etapa 4 — Fixação na mesa e Interface (Modo Mesa / Modo Chão)
+| # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
+|---|---|---|---|
+| 08 | [`08_bracadeira_mesa.scad`](08_bracadeira_mesa.scad) | Braçadeira dupla Klopf 1084 (`42 × 30 mm`, 2 × `M6 × 110 mm`) | `"montagem"` \| `"explodido"` \| `"cima"` \| `"baixo"` |
+| 09 | [`09_item4_interface.scad`](09_item4_interface.scad) | `u_cesto`, `u_cano`, placa cunha 1:20 + furo segurança (**DEC-032**), adaptador `U → PVC 50` (**DEC-033**), contra-chapas e painel em `H = 155 mm` (**DEC-034**) *(conferir Ø real do cesto e do PVC DN 50)* | `"montagem_mesa"` \| `"montagem_chao"` \| `"u_cesto"` \| `"u_cano"` \| `"adaptador_pvc"` \| `"painel"` \| `"contra_chapas"` |
+
+### Etapa 5 — Alimentador (Fase 2)
+| # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
+|---|---|---|---|
+| 10 | [`10_disco_v1.scad`](10_disco_v1.scad) | Disco misto MDF 5 mm (`t = 5`, ponta ~3 mm, `gabarito` PLA + `cupula` PETG — **DEC-029**) | `"montagem"` \| `"cupula"` \| `"gabarito"` \| `"dxf2d"` |
+| 11 | [`11_pedestal_v1.scad`](11_pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** reforçados (**DEC-034**) + acoplamento vertical do motorredutor | `"pedestal_montagem"` \| `"aberta"` \| `"pedestal"` \| `"explodido"` |
+| 12 | [`12_lamina_v1.scad`](12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°) | `"lamina"` \| `"pecas"` \| `"topo"` |
+| 13 | [`13_defletor_v1.scad`](13_defletor_v1.scad) | Defletor de alimentação em 180° *(opcional)* | `"montagem"` \| `"pecas_defletor"` \| `"vista_topo"` |
+
+---
+
+## Visualização geral e dependências internas (`90–94`, não imprimem diretamente)
+| # | Arquivo `.scad` | Papel |
 |---|---|---|
-| [`cupom_teste.scad`](cupom_teste.scad) | Cupom de folgas rev. 2 (`234 × 160 mm` p/ A1: insertos M3, M3/M4/M6/M8, `608ZZ`/`683ZZ` c/ extração, trilhos e machos individuais) | `"tudo"` \| `"furos"` \| `"ranhuras"` \| `"chave"` |
-| [`camara_beta.scad`](camara_beta.scad) | Câmara com chanfro duplo 45° + flange Ø 71 (**DEC-024**) | `"corte"` \| `"nariz_imp"` \| `"tubo_imp"` |
-| [`gabarito_camara_teste.scad`](gabarito_camara_teste.scad) | Berço angular fixo (25° / 30° / 0°) p/ testar `nariz_beta` + `tubo_beta` | `"gab_montagem"` \| `"gab_imp"` (`ang_teste = -25`) |
-
-### Cabeça, Capa Frontal e Mira B
-| Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
-|---|---|---|
-| [`cabeca_v2.scad`](cabeca_v2.scad) | Corpo base, placas de motor M3 e gabaritos de aperto (`δ = 0,75–2,25`) | `"montagem"` \| `"corpo"` \| `"placa"` \| `"gabarito"` |
-| [`capa_frontal_v2.scad`](capa_frontal_v2.scad) | Capa inteira A1 + `disco_led` (Ø 84, anel 72/54, bocal Ø 46, cap. 1000 µF) + `difusor_led` + `corpo_v4` (3 ESCs + IR) | `"montagem"` \| `"explodido"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` \| `"corpo_v4_imp"` |
-| [`camara_v1.scad`](camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `corpo_v3`) | `"corte"` \| `"corpo_v3"` |
-| [`mira_v1.scad`](mira_v1.scad) | Base da placa fixa, ponte, garfo e orelhas | `"montagem"` \| `"corte_mira"` |
-| [`capa_servos_v2.scad`](capa_servos_v2.scad) / [`capa_servos_v3.scad`](capa_servos_v3.scad) | Dependências internas do colar redondo | *(incluídos por `mira_b.scad`)* |
-| [`mira_b.scad`](mira_b.scad) | Mira B: bielas `683ZZ`, `608ZZ` afastados, `M8 × 40`, batentes TPU, suporte `XL4015` (**DEC-037**), 4 braços radiais (**DEC-038**) | `"b_montagem"` \| `"b_zoom"` \| `"b_cabos"` |
-| [`mira_b125r.scad`](mira_b125r.scad) | Colar `r 104` / parede `1,8` com 4 furos radiais + `tampa_rente()` na ponte `y = 66` | `"x_colar"` \| `"b_tampa_rente"` |
-| [`estetica.scad`](estetica.scad) | Visual completo da cabeça montada com cores | `"est"` |
-
-### Interface (Modo Mesa / Modo Chão) e Braçadeira da Mesa
-| Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
-|---|---|---|
-| [`item4_interface.scad`](item4_interface.scad) | `u_cesto`, `u_cano`, placa cunha 1:20 + furo segurança (**DEC-032**), adaptador `U → PVC 50` (**DEC-033**), contra-chapas e painel em `H = 155 mm` (**DEC-034**) | `"montagem_mesa"` \| `"montagem_chao"` \| `"u_cesto"` \| `"u_cano"` \| `"adaptador_pvc"` \| `"painel"` \| `"contra_chapas"` |
-| [`bracadeira_mesa.scad`](bracadeira_mesa.scad) | Braçadeira dupla Klopf 1084 (`42 × 30 mm`, 2 × `M6 × 110 mm`) | `"montagem"` \| `"explodido"` \| `"cima"` \| `"baixo"` |
-
-### Alimentador (Fase 2)
-| Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
-|---|---|---|
-| [`disco_v1.scad`](disco_v1.scad) | Disco misto MDF 5 mm (`t = 5`, ponta ~3 mm, `gabarito` PLA + `cupula` PETG — **DEC-029**) | `"montagem"` \| `"cupula"` \| `"gabarito"` \| `"dxf2d"` |
-| [`pedestal_v1.scad`](pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** reforçados (**DEC-034**) + acoplamento vertical | `"pedestal_montagem"` \| `"aberta"` \| `"pedestal"` \| `"explodido"` |
-| [`lamina_v1.scad`](lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°) | `"lamina"` \| `"pecas"` \| `"topo"` |
-| [`defletor_v1.scad`](defletor_v1.scad) | Defletor de alimentação em 180° (opcional) | `"montagem"` \| `"pecas_defletor"` \| `"vista_topo"` |
+| 90 | [`90_estetica.scad`](90_estetica.scad) | Montagem visual completa da cabeça com cores (`peca = "est"`) |
+| 91 | [`91_camara_v1.scad`](91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `corpo_v3`) — incluído por `02`, `05` e `92` |
+| 92 | [`92_mira_v1.scad`](92_mira_v1.scad) | Base da placa fixa, ponte, garfo e orelhas — incluído por `93` |
+| 93 | [`93_capa_servos_v2.scad`](93_capa_servos_v2.scad) | Dependência interna do colar redondo — incluído por `94` |
+| 94 | [`94_capa_servos_v3.scad`](94_capa_servos_v3.scad) | Dependência interna do colar redondo — incluído por `06` |

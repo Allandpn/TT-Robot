@@ -10,7 +10,7 @@
 //
 // peca: "corte" | "nariz" | "tubo" | "corpo_v3" | "teste_*" (ver no fim)
 // =====================================================================
-include <cabeca_v2.scad>
+include <04_cabeca_v2.scad>
 
 peca = "corte";
 L = 100;                 // aprovado pelo Allan em 21/11 (antes 60)
