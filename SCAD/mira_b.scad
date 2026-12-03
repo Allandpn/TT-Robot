@@ -149,6 +149,8 @@ module placa_fixa() {
         translate([0,0,z_placa - 20]) cylinder(r=r_cano, h=30);
         for (y=[ponte_y0, ponte_y1 - rol_b]) translate([0, y - 0.01, 0]) rotate([-90,0,0]) cylinder(d=rol_d, h=rol_b + 0.02);   // 2 x 608, 19 mm entre centros
         translate([0, ponte_y0 - 1, 0]) rotate([-90,0,0]) cylinder(d=12, h=40);
+        // 2 furos M3 passantes na ponte para prender a tampa_rente ([-10,-24] e [10,-24])
+        for (p = [[-10, -24], [10, -24]]) translate([p[0], ponte_y0 - 1, p[1]]) rotate([-90,0,0]) cylinder(d=3.4, h=20, $fn=16);
     }
     color("Gainsboro") rotate_extrude($fn=120) nariz_2d();
 }
@@ -200,8 +202,35 @@ module tampa() {
 }
 module tampa_c() { if (usar_stl_b) color("Gainsboro") import(tampa_stl); else tampa(); }
 
+// ================= SUPORTE XL4015 (51 x 26 x 15 mm) — DEC-031 / DEC-037 =================
+// No lado -x da ponte fixa, espelhando o servo do giro (dentro do furo superior do colar r=45,8).
+// Zero peso extra na inclinacao; acesso facil ao trimpot de 6,5 V pela tampa rente.
+xl_l = 51; xl_w = 26; xl_h = 15;
+xl_x0 = -31; xl_y0 = 47; xl_z0 = -17;   // placa ocupa x:-31..-16, y:47..98, z:-17..+9
+module xl4015_ref() { color("DarkGreen", 0.85) translate([xl_x0, xl_y0, xl_z0]) cube([xl_h, xl_l, xl_w]); }
+module suporte_xl4015() {
+    color("Gainsboro") difference() {
+        union() {
+            // Parede traseira colada na caixa dos 608 / ponte (x = -16..-13)
+            translate([xl_x0 + xl_h, xl_y0, xl_z0 - 2]) cube([3.2, xl_l - 6, xl_w + 4]);
+            // Ligacao estrutural com a caixa dos 608 e ponte
+            translate([-caixa_r, ponte_y0 + 2, xl_z0]) cube([4, 24, 18]);
+            // Base inferior onde o XL4015 apoia (evita descer no garfo)
+            translate([xl_x0 - 1, xl_y0 - 2.2, xl_z0 - 2]) cube([xl_h + 4.2, 2.5, xl_w + 4]);
+            // Guias laterais (abracam a placa nos 2 lados em z, 3 mm de aba)
+            for (z = [xl_z0 - 2, xl_z0 + xl_w])
+                translate([xl_x0 + 4, xl_y0, z]) cube([xl_h - 4 + 3.2, xl_l - 8, 2]);
+        }
+        // 2 furos p/ abraco com abracadeira nylon (enforca-gato) travando a placa
+        for (y = [xl_y0 + 12, xl_y0 + 36])
+            translate([xl_x0 + xl_h - 1, y, xl_z0 + 4]) cube([6, 4, xl_w - 8]);
+        // Nao invade a caixa dos 608
+        translate([0, ponte_y0 - 1, 0]) rotate([-90,0,0]) cylinder(r=rol_d/2, h=40);
+    }
+}
+
 // ---------- conjuntos ----------
-module fixo_b()   { no_pivo() { placa_fixa(); servo_giro(); mesa_servo_giro(); eixo_giro(); batentes_giro(); } }
+module fixo_b()   { no_pivo() { placa_fixa(); servo_giro(); mesa_servo_giro(); suporte_xl4015(); eixo_giro(); batentes_giro(); } }
 module garfo_b()  { no_pivo() { garfo(); alavanca_giro(); servo_incl2(); suporte_servo_incl(); dedo_giro(); batentes_incl(); bracos_colar(); } }
 module cena_b(t=tilt, g=giro, capas=mostrar_capas) {
     no_pivo() suporte_u();
@@ -245,27 +274,31 @@ if (peca == "b_t_biela_colar")  intersection() { no_pivo() biela(giro); em_giro(
 if (peca == "bt_giro")  intersection() { no_pivo() batentes_giro(); em_giro(giro) no_pivo() dedo_giro(); }
 if (peca == "bt_incl")  intersection() { no_pivo() batentes_incl(); no_pivo() rotate([tilt,0,0]) came_incl(); }
 if (peca == "bt_giro_x") intersection() { no_pivo() batentes_giro(); em_giro(giro) union() { no_pivo() { garfo(); alavanca_giro(); biela(0); } } }
-module fixo_sem_eixo() { no_pivo() { placa_fixa(); servo_giro(); mesa_servo_giro(); batentes_giro(); } }
+module fixo_sem_eixo() { no_pivo() { placa_fixa(); servo_giro(); mesa_servo_giro(); suporte_xl4015(); batentes_giro(); } }
 if (peca == "b_t_garfo_fixo")  intersection() { em_giro(giro) garfo_b(); fixo_sem_eixo(); }
 if (peca == "b_t_came_fixo")   intersection() { em_giro(giro) no_pivo() rotate([tilt,0,0]) came_incl(); union() { fixo_b(); no_pivo() { suporte_u(); cesto(); } } }
 if (peca == "b_t_came_colar")  intersection() { no_pivo() rotate([tilt,0,0]) came_incl(); no_pivo() import(colar_stl); }
 
-// ================= FIXACAO DO COLAR NO GARFO (22/11) =================
-// 4 bracos do garfo ate a parede do colar; parafuso M3 de fora (pela parede do colar, cabeca escareada) em inserto no bloco.
+// ================= FIXACAO DO COLAR NO GARFO — FUROS RADIAIS (DEC-038, 02/12) =================
+// 4 bracos do garfo ate a parede do colar; blocos e insertos M3 orientados RADIALMENTE
+// (perpendiculares a casca do colar) para que os parafusos escareados fiquem 100% rentes.
 col_ri = 104;                        // raio interno do colar (mira_b125r)
 fix_col = [ // [lado x, y, z0, z1]  (pontos onde o braco encosta no colar)
-    [ 1,  40, 0, 12], [-1, 40, 0, 12],        // em cima, nos 2 lados (acima da alavanca/came), na frente da barra (atras bateria no suporte U)
-    [ 1, -76,  -10, 30], [-1, -76, -6, 6] ];  // embaixo: +x sai da mesa do servo; -x desce pelo braco
+    [ 1,  40, 0, 12], [-1, 40, 0, 12],        // em cima, nos 2 lados (acima da alavanca/came), na frente da barra
+    [ 1, -76, -10, 30], [-1, -76, -6, 6] ];   // embaixo: +x sai da mesa do servo; -x desce pelo braco
+function col_ang(s, y) = atan2(y, s * sqrt(col_ri*col_ri - y*y));
+
 module bracos_colar() {
     for (f = fix_col) {
-        s = f[0]; y = f[1];
-        xw = sqrt(col_ri*col_ri - pow(abs(y) + 5, 2)) - 0.5;   // onde encosta na parede (canto do bloco)
+        s = f[0]; y = f[1]; zc = (f[2] + f[3])/2;
+        ang = col_ang(s, y);
         color("MediumPurple") difference() {
             hull() {
                 translate([s > 0 ? (y > 0 ? braco_x1 - 6 : fl_x + sv_orelha_t) : -braco_x1, y - 4, f[2]]) cube([6, 8, f[3] - f[2]]);
-                translate([s*xw - (s > 0 ? 7 : 0), y - 5, (f[2] + f[3])/2 - 5]) cube([7, 10, 10]);
+                rotate([0, 0, ang]) translate([col_ri - 8.5, -5, zc - 5]) cube([8, 10, 10]);
             }
-            translate([s*(xw - ins_p) - (s > 0 ? 0 : 0), y, (f[2] + f[3])/2]) rotate([0, s*90, 0]) cylinder(d=ins_d, h=ins_p + 1, $fn=16);
+            // Inserto M3 orientado radialmente (normal a parede do colar)
+            rotate([0, 0, ang]) translate([col_ri - ins_p - 0.5, 0, zc]) rotate([0, 90, 0]) cylinder(d=ins_d, h=ins_p + 2, $fn=16);
         }
     }
     // -x embaixo: o braco do garfo desce ate y -80 (antes acabava em y -15)

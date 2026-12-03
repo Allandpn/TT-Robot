@@ -16,7 +16,7 @@ t    = 5;                        // MDF 5 mm -> face de baixo do disco de cima a
 /* [Pedestais] */
 n_ped    = 4;
 ang_ped  = 45;                   // primeiro pedestal (o furo de saida fica em 0)
-H        = 90;                   // face de cima do anel ate o fundo do cesto (motor + flange; conferir)
+H        = 155;                  // DEC-034 (02/12): face de cima do anel ate fundo do cesto -> furo de saida a 180 mm (Modo Mesa livre ate -30°)
 mdf      = 5;
 r_anel_i = 65;                   // borda interna do anel
 r_circ   = 63.5;                 // circulo interno (motor), descontado o corte
@@ -39,8 +39,12 @@ module pedestal() {
         union() {
             // pe (no fundo do cesto, fora do circulo do motor)
             translate([66, -14, z_fundo]) cube([26, 28, 8]);
-            // coluna de baixo
-            translate([66, -6, z_fundo]) cube([10, 12, H - mdf]);
+            // coluna reforçada para H = 155 mm (12 x 16 mm + mao-francesa no pe)
+            translate([66, -8, z_fundo]) cube([12, 16, H - mdf]);
+            hull() {
+                translate([66, -3, z_fundo + 8]) cube([24, 6, 1]);
+                translate([66, -3, z_fundo + 55]) cube([12, 6, 1]);
+            }
             // prateleira sob o anel (r 66-80) + braco para dentro ate o garfo
             translate([51, -8, z_prat - 8]) cube([30, 16, 8]);
             // garfo: 2 bochechas (eixo do rolamento na direcao do raio)
