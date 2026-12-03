@@ -22,7 +22,7 @@ Versão 1.2 — 02/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 |---|---|---|
 | [`revisao/cupom_teste.scad`](../revisao/cupom_teste.scad) | Cupom de calibração de folgas e insertos | 🔎 Em revisão |
 | [`revisao/cabeca_v2.scad`](../revisao/cabeca_v2.scad) | Base do corpo, placas de motor M3, gabaritos, contorno da capa | 🔎 Em revisão |
-| [`revisao/capa_frontal_v2.scad`](../revisao/capa_frontal_v2.scad) | Capa frontal inteira (A1) + `disco_led` (Ø 84, anel 72/54, bocal Ø 46, clipe cap. 1000 µF) + `difusor_led` + `corpo_v4` (3 ESCs + IR) | 🔎 Em revisão |
+| [`revisao/05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | Capa frontal lisa (6 M3 pelo fundo + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` (ressaltos) + `corpo_v4` (3 ESCs + IR + 6 furos M3) (**DEC-039**) | 🔎 Em revisão |
 | [`revisao/camara_v1.scad`](../revisao/camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `r_furo_flange = 30,5` — **DEC-024**) | 🔎 Em revisão |
 | [`revisao/camara_beta.scad`](../revisao/camara_beta.scad) | Câmara com chanfro duplo 45° (`L = 125`), flange Ø 71 / `r = 30,5` (**DEC-024**) | 🔎 Em revisão |
 | [`revisao/gabarito_camara_teste.scad`](../revisao/gabarito_camara_teste.scad) | Berço angular fixo (25°/30°/0°) p/ testar `nariz_beta` + `tubo_beta` (**DEC-025**) | 🔎 Em revisão |
@@ -49,7 +49,7 @@ Versão 1.2 — 02/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 
 1. **Câmara + corpo + capa frontal (`camara_beta` + `capa_frontal_v2`):**
    - [x] Ampliar flange do tubo para Ø 71 (`flange_r = 35,5`, furos em `r = 30,5`), atualizar `corpo_v3()` (`teste_ressaltos` OK) e exportar `tubo_beta.stl` (**DEC-024**).
-   - [x] Modelar `capa_frontal_inteira()`, `disco_led()` (Ø 84, anel `WS2812B` 72/54, bocal Ø 46, clipe cap. `1000 µF`), `difusor_led()`, berços dos **3 ESCs** (`30°/150°/245°`) e blindagem óptica do **sensor IR** (`SCAD/capa_frontal_v2.scad`, colisões `t_colisao_disco` e `t_colisao_escs` OK).
+   - [x] Modelar `capa_frontal_inteira()` lisa (fixada por 6 M3 pelo fundo + 3 orelhas internas + clipe cap. `1000 µF`), `disco_led()` (3 M3 ocultos no canal de 12,2 mm, bocal cônico `Ø 47,6 → 50,0`), `difusor_led()` com ressaltos, berços dos **3 ESCs** (`30°/150°/245°`) e blindagem óptica do **sensor IR** (`revisao/05_capa_frontal_v2.scad`, **DEC-039**).
 2. **Mira B (`mira_b` + `mira_b125r`):**
    - [x] Modelar suporte definitivo do **`XL4015`** no lado `−x` da ponte fixa + realinhar colunas da `tampa_rente` sobre a ponte `y = 66` (**DEC-037**).
    - [x] Orientar os 4 braços e furos escareados M3 do colar **radialmente** (**DEC-038**) e regenerar `colar_125r.stl` e `tampa_rente.stl`.

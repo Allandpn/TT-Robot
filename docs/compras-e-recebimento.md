@@ -58,7 +58,7 @@ Versão 1.0 — 02/12/2026 · Consolida `compras-pendentes.md` (22/11) e os iten
 ### Bancada / Fase 1
 - [ ] **Fio flexível de cobre (trechos fixos na caixa):** `2,5 mm²` (2 m vermelho + 2 m preto) e `1,0–1,5 mm²` (1 m vermelho + 1 m preto).
 - [ ] **Termorretrátil sortido** (2–10 mm) e **estanho** (~50 g, 0,8–1,0 mm, com fluxo) se faltar.
-- [ ] **Kit de parafusos M3** (6–30 mm) + porcas + arruelas + chave Allen `2,5 mm` (cabeça é toda M3: 8 × `M3 × 8` servos, 4 × `M3 × 12–16` bielas, 2 porcas M3 braços servos, 2 × `M3 × 12` tampa, 3 × `M3 × 12` tubo móvel, ~9 M3 placas de motor, 6 M3 escareados capa frontal, 4 M3 escareados colar).
+- [ ] **Kit de parafusos M3** (6–30 mm) + porcas + arruelas + chave Allen `2,5 mm` (cabeça é toda M3: 8 × `M3 × 8` servos, 4 × `M3 × 12–16` bielas, 2 porcas M3 braços servos, 2 × `M3 × 12` tampa, 3 × `M3 × 12` tubo móvel, ~9 M3 placas de motor, 6 × `M3 × 10–12` escareados capa frontal pelo fundo, 3 × `M3 × 8–10` escareados ocultos no canal do disco LED, 4 M3 escareados colar).
 - [ ] **Plaquinha perfurada pequena** (para montar o `SN74AHCT125N` + capacitor `100 nF` + divisores resistivos na caixa elétrica).
 
 ### Fases 2 e 3

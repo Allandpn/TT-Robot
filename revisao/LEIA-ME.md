@@ -21,7 +21,7 @@ Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
 | 04 | [`04_cabeca_v2.scad`](04_cabeca_v2.scad) | **Próximo passo:** gabaritos de aperto (`δ = 0,75–2,25`) + placas de motor M3 (imprimir 1 placa + gabaritos p/ testar motor A2212 e roda Kyosho) | `"montagem"` \| `"placa"` \| `"gabarito"` |
-| 05 | [`05_capa_frontal_v2.scad`](05_capa_frontal_v2.scad) | Corpo definitivo `corpo_v4` (3 ESCs + IR) + capa frontal inteira A1 + `disco_led` (Ø 84, anel 72/54, bocal Ø 46, cap. 1000 µF) + `difusor_led` | `"montagem"` \| `"explodido"` \| `"corpo_v4_imp"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` |
+| 05 | [`05_capa_frontal_v2.scad`](05_capa_frontal_v2.scad) | Corpo `corpo_v4` (3 ESCs + IR + 6 furos M3 pelo fundo) + capa frontal lisa (sem parafusos aparentes, 6 torres traseiras + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` (encaixe c/ ressaltos) | `"montagem"` \| `"explodido"` \| `"corte_capa"` \| `"corpo_v4_imp"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` |
 
 ### Etapa 3 — Mira B e colar traseiro
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
