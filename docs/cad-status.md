@@ -9,6 +9,7 @@ Versão 1.2 — 02/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 - **Impressora:** Bambu Lab A1 (mesa `256 × 256 × 256 mm`; limite adotado `max_peca = 240 mm`).
 - **Materiais:** **PETG** em toda a estrutura; **PETG branco/natural translúcido** no difusor do anel de LED; **TPU 95A** em batentes da mira, buchas e passa-fios; **PLA** apenas em gabaritos e testes descartáveis.
 - **Perfil base no Bambu Studio:** PETG Basic/Generic, camada `0,20 mm`, `3–4` paredes, preenchimento `15–25%` gyroid, sem suporte nas peças projetadas para impressão limpa, **brim no nariz** (parede da boca com `1,25 mm`), placa PEI texturizada.
+- **Padrão de fixação de cabos (DEC-040):** todo suporte ou ponto de passagem de cabos no projeto deve incorporar **alças fechadas para abraçadeira de nylon (enforca-gato)** com rasgo mínimo **`5,0 × 2,4 mm`** e parede ≥ `2,0–2,2 mm` (ponte curta imprimível sem suporte).
 - **Ordem sugerida de impressão (rolo PETG barato primeiro):**
   1. `cupom_teste.scad` (validar folgas de insertos M3 `Ø 4,0 × 6,7`, `608ZZ`, `683ZZ`, M8 e trilhos).
   2. `camara_beta.scad` (`nariz_imp` + `tubo_imp`) + `gabarito_camara_teste.scad` (validar passagem da bola antes de imprimir o resto!).

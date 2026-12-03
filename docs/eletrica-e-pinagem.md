@@ -13,6 +13,7 @@ Versão 8.0 — 02/12/2026 · Consolida `diagrama-de-blocos.md` (v7) e elimina c
 | **Cabeça** | Módulo destacável com 2 rabichos curtos (~0,5 m) + rabicho XT60 em fio silicone 16 AWG | 3 × ESC `LittleBee 30A-S` + 3 × brushless `A2212 1000KV`, buck `XL4015` regulado em **6,5 V / ~3,5 A** (posição validada na Etapa B: placa fixa ou traseira do corpo — **DEC-031**), 2 × servos `DS3218 PRO`, sensor IR de chegada, anel `WS2812B` 24 LEDs (`Ø 72/54`) + resistor `330 Ω` + capacitor `1000 µF`. |
 
 - **Regra de isolamento:** **220 V existe apenas dentro da caixa elétrica** (bornes da fonte cobertos por tampa impressa isolante; carcaça da fonte ligada ao terra). Para o cesto passam apenas 12 V, 5 V (LED) e sinais, por furos alinhados abaixo do fundo falso com passa-fios impressos/borracha.
+- **Fixação mecânica de cabos (DEC-040):** toda amarração e alívio de tração de cabos no projeto usa **abraçadeira de nylon (enforca-gato)** em alças integradas nos suportes impressos (`5,0 × 2,4 mm`).
 
 ## 2. Diagrama de blocos
 

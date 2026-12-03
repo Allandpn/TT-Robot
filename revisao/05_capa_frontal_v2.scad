@@ -60,7 +60,7 @@ cap_r       = 56.5;     // raio no vao livre de 270° (orientado tangencial, liv
 esc_l       = 36.0;
 esc_w       = 18.0;
 esc_h       = 6.0;
-esc_r       = 57.0;
+esc_r       = 60.5;             // afasta alca interna do furo Ø 7 do cabo LED em 30° (r = 42)
 esc_angs    = [30, 150, 245];   // 245° livra o furo Ø 11 do feixe de cabos em 270°
 
 /* [Fixacao do disco LED por dentro do canal (3 orelhas internas na capa)] */
@@ -77,6 +77,21 @@ capa_fix_pts = [
 ];
 torre_tras_d = 10.0;    // diametro das 6 torres internas na traseira da capa
 torre_tras_h = 10.0;    // altura reta da torre acima de z_base_topo (-36 -> -26)
+
+/* [Padrao de alcas para abracadeira nylon / enforca-gato (DEC-040)] */
+abr_w       = 5.0;      // largura do rasgo p/ abracadeira 2,5-3,6 mm (com folga)
+abr_h       = 2.4;      // altura do rasgo
+abr_par     = 2.2;      // espessura de parede estrutural da ponte
+
+module alca_abracadeira(larg_base=10.0, alt_total=6.0) {
+    // Ponte fechada em U sobre o plano z=0 (cresce para +z), imprimivel com ponte curta de 5 mm sem suporte
+    difference() {
+        translate([-larg_base/2, -(abr_w + 2*abr_par)/2, 0])
+            cube([larg_base, abr_w + 2*abr_par, alt_total]);
+        translate([-larg_base/2 - 1, -abr_w/2, alt_total - abr_par - abr_h])
+            cube([larg_base + 2, abr_w, abr_h]);
+    }
+}
 
 // ---------------- 1. CAPA FRONTAL INTEIRA LISA (FIXADA PELO FUNDO) ----------------
 module capa_frontal_inteira() {
@@ -131,6 +146,10 @@ module capa_frontal_inteira() {
                 rotate([0, 90, 0]) cylinder(d=cap_d, h=15, center=true, $fn=24);
                 translate([0, 0, -4.5]) cube([15, cap_d - 2.2, 5.5], center=true);  // abertura snap-in voltada p/ tras
             }
+
+            // Passador de abracadeira nylon p/ prender os 3 fios do anel LED + capacitor (DEC-040, em 250°)
+            rotate([0, 0, 250]) translate([51.0, 0, z_capa_int + 0.4])
+                mirror([0, 0, 1]) alca_abracadeira(larg_base=8.0, alt_total=6.4);
         }
 
         // Furo central Ø 78,6 com chanfro 45° frontal p/ autocentragem do disco_led (Ø 78,6 -> 83,4)
@@ -232,17 +251,23 @@ module difusor_led() {
         }
 }
 
-// ---------------- 4. CORPO v4 (corpo_v3 + 6 furos M3 da capa + bercos ESC + blindagem IR) ----------------
+// ---------------- 4. CORPO v4 (corpo_v3 + 6 furos M3 + bercos ESC + alca feixe + IR) ----------------
 module bercos_escs() {
     for (a = esc_angs) rotate([0, 0, a]) translate([esc_r, 0, z_base]) {
-        // 2 trilhos laterais + passador p/ abracadeira nylon (enforca-gato) segurando o LittleBee 30A-S
+        // 2 trilhos laterais + passador p/ abracadeira nylon (DEC-040: rasgo 5,0 x 2,4 mm) segurando o LittleBee 30A-S
         for (s = [-1, 1]) translate([s*(esc_w/2 + 1.5), 0, -esc_h/2]) cube([2.4, esc_l - 8, esc_h], center=true);
-        // Alcas laterais para enforca-gato
-        for (s = [-1, 1]) translate([s*(esc_w/2 + 3.2), 0, -2.5]) difference() {
-            cube([3.5, 8, 5], center=true);
-            cube([5, 4.5, 2.2], center=true);
+        // Alcas laterais para abracadeira nylon (enforca-gato)
+        for (s = [-1, 1]) translate([s*(esc_w/2 + 3.4), 0, -3.0]) difference() {
+            cube([4.0, abr_w + 2*abr_par, 6.0], center=true);
+            cube([6.0, abr_w, abr_h], center=true);
         }
     }
+}
+module alca_feixe_base() {
+    // Passador p/ abracadeira nylon na traseira da base, ao lado do furo Ø 11 do feixe principal (270°, DEC-040)
+    // Rotacionado 90° para a abracadeira envolver transversalmente o feixe que chega em 270°
+    rotate([0, 0, 270]) translate([56.5, 0, z_base + 0.4]) rotate([0, 0, 90])
+        mirror([0, 0, 1]) alca_abracadeira(larg_base=10.0, alt_total=6.4);
 }
 module blindagem_ir() {
     // Casulo externo de 6 mm nos 2 lados do tubo guia (em ir_ang e ir_ang + 180)
@@ -258,6 +283,7 @@ module corpo_v4() {
         union() {
             corpo_v3();
             bercos_escs();
+            alca_feixe_base();
             blindagem_ir();
         }
         // 6 furos passantes M3 com escareado traseiro (faceados em z_base = -41, nao encostam na mira)
@@ -316,12 +342,15 @@ if (peca == "t_colisao_disco") for (dx = [-curso, curso]) intersection() {
     union() { disco_led(); difusor_led(); }
     union() { corpo_v4(); capa_frontal_inteira(); em_cada_roda() { roda(dx); motor(0, dx); translate([R+dx, y_placa, 0]) placa(); } }
 }
-if (peca == "t_colisao_escs") for (dx = [-curso, curso]) intersection() {
-    bercos_escs();
-    union() {
-        em_cada_roda() { roda(dx); motor(0, dx); }
-        translate([0, 0, z_base - 10]) cylinder(r=flange_r + 1, h=15);
-        for (pt = capa_fix_pts) rotate([0, 0, pt[0]]) translate([pt[1], 0, z_base - 10]) cylinder(d=10, h=15);
+if (peca == "t_colisao_escs") union() {
+    for (dx = [-curso, curso]) intersection() {
+        union() { bercos_escs(); alca_feixe_base(); }
+        union() {
+            em_cada_roda() { roda(dx); motor(0, dx); }
+            translate([0, 0, z_base - 10]) cylinder(r=flange_r + 1, h=15);
+            for (pt = capa_fix_pts) rotate([0, 0, pt[0]]) translate([pt[1], 0, z_base - 10]) cylinder(d=10, h=15);
+        }
     }
+    intersection() { bercos_escs(); alca_feixe_base(); }
 }
 

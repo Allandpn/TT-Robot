@@ -8,10 +8,11 @@ Versão 1.3 — 03/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
-### 03/12/2026 — Fixação oculta da capa frontal, disco LED e bocal cônico (`05_capa_frontal_v2.scad`)
+### 03/12/2026 — Fixação oculta da capa frontal, disco LED, bocal cônico e padrão global de abraçadeiras
 
 | ID | Decisão | Justificativa / Impacto |
 |---|---|---|
+| **DEC-040** | **Padrão global de fixação de cabos por abraçadeira de nylon (enforca-gato)** | Todos os pontos de roteamento, alívio de tração e suportes de cabos/componentes do projeto (cabeça, capa frontal, mira B, braçadeira/cano, interface e cesto/caixa elétrica) devem incluir **alças/passadores fechados integrados** dimensionados para abraçadeira nylon padrão (`2,5–3,6 mm` de largura → rasgo mínimo **`5,0 × 2,4 mm`**, parede ≥ `2,0–2,2 mm`, ponte curta imprimível sem suporte). Aplicado em `05_capa_frontal_v2.scad` (módulo `alca_abracadeira()`, alças dos 3 ESCs, alça de alívio do feixe Ø 10 em `270°` na traseira de `corpo_v4()` e alça interna dos fios do LED/capacitor em `250°` na capa); replicar em `06_mira_b`, `08_bracadeira_mesa` e `09_item4_interface` na revisão de cada peça. |
 | **DEC-039** | **Capa frontal lisa fixada por 6 M3 pelo fundo + `disco_led` preso por 3 M3 ocultos no canal (12,2 mm) + difusor c/ ressaltos + bocal curto cônico (`Ø 47,6 → 50,0 mm`)** | Elimina todos os parafusos aparentes na frente e laterais: 6 parafusos M3 escareados entram pelo fundo da base (`corpo_v4`, faceados em `z = -41` p/ não encostar na mira) em 6 torres traseiras internas com rampa 45° (`60°/180°/300°` e `102°/222°/342°`). O `disco_led` (relevo `+5,0 mm`, traseira plana `z = 34,0` sem suporte) entra pela frente e fixa com 3 M3 escareados no piso do canal LED em 3 orelhas internas (`30°/150°/270°`), ficando escondidos atrás da dupla-face (`2,5–3 mm`) + anel WS2812B (`3,6 mm`) + vão óptico (`~5,6 mm`). O difusor PETG usa folga justa (`0,15 mm`) + 6 micro-ressaltos de encaixe (compatível com gotas de cola leve). Bocal encurtado (`bocal_h = 1,5 mm`) e alargado em cone `Ø 47,6 → 50,0 mm` dobra a tolerância angular da bola (`~7°`), reduzindo risco de raspar em lançamentos com efeito forte. Clipe do capacitor `1000 µF` movido para a face interna frontal da capa em `270°`. |
 
 ### 02/12/2026 — Alinhamento estrutural, fluxo de revisão e fechamento CAD Etapa B
