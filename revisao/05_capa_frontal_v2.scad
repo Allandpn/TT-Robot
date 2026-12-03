@@ -213,14 +213,14 @@ module disco_led() {
 
         // Rebaixo frontal do difusor (profundidade 1,6 mm; degrau de apoio 0,8 mm ext / 0,5 mm int)
         translate([0, 0, z_dif0]) difference() {
-            cylinder(d=anel_de + 1.6, h=difusor_t + 1.0, $fn=120);
-            cylinder(d=anel_di - 1.0, h=difusor_t + 2.0, center=true, $fn=120);
+            cylinder(d=anel_de + 1.6, h=difusor_t + bocal_h + 2.0, $fn=120);
+            translate([0, 0, -1.0]) cylinder(d=anel_di - 1.0, h=difusor_t + bocal_h + 4.0, $fn=120);
         }
 
         // Canal fundo do anel de LED (12,2 mm livres: 3 mm dupla-face + 3,6 mm LED + ~5,6 mm difusao)
         translate([0, 0, z_berco]) difference() {
-            cylinder(d=anel_de, h=z_frente - z_berco + 1.0, $fn=120);
-            cylinder(d=anel_di, h=2*(z_frente - z_berco) + 2.0, center=true, $fn=120);
+            cylinder(d=anel_de, h=z_frente - z_berco + bocal_h + 2.0, $fn=120);
+            translate([0, 0, -1.0]) cylinder(d=anel_di, h=z_frente - z_berco + bocal_h + 4.0, $fn=120);
         }
 
         // 3 furos M3 escareados ocultos no piso do canal do LED (em 30°, 150°, 270°)
