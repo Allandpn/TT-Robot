@@ -12,9 +12,9 @@ Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 - **Padrão de fixação de cabos (DEC-040):** todo suporte ou ponto de passagem de cabos no projeto deve incorporar **alças fechadas para abraçadeira de nylon (enforca-gato)** com rasgo mínimo **`5,0 × 2,4 mm`** e parede ≥ `2,0–2,2 mm` (ponte curta imprimível sem suporte).
 - **Ordem sugerida de impressão (rolo PETG barato primeiro):**
   1. `01_cupom_teste.scad` (validar folgas de insertos M3 `Ø 4,0 × 6,7`, `608ZZ`, `683ZZ`, M8 e trilhos).
-  2. `02_camara_beta.scad` (`nariz_imp` + `tubo_imp`) + `03_gabarito_camara_teste.scad` (validar passagem da bola antes de imprimir o resto!).
+  2. `06_mira_b.scad` (`b_nariz_imp` + `b_tubo_orelhas_imp`, que já substituem o `02_camara_beta.scad` com abas M3 e orelhas M8 definitivas!) + teste de passagem da bola (PEND-04) antes de imprimir o resto.
   3. Gabaritos de aperto (`δ = 0,75–2,25`) + 1 placa de motor.
-  4. Corpo, capa da frente + cone turbina dos ESCs, mira B + colar Híbrido B, suportes em U + adaptador `U → PVC 50`, braçadeira da mesa e peças do alimentador.
+  4. Corpo, capa da frente + cone turbina dos ESCs, restante da Mira B + colar Híbrido B, suportes em U + adaptador `U → PVC 50`, braçadeira da mesa e peças do alimentador.
 
 ## 2. Inventário de arquivos `.scad` em revisão (`revisao/`)
 
@@ -25,7 +25,7 @@ Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 | [`revisao/04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | Base do corpo, placas de motor M3, gabaritos, contorno da capa | 🔎 Em revisão |
 | [`revisao/05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | Capa frontal lisa (6 M3 pelo fundo + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` + `corpo_v4` (3 ESCs + IR + 6 furos M3 — **DEC-039/040**) + **cone turbina traseiro `tampa_tras_escs` (`tampa_tras_imp`, 15 mm, zero suporte — DEC-042)** | 🔎 Em revisão |
 | [`revisao/91_camara_v1.scad`](../revisao/91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `r_furo_flange = 30,5` — **DEC-024**) | 🔎 Dependência |
-| [`revisao/02_camara_beta.scad`](../revisao/02_camara_beta.scad) | Câmara com chanfro duplo 45° (`L = 125`), flange Ø 71 / `r = 30,5` (**DEC-024**) | ✅ STLs gerados |
+| [`revisao/02_camara_beta.scad`](../revisao/02_camara_beta.scad) | Base geométrica da câmara (`L = 125`, chanfro 45°, flange Ø 71 — **DEC-024**); **não precisa imprimir separado** (substituído por `b_nariz_imp` + `b_tubo_orelhas_imp` em `06_mira_b.scad`) | 🔁 Dependência do `06` |
 | [`revisao/03_gabarito_camara_teste.scad`](../revisao/03_gabarito_camara_teste.scad) | Berço angular fixo (25°/30°/0°) p/ testar `nariz_beta` + `tubo_beta` (**DEC-025**) | ⏭️ Opcional |
 | [`revisao/06_mira_b.scad`](../revisao/06_mira_b.scad) | **Mira B v2 (DEC-041):** bielas 1:1 corrigidas ($\mu = 60°–90°$), fixo modular (`placa_cunha` + `nariz_encaixe` + `ponte_giro` + `XL4015` horizontal), `garfo` + `suporte_servo_incl`, `tubo_com_orelhas` M8 integrado, buchas `608ZZ`, batentes TPU rabo-de-andorinha e passadores **DEC-040** | 🔎 Em revisão |
 | [`revisao/07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | **Híbrido B v2 (DEC-042):** colar traseiro recuado c/ moldura frontal usinada 45° (`Ø 218 mm`, zero cortes `varre_capa`/`varre_incl`, 4 reforços internos `3,5 mm` p/ escareado M3 radial) + `tampa_rente()` contínua | 🔎 Em revisão |
