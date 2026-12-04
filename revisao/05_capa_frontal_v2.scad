@@ -20,10 +20,14 @@
 //   - corpo_v4(): corpo_v3 (flange Ø 71) + 6 furos M3 escareados pelo
 //     fundo p/ fixar a capa + bercos p/ 3 ESCs LittleBee 30A-S na
 //     traseira (30°, 150°, 245°) + blindagem optica no sensor IR 5 mm.
+//   - tampa_tras_escs(): cone turbina traseiro (15 mm, Hibrido B / DEC-042)
+//     que cobre e ventila os 3 ESCs LittleBee 30A-S, fixado pelos mesmos
+//     3 parafusos M3 x 14-16 de corpo_v4 (60°, 180°, 300° — zero suporte).
 // Unidades: mm. Coordenadas da cabeca (z = 0 plano das rodas, +z saida).
 // peca: "montagem" | "explodido" | "corte_capa" | "capa_imp" | "disco_imp"
-//       | "difusor_imp" | "corpo_v4_imp" | "t_colisao_capa"
-//       | "t_colisao_disco" | "t_colisao_escs"
+//       | "difusor_imp" | "tampa_tras_imp" | "corpo_v4_imp"
+//       | "t_colisao_capa" | "t_colisao_disco" | "t_colisao_escs"
+//       | "t_colisao_tampa_tras"
 // =====================================================================
 
 include <91_camara_v1.scad>
