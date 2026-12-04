@@ -36,7 +36,7 @@ Atualizado em **04/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ### Etapa 4 — Fixação na mesa e Interface (Modo Mesa / Modo Chão)
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
-| 08 | [`08_bracadeira_mesa.scad`](08_bracadeira_mesa.scad) | **Revisado v2 (DEC-043):** braçadeira dupla plana (sem "bico de pato", `h = 24 / 20 mm`, zero suporte), 2 × manípulos `M6 × 110 mm` **por cima** (`x = ±46 mm`, folga Ø 44 até o PVC) + 2 porcas M6 capturadas em fenda lateral embaixo + aperto traseiro `1 × M6 × 40` com porca M6 embutida + alças **DEC-040** | `"montagem"` \| `"explodido"` \| `"corte"` \| `"cima"` \| `"baixo"` \| `"bandeja"` |
+| 08 | [`08_bracadeira_mesa.scad`](08_bracadeira_mesa.scad) | **Revisado v2 (DEC-043):** braçadeira dupla plana (sem "bico de pato", `h = 24 / 20 mm`, zero suporte), 2 × manípulos `M6 × 110 mm` **por cima** (`x = ±46 mm`, folga Ø 44 até o PVC) + 2 porcas M6 capturadas em fenda lateral embaixo + aperto traseiro `1 × M6 × 40` com porca M6 embutida + 2 calhas **meia-cana Ø 14 mm** com orifícios p/ abraçadeira (**DEC-040**) | `"montagem"` \| `"explodido"` \| `"corte"` \| `"cima"` \| `"baixo"` \| `"bandeja"` |
 | 09 | [`09_item4_interface.scad`](09_item4_interface.scad) | `u_cesto`, `u_cano`, placa cunha 1:20 + furo segurança (**DEC-032**), adaptador `U → PVC 50` (**DEC-033**), contra-chapas e painel em `H = 155 mm` (**DEC-034**) *(conferir Ø real do cesto e do PVC DN 50)* | `"montagem_mesa"` \| `"montagem_chao"` \| `"u_cesto"` \| `"u_cano"` \| `"adaptador_pvc"` \| `"painel"` \| `"contra_chapas"` |
 
 ### Etapa 5 — Alimentador (Fase 2)

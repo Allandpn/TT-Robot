@@ -14,8 +14,9 @@
 //     da haste fica oculta sob a mesa), afastados em x = +-46 mm para
 //     garantir folga livre de 24,7 mm ate o cano PVC (cabe volante ate
 //     Ø 44 mm com espaco p/ dedos).
-//   - 2 alcas integradas padrao DEC-040 (abracadeira nylon 2,5-3,6 mm)
-//     no colar traseiro (215° e 325°) para fixar o chicote ao cano.
+//   - 2 calhas meia-cana (Ø 14 mm) nas laterais traseiras com orificios
+//     colineares padrao DEC-040 (abracadeira nylon 2,5-3,6 mm) alinhadas
+//     nas duas pecas para guiar e prender o chicote junto ao cano PVC.
 //   - Mesa fixa (Klopf 1084): basta afrouxar 3-4 voltas e deslizar a
 //     bracadeira para tras pela borda da mesa.
 //   - Curso util: atende espessura total de 15 a 64 mm na haste 110 mm.
@@ -61,11 +62,13 @@ orelha_w     = 34;      // largura total da orelha traseira (15,5 + 3,0 + 15,5 -
 orelha_comp  = 15;      // projecao da orelha para tras do colar
 porca_tr_p   = 5.5;     // profundidade do nicho sextavado M6 na orelha (+x)
 
-/* [Passadores de abracadeira nylon (padrao DEC-040)] */
-abr_w        = 5.0;     // largura do rasgo (abracadeira 2,5-3,6 mm)
-abr_h        = 2.4;     // espessura do rasgo
-abr_par      = 2.2;     // parede minima da ponte fechada
-alca_angs    = [228, 312]; // posicoes no arco traseiro puro do colar (livres da orelha e dos manipulos)
+/* [Passagem dos cabos — meia-cana + orificios p/ abracadeira nylon (DEC-040)] */
+cabo_canal_d = 14.0;    // diametro interno da meia-cana (comporta 2x RJ45 + 16 AWG juntos)
+meia_par     = 3.8;     // espessura das bochechas laterais da meia-cana
+meia_proj    = 5.0;     // projecao das bochechas para fora da parede diagonal traseira
+meia_s_off   = 16.0;    // posicao ao longo da parede diagonal a partir da tangente do colar
+abr_w        = 5.2;     // altura do orificio da abracadeira nylon (2,5-3,6 mm)
+abr_h        = 2.6;     // largura radial do orificio da abracadeira (ponte curta, zero suporte)
 
 $fn = 72;
 
@@ -74,14 +77,27 @@ y_cano  = -(cano_de/2 + 4);       // eixo do cano: 4 mm atras da borda da mesa (
 pos_m6  = [[-m6_x_off, m6_y_pos], [m6_x_off, m6_y_pos]];
 porca_m6_d = porca_m6_ch / cos(30); // diametro circunscrito do sextavado M6 (~12,01 mm)
 
-// Conferencia automatica de folgas e curso no console OpenSCAD
+// Geometria exata da parede diagonal traseira (tangente do colar -> ombro do manipulo)
 dist_m6_cano  = sqrt(m6_x_off*m6_x_off + (m6_y_pos - y_cano)*(m6_y_pos - y_cano));
+ang_ck        = atan2(m6_y_pos - y_cano, m6_x_off);
+ang_diag_n    = ang_ck - acos((r_ext - r_ombro) / dist_m6_cano); // normal externa no lado +x (~-44,3°)
+diag_tx       = r_ext * cos(ang_diag_n);
+diag_ty       = y_cano + r_ext * sin(ang_diag_n);
+meia_px       = diag_tx - meia_s_off * sin(ang_diag_n); // centro da meia-cana na face +x
+meia_py       = diag_ty + meia_s_off * cos(ang_diag_n);
+
+// Conferencia automatica de folgas e curso no console OpenSCAD
 folga_vol_pvc = dist_m6_cano - cano_de/2 - manipulo_d/2;
 haste_nec_42  = 1.5 + h_cima + 2*feltro_t + 42 + porca_z_topo + porca_m6_h;
 haste_nec_60  = 1.5 + h_cima + 2*feltro_t + 60 + porca_z_topo + porca_m6_h;
+cabo_cx       = meia_px + (meia_proj - 0.5) * cos(ang_diag_n);
+cabo_cy       = meia_py + (meia_proj - 0.5) * sin(ang_diag_n);
+folga_cabo_vol = sqrt((cabo_cx - m6_x_off)*(cabo_cx - m6_x_off) + (cabo_cy - m6_y_pos)*(cabo_cy - m6_y_pos))
+                 - manipulo_d/2 - cabo_canal_d/2;
 echo(str("BRACADEIRA v2 | dist centro M6->cano=", round(dist_m6_cano*10)/10,
          " mm | raio livre ate PVC=", round((dist_m6_cano - cano_de/2)*10)/10,
-         " mm | folga volante Ø", manipulo_d, "->PVC=", round(folga_vol_pvc*10)/10, " mm"));
+         " mm | folga volante Ø", manipulo_d, "->PVC=", round(folga_vol_pvc*10)/10,
+         " mm | folga volante->cabo=", round(folga_cabo_vol*10)/10, " mm"));
 echo(str("HASTE M6x", m6_haste_l, " | uso mesa 42mm=", haste_nec_42,
          " mm (sobra ", m6_haste_l - haste_nec_42, " mm) | uso mesa 60mm=",
          haste_nec_60, " mm (sobra ", m6_haste_l - haste_nec_60, " mm)"));
@@ -122,22 +138,42 @@ module corpo_plano(h, chanfro_topo=true) {
     }
 }
 
-// Alca fechada DEC-040 de altura cheia no colar (pilar + corte separados -> rasgo 100% vazado, zero suporte)
-module alca_colar_boss(ang, z0, h_tot) {
-    larg_t = 9.0;                   // largura tangencial do pilar no colar
-    prof_r = abr_h + abr_par + 4.0; // entra 4 mm no colar + rasgo 2,4 + ponte 2,2
-    translate([0, y_cano, z0])
-        rotate([0, 0, ang])
-            translate([r_ext - 4.0, -larg_t/2, 0])
-                cube([prof_r, larg_t, h_tot]);
+// Posiciona no referencial local da meia-cana (s = +1 direita, -1 esquerda; +x local = para fora da parede)
+module na_meia_cana(s, z0) {
+    mirror([s < 0 ? 1 : 0, 0, 0])
+        translate([meia_px, meia_py, z0])
+            rotate([0, 0, ang_diag_n])
+                children();
 }
-module alca_colar_rasgo(ang, z0, h_tot) {
-    larg_t = 9.0;
-    translate([0, y_cano, z0])
-        rotate([0, 0, ang])
-            // Rasgo vertical da abracadeira nylon (ponte curta de 2,4 mm, vazado de lado a lado)
-            translate([r_ext + 0.0, -larg_t/2 - 2, (h_tot - abr_w)/2])
-                cube([abr_h, larg_t + 4, abr_w]);
+
+// Corpo externo da meia-cana (altura cheia, apoia na mesa -> zero suporte)
+module meia_cana_boss(s, z0, h_tot) {
+    larg = cabo_canal_d + 2*meia_par; // 21,6 mm
+    c = chanfro_ext;
+    na_meia_cana(s, z0) {
+        linear_extrude(height=h_tot)
+            offset(r=1.5) offset(r=-1.5)
+                translate([-4.5, -larg/2])
+                    square([meia_proj + 4.5, larg]);
+    }
+}
+
+// Corte da calha semicircular (Ø cabo_canal_d) + 2 orificios colineares nas bochechas p/ abracadeira nylon
+module meia_cana_corte(s, z0, h_tot) {
+    larg = cabo_canal_d + 2*meia_par;
+    r_c  = cabo_canal_d/2;
+    x_c  = meia_proj - 0.5;          // centro da meia-cana (abracando levemente > 180° p/ reter o feixe)
+    x_abr = meia_proj - 2.4 - abr_h; // deixa 2,4 mm de parede externa nas bochechas (>= 2,2 mm DEC-040)
+    na_meia_cana(s, z0) {
+        // Calha semicircular vertical (meia-cana aberta para +x local)
+        translate([x_c, 0, -1]) cylinder(d=cabo_canal_d, h=h_tot + 2, $fn=48);
+        translate([x_c, -r_c, -1]) cube([r_c + 4, cabo_canal_d, h_tot + 2]);
+
+        // 2 orificios colineares atravessando as duas bochechas e cruzando o fundo da meia-cana
+        // A abracadeira entra reta por um lado, passa atras dos cabos e fecha pela frente!
+        translate([x_abr, -larg/2 - 2, (h_tot - abr_w)/2])
+            cube([abr_h, larg + 4, abr_w]);
+    }
 }
 
 // Rebaixo opcional para a fita de feltro na face que encosta na mesa
@@ -179,14 +215,14 @@ module bracadeira_cima() {
                                     square([orelha_w, orelha_comp + 10]);
                 }
 
-            // Pilares DEC-040 de altura cheia no colar traseiro (228° e 312°)
-            for (ang = alca_angs)
-                alca_colar_boss(ang, 0, h_cima);
+            // 2 calhas meia-cana nas paredes diagonais traseiras (esquerda e direita)
+            for (s = [-1, 1])
+                meia_cana_boss(s, 0, h_cima);
         }
 
-        // Rasgos vazados das alcas DEC-040 (subtraidos depois da uniao -> garantia 100% aberta)
-        for (ang = alca_angs)
-            alca_colar_rasgo(ang, 0, h_cima);
+        // Cortes das calhas meia-cana + orificios das abracadeiras DEC-040
+        for (s = [-1, 1])
+            meia_cana_corte(s, 0, h_cima);
 
         // Furo do cano PVC DN 50
         translate([0, y_cano, -1]) cylinder(d=cano_de, h=h_cima + 2);
@@ -224,14 +260,14 @@ module bracadeira_baixo() {
             translate([0, 0, -h_baixo])
                 corpo_plano(h_baixo, chanfro_topo=false);
 
-            // Pilares DEC-040 de altura cheia no colar traseiro alinhados com a peca de cima
-            for (ang = alca_angs)
-                alca_colar_boss(ang, -h_baixo, h_baixo);
+            // 2 calhas meia-cana alinhadas verticalmente com a peca de cima
+            for (s = [-1, 1])
+                meia_cana_boss(s, -h_baixo, h_baixo);
         }
 
-        // Rasgos vazados das alcas DEC-040
-        for (ang = alca_angs)
-            alca_colar_rasgo(ang, -h_baixo, h_baixo);
+        // Cortes das calhas meia-cana + orificios das abracadeiras DEC-040
+        for (s = [-1, 1])
+            meia_cana_corte(s, -h_baixo, h_baixo);
 
         // Furo deslizavel do cano PVC DN 50
         translate([0, y_cano, -h_baixo - 1])
