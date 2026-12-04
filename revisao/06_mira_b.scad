@@ -111,8 +111,9 @@ pino_d_m   = 4.2;
 function meia_w_m(y) = placa_w/2 - (y_u1_m - min(y, y_u1_m)) * cunha_m;
 
 /* [Geometria da ponte, garfo e orelhas] */
-ponte_y0  = 50.0;
-ponte_y1  = 76.0;      // 2x 608ZZ a 19 mm entre centros (DEC-021)
+ponte_y0     = 50.0;
+ponte_topo_y = 72.0;   // viga principal 30 x 22 mm (y=50..72 -> 2,6x mais rigida, nivelada com placa_y1!)
+ponte_y1     = 76.0;   // 2x 608ZZ a 19 mm entre centros (DEC-021)
 garfo_y0  = 36.0;      // barra de cima 7 mm (y 36..43): 100% plana na mesa da A1!
 garfo_y1  = 43.0;
 cubo_g_r  = 11.0;
@@ -130,7 +131,7 @@ c2_zb    = -30.0;
 c2_zf    = L + z_base - 1 - 4;   // 79 mm
 folga_m  = 2.5;
 ch_r     = 41.5;       // furo superior do colar: r = 41,5 + 1,8 + 2,5 = 45,8 mm
-ch_y0    = 67.0;
+ch_y0    = ponte_topo_y + 1.0;   // 73,0 mm (+1,0 mm livre sobre a viga reforcada da ponte!)
 ch_y1    = 114.0;
 cesto_r  = 120.0;
 z_parede = z_placa - pf_t - u_base_t;
@@ -171,7 +172,7 @@ giro_pino_r = 13.0;    // parafuso M3 x 12 de aco na frente do garfo (x=0, z=+13
 bat_i_y_top = 16.6;    // face inferior do batente superior (-x, z=+12..+24) -> trava dedo da orelha em -28 deg
 bat_i_y_bot = -19.5;   // face superior do batente inferior (-x, z=+12..+24) -> trava dedo da orelha em +33 deg
 
-/* [Colunas da tampa rente na ponte (y = 66)] */
+/* [Colunas da tampa rente na ponte (y = ponte_topo_y = 72)] */
 tampa_cols = [[-8.0, -24], [8.0, -24]];
 
 /* [Fixacao radial do colar no garfo (DEC-038)] */
@@ -267,7 +268,7 @@ module cesto() {
 // =====================================================================
 // 2. CONJUNTO FIXO MODULAR (placa_cunha + nariz_encaixe + ponte_giro)
 // =====================================================================
-ponte_fix_pts = [[-10, 54.5], [10, 54.5], [-10, 66.5], [10, 66.5]];
+ponte_fix_pts = [[-10.5, 53.5], [10.5, 53.5], [-10.5, 68.0], [10.5, 68.0]];
 nariz_fix_angs = [30, 150, 270];
 nariz_fix_r    = 28.0;
 
@@ -294,7 +295,7 @@ module placa_cunha() {
             cylinder(d=m3_d, h=pf_t + 2, $fn=16);
             cylinder(d=m3_cab, h=3.6, $fn=20);   // cabeca M3 100% rente atras
         }
-        // Alojamento cego do pino/parafuso M4 de seguranca (+x, DEC-032)
+        // Alojamento cego do pino/parafuso M3/M4 de seguranca (+x, DEC-032/045)
         translate([meia_w_m(pino_y_m) - 9, pino_y_m, pino_z_m]) rotate([0, 90, 0])
             cylinder(d=pino_d_m, h=11, $fn=24);
     }
@@ -338,17 +339,20 @@ module braco_giro(g=giro) {
 
 // 2D. Ponte do giro + mesa do servo de giro + suporte horizontal do XL4015
 // Imprime 100% PLANA em y = ponte_y0 (50) -> furos dos 608ZZ 100% VERTICAIS e ZERO mesa flutuando!
+// Recomendado fatiar b_ponte_imp e b_garfo_imp com 4 paredes + 25-30% gyroid e rol_furo prensado (cupom 01).
 module ponte_giro() {
     mesa_y0 = fl_y - sv_orelha_t - 4.0;   // 61,5..65,5 (apoia por baixo das abas 65,5..68,0!)
     color("Gainsboro") difference() {
         union() {
-            // Corpo da ponte (y = 50..66) ligando placa_cunha (z = -45) a caixa dos 608ZZ (z = 0)
+            // Viga principal em largura total (30 x 22 mm, y = 50..72) ligando placa_cunha (z=-45) a z=-18:
+            // aumenta rigidez a flexao do balanco em 2,6x (h^3) + cria pouso plano em y=72 p/ colunas da tampa!
+            translate([-caixa_r, ponte_y0, z_placa]) cube([2*caixa_r, ponte_topo_y - ponte_y0, -18.0 - z_placa]);
+            // Transicao em largura total da viga (z=-18, y=50..72) para o topo da torre 608ZZ (z=0, y=50..76 -> 3,8x)!
             hull() {
-                translate([-caixa_r, ponte_y0, z_placa]) cube([2*caixa_r, 66 - ponte_y0, 1]);
-                translate([0, ponte_y0, 0]) rotate([-90,0,0]) cylinder(r=caixa_r, h=66 - ponte_y0, $fn=48);
+                translate([-caixa_r, ponte_y0, -18.0]) cube([2*caixa_r, ponte_topo_y - ponte_y0, 0.5]);
+                translate([0, ponte_y0, 0]) rotate([-90,0,0]) cylinder(r=caixa_r, h=ponte_y1 - ponte_y0, $fn=48);
             }
-            // Flange traseiro de apoio contra a placa_cunha (y = 50..71) + chaveta chanfrada 45 deg
-            translate([-caixa_r, ponte_y0, z_placa]) cube([2*caixa_r, 21.0, 9.0]);
+            // Chaveta traseira chanfrada 45 deg contra placa_cunha (absorve cisalhamento vertical sem suporte!)
             hull() {
                 translate([-12.0, 57.7, z_placa - 1.9]) cube([24.0, 6.0, 2.0]);
                 translate([-12.0, 55.8, z_placa - 0.1]) cube([24.0, 7.9, 0.2]);
@@ -376,7 +380,7 @@ module ponte_giro() {
             // Piso solido de 2,0 mm nivelado em y = ponte_y0 (50..52) -> ZERO suporte!
             translate([xl_x0 - 2.0, ponte_y0, xl_z0 - 1.0]) cube([xl_h + 5.0, xl_y0 - ponte_y0, xl_l - 2.0]);
             translate([xl_x0 - 2.0, ponte_y0, xl_z0 + 4.0]) cube([1.8, 10.0, xl_l - 12.0]);
-            translate([-caixa_r - 1.5, ponte_y0, -24]) cube([4.0, 16.0, 34.0]);
+            translate([-caixa_r - 1.5, ponte_y0, -24]) cube([4.0, ponte_topo_y - ponte_y0, 34.0]);
         }
 
         // Sedes dos 2x 608ZZ (y = 50..57 e y = 69..76) + furo central Ø 14 (passa a bucha Ø 12 livre)
@@ -388,8 +392,8 @@ module ponte_giro() {
         for (p = ponte_fix_pts) translate([p[0], p[1], z_placa - 0.5])
             cylinder(d=ins_d, h=ins_p + 0.5, $fn=16);
 
-        // 2 insertos M3 no topo da ponte (y = 66) para prender tampa_rente POR CIMA (facil acesso!)
-        for (p = tampa_cols) translate([p[0], 66 - ins_p, p[1]]) rotate([-90,0,0])
+        // 2 insertos M3 no topo da ponte (y = ponte_topo_y = 72) para prender tampa_rente POR CIMA (facil acesso!)
+        for (p = tampa_cols) translate([p[0], ponte_topo_y - ins_p, p[1]]) rotate([-90,0,0])
             cylinder(d=ins_d, h=ins_p + 1, $fn=16);
 
         // Janela do corpo do servo do giro (y = 50..72, x = 16,5..37,5, z = -21..+20,5)
@@ -522,6 +526,11 @@ module garfo_corpo() {
                     cube([braco_x1 - braco_x0, garfo_y1 + caixa_r, 2*braco_z]);
                 translate([s*braco_x0, 0, 0]) rotate([0, s*90, 0])
                     cylinder(r=caixa_r, h=braco_x1 - braco_x0, $fn=48);
+                // Maos-francesas internas 45 deg (10 x 10 mm) nos ombros superiores -> rigidez ~2x, ZERO suporte!
+                hull() {
+                    translate([s > 0 ? braco_x0 - 10.0 : -braco_x0, garfo_y0, -braco_z]) cube([10.0, 1.0, 2*braco_z]);
+                    translate([s > 0 ? braco_x0 - 1.0  : -braco_x0, garfo_y0 - 10.0, -braco_z]) cube([1.0, 11.0, 2*braco_z]);
+                }
             }
             // Prolongamento do braco +x (y = -44..-14, z = -8..+8) onde aparafusa suporte_servo_incl por +x!
             translate([braco_x0, -44, -8]) cube([braco_x1 - braco_x0, 44 - caixa_r + 1, 16]);

@@ -11,7 +11,7 @@
 //     aberta em circulo simetrico Ø 205 mm — folga >= 1,0 mm em TODOS os extremos!
 //   - 4 reforcos internos locais (parede 3,5 mm) p/ parafusos M3 escareados radiais
 //   - tampa_rente() lisa acompanhando o corpo + chanfro 45°, parafusada por cima
-//     com 2x M3 x 14 na ponte (y = 66, [-8,-24] e [+8,-24]).
+//     com 2x M3 x 14 na ponte (y = 72, [-8,-24] e [+8,-24]).
 //
 // Seletores completos (peca = ...):
 //   Montagens:  "b_montagem" | "b_cabos_colar" | "b_explodido_completo"
@@ -154,17 +154,17 @@ module tampa_rente() {
                     translate([0, 0, colar_boca_z - 2.0]) cylinder(r=colar_boca_ri, h=20, $fn=fn_colar);
                 }
             }
-            // 2 colunas assentadas na face superior da ponte (y = 66, d = 9,0 -> folga 1 mm p/ parede XL4015)
+            // 2 colunas assentadas na face superior da ponte (y = ponte_topo_y = 72, d = 9,0 -> folga 1 mm p/ parede XL4015)
             intersection() {
-                for (p = tampa_cols) translate([p[0], 66.0, p[1]]) rotate([-90, 0, 0])
-                    cylinder(d=9.0, h=45.0, $fn=28);
+                for (p = tampa_cols) translate([p[0], ponte_topo_y, p[1]]) rotate([-90, 0, 0])
+                    cylinder(d=9.0, h=40.0, $fn=28);
                 colar_solido(c2_t - 0.2);
             }
         }
-        // Passagem M3 (y = 65..74) + poco superior Ø 6,4 (y = 74..115) p/ cabeca M3 + chave Allen!
+        // Passagem M3 (y = 71..80) + poco superior Ø 6,4 (y = 80..115) p/ cabeca M3 + chave Allen!
         for (p = tampa_cols) {
-            translate([p[0], 65.0, p[1]]) rotate([-90, 0, 0]) cylinder(d=m3_d, h=12.0, $fn=16);
-            translate([p[0], 74.0, p[1]]) rotate([-90, 0, 0]) cylinder(d=6.4,  h=45.0, $fn=20);
+            translate([p[0], ponte_topo_y - 1.0, p[1]]) rotate([-90, 0, 0]) cylinder(d=m3_d, h=12.0, $fn=16);
+            translate([p[0], ponte_topo_y + 8.0, p[1]]) rotate([-90, 0, 0]) cylinder(d=6.4,  h=40.0, $fn=20);
         }
     }
 }
@@ -182,7 +182,7 @@ if (peca == "x_colar")           colar_furado();
 if (peca == "b_tampa_rente")     tampa_rente();
 // Prontos p/ fatiar no Bambu Studio (apoiados em z = 0; moldura 45° cresce sem suporte!)
 if (peca == "x_colar_imp")       translate([0, 0, -(c2_zb - c2_t)]) colar_furado();
-if (peca == "b_tampa_rente_imp") translate([0, 0, -66.0]) rotate([90, 0, 0]) tampa_rente();
+if (peca == "b_tampa_rente_imp") translate([0, 0, -ponte_topo_y]) rotate([90, 0, 0]) tampa_rente();
 
 if (peca == "b_cabos_colar") de_lado2() {
     cena_b(capas=false);
@@ -199,7 +199,7 @@ if (peca == "b_explodido_completo") de_lado2() no_pivo() {
 if (peca == "b_bandeja_tudo") {
     bandeja_pecas_mira_b();
     translate([330,  35, 0]) translate([0, 0, -(c2_zb - c2_t)]) colar_c();
-    translate([330, -135, 0]) translate([0, 0, -66.0]) rotate([90, 0, 0]) tampa_c();
+    translate([330, -135, 0]) translate([0, 0, -ponte_topo_y]) rotate([90, 0, 0]) tampa_c();
 }
 
 // =====================================================================
