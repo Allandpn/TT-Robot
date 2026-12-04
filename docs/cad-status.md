@@ -37,7 +37,7 @@ Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 | Arquivo | Papel atual | Estado |
 |---|---|---|
 | [`revisao/10_disco_v1.scad`](../revisao/10_disco_v1.scad) | **Revisado v2 (DEC-044):** disco superior em **MDF 6 mm × 25 cm** (`t = 6`, `gap = 17,0 mm`) + **única peça imprimível aqui: `cupula_imp` (cúpula raiada PETG, base plana `z = 0`, zero suporte, 3× M3 em `30°/150°/270°`)** + molde/desenho 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/) | 🔎 Em revisão |
-| [`revisao/11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** (**DEC-034**), sincronizado para **MDF 6 mm** (`t = mdf = 6`, `z_eixo = 12,0 mm`), `cubo_disco` alinhado (`30°/150°/270°`) + `pista` PETG + acoplamento vertical | 🔎 Em revisão |
+| [`revisao/11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | **Revisado v2 (DEC-046):** tabuleiro inferior inteiro MDF 6 mm (`H = 155 mm`, caixão morto `149 mm` livre via 4 suportes de parede) + **4× `608ZZ`** (`mancal_608_imp` + `bucha_608_imp` M3) + **adaptador excêntrico `7,0 mm` `JGB37-520`** (`suporte_motor_imp`) + `cubo_imp` + `pista_imp` (`r 46–58`) + molde 1:1 inferior (**10/10 colisões VAZIO**, `bandeja_imp` única na A1) | 🔎 Em revisão |
 | [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°, `z_l0 = 24,5 mm` p/ MDF 6 mm) | 🔎 Em revisão |
 | [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | Defletor de alimentação em 180° (opcional) | 🔎 Em revisão |
 

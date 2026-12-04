@@ -1,50 +1,52 @@
 # Alimentador e Disco Dosador — Fase 2
 
-Versão 1.2 — 04/12/2026 · Consolida o projeto do disco dosador atualizado para **Kit c/ 2 tabuleiros MDF 6 mm × 25 cm** (**DEC-029 / DEC-044**) e altura **`H = 155 mm`** (**DEC-034**, centro do furo de saída a `180 mm` do fundo do cesto para suportar o Modo Mesa sobre o tampo).
+Versão 1.3 — 04/12/2026 · Consolida o projeto do alimentador atualizado para **Kit c/ 2 tabuleiros MDF 6 mm × 25 cm**, **tabuleiro inferior inteiro em `H = 155 mm` com caixão morto livre**, **4× `608ZZ`** e **adaptador excêntrico `7,0 mm` do `JGB37-520`** (**DEC-029 / DEC-034 / DEC-044 / DEC-046**).
 
-Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.scad), [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) e [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad). Desenho técnico e molde 1:1 do disco superior em [`revisao/gabaritos/`](../revisao/gabaritos/). Histórico descartado (`saida_v1.scad`, `coletor_v1.scad`) arquivado em `SCAD/arquivo/`.
+Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.scad), [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) e [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad). Desenhos técnicos e moldes 1:1 dos dois tabuleiros (superior e inferior) em [`revisao/gabaritos/`](../revisao/gabaritos/). Histórico descartado (`saida_v1.scad`, `coletor_v1.scad`) arquivado em `SCAD/arquivo/`.
 
-> **Atenção:** o diâmetro do cesto (`R_cesto = 117 mm` → disco `Ø 230 mm`) ainda é nominal. Conferir o diâmetro interno real do cesto a `180 mm` de altura em [`docs/medicoes-reais.md`](medicoes-reais.md) **antes de cortar o MDF**.
+> **Atenção:** o diâmetro do cesto (`R_cesto = 117 mm` → discos `Ø 230 mm`) ainda é nominal. Conferir o diâmetro interno real do cesto a `180 mm` de altura em [`docs/medicoes-reais.md`](medicoes-reais.md) **antes de cortar o perímetro externo do MDF**.
 
 ---
 
 ## 1. Conceito funcional (modelo TT-Robot)
 
-- **Dois discos finos (MDF 6 mm):** anel de base fixa embaixo (piso da bola, `z = -6..0 mm`) + disco giratório em cima na meia altura da bola (`z = 17,0..23,0 mm`), com **2 cavidades opostas (180°)** cuja face em espiral logarítmica (30°) faz empurrão positivo da bola para o furo de saída Ø 50.
+- **Dois discos em MDF 6 mm:** tabuleiro inferior **inteiro** fixo embaixo (piso da bola, `z = -6..0 mm`) + disco giratório em cima na meia altura da bola (`z = 17,0..23,0 mm`), com **2 cavidades opostas (180°)** cuja face em espiral logarítmica (30°) faz empurrão positivo da bola para o furo de saída Ø 50.
 - **Cadência:** 2 bolas por volta (`cadência = 2 × rpm` → 20–90 bolas/min = 10–45 rpm). A 45 rpm o empurrão leva ~0,17 s dentro da janela de 0,67 s (trecho curto para maximizar a janela livre da mira).
 - **Duas peças fixas acima do disco:**
   - **Lâmina de saída** (logo após o furo, `z_l0 = 24,5 mm`): desvia para o centro as bolas que estão *em cima* do disco, impedindo entalamento na parte superior do furo.
   - **Defletor de alimentação** (lado oposto, 180°, opcional nos testes): leva bolas soltas sobre a cúpula para a faixa da cavidade.
 - **Sentido de giro assumido:** **anti-horário visto de cima** (`+ângulo`). Se o motor girar ao contrário, espelhar cavidades, estrias, lâmina e defletor.
 
-## 2. Material — Kit c/ 2 tabuleiros MDF 6 mm × 25 cm (DEC-029 / DEC-044)
+## 2. Material — Kit c/ 2 tabuleiros MDF 6 mm × 25 cm (DEC-029 / DEC-044 / DEC-046)
 
-- **Base fixa (1º tabuleiro cortado em 2 peças):**
-  - **Anel de piso (`r 65–115 mm`):** faixa de 5 cm onde a bola rola (centro da bola entre `r 95` e `115`; fundo da cavidade começa em `r 73`). O corte de 2–3 mm não deixa bola passar e o disco superior tampa o centro.
-  - **Círculo interno (`Ø ~127–130 mm`):** fixado no fundo do cesto como base do copo do motorredutor.
-- **Disco giratório (2º tabuleiro — versão mista MDF 6 mm + cúpula PETG):**
-  - **MDF 6 mm (`Ø 230 mm` recortado do tabuleiro de `Ø 250 mm`):** recorte 2D das 2 cavidades em espiral (serra copo Ø 44 mm em `r = 95` + tico-tico + lima usando o **molde em papel 1:1** em [`revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf), ou corte a laser via `.dxf`/`.svg`). Ponta da cunha com ~3 mm de largura, endurecida com cola branca ou cianoacrilato.
-  - **PETG (A1 — única peça do arquivo `10`):** **cúpula raiada `cupula_imp`** (`r ≤ 70`, altura 9 mm + mini-cone central anti-estagnação `+2,5 mm`, borda `1,2 mm`, platô `r 26`, 12 estrias curvas a 20° de `3 × 2,5 mm` começando em `r = 26` deslocadas `+15°`, base 100% plana em `z = 0` e **zero suporte**) por cima + **cubo** (`11_pedestal_v1.scad`) por baixo, unidos em sanduíche por **3 × `M3 × 20–22 mm` escareados** (`r = 20 mm`, `30° / 150° / 270°`) atravessando o MDF 6 mm.
-- **Acabamento obrigatório no MDF:** conferir planicidade antes de cortar e **selar todas as faces e bordas cortadas** com seladora/verniz antes da montagem.
+- **Tabuleiro inferior fixo (1º tabuleiro — INTEIRO, só furos redondos!):**
+  - Recortado externamente de `Ø 250` para `Ø 230 mm` (sem abrir anel interno com tico-tico!), mantendo rigidez máxima e vedando o piso das bolas acima do caixão morto.
+  - Furos redondos segundo o molde 1:1 [`revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf): `1 × Ø 28 mm` central (passagem da flange `Ø 22`), `4 × Ø 24 mm` em `r = 52 mm` (`45°/135°/225°/315°`, passagem da base dos `608ZZ`), `4 × M3` escareados em `r = 31 mm` (`0°/90°/180°/270°`, adaptador do motor), `8 × M3` (`±18 mm` tangenciais dos mancais `608ZZ`) e `4 × M3` escareados em `r = 104 mm` (suportes de parede).
+- **Disco giratório superior (2º tabuleiro — versão mista MDF 6 mm + cúpula PETG):**
+  - **MDF 6 mm (`Ø 230 mm`):** recorte 2D das 2 cavidades em espiral (serra copo Ø 44 mm em `r = 95` + tico-tico + lima usando [`revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf), ou laser via `.dxf`/`.svg`). Ponta da cunha com ~3 mm de largura, endurecida com cola branca ou cianoacrilato.
+  - **PETG (A1 — única peça do arquivo `10`):** **cúpula raiada `cupula_imp`** (`r ≤ 70`, altura 9 mm + mini-cone central `+2,5 mm`, borda `1,2 mm`, platô `r 26`, 12 estrias curvas a 20° começando em `r = 26` deslocadas `+15°`, base plana `z = 0` e **zero suporte**) por cima + **`cubo_imp`** (`11_pedestal_v1.scad`) por baixo, unidos em sanduíche por **3 × `M3 × 20–22 mm` escareados** (`r = 20 mm`, `30° / 150° / 270°`) com porcas M3 capturadas no cubo.
+- **Acabamento obrigatório no MDF:** conferir planicidade antes de cortar e **selar todas as faces, bordas e furos** com seladora/verniz antes da montagem.
 
-## 3. Altura da saída (`H = 155 mm`) e 4 pedestais com `683ZZ` (DEC-028 / DEC-034)
+## 3. Altura da saída (`H = 155 mm`), Caixão Morto e Apoio em 4× `608ZZ` (DEC-034 / DEC-046)
 
-- **Nova cota de referência (`z = 0` = face superior do anel de piso):**
-  - **`H = 155 mm`** (antes 90 mm) entre a face superior do anel e o fundo interno do cesto → **centro do furo de saída Ø 50 em `z = +25 mm`**, ou seja, a **`180 mm` acima do fundo do cesto**.
-  - Garante folga completa da cabeça inclinada a −30° e do painel frontal (`XT60 + 2×RJ45`) com o cesto apoiado direto no tampo da mesa.
+- **Cota de referência (`z = 0` = face superior do tabuleiro inferior):**
+  - **`H = 155 mm`** até o fundo interno do cesto → **centro do furo de saída Ø 50 em `z = +25 mm` (`180 mm` do fundo)** → libera inclinação `-30°` no Modo Mesa e cria um **caixão morto de `149 mm` totalmente aberto** abaixo do tabuleiro inferior (`z = -155..-6 mm`) para o motor, encoder Hall, chicotes e painel frontal (`XT60 + 2×RJ45`).
   - Capacidade útil restante acima do disco num cesto de 50 cm: ~32 cm → **~210 bolas**.
-- **4 pedestais impressos em PETG a `45°, 135°, 225°, 315°`** (furo de saída em `0°`):
-  - Pé no fundo do cesto (`r 66–92`, 2 insertos M3, parafusado por baixo atravessando o PP com arruela larga) → coluna (`r 66–76`) → prateleira sob a borda interna do anel (`r 66–80`, inserto M3, parafuso escareado por cima) → braço interno → garfo em **`r ≈ 57 mm`** com 1 rolamento **`683ZZ`** (eixo radial M3 + porca, `z_eixo = 12,0 mm` para MDF 6 mm).
-  - *Nota para `H = 155 mm`:* como as colunas ficaram 65 mm mais altas, na Etapa D avaliar travamento cruzado/nervura ou anel intermediário ligando os 4 pedestais para garantir rigidez lateral.
-- **Pista de rolamento:** anel de PETG (`r 51–63`, espessura `1,5 mm`) colado sob o disco de MDF → os `683ZZ` rolam no PETG (não marcam o MDF) e sustentam o peso das bolas (~300 g ≈ 75 g/rolamento) fora do redutor do motor.
+- **4 suportes curvos de parede (`suporte_parede_imp`, `45°/135°/225°/315°`, zero suporte):**
+  - Fixados na parede interna do cesto (`2 × M4` com arruela larga ou rebites `4 mm` cada, `z = -56..-6 mm`), com prateleira `25 mm` + inserto M3 em `r = 104 mm` para prender o tabuleiro inferior por cima e rasgos `5,2 × 2,6 mm` (**DEC-040**) para organizar a fiação no caixão morto. Eliminam furos no fundo do cesto.
+- **4 mancais com rolamento `608ZZ` (`mancal_608_imp` + `bucha_608_imp`, `r = 52 mm`, zero suporte):**
+  - Aparafusados sobre o tabuleiro inferior em `45°/135°/225°/315°` sobre os furos `Ø 24 mm`, com eixo em **`z_eixo = +4,5 mm`** usando **`M3 × 20–25` + porca capturada + bucha PETG (`Ø 7,9 × Ø 3,3`)** (evita colisão da cabeça M8 com o MDF `z = 0`).
+  - **Pista de rolamento (`pista_imp`):** anel PETG (`r = 46..58 mm`, espessura `1,5 mm`) colado sob o disco superior → os 4 `608ZZ` sustentam **100% do peso (~820 g = ~205 g/rolamento)** com rodagem muito mais macia que o `683ZZ`.
 
-## 4. Acoplamento com folga vertical e fixação do motor (DEC-027)
+## 4. Fixação excêntrica do `JGB37-520` e acoplamento com folga vertical (DEC-027 / DEC-046)
 
-- **Motorredutor `JGB37-520` 12 V / 60 rpm com encoder Hall:** preso **pela face do redutor** (furos M3) em um copo/torre impresso apoiado no círculo interno do fundo, eixo 6 mm para cima.
-- **Acoplamento deslizante:** flange rígida de alumínio 6 mm (já comprada) no eixo do motor + **2 parafusos `M3 × 20`** montados de baixo para cima em 2 furos opostos da flange (sobrando ~14 mm).
-- **Cubo do disco (PETG):** `Ø 30` (aba `Ø 50`, 3 furos M3 em sanduíche com a cúpula) com **2 furos `Ø 3,6 mm`** onde os pinos deslizam verticalmente (folga 2 mm abaixo, 12 mm acima).
-  - Permite sacar o disco levantando (limpeza/destravamento) e transmite torque em metal sem gastar PETG nas reversões.
-  - **Ponto a observar nos testes (Fase 2):** verificar se em travamento ou reversão brusca a cunha gera força axial para cima que levante o disco em direção à lâmina (folga de apenas `1,5 mm`). Se ocorrer, adicionar um limitador axial removível no centro.
+- **Adaptador excêntrico sob o tabuleiro inferior (`suporte_motor_imp`, `8 mm` placa + `10 mm` colar, zero suporte):**
+  - Aparafusado na face inferior do MDF 6 mm (`4 × M3` concêntricos em `r = 31 mm`, `0°/90°/180°/270°` com insertos M3).
+  - Absorve com precisão de impressão 3D a **excentricidade de `7,0 mm`** do eixo `Ø 6 mm` do `JGB37-520` e seus **`6 × M3` em `Ø 31 mm`** (`30°..330°` + alívio p/ os 3 rebites da caixa), centralizando o eixo exatamente em `(0, 0)` sem exigir furação excêntrica manual no MDF.
+- **Acoplamento deslizante com a flange rígida real `6 mm` (`Ø 22`, `h = 12 mm`, furos M3 em `Ø 16 mm`):**
+  - Monta-se a flange + **2 parafusos `M3 × 12 mm`** (de baixo para cima) no eixo do motor ainda na bancada; o conjunto sobe pelo furo central `Ø 28 mm` do tabuleiro inferior (`Ø 22 < Ø 28`).
+  - **Cubo do disco (`cubo_imp`, `z = 8..17 mm`):** folga vertical de **`2,0 mm`** acima da flange (`z = 6 mm`), `2 × Ø 3,6 mm` deslizantes (com alívio inferior caso use porca trava), alívio central `Ø 8 mm` p/ ponta do eixo (`z = 7 mm`) e 3 nichos sextavados de porca M3 em `30°/150°/270°` (`r = 20 mm`).
+  - **Zero carga axial ou radial no redutor** e saque vertical rápido do disco superior para limpeza. Todas as 15 peças do arquivo `11` cabem numa única bandeja da A1 (`bandeja_imp`: `223 × 212 mm`).
 
 ## 5. Lâmina de saída e defletor de alimentação (DEC-026)
 

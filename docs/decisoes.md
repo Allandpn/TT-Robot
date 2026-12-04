@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 1.8 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 1.9 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Revisão v2 do apoio do disco e motor excêntrico (`11_pedestal_v1.scad` + molde 1:1 inferior)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-046** | **Tabuleiro inferior inteiro em MDF 6 mm apoiado em 4 suportes curvos de parede (`caixão morto` 149 mm livre), 4× `608ZZ` em mancais com eixo M3 + bucha PETG, e adaptador excêntrico `7,0 mm` do `JGB37-520` aparafusado direto sob o MDF** | Substitui o anel cortado + 4 colunas altas de 155 mm + torre longa do motor da v1 por um conjunto muito mais rígido, rápido de imprimir (todas as 15 peças cabem numa única bandeja da Bambu Lab A1: `223 × 212 mm`, zero suporte) e fácil de executar no 2º tabuleiro MDF 6 mm × 25 cm (somente furos redondos, sem tico-tico interno!): (1) **tabuleiro inferior inteiro (`Ø 230 mm`, `z = -6..0 mm`)** fixado em `H = 155 mm` por **4 suportes curvos de parede (`suporte_parede_imp` em `45°/135°/225°/315°`, altura `50 mm`, `2 × M4`/rebite na parede + inserto M3 no topo + rasgos DEC-040 p/ cabos)** → elimina furos no fundo do cesto, livra totalmente `u_cesto`/`contra_chapas` em `0° ± 12,8°` (**DEC-045**) e deixa **149 mm de caixão morto 100% livre** para motor, encoder Hall e fiação; (2) **4× rolamentos `608ZZ` (`8 × 22 × 7 mm`)** em mancais compactos (`mancal_608_imp`) aparafusados sobre o MDF em `r = 52 mm` (`45°/135°/225°/315°`, furos `Ø 24 mm` no MDF p/ folga inferior do rolamento, `z_eixo = +4,5 mm`), usando **`M3 × 20–25` + bucha PETG (`bucha_608_imp` `Ø 7,9 × Ø 3,3`)** — evita colisão de cabeça M8 com o MDF `z = 0`, aproveita os `608ZZ` sobrando e rola 3× mais suave na pista PETG `r = 46..58 × 1,5 mm`; (3) **adaptador excêntrico do `JGB37-520` (`suporte_motor_imp`, placa `8 mm` + colar `10 mm`)** aparafusado sob o MDF por `4 × M3` concêntricos (`r = 31 mm`, `0°/90°/180°/270°`), absorvendo internamente a **excentricidade real de `7,0 mm`** do eixo `Ø 6 mm` e os **`6 × M3` em `Ø 31 mm`** (`30°..330°` + alívio p/ os 3 rebites da caixa) confirmados na foto do motor — a flange rígida real `6 mm` (`Ø 22`, `h = 12 mm`, `4 × M3` em `Ø 16 mm`) passa montada pelo furo central `Ø 28 mm` do MDF e acopla no `cubo_imp` (`z = 8..17 mm`, `2 mm` de folga vertical, 3 porcas M3 capturadas) via `2 × M3 × 12 mm` → **zero carga axial/radial no motor** e molde do disco superior intacto; (4) validado em OpenSCAD CGAL (**10/10 colisões VAZIO** em `teste_colisoes`) e gerado molde 1:1 do tabuleiro inferior em [`revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf) (`.dxf`, `.svg` e PNG). |
 
 ### 04/12/2026 — Revisão v2 da interface U em cunha, adaptador PVC e painel frontal (`09_item4_interface.scad`)
 

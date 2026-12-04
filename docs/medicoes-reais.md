@@ -48,10 +48,10 @@ Versão 1.0 — 02/12/2026 · Preencher quando as peças físicas forem medidas 
 
 | Componente / Cota | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
-| `JGB37-520`: Ø corpo + comprimento total (com encoder) | Ø 37 × ~75 | copo motor + `H` | | Confirmar se o cabo PH2.0 6P veio incluso e mapa de pinos no silkscreen |
-| Face do redutor: círculo dos furos M3 e ressalto central | — | copo motor | | Conferir quantos furos M3 e se o eixo é excêntrico! **(JGB37 costuma ter eixo deslocado do centro do cilindro!)** |
-| Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `6,0` | flange | | |
-| Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | Ø 16 nos furos | acoplamento | | Conferir se cabem 2 parafusos `M3 × 20` opostos |
+| `JGB37-520`: Ø corpo + comprimento total (com encoder) | Ø 37 × ~68 | `mot_d`, `mot_l` | | Confirmar cabo PH2.0 6P e posição do conector no fundo |
+| Face do redutor: círculo `6× M3`, ressalto e **excentricidade** | `Ø 31` / `Ø 12 × 5,5` / **`ecc = 7,0`** | `mot_pcd`, `mot_boss_*`, `ecc_mot` | | **CRÍTICO:** confirmar no paquímetro se a excentricidade real é `6,8` ou `7,0 mm`! |
+| Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `Ø 6,0` / `21,0` total (`15,5` livre) | `mot_eixo_l` | | |
+| Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | `Ø 22` / `h = 12` (`10+2`) / `Ø 16` | `fl_*`, `pino_r` | | Confirmar se os 4 furos M3 em `Ø 16` são roscados ou passantes (`2 × M3 × 12`) |
 | Kit c/ 2 tabuleiros MDF 25 cm: espessura real e Ø real | `6,0` / `250` | `t`, `mdf` | | Conferir planicidade e espessura real (paquímetro) antes de cortar |
 
 ## 5. Outros conferíveis na bancada
