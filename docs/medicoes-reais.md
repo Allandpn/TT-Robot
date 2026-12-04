@@ -62,4 +62,4 @@ Versão 1.0 — 02/12/2026 · Preencher quando as peças físicas forem medidas 
 | Fonte colmeia `12 V / 10 A` | Dimensões externas, posição dos bornes 220 V (para modelar a tampa isolante) e furos de fixação | [ ] |
 | Emendas RJ45 keystone (3 antigas + 3 novas) | Confirmar dimensões do rasgo de painel (`painel()`) e que ao menos 4 são acopladores fêmea-fêmea | [ ] |
 | Insertos M3 (`4,6 × 5,7`) + pontas 900M | Confirmar se o adaptador 900M encaixa no ferro do Allan; testar aperto no `cupom_teste.scad` | [ ] |
-| Cano PVC esgoto `DN 50` + curvas longas | Medir Ø externo real (`~50,0 mm`) e Ø interno real (`~47,5 mm`) para a luva de `u_cano` e adaptador `U → PVC 50` | [ ] |
+| Cano PVC esgoto `DN 50` + 2 curvas 90° (ponta × bolsa) | Medir Ø externo real da ponta (`de_cano`, `~50,0 mm`), Ø interno (`di_cano`, `~47,5 mm`) e **comprimento útil da ponta reta antes de começar a curva** (`curva_ponta_prof`, nominal `22 mm` em `09_item4_interface.scad`) | [ ] |
