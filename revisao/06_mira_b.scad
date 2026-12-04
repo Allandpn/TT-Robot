@@ -13,14 +13,15 @@
 //        + furo liso Ø 8,4 no eixo M8 -> parafuso M8 vira eixo puro (nunca desaperta!).
 //      - Came separado (came_incl) ELIMINADO: dedo batente integrado na orelha -x
 //        do tubo (c/ rampa 45 deg p/ impressao sem suporte) -> ZERO torque no M8 -x!
-//   2. Batentes TPU simples com encaixe reto para COLA RAPIDA (CA):
-//      - Removidos todos os rabos-de-andorinha (que invadiam o 608ZZ / nao encaixavam).
-//      - Giro: 2 rebaixos retos na FRENTE da ponte (0 +- 53 deg, r = 12..18,2, fora
-//        do 608ZZ e > 20 mm livre da biela!) + pino batente de aco M3 x 12 no garfo.
-//      - Inclinacao: 2 rebaixos retos na frente do braco -x do garfo, calibrados
-//        exatamente para travar o dedo da orelha -x em -28 deg (cima) e +33 deg (baixo).
+//   2. Batentes otimizados:
+//      - Giro: 2 blocos TPU retos simples p/ COLA RAPIDA (CA) na FRENTE da ponte
+//        (0 +- 55,5 deg, r = 11,8..17,0, fora do 608ZZ e > 20 mm livre da biela!)
+//        + pino batente de aco M3 x 12 no garfo (para em +-32,5 deg).
+//      - Inclinacao: 2 batentes INTEGRADOS direto no braco -x do garfo, com face
+//        de apoio EXATAMENTE no angulo do dedo da orelha em -26 deg e +33 deg e
+//        chanfrados a 45 deg para imprimir 100% SEM SUPORTE (zero cola / zero quina!).
 //   3. Tubo com orelhas reforcado e 100% sem suporte (b_tubo_orelhas_imp):
-//      - Orelhas engrossadas p/ 12,5 mm (parede solida 5,7 mm sob a porca M8; era 2,7 mm)
+//      - Orelhas engrossadas p/ 11,5 mm (parede solida 4,7 mm sob a porca M8; era 2,7 mm)
 //        com rampa 47 deg integrada a parede do tubo (eliminou degrau horizontal no ar!).
 //   4. Suporte do servo da inclinacao invertido p/ o lado -x das abas (x = 43..50):
 //      - Servo entra por FORA (+x) e todos os 4x M3 do servo + 2x M3 do garfo entram
@@ -166,11 +167,11 @@ xl_x0 = -31.5;         // x: -31,5..-16,5 (parede interna em -16,5..-13,5 -> fol
 xl_y0 = 52.0;          // y: 52..78 (piso 2,0 mm solido sobre ponte_y0 = 50!)
 xl_z0 = -28.0;         // z: -28..+23
 
-/* [Batentes TPU retos (cola rapida CA) — giro +-32,5 deg, incl -28/+33 deg] */
-bat_g       = 55.5;    // 2 batentes na FRENTE da ponte (0 +- 55,5 deg, r=11,8..17,0 -> fora do 608ZZ, XL4015 e biela!)
-giro_pino_r = 13.0;    // parafuso M3 x 12 de aco na frente do garfo (x=0, z=+13,0, y=43..49)
-bat_i_y_top = 16.6;    // face inferior do batente superior (-x, z=+12..+24) -> trava dedo da orelha em -28 deg
-bat_i_y_bot = -19.5;   // face superior do batente inferior (-x, z=+12..+24) -> trava dedo da orelha em +33 deg
+/* [Batentes: giro TPU (cola rapida CA) +-32,5 deg; incl integrados chanfrados no garfo -26/+33 deg] */
+bat_g        = 55.5;   // 2 batentes TPU na FRENTE da ponte (0 +- 55,5 deg, r=11,8..17,0 -> fora do 608ZZ, XL4015 e biela!)
+giro_pino_r  = 13.0;   // parafuso M3 x 12 de aco na frente do garfo (x=0, z=+13,0, y=43..49)
+bat_incl_sup = -26.0;  // angulo exato de parada p/ cima (trava o dedo em -26 deg ANTES do tubo tocar o garfo em -26,3 deg!)
+bat_incl_inf =  33.0;  // angulo exato de parada p/ baixo (face integrada no braco -x paralela ao dedo em +33 deg!)
 
 /* [Colunas da tampa rente na ponte (y = ponte_topo_y = 72)] */
 tampa_cols = [[-8.0, -24], [8.0, -24]];
@@ -555,6 +556,8 @@ module garfo_corpo() {
                 translate([-braco_x1, -76, -5]) cube([2.0, 12.0, 10.0]);
                 rotate([0, 0, col_ang(-1, -76)]) translate([col_ri - col_ref_t - 9.0, -5, -5]) cube([8.5, 10, 10]);
             }
+            // 2 batentes de inclinacao integrados no braco -x, no angulo exato (-26/+33 deg) e chanfrados sem suporte!
+            batentes_incl_garfo();
         }
 
         // Garante face superior 100% plana em y = garfo_y1 (43,0 -> Z = 0,00 exato na mesa da A1!)
@@ -591,11 +594,6 @@ module garfo_corpo() {
             translate([-braco_x0 + 5.0, yc - 12.0, -5.5]) cube([8.0, 24.0, 11.0]);
             translate([-braco_x0 + 0.5, yc - 2.6, -10.0]) cube([2.6, 5.2, 20.0]);
         }
-
-        // 2 rebaixos RETOS simples (6,4 x 6,4 x 2,5 mm) na face frontal (+z=12) do braco -x p/ colar batentes TPU c/ CA!
-        // Calibrados p/ travar o dedo integrado na orelha -x exatamente em -28 deg (cima) e +33 deg (baixo)!
-        translate([-58.0, bat_i_y_top,       braco_z - 2.5]) cube([6.4, 6.4, 3.0]);
-        translate([-58.0, bat_i_y_bot - 6.4, braco_z - 2.5]) cube([6.4, 6.4, 3.0]);
     }
 }
 
@@ -757,16 +755,34 @@ module batentes_giro_tpu() {
         translate([-2.4, ponte_y0 - 0.1, 12.0]) cube([4.8, 2.5, 5.0]);
     }
 }
-module batentes_incl_tpu() {
-    // 2 blocos TPU na face frontal (+z=12) do braco -x do garfo: espiga reta 6,0 x 6,0 x 2,4 mm + CA!
-    // Bloco projetado ate z = +24,0 para amortecer o dedo integrado na orelha -x em -28 deg e +33 deg!
-    color("Orange") {
-        // Batente superior (-28 deg)
-        translate([-57.8, bat_i_y_top + 0.2, braco_z - 2.4]) cube([6.0, 6.0, 2.5]);
-        translate([-57.8, bat_i_y_top + 0.2, braco_z - 0.05]) cube([6.0, 6.0, 11.5]);
-        // Batente inferior (+33 deg)
-        translate([-57.8, bat_i_y_bot - 6.2, braco_z - 2.4]) cube([6.0, 6.0, 2.5]);
-        translate([-57.8, bat_i_y_bot - 6.2, braco_z - 0.05]) cube([6.0, 6.0, 11.5]);
+function rx_y(y, z, a) = y*cos(a) - z*sin(a);
+function rx_z(y, z, a) = y*sin(a) + z*cos(a);
+
+module batentes_incl_garfo() {
+    // 2 batentes integrados direto no braco -x do garfo (largura total 9,5 mm, x=-59,5..-50,0),
+    // com face de apoio EXATAMENTE paralela ao dedo_batente_tubo em bat_incl_sup (-26 deg) e bat_incl_inf (+33 deg)!
+    // Impressao em b_garfo_imp (+Z_print = -y) 100% SEM SUPORTE (chanfros 45 deg na base de impressao)!
+    z_base_b = braco_z - 0.5;   // 11,5 mm (penetra 0,5 mm no braco -x p/ uniao solida limpa)
+
+    // Batente superior (-26 deg): face de apoio voltada p/ -y (+Z_print = topo, 0 deg overhang); rampa 45 deg em +y!
+    a_s  = bat_incl_sup;
+    zl_s = (z_base_b - 4.0*sin(a_s)) / cos(a_s);
+    p0   = [z_base_b,             rx_y(4.0, zl_s, a_s)];
+    p2   = [rx_z(4.0, 27.0, a_s), rx_y(4.0, 27.0, a_s)];
+    p3   = [p2[0],                p2[1] + 4.5];
+    p4   = [z_base_b,             p3[1] + (p3[0] - z_base_b)];
+
+    // Batente inferior (+33 deg): rampa 45 deg de z=11,5 ate q1 (r <= 16,7 < 20 mm do dedo) + 5,5 mm planos em +33 deg!
+    a_i  = bat_incl_inf;
+    q1   = [rx_z(-4.0, 20.0, a_i), rx_y(-4.0, 20.0, a_i)];
+    q2   = [rx_z(-4.0, 26.5, a_i), rx_y(-4.0, 26.5, a_i)];
+    q0   = [z_base_b,              q1[1] + (q1[0] - z_base_b)];
+    q3   = [q2[0],                 q2[1] - 4.5];
+    q4   = [z_base_b,              q3[1] - 4.2];
+
+    translate([-braco_x0, 0, 0]) rotate([0, -90, 0]) linear_extrude(braco_x1 - braco_x0) {
+        polygon([p0, p2, p3, p4]);
+        polygon([q0, q1, q2, q3, q4]);
     }
 }
 
@@ -875,7 +891,7 @@ module fixo_pecas_t()  { placa_cunha(); nariz_env_t(); ponte_giro(); batentes_gi
 module fixo_b()        { no_pivo() { fixo_pecas(); servo_giro(); xl4015_ref(); eixo_giro(); } }
 module fixo_sem_eixo() { no_pivo() { fixo_pecas_t(); servo_giro(); xl4015_ref(); } }
 
-module garfo_pecas() { garfo_corpo(); pino_batente_giro(); suporte_servo_incl(); batentes_incl_tpu(); }
+module garfo_pecas() { garfo_corpo(); pino_batente_giro(); suporte_servo_incl(); }
 module garfo_b()     { no_pivo() { garfo_pecas(); servo_incl2(); } }
 
 // Gancho sobrescrito por 07_mira_b125r.scad para mostrar colar e tampa rente
@@ -917,9 +933,8 @@ module explodido_mira_b() {
     translate([  0, 108, -20]) eixo_giro();
     translate([  0,  34,  18]) biela(0);
 
-    // 3) Subconjunto central do garfo e inclinacao (garfo + batentes TPU + eixos M8/608/buchas + suporte/servo/alavanca/haste)
+    // 3) Subconjunto central do garfo e inclinacao (garfo c/ batentes integrados + eixos M8/608/buchas + suporte/servo/alavanca/haste)
     translate([  0, -25,  25]) { garfo_corpo(); pino_batente_giro(); }
-    translate([-28, -25,  50]) batentes_incl_tpu();
     for (s = [-1, 1]) translate([s*36, -25, 25]) {
         translate([s*65.5, 0, 0]) rotate([0, -s*90, 0]) parafuso_m8(30);
         translate([s*orelha_x0, 0, 0]) rotate([0, s*90, 0]) porca_m8();
@@ -959,13 +974,12 @@ module jogo_buchas_imp() {
     }
 }
 
-// 4 batentes TPU retos simples (colar nos rebaixos com cola rapida CA!)
+// 2 batentes TPU retos simples do giro (colar nos rebaixos da ponte com cola rapida CA!)
+// (Os 2 batentes de inclinacao agora sao integrados direto no braco -x do garfo no angulo exato -26/+33 deg!)
 module jogo_batentes_tpu_imp() {
     color("Orange") {
         // 2x batentes giro (bloco reto 4,8 x 8,6 x 5,0 mm -> 2,4 mm entra no rebaixo da ponte + 6,2 mm livre)
         for (i = [0, 1]) translate([i*14, 0, 0]) cube([4.8, 8.6, 5.0]);
-        // 2x batentes inclinacao (bloco reto 6,0 x 13,9 x 6,0 mm -> 2,4 mm entra no rebaixo do garfo + 11,5 mm livre)
-        for (i = [0, 1]) translate([i*14, 16, 0]) cube([6.0, 13.9, 6.0]);
     }
 }
 
@@ -1032,7 +1046,7 @@ if (peca == "b_t_garfo_fixo")    intersection() { em_giro(giro) garfo_b(); fixo_
 
 // Testes dos batentes (VAZIO dentro do curso normal; toca a ~+-32,5 / -28 / +33)
 if (peca == "bt_giro") intersection() { no_pivo() batentes_giro_tpu(); em_giro(giro) no_pivo() { garfo_corpo(); pino_batente_giro(); } }
-if (peca == "bt_incl") intersection() { no_pivo() batentes_incl_tpu(); no_pivo() rotate([tilt,0,0]) dedo_batente_tubo(); }
+if (peca == "bt_incl") intersection() { no_pivo() batentes_incl_garfo(); no_pivo() rotate([tilt,0,0]) dedo_batente_tubo(); }
 
 // Testes dos cabos (incluindo u_cesto_def e corpo_v4/ESCs!)
 if (peca == "b_t_caboF")      intersection() { no_pivo() trilha(cabo_F); union() { no_pivo() suporte_u(); em_giro(giro) { garfo_b(); cab_t(tilt); } } }
