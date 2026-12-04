@@ -1,236 +1,866 @@
 // =====================================================================
-// Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha)
-// Versao 1.0 — 02/12/2026
+// Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha v2)
+// Versao 2.0 — 04/12/2026 (Revisao completa DEC-045)
+//
 // Implementa as decisoes fechadas:
 //   - DEC-023: encaixe nos trilhos em U por CUNHA 1:20 (sem lingueta,
-//              sem alavanca de bike, sem ima).
-//   - DEC-032: 1 furo passante opcional M4/pino (Ø 4,2) no topo do trilho
-//              direito (y = 38, rente a face externa -> zero colisao).
-//   - DEC-033: adaptador_u_pvc50() — placa macho em cunha + luva DN 50
-//              que desliza no u_cesto no Modo Chao (modelo TT-Robot).
+//              sem alavanca de bike, sem ima), agora com folga calibrada
+//              e rebaixo de fundo (-2,5 mm) para travamento real nas
+//              laterais + rampa frontal Z apertando no fim do curso.
+//   - DEC-032 + DEC-019: trava opcional M3 no topo do trilho direito
+//              (inserto M3 no trilho + parafuso M3 x 12 escareado rente
+//              cuja ponta entra no furo Ø 4,2 da placa_cunha — sem M4!).
+//   - DEC-033: adaptador_u_pvc50() — placa macho em cunha + pegador
+//              superior + luva DN 50 (livre das abas do U!) + 2x insertos
+//              M3 radiais de travamento no PVC.
 //   - DEC-034: H = 155 mm -> centro do furo de saida a 180 mm do fundo
-//              do cesto -> cabeca livre a -30° no Modo Mesa e painel
-//              frontal (XT60 + 2x RJ45) entre 34 e 74 mm do fundo.
-//   - Contra-chapas internas no cesto divididas (cima y=+32..+46 e
-//     baixo y=-65..-34), deixando livre a faixa dos discos (y=-30..+30).
+//              do cesto -> cabeca livre a tilt = +32° (para baixo) no
+//              Modo Mesa; painel frontal (XT60H + 2x RJ45 keystone) em
+//              y = -152..-112 (28..68 mm da mesa, abaixo do colar Hibrido B).
+//   - DEC-040 (padrao 08): calhas meia-cana com orificios colineares
+//              (5,2 x 2,6 mm, parede >= 2,4 mm, zero suporte) em
+//              u_cano_luva (Ø 14 mm p/ chicote externo) e painel_cesto
+//              (Ø 11 mm p/ subida do feixe), + passadores integrados
+//              sem saliencia no trilho -x de u_cesto e contra_chapa_painel.
+//   - Melhorias estruturais e de impressao (100% SEM SUPORTES na A1):
+//       1. u_cesto_def: 4x M5 escareados rentes (topo em x = +-20,
+//          y = +38 -> 100% livre das abas frontais e da aba da lamina
+//          12_lamina_v1.scad; base em x = +-31, y = -58 sobre aba
+//          inferior solida 2,0..6,1 mm livre do colar em giro=+-30 e de
+//          cabo_F), funil conico Ø 50->47,5 sem degrau no piso da bola;
+//          imprime de ponta-cabeca (camadas em C continuo, zero suporte).
+//       2. contra_chapas_cesto: topo estreito (x = +-26 -> livre da
+//          lamina em >= 13°), base y = -65..-34 (3 mm abaixo do MDF 6 mm),
+//          4x nichos sextavados M5 planos perpendiculares a Z.
+//       3. u_cano modular em 2 pecas (u_cano_trilho + u_cano_luva) com
+//          4x M3 + insertos + espiga conica 45° de centragem + 2x M3
+//          radiais na luva DN 50 -> 100% sem suporte e luva redonda!
+//       4. painel_cesto: imprime de frente na PEI (zero suporte), texto
+//          gravado (12V / SINAL / LED), rasgos RJ45 keystone reais
+//          (14,8 x 19,4 em aba 1,8 mm + bolso traseiro), XT60H com
+//          trava_xt60 traseira (2x M3) + contra_chapa_painel c/ porcas M3.
+//       5. Parametro cesto_cone_deg (padrao 0°) pronto para PEND-01.
+//
 // Unidades: mm. Coordenadas no pivo (y para cima, z para frente).
-// peca: "u_cesto" | "u_cano" | "adaptador_pvc" | "placa_cunha" | "painel"
-//       | "contra_chapas" | "montagem_mesa" | "montagem_chao"
+//
+// Seletores completos (peca = ...):
+//   Montagens:  "montagem_mesa" | "montagem_chao" | "montagem_cano"
+//               | "explodido_item4" | "corte_mesa" | "corte_chao" | "corte_painel"
+//   Pecas ref:  "u_cesto" | "contra_chapas" | "u_cano" | "u_cano_trilho"
+//               | "u_cano_luva" | "adaptador_pvc" | "painel"
+//               | "trava_xt60" | "contra_chapa_painel"
+//   Impressao:  "u_cesto_imp" | "contra_chapas_imp" | "u_cano_trilho_imp"
+//               | "u_cano_luva_imp" | "adaptador_pvc_imp" | "painel_imp"
+//               | "trava_xt60_imp" | "contra_chapa_painel_imp"
+//               | "bandeja_cesto" | "bandeja_chao"
+//   Testes:     "t_placa_u" | "t_adaptador_u" | "t_colar_u_cesto"
+//               | "t_colar_u_cano" | "t_colar_painel" | "t_cabeca_mesa"
+//               | "t_caboF_u_cesto" | "t_lamina_contra" | "t_u_cano_pecas"
+//               | "t_trava_painel"
 // =====================================================================
 
 include <07_mira_b125r.scad>
 
 peca = "montagem_mesa";
 
-/* [PVC DN 50 e Cesto (conferir em medicoes-reais.md)] */
-de_cano    = 50.0;
-di_cano    = 47.5;
-luva_folga = 0.5;
-luva_prof  = 35.0;
-luva_par   = 3.5;
+/* [PVC DN 50 e Cesto (conferir em docs/medicoes-reais.md — PEND-01)] */
+de_cano        = 50.0;        // diametro externo real do PVC DN 50
+di_cano        = 47.5;        // diametro interno do PVC DN 50
+luva_folga     = 0.4;         // folga diametral de encaixe da luva (Ø interno = 50,4)
+luva_prof      = 35.0;        // profundidade de encaixe do cano na luva
+luva_par       = 3.6;         // parede da luva DN 50 (Ø ext = 57,2 -> folga 2,75 mm nas abas do U)
+luva_flange_t  = 7.5;         // espessura do flange da u_cano_luva (comporta inserto M3 6,7 mm)
 
-cesto_r_ext = 120.0;        // raio externo do cesto na altura da saida
-cesto_par   = 3.0;          // espessura PP do cesto
-H_piso      = 155.0;        // DEC-034: altura do anel MDF ate o fundo do cesto
-y_fundo     = -(H_piso + 25); // -180 mm (centro do furo fica 25 mm acima do anel)
+cesto_r_ext    = 120.0;       // raio externo do cesto na altura da saida (y = 0)
+cesto_par      = 3.0;         // espessura da parede de PP do cesto
+cesto_cone_deg = 0.0;         // conicidade da parede do cesto (> 0 = mais largo em cima; conferir PEND-01)
+furo_cesto_d   = 50.0;        // furo de saida cortado no PP (serra copo 50 mm)
+H_piso         = 155.0;       // DEC-034: altura do anel MDF ate o fundo interno do cesto
+y_fundo        = -(H_piso + 25); // -180 mm (centro do furo 25 mm acima do anel)
 
-/* [Trilhos em Cunha 1:20 (DEC-023 / DEC-032)] */
-cunha    = 1/40;            // estreita 1 mm a cada 40 mm de cada lado (1:20 na largura)
-zrampa   = 0.5;             // rampa frontal nas abas (aperta a placa contra o fundo)
-fol_u    = 0.3;             // folga de encaixe (ajustar no cupom_teste)
-lip_u    = 7.5;             // largura da aba frontal que segura a placa
-y_u0     = placa_y0 - 6;    // -51
-y_u1     = 46;              // topo do U
-z_u0     = z_placa - pf_t - u_base_t;  // -59 (costas do U)
+/* [Trilhos em Cunha 1:20 (DEC-023 / DEC-032 / DEC-045)] */
+cunha       = 1/40;           // estreita 1 mm a cada 40 mm por lado (1:20 na largura total; = cunha_m)
+fol_x       = 0.05;           // folga lateral nominal por lado em y=0 (calibra trava no cupom_teste)
+fol_z_tras  = 0.05;           // folga nominal atras da placa (z = -53,05)
+fol_z_frent = 0.15;           // folga nominal na frente da placa no fundo do canal (snug, zero jogo!)
+zrampa      = 0.60;           // rampa frontal nas abas (abre +0,60 mm no topo p/ entrada facil)
+lip_u       = 7.5;            // largura da aba frontal que segura a placa
+aba_t       = 4.2;            // projecao frontal das abas alem de z_placa (z_placa..z_placa+4,2)
+y_canal_min = placa_y0 - 2.5; // -47,5 mm (rebaixo de 2,5 mm p/ a cunha travar nas laterais antes do piso!)
+y_u0        = placa_y0 - 7.5; // -52,5 mm (5,0 mm de piso solido sob o canal; dentro de fixo_partes2 = -53!)
+y_u1        = 46.0;           // topo do U (= y_u1_m em 06_mira_b.scad)
+z_u0        = z_placa - pf_t - u_base_t; // -59,0 mm (costas do U)
 
-/* [Furo opcional de pino/parafuso de seguranca no topo do trilho (DEC-032)] */
-pino_y   = 38;
-pino_z   = z_placa - pf_t/2; // -49 (meio da placa de 8 mm)
-pino_d   = 4.2;              // aceita pino 4 mm ou parafuso M4 escareado rente
+/* [Trava opcional M3 no topo do trilho direito (DEC-032 + DEC-019)] */
+// Inserto M3 instalado no trilho direito (+x); parafuso M3 x 12 escareado rente
+// entra no furo cego Ø 4,2 mm da placa_cunha (06_mira_b.scad) e do adaptador_pvc!
+pino_y      = 38.0;           // = pino_y_m
+pino_z      = z_placa - pf_t/2; // -49,0 mm (= pino_z_m)
+pino_d_cego = 4.2;            // = pino_d_m (alojamento cego no adaptador -> +-0,6 mm tolerancia p/ cunha!)
+
+/* [Ferragens M5 (u_cesto) e M3 (painel / u_cano / travas)] */
+m5_d        = 5.4;            // passagem M5
+m5_cab_d    = 10.4;           // escareado DIN 7991 M5 (cabeca Ø 10,0 + folga)
+m5_cab_h    = 2.8;            // profundidade do escareado M5
+m5_porca_ch = 8.4;            // chave 8,0 mm + folga p/ porca sextavada M5 (DIN 934)
+m5_porca_d  = m5_porca_ch / cos(30); // ~9,70 mm
+m5_porca_h  = 4.4;            // altura do nicho da porca M5
+
+m3_cab_esc  = 6.4;            // escareado DIN 7991 M3
+m3_porca_ch = 5.9;            // chave 5,5 mm + folga p/ porca sextavada M3
+m3_porca_d  = m3_porca_ch / cos(30); // ~6,81 mm
+m3_porca_h  = 2.8;
+
+/* [Fixacao u_cesto (4x M5) e u_cano (4x M3)] */
+// Superiores em x = +-20: 7,3 mm livres das abas frontais e 100% livres da lamina 12_lamina_v1 (angle >= 13°)!
+furos_u_cesto = [[-31, -58], [31, -58], [-20, 38], [20, 38]];
+furos_u_cano  = [[-20, -36], [20, -36], [-20, 36], [20, 36]];
+
+/* [Painel frontal: XT60H + 2x RJ45 Keystone (DEC-034 / DEC-040)] */
+y_p0       = -152.0;          // 28 mm acima do fundo interno do cesto (folga +6,2 mm sob o colar Hibrido B!)
+y_p1       = -112.0;          // 68 mm acima do fundo (colar r_out=105,8 / bezel r=109,0)
+y_pm       = (y_p0 + y_p1) / 2; // -132,0 mm
+painel_w   = 100.0;           // x = -50..+50
+z_p_frente = z_u0 + 6.5;      // -52,5 mm (face frontal plana do painel)
+
+// XT60H (inline c/ capa traseira — comprado em compras-e-recebimento.md)
+xt60_x     = -23.5;
+xt60_w     = 16.1;            // largura do corpo XT60H (+ folga 0,3)
+xt60_h     = 8.4;             // altura do corpo XT60H (+ folga 0,3)
+xt60_ch    = 2.4;             // chanfro do lado positivo (+) do XT60H
+xt60_ins_x = [xt60_x - 11.0, xt60_x + 11.0]; // 2x insertos M3 para trava_xt60 traseira
+
+// 2x RJ45 Keystone Cat6 (padrao keystone: rasgo 14,8 x 19,4 em parede frontal de 1,8 mm + bolso traseiro!)
+ks_xs      = [3.5, 26.5];     // centro SINAL (+3,5) e LED (+26,5) -> passo 23 mm (4 mm parede entre bolsos)
+ks_w       = 14.8;            // largura do rasgo frontal do keystone (conferir em medicoes-reais.md)
+ks_h       = 19.4;            // altura do rasgo frontal do keystone (eixo das travas elasticas)
+ks_par     = 1.8;             // espessura da aba frontal onde o keystone clica (1,6-2,0 mm padrao!)
+ks_bolso_w = 19.0;            // largura do bolso traseiro aliviado p/ corpo do acoplador
+ks_bolso_h = 25.0;            // altura do bolso traseiro aliviado p/ trava elastica abrir por tras!
+
+painel_furos = [[-44.5, y_p0 + 7], [44.5, y_p0 + 7], [-44.5, y_p1 - 7], [44.5, y_p1 - 7]];
+
+/* [Padrao global de passagem de cabos — meia-cana + orificios colineares (DEC-040 / padrao 08)] */
+abr_w = 5.2;                  // largura do rasgo (>= 5,0 mm)
+abr_h = 2.6;                  // altura do rasgo (>= 2,4 mm)
+abr_p = 2.4;                  // parede minima nas bochechas (>= 2,4 mm DEC-040)
 
 function meia_w(y) = placa_w/2 - (y_u1 - min(y, y_u1)) * cunha;
 
-// Volume do canal da placa em cunha (e = folga adicional)
-module canal_cunha(e=0) {
+// Conferencia automatica no console OpenSCAD
+echo(str("ITEM 4 v2 | boca U em y=0: +-", meia_w(0) - lip_u,
+         " mm | raio luva adaptador=", de_cano/2 + luva_par,
+         " mm (folga ", (meia_w(0) - lip_u) - (de_cano/2 + luva_par), " mm/lado)"));
+echo(str("ITEM 4 v2 | furos sup u_cesto x=+-20 -> angulo ",
+         round(asin(20/(cesto_r_ext - cesto_par))*10)/10,
+         " deg (contra-chapa +-26 mm = ",
+         round(asin(26/(cesto_r_ext - cesto_par))*10)/10,
+         " deg < 13,0 deg da lamina!)"));
+
+// =====================================================================
+// 1. UTILITARIOS GEOMETRICOS (CESTO CONICO/CILINDRICO + MEIA-CANA DEC-040)
+// =====================================================================
+// Solido do cesto centrado em (0, 0, z_u0 - cesto_r_ext) com suporte a conicidade (PEND-01)
+module cesto_solido(dr=0, y0=-220, y1=180, fn=180) {
+    r0 = (cesto_r_ext + dr) + y0 * tan(cesto_cone_deg);
+    r1 = (cesto_r_ext + dr) + y1 * tan(cesto_cone_deg);
+    translate([0, y0, z_u0 - cesto_r_ext]) rotate([-90, 0, 0])
+        cylinder(r1=r0, r2=r1, h=y1 - y0, $fn=fn);
+}
+
+// Alca fechada padrao DEC-040 (interna p/ contra-chapa onde nao ha espaco p/ meia-cana)
+module alca_dec040_bloco(h_z=6.0) {
+    cube([abr_h + abr_p, abr_w + 2*abr_p, h_z]);
+}
+module alca_dec040_corte(h_z=6.0, side=1) {
+    x0 = side > 0 ? -0.1 : abr_p;
+    translate([x0, abr_p, -1]) cube([abr_h + 0.1, abr_w, h_z + 2]);
+}
+
+// Calha meia-cana padrao 08 / DEC-040 (eixo do cabo em Z ou Y, aberta para +x local; espelhar p/ -x):
+// proj = projecao das bochechas em +x; d_cabo = Ø interno (14 mm cano, 11 mm feixe); h_c = comprimento da calha
+module meia_cana_z_bloco(d_cabo=14.0, h_c=7.5, proj=6.5, bochecha=3.5) {
+    larg = d_cabo + 2*bochecha;
+    translate([-2.0, -larg/2, 0])
+        linear_extrude(h_c) offset(r=1.5) offset(r=-1.5) square([proj + 2.0, larg]);
+}
+module meia_cana_z_corte(d_cabo=14.0, h_c=7.5, proj=6.5, bochecha=3.5) {
+    larg  = d_cabo + 2*bochecha;
+    x_c   = proj + 1.0;                  // centro da meia-cana (abraca ~150° sem travar cabo!)
+    x_abr = proj - abr_p - abr_h;        // deixa parede externa >= 2,4 mm nas duas bochechas!
+    translate([x_c, 0, -1]) cylinder(d=d_cabo, h=h_c + 2, $fn=40);
+    translate([x_c, -d_cabo/2, -1]) cube([d_cabo, d_cabo, h_c + 2]);
+    // 2 orificios colineares atravessando as 2 bochechas e o fundo da calha (abracadeira entra reta!)
+    translate([x_abr, -larg/2 - 2, (h_c - abr_w)/2])
+        cube([abr_h, larg + 4, abr_w]);
+}
+
+// Calha meia-cana com eixo do cabo em Y (p/ painel_cesto: feixe sobe em +Y, aberta para -x local, imprime de frente!)
+module meia_cana_y_bloco(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2) {
+    larg = d_cabo + 2*bochecha;
+    translate([-(proj), -h_y/2, -larg/2])
+        cube([proj + 2.0, h_y, larg]);
+}
+module meia_cana_y_corte(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2) {
+    larg  = d_cabo + 2*bochecha;
+    x_c   = -(proj + 0.5);               // centro da meia-cana aberta para -x
+    x_abr = -(proj - abr_p - abr_h);     // deixa >= 2,4 mm de parede externa nas bochechas!
+    translate([x_c, h_y/2 + 1, 0]) rotate([90, 0, 0]) cylinder(d=d_cabo, h=h_y + 2, $fn=40);
+    translate([x_c - d_cabo, -h_y/2 - 1, -d_cabo/2]) cube([d_cabo, h_y + 2, d_cabo]);
+    // 2 orificios colineares em Z atravessando as 2 bochechas (ponte curta de 5,2 mm -> ZERO suporte!)
+    translate([x_abr - abr_h, -abr_w/2, -larg/2 - 2])
+        cube([abr_h, abr_w, larg + 4]);
+}
+
+// Perfil 2D do XT60H com chanfros do lado positivo (+x)
+module xt60_2d(w=xt60_w, h=xt60_h, c=xt60_ch) {
+    polygon([
+        [-w/2,     -h/2],
+        [ w/2 - c, -h/2],
+        [ w/2,     -h/2 + c],
+        [ w/2,      h/2 - c],
+        [ w/2 - c,  h/2],
+        [-w/2,      h/2]
+    ]);
+}
+
+// =====================================================================
+// 2. CANAL EM CUNHA 1:20 E BASE DO SUPORTE EM U (COMUM A CESTO E CANO)
+// =====================================================================
+// Volume exato do canal da placa em cunha (travamento lateral + rampa frontal Z)
+module canal_cunha_v2(ex=fol_x, ez_t=fol_z_tras, ez_f=fol_z_frent, com_rampa=true) {
+    rz = com_rampa ? zrampa : 0;
+    z0 = z_placa - pf_t - ez_t;
+    z1_bot = z_placa + ez_f;
+    z1_top = z_placa + ez_f + rz;
     hull() {
-        translate([-(meia_w(y_u1) + e), y_u1, z_placa - pf_t - e])
-            cube([2*(meia_w(y_u1) + e), 0.01, pf_t + 2*e + zrampa]);
-        translate([-(meia_w(placa_y0) + e), placa_y0, z_placa - pf_t - e])
-            cube([2*(meia_w(placa_y0) + e), 0.01, pf_t + 2*e]);
+        translate([-(meia_w(y_u1) + ex), y_u1, z0])
+            cube([2*(meia_w(y_u1) + ex), 0.01, z1_top - z0]);
+        translate([-(meia_w(y_canal_min) + ex), y_canal_min, z0])
+            cube([2*(meia_w(y_canal_min) + ex), 0.01, z1_bot - z0]);
+    }
+    // Saida aberta para cima (reta acima de y_u1)
+    translate([-(meia_w(y_u1) + ex), y_u1, z0])
+        cube([2*(meia_w(y_u1) + ex), 40, z1_top - z0]);
+    // Chanfro de entrada 1,5 mm no topo do canal (facilita encaixar a cabeca com uma mao)
+    hull() {
+        translate([-(meia_w(y_u1) + ex), y_u1 - 1.5, z0])
+            cube([2*(meia_w(y_u1) + ex), 0.01, z1_top - z0]);
+        translate([-(meia_w(y_u1) + ex + 1.5), y_u1 + 0.01, z0 - 0.6])
+            cube([2*(meia_w(y_u1) + ex + 1.5), 0.01, z1_top - z0 + 1.6]);
     }
 }
 
-// ---------------- BASE DO SUPORTE EM U (comum a cesto e cano) ----------------
-module u_cunha_base() {
+// Boca frontal exata acompanhando a cunha (corrige bug y_u1 + 60 da v1!)
+module boca_frontal_u() {
+    hull() {
+        translate([-(meia_w(y_u1) - lip_u), y_u1, z_placa - 1])
+            cube([2*(meia_w(y_u1) - lip_u), 0.01, aba_t + 4]);
+        translate([-(meia_w(y_canal_min) - lip_u), y_canal_min, z_placa - 1])
+            cube([2*(meia_w(y_canal_min) - lip_u), 0.01, aba_t + 4]);
+    }
+    translate([-(meia_w(y_u1) - lip_u), y_u1, z_placa - 1])
+        cube([2*(meia_w(y_u1) - lip_u), 40, aba_t + 4]);
+}
+
+// Solido externo do U (sem cortes -> permite cortar furos passantes de u_cesto / u_cano dentro do mesmo difference!)
+module u_cunha_corpo() {
     w_ext = placa_w + 2*u_trilho_w;
+    union() {
+        translate([-w_ext/2, y_u0, z_u0]) cube([w_ext, y_u1 - y_u0, u_base_t + pf_t]);
+        // Abas frontais (z_placa..z_placa + 4,2 -> garfo e colar livres)
+        translate([-placa_w/2, y_u0, z_placa - 0.01]) cube([placa_w, y_u1 - y_u0, aba_t]);
+    }
+}
+
+// Cortes internos comuns a todo suporte U (canal, boca, passagem da bola, trava M3 DEC-032)
+module u_cunha_cortes() {
+    w_ext = placa_w + 2*u_trilho_w;
+    canal_cunha_v2();
+    boca_frontal_u();
+    // Passagem lisa da bola (DI 47,5 mm)
+    translate([0, 0, z_u0 - 2]) cylinder(d=di_cano, h=u_base_t + pf_t + 10, $fn=96);
+    // Trava opcional M3 no topo do trilho direito (+x, DEC-032 + DEC-019):
+    // Inserto M3 (Ø 4,0) instalado por fora atras do escareado M3 (parafuso M3 x 12 fica 100% rente em x=+48!)
+    translate([meia_w(pino_y) - 1, pino_y, pino_z]) rotate([0, 90, 0])
+        cylinder(d=ins_d, h=w_ext/2 - meia_w(pino_y) + 2, $fn=24);
+    translate([w_ext/2 - 1.8, pino_y, pino_z]) rotate([0, 90, 0])
+        cylinder(d1=m3_d, d2=m3_cab_esc, h=1.9, $fn=24);
+}
+
+module u_cunha_base() {
     color("DimGray") difference() {
-        // Corpo do U (costas limitadas a x +-38 fora dos trilhos e trilhos cortados em z_placa fora da aba)
-        union() {
-            translate([-w_ext/2, y_u0, z_u0]) cube([w_ext, y_u1 - y_u0, u_base_t + pf_t]);
-            // Abas frontais (so na faixa interna das guias, z_placa..z_placa + 4,5 -> garfo livre)
-            translate([-(placa_w/2), y_u0, z_placa - 0.01]) cube([placa_w, y_u1 - y_u0, 4.2]);
-        }
-        // Abertura do canal em cunha (aberto para cima)
-        hull() {
-            canal_cunha(fol_u);
-            translate([0, 120, 0]) canal_cunha(fol_u);
-        }
-        // Boca frontal entre as abas (acompanha a cunha)
-        hull() {
-            translate([-(meia_w(y_u1) - lip_u), y_u1 + 60, z_placa - 1])
-                cube([2*(meia_w(y_u1) - lip_u), 0.01, 10]);
-            translate([-(meia_w(placa_y0) - lip_u), placa_y0, z_placa - 1])
-                cube([2*(meia_w(placa_y0) - lip_u), 0.01, 10]);
-        }
-        // Passagem da bola
-        translate([0, 0, z_u0 - 20]) cylinder(d=di_cano, h=40, $fn=96);
-        // Furo opcional de seguranca no topo do trilho direito (+x), rente por fora (DEC-032)
-        translate([meia_w(pino_y) - 1, pino_y, pino_z]) rotate([0, 90, 0]) cylinder(d=pino_d, h=u_trilho_w + 6, $fn=24);
-        translate([w_ext/2 - 2.2, pino_y, pino_z]) rotate([0, 90, 0]) cylinder(d1=pino_d, d2=8.0, h=2.3, $fn=24);
+        u_cunha_corpo();
+        u_cunha_cortes();
     }
 }
 
-// ---------------- PLACA MACHO EM CUNHA (base p/ placa_fixa e adaptador_pvc) ----------------
-module placa_macho_cunha(y_topo=placa_y1) {
-    difference() {
-        hull() {
-            translate([-meia_w(y_u1), y_u1, z_placa - pf_t])
-                cube([2*meia_w(y_u1), max(0.01, y_topo - y_u1), pf_t]);
-            translate([-meia_w(placa_y0), placa_y0, z_placa - pf_t])
-                cube([2*meia_w(placa_y0), 0.01, pf_t]);
-        }
-        translate([0, 0, z_placa - pf_t - 1]) cylinder(d=di_cano, h=pf_t + 2, $fn=96);
-        // Alojamento cego do pino/parafuso de seguranca (+x)
-        translate([meia_w(pino_y) - 9, pino_y, pino_z]) rotate([0, 90, 0]) cylinder(d=pino_d, h=11, $fn=24);
-    }
-}
-
-// ---------------- 1. SUPORTE U DO CESTO (costas curvas + 4 furos M5) ----------------
-furos_u_cesto = [[-31, -58], [31, -58], [-31, 38], [31, 38]];  // fora da faixa dos discos (y=-30..+30)
+// =====================================================================
+// 3. SUPORTE U DO CESTO + CONTRA-CHAPAS INTERNAS (MODO MESA E MODO CHAO)
+// =====================================================================
+y_cesto_bot = -65.0;          // fim da aba inferior do u_cesto (igual a 06_mira_b -> livre de cabo_F!)
+aba_inf_t   = 2.0;            // espessura plana frontal da aba inferior (z = -59..-57 -> 100% dentro de fixo_partes2 do colar!)
 
 module u_cesto_def() {
-    u_cunha_base();
-    color("DimGray") difference() {
-        intersection() {
-            translate([-38, y_u0 - 14, z_u0 - 30]) cube([76, y_u1 - y_u0 + 14, 30.01]);
-            translate([0, 0, z_u0 - cesto_r_ext]) rotate([-90, 0, 0])
-                cylinder(r=cesto_r_ext + 8, h=400, center=true, $fn=180);
-        }
-        translate([0, 0, z_u0 - cesto_r_ext]) rotate([-90, 0, 0])
-            cylinder(r=cesto_r_ext, h=400, center=true, $fn=180);
-        translate([0, 0, z_u0 - 40]) cylinder(d=di_cano, h=50, $fn=96);
-        for (p = furos_u_cesto)
-            translate([p[0], p[1], z_u0 - 30]) cylinder(d=5.4, h=35, $fn=20);
-    }
-}
-
-// Contra-chapas internas divididas (nao invadem a faixa dos discos y = -30..+30)
-module contra_chapas_cesto() {
-    color("SteelBlue")
-    for (faixa = [[-65, -34], [31, 46]]) {
-        difference() {
-            intersection() {
-                translate([-38, faixa[0], z_u0 - 40]) cube([76, faixa[1] - faixa[0], 40]);
-                translate([0, 0, z_u0 - cesto_r_ext]) rotate([-90, 0, 0]) difference() {
-                    cylinder(r=cesto_r_ext - cesto_par, h=400, center=true, $fn=180);
-                    cylinder(r=cesto_r_ext - cesto_par - 4, h=401, center=true, $fn=180);
-                }
-            }
-            for (p = furos_u_cesto)
-                translate([p[0], p[1], z_u0 - 40]) cylinder(d=5.4, h=50, $fn=20);
-        }
-    }
-}
-
-// ---------------- 2. SUPORTE U DA PONTA DO CANO (DN 50) ----------------
-module u_cano_def() {
-    u_cunha_base();
     color("DimGray") difference() {
         union() {
-            translate([-38, y_u0 - 14, z_u0 - 6]) cube([76, y_u1 - y_u0 + 14, 6.01]);
-            translate([0, 0, z_u0 - luva_prof - 5]) cylinder(d=de_cano + 2*luva_par, h=luva_prof + 5, $fn=96);
+            u_cunha_corpo();
+            // Aba inferior solida (2 mm no centro a 6,1 mm nos parafusos M5 em x=+-31; 100% livre do colar em giro=+-30!)
+            translate([-38, y_cesto_bot, z_u0])
+                cube([76, y_u0 - y_cesto_bot + 0.5, aba_inf_t]);
+            // Costas curvas encostadas na parede externa do cesto (suporta conicidade!)
+            intersection() {
+                translate([-38, y_cesto_bot, z_u0 - 30])
+                    cube([76, y_u1 - y_cesto_bot, 30.05]);
+                cesto_solido(dr=14);
+            }
         }
-        translate([0, 0, z_u0 - luva_prof - 6]) cylinder(d=de_cano + luva_folga, h=luva_prof + 1, $fn=96);
-        translate([0, 0, z_u0 - 10]) cylinder(d=di_cano, h=20, $fn=96);
+        // Cortes internos do U (canal cunha, boca, furo bola, trava M3)
+        u_cunha_cortes();
+        // Subtrai parede externa do cesto
+        cesto_solido(dr=0);
+        // Alca integrada DEC-040 no flanco esquerdo (-x) do trilho (x=-45,6..-43,0, y=-51..-45,8):
+        // parede externa 2,4 mm, folga 8,5 mm atras ate o cesto curvo -> ZERO saliencia, ZERO colisao com o colar!
+        translate([-placa_w/2 - u_trilho_w + abr_p + 0.2, y_u0 + 1.5, z_u0 - 1])
+            cube([abr_h, abr_w, u_base_t + 2]);
+        // Passagem da bola com funil conico suave Ø 50 (furo do cesto) -> Ø 47,5 (sem degrau 1,25 mm no piso!)
+        translate([0, 0, z_u0 - 25]) cylinder(d=furo_cesto_d, h=20.01, $fn=96);
+        translate([0, 0, z_u0 - 5.0]) cylinder(d1=furo_cesto_d, d2=di_cano, h=5.5, $fn=96);
+        // 4 furos M5 atravessando TUDO + escareado DIN 7991 M5 rente (topo em z=-53,0; base em z=-57,0)!
+        for (p = furos_u_cesto) {
+            z_face_esc = p[1] > 0 ? (z_placa - pf_t) : (z_u0 + aba_inf_t);
+            translate([p[0], p[1], z_u0 - 30]) cylinder(d=m5_d, h=42, $fn=24);
+            translate([p[0], p[1], z_face_esc - m5_cab_h])
+                cylinder(d1=m5_d, d2=m5_cab_d, h=m5_cab_h + 0.15, $fn=28);
+        }
     }
 }
 
-// ---------------- 3. ADAPTADOR U -> PVC 50 (Modo Chao, entra no u_cesto - DEC-033) ----------------
+// Contra-chapas internas divididas (livres dos discos y = -30..+30 E livres da lamina 12_lamina_v1 em >= 13°!)
+// Com 4 nichos sextavados M5 planos perpendiculares a Z -> aperto com uma mao por fora do cesto!
+module contra_chapa_faixa(w_x, y0, y1, furos_lista) {
+    cc_t = 4.5;
+    color("SteelBlue") difference() {
+        union() {
+            // Casca curva apoiada na parede interna do cesto
+            intersection() {
+                translate([-w_x/2, y0, z_u0 - 40]) cube([w_x, y1 - y0, 40]);
+                difference() {
+                    cesto_solido(dr=-cesto_par);
+                    cesto_solido(dr=-cesto_par - cc_t);
+                }
+            }
+            // Ressaltos planos perpendiculares a Z nos furos M5 (assento reto da porca sextavada!)
+            intersection() {
+                cesto_solido(dr=-cesto_par);
+                for (p = furos_lista) {
+                    dz_local = cesto_r_ext - sqrt(cesto_r_ext*cesto_r_ext - p[0]*p[0]);
+                    z_face_in = z_u0 - dz_local - cesto_par - cc_t - 2.2;
+                    translate([p[0], p[1], z_face_in])
+                        cylinder(d=14.0, h=14.0, $fn=32);
+                }
+            }
+        }
+        // Furos passantes M5 + nichos sextavados M5 capturados (faceados por dentro)
+        for (p = furos_lista) {
+            dz_local = cesto_r_ext - sqrt(cesto_r_ext*cesto_r_ext - p[0]*p[0]);
+            z_face_in = z_u0 - dz_local - cesto_par - cc_t - 2.2;
+            translate([p[0], p[1], z_face_in - 2]) cylinder(d=m5_d, h=30, $fn=24);
+            translate([p[0], p[1], z_face_in - 0.1]) cylinder(d=m5_porca_d, h=m5_porca_h + 0.1, $fn=6);
+        }
+    }
+}
+
+module contra_chapa_sup() {
+    // x = +-26 mm (angulo +-12,8° em R=117 -> 100% livre da aba da lamina em >= 13°!)
+    contra_chapa_faixa(52, 31, 46, [[-20, 38], [20, 38]]);
+}
+module contra_chapa_inf() {
+    // y = -66..-34 (4 mm abaixo do anel de piso MDF em y = -30)
+    contra_chapa_faixa(76, y_cesto_bot, -34, [[-31, -58], [31, -58]]);
+}
+module contra_chapas_cesto() {
+    contra_chapa_sup();
+    contra_chapa_inf();
+}
+
+// =====================================================================
+// 4. SUPORTE U DA PONTA DO CANO (MODULAR 2 PECAS — 100% SEM SUPORTES!)
+// =====================================================================
+// 4A. Trilho U do cano (imprime de ponta-cabeca em y = y_u1 -> zero suporte, camadas em C!)
+module u_cano_trilho() {
+    color("DimGray") difference() {
+        union() {
+            u_cunha_corpo();
+            // Espiga conica 45° de centragem nas costas (parede 2,25 mm em volta de Ø 47,5 -> auto-suportada!)
+            translate([0, 0, z_u0 - 1.5]) cylinder(r1=26.0, r2=27.5, h=1.55, $fn=96);
+        }
+        u_cunha_cortes();
+        // Furo da bola atravessando a espiga conica
+        translate([0, 0, z_u0 - 3]) cylinder(d=di_cano, h=10, $fn=96);
+        // 4 furos M3 escareados rentes no fundo do canal (prendem u_cano_luva nos 4 insertos M3!)
+        for (p = furos_u_cano) {
+            translate([p[0], p[1], z_u0 - 3]) cylinder(d=m3_d, h=u_base_t + 6, $fn=20);
+            translate([p[0], p[1], z_placa - pf_t - 1.8])
+                cylinder(d1=m3_d, d2=m3_cab_esc, h=1.9, $fn=24);
+        }
+    }
+}
+
+// 4B. Flange + luva DN 50 do cano (imprime deitado no flange plano z = z_u0 -> luva 100% redonda, zero suporte!)
+module u_cano_luva() {
+    d_ext = de_cano + 2*luva_par;      // 57,2 mm
+    d_int = de_cano + luva_folga;      // 50,4 mm
+    z_fl0 = z_u0 - luva_flange_t;      // -66,5 mm
+    z_lv0 = z_fl0 - luva_prof;         // -101,5 mm
+    z_trv = z_fl0 - luva_prof * 0.5;   // centro dos 2 insertos M3 radiais de trava no PVC
+    color("SlateGray") difference() {
+        union() {
+            // Flange plano arredondado (76 x 94 x 7,5 mm -> comporta insertos M3 6,7 mm!)
+            translate([0, -2.5, z_fl0]) linear_extrude(luva_flange_t)
+                offset(r=6) offset(r=-6) square([76, 94], center=true);
+            // Colar de reforco 45° na base da luva (rigidez p/ 1,3 kg da cabeca, zero suporte!)
+            translate([0, 0, z_fl0 - 4.5]) cylinder(d1=d_ext, d2=d_ext + 9.0, h=4.55, $fn=96);
+            // Luva DN 50
+            translate([0, 0, z_lv0]) cylinder(d=d_ext, h=luva_prof + 0.5, $fn=96);
+            // 2 ressaltos radiais (+-x) para insertos M3 de travamento mecanico no PVC (parede 7,2 mm!)
+            for (s = [-1, 1]) hull() {
+                translate([s*(d_ext/2 - 1.0), 0, z_trv]) rotate([0, s*90, 0])
+                    cylinder(d=10.5, h=4.6, $fn=28);
+                // Rampa 45° em direcao ao flange para imprimir em pe 100% sem suporte!
+                translate([s*(d_ext/2 - 1.0), 0, z_trv + 6.0]) rotate([0, s*90, 0])
+                    cylinder(d=8.0, h=1.0, $fn=24);
+            }
+            // 2 calhas meia-cana Ø 14 mm (padrao 08 / DEC-040) nas laterais do flange (-x e +x) p/ chicote Modo Chao!
+            // Face frontal em z_u0 -> apoia 100% plana na PEI em u_cano_luva_imp (ZERO suporte, parede 2,4 mm)!
+            for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0])
+                translate([38, -32, z_u0 - 10.0])
+                    meia_cana_z_bloco(d_cabo=14.0, h_c=10.0, proj=6.5, bochecha=3.5);
+        }
+        // Rebaixo conico 45° de centragem (casa com a espiga de u_cano_trilho!)
+        translate([0, 0, z_u0 - 1.65]) cylinder(r1=26.1, r2=27.7, h=1.75, $fn=96);
+        // 4 insertos M3 entrando pela face frontal (z = z_u0)
+        for (p = furos_u_cano)
+            translate([p[0], p[1], z_u0 - ins_p]) cylinder(d=ins_d, h=ins_p + 1, $fn=20);
+        // Encaixe do cano PVC DN 50 + chanfro 1,0 mm na boca para entrada facil
+        translate([0, 0, z_lv0 - 1]) cylinder(d=d_int, h=luva_prof + 1.05, $fn=96);
+        translate([0, 0, z_lv0 - 0.1]) cylinder(d1=d_int + 2.2, d2=d_int, h=1.2, $fn=96);
+        // Passagem lisa da bola (DI 47,5 mm)
+        translate([0, 0, z_fl0 - 1]) cylinder(d=di_cano, h=luva_flange_t + 3, $fn=96);
+        // 2 furos de insertos M3 radiais (+-x) atravessando ate o PVC (parafuso M3 x 10 trava rotacao/saida!)
+        for (s = [-1, 1])
+            translate([s*(d_int/2 - 1), 0, z_trv]) rotate([0, s*90, 0])
+                cylinder(d=ins_d, h=luva_par + 6.5, $fn=24);
+        // Cortes das 2 calhas meia-cana Ø 14 mm + orificios colineares 5,2 x 2,6 mm (DEC-040)
+        for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0])
+            translate([38, -32, z_u0 - 10.0])
+                meia_cana_z_corte(d_cabo=14.0, h_c=10.0, proj=6.5, bochecha=3.5);
+    }
+}
+
+module u_cano_def() {
+    u_cano_trilho();
+    u_cano_luva();
+}
+
+// =====================================================================
+// 5. ADAPTADOR U -> PVC 50 (MODO CHAO, DESLIZA NO u_cesto — DEC-033)
+// =====================================================================
 module adaptador_u_pvc50() {
+    d_ext = de_cano + 2*luva_par;      // 57,2 mm (raio 28,6 -> folga 2,75 mm dentro da boca +-31,35 do U!)
+    d_int = de_cano + luva_folga;      // 50,4 mm
+    z_trv = z_placa + 4.0 + luva_prof * 0.55; // z = -21,75 (19 mm A FRENTE das abas do U -> zero colisao!)
     color("Teal") difference() {
         union() {
-            placa_macho_cunha(y_topo=y_u1);
+            // Placa macho em cunha 1:20 (mesmo perfil exato de placa_cunha em 06_mira_b.scad)
+            hull() {
+                translate([-meia_w(y_u1), y_u1, z_placa - pf_t])
+                    cube([2*meia_w(y_u1), 0.01, pf_t]);
+                translate([-meia_w(placa_y0), placa_y0, z_placa - pf_t])
+                    cube([2*meia_w(placa_y0), 0.01, pf_t]);
+            }
+            // Aba pegador ergonomica no topo (y = 46..58) p/ facilitar sacar da cunha na troca Modo Chao->Mesa!
+            translate([0, y_u1 - 2, z_placa - pf_t]) linear_extrude(pf_t)
+                hull() {
+                    translate([-24, 0]) square([48, 2]);
+                    for (s = [-1, 1]) translate([s*20, 10]) circle(r=4, $fn=24);
+                }
+            // Colar de reforco 45° na base da luva (r = 30,2 -> 28,6 -> 1,15 mm LIVRE das abas frontais +-31,35!)
+            translate([0, 0, z_placa - 0.01]) cylinder(d1=d_ext + 3.2, d2=d_ext, h=2.0, $fn=96);
             // Luva frontal onde encaixa a curva longa 90° inferior do PVC DN 50
-            translate([0, 0, z_placa - 0.01]) cylinder(d=de_cano + 2*luva_par, h=luva_prof + 4, $fn=96);
-            // Nervuras discretas ligando a luva a placa (dentro da abertura frontal do U!)
-            for (a = [0, 90, 180, 270]) rotate([0, 0, a])
-                translate([de_cano/2 + luva_par - 1, -2.5, z_placa]) cube([4, 5, 16]);
+            translate([0, 0, z_placa - 0.01]) cylinder(d=d_ext, h=luva_prof + 4.01, $fn=96);
+            // 2 nervuras verticais seguras (90° e 270°, x = +-2,5 -> 100% longe das abas laterais!)
+            for (s = [0, 1]) mirror([0, s, 0]) hull() {
+                translate([-2.5, d_ext/2 - 1.0, z_placa]) cube([5.0, 5.5, 0.01]);
+                translate([-2.5, d_ext/2 - 1.0, z_placa + 16.0]) cube([5.0, 1.5, 0.01]);
+            }
+            // 2 ressaltos radiais (+-x, em z = -21,75 fora do U) p/ insertos M3 de trava no PVC!
+            for (s = [-1, 1]) hull() {
+                translate([s*(d_ext/2 - 1.0), 0, z_trv]) rotate([0, s*90, 0])
+                    cylinder(d=10.5, h=4.6, $fn=28);
+                // Rampa 45° para baixo (z menor) -> imprime deitado em z_placa-pf_t 100% SEM SUPORTE!
+                translate([s*(d_ext/2 - 1.0), 0, z_trv - 6.0]) rotate([0, s*90, 0])
+                    cylinder(d=8.0, h=1.0, $fn=24);
+            }
         }
-        // Encaixe do cano PVC DN 50
-        translate([0, 0, z_placa + 4]) cylinder(d=de_cano + luva_folga, h=luva_prof + 2, $fn=96);
+        // Encaixe do cano PVC DN 50 + chanfro 1,0 mm na boca
+        translate([0, 0, z_placa + 4.0]) cylinder(d=d_int, h=luva_prof + 2, $fn=96);
+        translate([0, 0, z_placa + 4.0 + luva_prof - 1.1])
+            cylinder(d1=d_int, d2=d_int + 2.2, h=1.2, $fn=96);
         // Passagem lisa da bola (DI 47,5 mm)
         translate([0, 0, z_placa - pf_t - 1]) cylinder(d=di_cano, h=pf_t + 8, $fn=96);
+        // Alojamento cego da trava M3 de seguranca (+x, DEC-032)
+        translate([meia_w(pino_y) - 9, pino_y, pino_z]) rotate([0, 90, 0])
+            cylinder(d=pino_d_cego, h=11, $fn=24);
+        // 2 furos de insertos M3 radiais (+-x) para travar a curva PVC DN 50
+        for (s = [-1, 1])
+            translate([s*(d_int/2 - 1), 0, z_trv]) rotate([0, s*90, 0])
+                cylinder(d=ins_d, h=luva_par + 6.5, $fn=24);
+        // Rasgo de pegada no topo (ajuda a puxar c/ os dedos ou passar um cordao)
+        translate([0, y_u1 + 6.5, z_placa - pf_t - 1])
+            hull() for (s = [-1, 1]) translate([s*9, 0, 0]) cylinder(d=4.5, h=pf_t + 2, $fn=20);
     }
 }
 
-// ---------------- 4. PAINEL FRONTAL DO CESTO (XT60 + 2x RJ45, y = -146..-106 -> 34..74 mm da mesa) ----------------
+// =====================================================================
+// 6. PAINEL FRONTAL DO CESTO (XT60H + 2x RJ45 KEYSTONE + TRAVA + CONTRA-CHAPA)
+// =====================================================================
+module painel_rotulo(txt, x, y, tam=3.6) {
+    translate([x, y, z_p_frente - 0.6]) linear_extrude(0.8)
+        text(txt, size=tam, font="Liberation Sans:style=Bold", halign="center", valign="center", $fn=8);
+}
+
+// 6A. Corpo do painel (imprime DE FRENTE na mesa PEI -> zero suporte, aba keystone 1,8 mm exata!)
+z_xt_back = z_p_frente - 8.5; // -61,0 mm: plano traseiro plano do XT60H (encaixa na janela PP do cesto!)
+
 module painel_cesto() {
-    y_p0 = -146; y_p1 = -106;   // com y_fundo = -180, fica 34..74 mm acima da mesa (abaixo do colar em -105,8!)
+    alca_len_y = abr_w + 2*abr_p; // 9,6 mm
     color("#333") difference() {
         union() {
+            // Corpo macico com frente 100% plana (altura inteira y_p0..y_p1) e costas curvas no cesto!
+            difference() {
+                intersection() {
+                    translate([-painel_w/2, y_p0, z_u0 - 30])
+                        cube([painel_w, y_p1 - y_p0, (z_p_frente - (z_u0 - 30))]);
+                    cesto_solido(dr=20);
+                }
+                cesto_solido(dr=0);
+            }
+            // Assento traseiro plano (8,5 mm a partir da frente) p/ os 2 insertos M3 e trava_xt60!
+            // Entra na janela PP 79 x 28 mm -> ambos os insertos M3 ficam 100% coplanares em z_xt_back!
+            translate([xt60_x - 15.5, y_pm - 9.0, z_xt_back])
+                cube([31.0, 18.0, z_p_frente - z_xt_back]);
+            // Calha meia-cana Ø 11 mm (padrao 08 / DEC-040) no flanco esquerdo (-x) p/ subida do feixe ate a cabeca!
+            // Face frontal exatamente em z_p_frente -> imprime 100% plana na PEI em painel_imp (ZERO suporte!)
+            translate([-painel_w/2, y_pm, z_p_frente - 8.7])
+                meia_cana_y_bloco(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2);
+        }
+
+        // Recorta excesso traseiro na regiao do XT60H abaixo de z_xt_back (garante face 100% plana!)
+        translate([xt60_x - 16.0, y_pm - 10.0, z_u0 - 30])
+            cube([32.0, 20.0, z_xt_back - (z_u0 - 30)]);
+
+        // Corte da calha meia-cana Ø 11 mm + orificios colineares 5,2 x 2,6 mm (DEC-040)
+        translate([-painel_w/2, y_pm, z_p_frente - 8.7])
+            meia_cana_y_corte(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2);
+
+        // --- Porta 1: XT60H (perfil chanfrado + 2 insertos M3 atras p/ trava_xt60) ---
+        translate([xt60_x, y_pm, z_u0 - 25]) linear_extrude(40) xt60_2d();
+        // 2 insertos M3 entrando por tras (-z) a partir do plano z_xt_back (-61,0)
+        for (xi = xt60_ins_x)
+            translate([xi, y_pm, z_xt_back - 0.5]) cylinder(d=ins_d, h=ins_p + 0.5, $fn=20);
+
+        // --- Portas 2 e 3: 2x RJ45 Keystone (rasgo 14,8 x 19,4 em aba 1,8 mm + bolso traseiro!) ---
+        for (xk = ks_xs) {
+            // Rasgo frontal exato onde o keystone clica
+            translate([xk - ks_w/2, y_pm - ks_h/2, z_p_frente - ks_par - 1])
+                cube([ks_w, ks_h, ks_par + 2]);
+            // Bolso traseiro aliviado (19,0 x 25,0) deixando exatos ks_par = 1,8 mm na frente!
+            translate([xk - ks_bolso_w/2, y_pm - ks_bolso_h/2, z_u0 - 30])
+                cube([ks_bolso_w, ks_bolso_h, (z_p_frente - ks_par) - (z_u0 - 30)]);
+        }
+
+        // --- Gravacoes permanentes em baixo-relevo (evita trocar cabo LED 5V com SINAL ESP32!) ---
+        painel_rotulo("12V",   xt60_x,   y_p1 - 5.2, 3.8);
+        painel_rotulo("SINAL", ks_xs[0], y_p1 - 5.2, 3.4);
+        painel_rotulo("LED",   ks_xs[1], y_p1 - 5.2, 3.8);
+        painel_rotulo("-", xt60_x - xt60_w/2 - 2.6, y_pm, 3.6);
+        painel_rotulo("+", xt60_x + xt60_w/2 + 2.6, y_pm, 3.6);
+
+        // --- 4 furos M3 escareados rentes na face frontal ---
+        for (p = painel_furos) {
+            translate([p[0], p[1], z_u0 - 25]) cylinder(d=m3_d, h=40, $fn=16);
+            translate([p[0], p[1], z_p_frente - 1.8])
+                cylinder(d1=m3_d, d2=m3_cab_esc, h=1.9, $fn=20);
+        }
+    }
+}
+
+// 6B. Trava traseira do XT60H (2x M3 nos insertos do painel — impede o XT60H de empurrar ou sair!)
+// Apoia 100% rente em z_xt_back (-61,0) atras da capa traseira do XT60H com abertura p/ fios 16 AWG.
+module trava_xt60() {
+    z_tr_frente = z_xt_back;         // -61,0 mm (coplanar com o assento traseiro do painel!)
+    z_tr_fundo  = z_p_frente - 25.0; // -77,5 mm (trava atras da capa traseira do XT60H, comp ~24,5 mm!)
+    color("DarkOrange") difference() {
+        union() {
+            // 2 abas laterais M3
+            for (xi = xt60_ins_x)
+                translate([xi, y_pm, z_tr_frente - 4.0]) cylinder(d=8.4, h=4.0, $fn=24);
+            // Ponte em U abracando o corpo/capa do XT60H
+            translate([xt60_x - 12.0, y_pm - 6.8, z_tr_fundo]) cube([24.0, 13.6, z_tr_frente - z_tr_fundo]);
+            // Base das orelhas unida a ponte
+            translate([xt60_ins_x[0], y_pm - 4.2, z_tr_frente - 4.0])
+                cube([xt60_ins_x[1] - xt60_ins_x[0], 8.4, 4.0]);
+        }
+        // Cavidade interna onde entra o corpo/capa do XT60H (parede de fundo de 3,0 mm segura o empurrao!)
+        translate([xt60_x, y_pm, z_tr_fundo + 3.0])
+            linear_extrude(z_tr_frente - z_tr_fundo) xt60_2d(w=xt60_w + 0.2, h=xt60_h + 0.2, c=xt60_ch);
+        // Saida dos 2 fios 16 AWG no fundo da trava (Ø 4,5 mm cada -> rasgo 10 x 5,5 mm)
+        translate([xt60_x - 5.0, y_pm - 2.75, z_tr_fundo - 1]) cube([10.0, 5.5, 5.0]);
+        // Rasgo de abracadeira DEC-040 lateral (opcional p/ amarrar os fios 16 AWG contra a trava!)
+        translate([xt60_x - 13.0, y_pm - 2.6, z_tr_fundo + 4.0]) cube([26.0, 5.2, 2.6]);
+        // 2 furos passantes M3 nas orelhas
+        for (xi = xt60_ins_x)
+            translate([xi, y_pm, z_tr_fundo - 2]) cylinder(d=m3_d, h=25, $fn=16);
+    }
+}
+
+// 6C. Contra-chapa interna do painel (porcas M3 capturadas planas + 2 alcas DEC-040 p/ cabos internos!)
+module contra_chapa_painel() {
+    cc_t = 3.8;
+    alca_len_y = abr_w + 2*abr_p;
+    dz_borda = cesto_r_ext - sqrt(cesto_r_ext*cesto_r_ext - (painel_w/2)*(painel_w/2));
+    z_alca   = z_u0 - dz_borda - cesto_par - cc_t;
+    color("SteelBlue") difference() {
+        union() {
             intersection() {
-                translate([-44, y_p0, z_u0 - 30]) cube([88, y_p1 - y_p0, 32]);
-                translate([0, 0, z_u0 - cesto_r_ext]) rotate([-90, 0, 0]) difference() {
-                    cylinder(r=cesto_r_ext + 10, h=400, center=true, $fn=180);
-                    cylinder(r=cesto_r_ext, h=401, center=true, $fn=180);
+                translate([-painel_w/2, y_p0, z_u0 - 40]) cube([painel_w, y_p1 - y_p0, 40]);
+                difference() {
+                    cesto_solido(dr=-cesto_par);
+                    cesto_solido(dr=-cesto_par - cc_t);
                 }
             }
-            // Frente plana para assentar XT60 e 2x RJ45 keystone
-            translate([-38, y_p0 + 4, z_u0 - 2]) cube([76, y_p1 - y_p0 - 8, 8]);
+            // 4 ressaltos planos perpendiculares a Z p/ porcas M3 capturadas
+            intersection() {
+                cesto_solido(dr=-cesto_par);
+                for (p = painel_furos) {
+                    dz_local = cesto_r_ext - sqrt(cesto_r_ext*cesto_r_ext - p[0]*p[0]);
+                    z_in = z_u0 - dz_local - cesto_par - cc_t - 1.5;
+                    translate([p[0], p[1], z_in]) cylinder(d=10.0, h=14.0, $fn=24);
+                }
+            }
+            // 2 alcas DEC-040 internas (esquerda e direita) p/ prender cabos internos longe do motor/disco!
+            for (s = [-1, 1]) {
+                translate([s > 0 ? painel_w/2 - 1.5 : -painel_w/2 - (abr_h + abr_p) + 1.5,
+                           y_pm - alca_len_y/2,
+                           z_alca])
+                    cube([abr_h + abr_p + 1.5, alca_len_y, cc_t]);
+            }
         }
-        // Rasgo XT60 painel (16 x 8,5 mm - conferir)
-        translate([-30, (y_p0 + y_p1)/2 - 4.25, z_u0 - 25]) cube([16, 8.5, 40]);
-        // 2 rasgos RJ45 keystone (16,5 x 14,8 mm - conferir)
-        for (x = [-6, 16])
-            translate([x, (y_p0 + y_p1)/2 - 7.4, z_u0 - 25]) cube([16.5, 14.8, 40]);
-        // 4 furos M3 fixacao na parede do cesto
-        for (x = [-39, 39], y = [y_p0 + 6, y_p1 - 6])
-            translate([x, y, z_u0 - 25]) cylinder(d=3.4, h=40, $fn=16);
+        // Janela central (79 x 28 mm) — mesmo recorte a fazer na parede PP do cesto!
+        translate([-39.5, y_pm - 14.0, z_u0 - 40]) cube([79.0, 28.0, 45.0]);
+        // 4 furos M3 + nichos sextavados M3 capturados
+        for (p = painel_furos) {
+            dz_local = cesto_r_ext - sqrt(cesto_r_ext*cesto_r_ext - p[0]*p[0]);
+            z_in = z_u0 - dz_local - cesto_par - cc_t - 1.5;
+            translate([p[0], p[1], z_in - 2]) cylinder(d=m3_d, h=25, $fn=16);
+            translate([p[0], p[1], z_in - 0.1]) cylinder(d=m3_porca_d, h=m3_porca_h + 0.1, $fn=6);
+        }
+        // Rasgos das 2 alcas DEC-040 internas
+        for (s = [-1, 1]) {
+            translate([s > 0 ? painel_w/2 : -painel_w/2 - (abr_h + abr_p),
+                       y_pm - alca_len_y/2,
+                       z_alca])
+                alca_dec040_corte(h_z=cc_t, side=s);
+        }
     }
 }
 
-// ---------------- Referencias visuais ----------------
-module ref_cesto_e_mesa() {
-    // Parede do cesto (da cota y_fundo = -180 ate +140)
-    color("WhiteSmoke", 0.35) difference() {
-        translate([0, y_fundo, z_u0 - cesto_r_ext]) rotate([-90, 0, 0]) difference() {
-            cylinder(r=cesto_r_ext, h=320, $fn=180);
-            translate([0, 0, -1]) cylinder(r=cesto_r_ext - cesto_par, h=322, $fn=180);
-        }
-        translate([0, 0, z_u0 - 40]) cylinder(d=50, h=60, $fn=64);
+// =====================================================================
+// 7. REFERENCIAS VISUAIS (CESTO, MESA, CURVA PVC DN 50, LAMINA DE SAIDA)
+// =====================================================================
+module ref_cesto_e_mesa(opaco=false) {
+    // Parede do cesto (de y_fundo = -180 ate +140)
+    color("WhiteSmoke", opaco ? 1.0 : 0.30) difference() {
+        cesto_solido(dr=0, y0=y_fundo, y1=140, fn=120);
+        cesto_solido(dr=-cesto_par, y0=y_fundo - 1, y1=141, fn=120);
+        // Furo de saida Ø 50
+        translate([0, 0, z_u0 - 40]) cylinder(d=furo_cesto_d, h=60, $fn=64);
+        // Janela do painel frontal (79 x 28 mm)
+        translate([-39.5, y_pm - 14.0, z_u0 - 40]) cube([79.0, 28.0, 60]);
     }
     // Tampo da mesa de tenis de mesa em y = y_fundo (-180 mm)
-    color("#1e5b88", 0.35) translate([-180, y_fundo - 18, -260]) cube([360, 18, 520]);
+    color("#1e5b88", 0.35) translate([-180, y_fundo - 18, -240]) cube([360, 18, 520]);
 }
 
-if (peca == "u_cesto")       u_cesto_def();
-if (peca == "u_cano")        u_cano_def();
-if (peca == "adaptador_pvc") adaptador_u_pvc50();
-if (peca == "placa_cunha")   placa_macho_cunha();
-if (peca == "painel")        painel_cesto();
-if (peca == "contra_chapas") contra_chapas_cesto();
-
-if (peca == "montagem_mesa") de_lado2() no_pivo() {
-    ref_cesto_e_mesa();
-    u_cesto_def();
-    contra_chapas_cesto();
-    painel_cesto();
-    placa_macho_cunha();
+// Referencia visual da curva PVC DN 50 encaixada em u_cano ou adaptador_pvc
+module ref_cano_pvc(z0, comp=65) {
+    color("WhiteSmoke", 0.75) translate([0, 0, z0]) difference() {
+        cylinder(d=de_cano, h=comp, $fn=64);
+        translate([0, 0, -1]) cylinder(d=di_cano, h=comp + 2, $fn=64);
+    }
 }
+
+// Envelope fiel da aba da lamina de saida (12_lamina_v1.scad: angle 13..38 deg, z_disco = 24..78 -> y = -1..+53)
+module ref_aba_lamina_env() {
+    r_in = cesto_r_ext - cesto_par;
+    color("MediumSeaGreen", 0.7)
+    translate([0, -1, z_u0 - cesto_r_ext]) rotate([-90, 0, 0])
+        rotate([0, 0, 90 - 38]) // angle 13..38 a partir de +Z (+90° no plano XY apos rotX(-90))
+            rotate_extrude(angle=38 - 13, $fn=120)
+                translate([r_in - 4.0, 0]) square([4.0, 54.0]);
+}
+
+// Sobrescreve suporte_u() generico de 06_mira_b.scad para evitar duplicacao em cena_b()!
+module suporte_u() { u_cesto_def(); }
+
+// =====================================================================
+// 8. ORIENTACOES DE IMPRESSAO (CENTRALIZADAS EM (0,0,0), ZERO SUPORTE)
+// =====================================================================
+module u_cesto_imp()             { translate([0,  53, y_u1]) rotate([-90, 0, 0]) u_cesto_def(); }
+module contra_chapas_imp() {
+    translate([-38, -68, -31])          rotate([90, 0, 0]) contra_chapa_sup();
+    translate([ 38, -68, -y_cesto_bot]) rotate([90, 0, 0]) contra_chapa_inf();
+}
+module u_cano_trilho_imp()       { translate([0,  51, y_u1]) rotate([-90, 0, 0]) u_cano_trilho(); }
+module u_cano_luva_imp()         { translate([0, -2.5, z_u0]) rotate([180, 0, 0]) u_cano_luva(); }
+module adaptador_pvc_imp()       { translate([0, -6.5, -(z_placa - pf_t)]) adaptador_u_pvc50(); }
+module painel_imp()              { translate([0, y_pm, z_p_frente]) rotate([180, 0, 0]) painel_cesto(); }
+module trava_xt60_imp()          { translate([-xt60_x, -y_pm, -(z_p_frente - 25.0)]) trava_xt60(); }
+module contra_chapa_painel_imp() { translate([0, -70, -y_p0]) rotate([90, 0, 0]) contra_chapa_painel(); }
+
+// =====================================================================
+// 9. SELETORES DE VISUALIZACAO, IMPRESSAO E TESTES DE COLISAO
+// =====================================================================
+// --- Pecas individuais no referencial do pivo ---
+if (peca == "u_cesto")             u_cesto_def();
+if (peca == "contra_chapas")       contra_chapas_cesto();
+if (peca == "u_cano")              u_cano_def();
+if (peca == "u_cano_trilho")       u_cano_trilho();
+if (peca == "u_cano_luva")         u_cano_luva();
+if (peca == "adaptador_pvc")       adaptador_u_pvc50();
+if (peca == "painel")              painel_cesto();
+if (peca == "trava_xt60")          trava_xt60();
+if (peca == "contra_chapa_painel") contra_chapa_painel();
+
+// --- Montagens completas ---
+if (peca == "montagem_mesa") de_lado2() {
+    no_pivo() {
+        ref_cesto_e_mesa();
+        contra_chapas_cesto();
+        painel_cesto();
+        trava_xt60();
+        contra_chapa_painel();
+    }
+    // Cabeca + Mira B + Colar Hibrido B reais de 07_mira_b125r.scad (ja inclui u_cesto_def via suporte_u!)
+    cena_b();
+}
+
 if (peca == "montagem_chao") de_lado2() no_pivo() {
     ref_cesto_e_mesa();
     u_cesto_def();
     contra_chapas_cesto();
     painel_cesto();
+    trava_xt60();
+    contra_chapa_painel();
     adaptador_u_pvc50();
+    ref_cano_pvc(z_placa + 4.0, 55);
 }
+
+if (peca == "montagem_cano") de_lado2() no_pivo() {
+    u_cano_def();
+    ref_cano_pvc(z_u0 - luva_flange_t - luva_prof - 35, 70);
+    placa_cunha();
+}
+
+if (peca == "explodido_item4") de_lado2() no_pivo() {
+    translate([0, 0, -65]) { contra_chapas_cesto(); contra_chapa_painel(); }
+    translate([0, 0, -28]) trava_xt60();
+    u_cesto_def();
+    painel_cesto();
+    translate([0, 0,  60]) adaptador_u_pvc50();
+    translate([0, 0, 170]) u_cano_luva();
+    translate([0, 0, 215]) u_cano_trilho();
+}
+
+if (peca == "corte_mesa") de_lado2() no_pivo() difference() {
+    union() {
+        ref_cesto_e_mesa(opaco=true);
+        u_cesto_def();
+        contra_chapas_cesto();
+        placa_cunha();
+        painel_cesto();
+        trava_xt60();
+        contra_chapa_painel();
+    }
+    translate([0, -250, -300]) cube([250, 500, 500]);
+}
+
+if (peca == "corte_chao") de_lado2() no_pivo() difference() {
+    union() {
+        ref_cesto_e_mesa(opaco=true);
+        u_cesto_def();
+        contra_chapas_cesto();
+        adaptador_u_pvc50();
+        ref_cano_pvc(z_placa + 4.0, 55);
+    }
+    translate([0, -250, -300]) cube([250, 500, 500]);
+}
+
+if (peca == "corte_painel") de_lado2() no_pivo() difference() {
+    union() {
+        ref_cesto_e_mesa(opaco=true);
+        painel_cesto();
+        trava_xt60();
+        contra_chapa_painel();
+    }
+    translate([-100, y_pm, -200]) cube([200, 100, 200]);
+}
+
+// --- Pecas individuais orientadas p/ fatiar no Bambu Studio (z = 0, ZERO suporte) ---
+if (peca == "u_cesto_imp")             u_cesto_imp();
+if (peca == "contra_chapas_imp")       contra_chapas_imp();
+if (peca == "u_cano_trilho_imp")       u_cano_trilho_imp();
+if (peca == "u_cano_luva_imp")         u_cano_luva_imp();
+if (peca == "adaptador_pvc_imp")       adaptador_pvc_imp();
+if (peca == "painel_imp")              painel_imp();
+if (peca == "trava_xt60_imp")          trava_xt60_imp();
+if (peca == "contra_chapa_painel_imp") contra_chapa_painel_imp();
+
+// --- Bandejas prontas para Bambu Lab A1 (todas cabem folgadas em 240 x 240 mm) ---
+if (peca == "bandeja_cesto") {
+    translate([-55,  45, 0]) u_cesto_imp();
+    translate([ 55,  40, 0]) painel_imp();
+    translate([-55,  10, 0]) trava_xt60_imp();
+    translate([ -5, -20, 0]) contra_chapas_imp();
+    translate([  0, -50, 0]) contra_chapa_painel_imp();
+}
+if (peca == "bandeja_chao") {
+    translate([-55,  50, 0]) u_cano_trilho_imp();
+    translate([ 55,  50, 0]) u_cano_luva_imp();
+    translate([  0, -52, 0]) adaptador_pvc_imp();
+}
+
+// =====================================================================
+// 10. BATERIA DE TESTES DE COLISAO (CADA INTERSECAO DEVE RETORNAR VAZIO)
+// =====================================================================
+// 1) placa_cunha real (06_mira_b) dentro de u_cesto_def (posicao nominal y = 0)
+if (peca == "t_placa_u")        intersection() { u_cesto_def(); placa_cunha(); }
+// 2) adaptador_u_pvc50 dentro de u_cesto_def (posicao nominal e deslizando em +y)
+if (peca == "t_adaptador_u")    intersection() { u_cesto_def(); union() { adaptador_u_pvc50(); translate([0, 25, 0]) adaptador_u_pvc50(); translate([0, 50, 0]) adaptador_u_pvc50(); } }
+// 3) Colar Hibrido B (giro +-30) contra u_cesto_def (incluindo aba inferior + alca DEC-040)
+if (peca == "t_colar_u_cesto")  intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cesto_def(); }
+// 4) Colar Hibrido B (giro +-30) contra u_cano_def (trilho + luva + alcas DEC-040)
+if (peca == "t_colar_u_cano")   intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cano_def(); }
+// 5) Colar Hibrido B + cabeca inclinada contra painel_cesto
+if (peca == "t_colar_painel")   intersection() { union() { em_giro(giro) no_pivo() colar_c(); em_giro(giro) cab_t_hb(tilt); } no_pivo() painel_cesto(); }
+// 6) Cabeca inclinada (tilt = +32° p/ baixo) contra o tampo da mesa em y = -180 (DEC-034)
+if (peca == "t_cabeca_mesa")    intersection() { em_giro(giro) cab_t_hb(tilt); no_pivo() translate([-200, y_fundo - 18, -260]) cube([400, 18, 520]); }
+// 7) Cabo F (06_mira_b) contra u_cesto_def
+if (peca == "t_caboF_u_cesto")  intersection() { no_pivo() trilha(cabo_F); no_pivo() u_cesto_def(); }
+// 8) Contra-chapa superior contra a aba da lamina de saida (12_lamina_v1.scad, angle >= 13°)
+if (peca == "t_lamina_contra")  intersection() { contra_chapa_sup(); ref_aba_lamina_env(); }
+// 9) Encaixe entre as 2 pecas de u_cano (afasta 0,05 mm apenas face coplanar nominal em z_u0)
+if (peca == "t_u_cano_pecas")   intersection() { translate([0, 0, 0.05]) u_cano_trilho(); u_cano_luva(); }
+// 10) Encaixe trava_xt60 atras de painel_cesto (afasta 0,05 mm face coplanar em z_xt_back)
+if (peca == "t_trava_painel")   intersection() { painel_cesto(); translate([0, 0, -0.05]) trava_xt60(); }
