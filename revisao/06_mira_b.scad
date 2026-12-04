@@ -13,10 +13,10 @@
 //        + furo liso Ø 8,4 no eixo M8 -> parafuso M8 vira eixo puro (nunca desaperta!).
 //      - Came separado (came_incl) ELIMINADO: dedo batente integrado na orelha -x
 //        do tubo (c/ rampa 45 deg p/ impressao sem suporte) -> ZERO torque no M8 -x!
-//   2. Batentes otimizados:
-//      - Giro: 2 blocos TPU retos simples p/ COLA RAPIDA (CA) na FRENTE da ponte
-//        (0 +- 55,5 deg, r = 11,8..17,0, fora do 608ZZ e > 20 mm livre da biela!)
-//        + pino batente de aco M3 x 12 no garfo (para em +-32,5 deg).
+//   2. Batentes 100% mecanicos (ZERO cola rapida CA, ZERO TPU obrigatorio!):
+//      - Giro: sulco em arco curvo (oblongo) embutido no topo do garfo (y=39,2..43,0,
+//        r=16,97 mm, +-32,5 deg, largura 5,9 mm) + 1 pino vertical M3 x 16 com bucha
+//        travante (Ø 5,5 mm) rosqueado por baixo na ponte (-12, -12 -> 100% plano na A1!).
 //      - Inclinacao: 2 batentes INTEGRADOS direto no braco -x do garfo, com face
 //        de apoio EXATAMENTE no angulo do dedo da orelha em -26 deg e +33 deg e
 //        chanfrados a 45 deg para imprimir 100% SEM SUPORTE (zero cola / zero quina!).
@@ -31,7 +31,7 @@
 //      - Garfo apoia 100% plano em y = 43 (bucha_giro_inf separada + reforco 45 deg no
 //        braco inferior -x do colar); ponte apoia 100% plana em y = 50 (pilares ate mesa).
 //      - Folga real de 2,0 mm entre alavanca e haste + bordas 683ZZ de 0,8-1,0 mm +
-//        jogo completo de buchas de anel interno (b_buchas_imp).
+//        jogo completo de 12 buchas de anel interno / pino giro (b_buchas_imp).
 //
 // Seletores completos (peca = ...):
 //   Montagens:  "b_montagem" | "b_zoom" | "b_explodido" | "b_explodido_pecas"
@@ -39,7 +39,7 @@
 //   Impressao:  "b_placa_cunha_imp" | "b_nariz_imp" | "b_ponte_imp"
 //               | "b_garfo_imp" | "b_suporte_incl_imp" | "b_tubo_orelhas_imp"
 //               | "b_biela_giro_imp" | "b_haste_incl_imp"
-//               | "b_alavanca_incl_imp" | "b_buchas_imp" | "b_batentes_tpu_imp"
+//               | "b_alavanca_incl_imp" | "b_buchas_imp"
 //   Testes:     "b_t_sgiro_ponte" | "b_t_xl_ponte" | "b_t_sincl_suporte"
 //               | "b_t_sgiro_garfo" | "b_t_sgiro_cabeca" | "b_t_biela"
 //               | "b_t_sincl_cabeca" | "b_t_alav_garfo" | "b_t_sincl_fixo"
@@ -167,11 +167,15 @@ xl_x0 = -31.5;         // x: -31,5..-16,5 (parede interna em -16,5..-13,5 -> fol
 xl_y0 = 52.0;          // y: 52..78 (piso 2,0 mm solido sobre ponte_y0 = 50!)
 xl_z0 = -28.0;         // z: -28..+23
 
-/* [Batentes: giro TPU (cola rapida CA) +-32,5 deg; incl integrados chanfrados no garfo -26/+33 deg] */
-bat_g        = 55.5;   // 2 batentes TPU na FRENTE da ponte (0 +- 55,5 deg, r=11,8..17,0 -> fora do 608ZZ, XL4015 e biela!)
-giro_pino_r  = 13.0;   // parafuso M3 x 12 de aco na frente do garfo (x=0, z=+13,0, y=43..49)
-bat_incl_sup = -26.0;  // angulo exato de parada p/ cima (trava o dedo em -26 deg ANTES do tubo tocar o garfo em -26,3 deg!)
-bat_incl_inf =  33.0;  // angulo exato de parada p/ baixo (face integrada no braco -x paralela ao dedo em +33 deg!)
+/* [Batentes 100% mecanicos: sulco em arco no garfo +-32,5 deg + pino M3 na ponte; incl -26/+33 deg] */
+giro_pino_x     = -12.0;  // pino fixo na viga da ponte (-12, -12, r=16,97 mm -> +3,9 mm do 608ZZ, +3,3 mm da biela!)
+giro_pino_z     = -12.0;
+giro_pino_d     = 5.5;    // cabeca cilindrica M3 x 16 DIN 912 + bucha travante Ø 5,5 x 6,8 mm (y = 40,2..50,0)
+giro_sulco_w    = 5.9;    // largura do sulco em arco no topo do garfo (+0,20 mm folga/lado)
+giro_sulco_prof = 3.8;    // profundidade do sulco (y = 39,2..43,0; fundo solido 3,2 mm + 1,0 mm livre sob o pino!)
+giro_arc_max    = 31.8;   // arco dos centros (+-31,8 + 0,68 deg folga = parada exata em +-32,5 deg!)
+bat_incl_sup    = -26.0;  // angulo exato de parada p/ cima (trava o dedo em -26 deg ANTES do tubo tocar o garfo!)
+bat_incl_inf    =  33.0;  // angulo exato de parada p/ baixo (face integrada no braco -x paralela ao dedo em +33 deg!)
 
 /* [Colunas da tampa rente na ponte (y = ponte_topo_y = 72)] */
 tampa_cols = [[-8.0, -24], [8.0, -24]];
@@ -360,9 +364,6 @@ module ponte_giro() {
             }
             // Caixa alta dos 2x 608ZZ (y = 50..76)
             translate([0, ponte_y0, 0]) rotate([-90,0,0]) cylinder(r=caixa_r, h=ponte_y1 - ponte_y0, $fn=48);
-            // 2 bases frontais solidas (0 +- bat_g, r=11,2..17,4, y=50..54) p/ rebaixos retos dos batentes TPU (fora do 608ZZ e XL4015!)
-            for (s = [-1, 1]) rotate([0, s*bat_g, 0])
-                translate([-3.4, ponte_y0, 11.2]) cube([6.8, 4.0, 6.2]);
 
             // --- Mesa do servo do giro (lado +x, corpo virado p/ -z) ---
             // Chapa superior sob as abas (y = 61,5..65,5) + pilares dianteiro/traseiro descendo ate y = 50 (100% plano na mesa!)
@@ -397,6 +398,10 @@ module ponte_giro() {
         for (p = tampa_cols) translate([p[0], ponte_topo_y - ins_p, p[1]]) rotate([-90,0,0])
             cylinder(d=ins_d, h=ins_p + 1, $fn=16);
 
+        // 1 inserto M3 na face inferior (y = ponte_y0 = 50, em [-12, -12]) p/ pino batente do giro (M3 x 16 + bucha Ø 5,5)
+        translate([giro_pino_x, ponte_y0 - 0.5, giro_pino_z]) rotate([-90,0,0])
+            cylinder(d=ins_d, h=ins_p + 0.5, $fn=16);
+
         // Janela do corpo do servo do giro (y = 50..72, x = 16,5..37,5, z = -21..+20,5)
         translate([gb_x - sv_w/2 - 0.5, ponte_y0 - 1, gb_z - (sv_l - sv_eixo) - 0.5])
             cube([sv_w + 1.0, 22, sv_l + 1.0]);
@@ -408,11 +413,6 @@ module ponte_giro() {
         // 2 rasgos para abracadeira nylon (padrao DEC-040: >= 5,0 x 2,4 mm) travando o XL4015
         for (z = [xl_z0 + 10, xl_z0 + 34])
             translate([xl_x0 + xl_h - 1, xl_y0 + 3, z]) cube([5, xl_w - 6, 5.2]);
-
-        // 2 rebaixos RETOS simples (5,2 x 5,4 x 2,5 mm) p/ colar batentes TPU do giro c/ cola rapida (CA)
-        // Posicionados na FRENTE (0 +- bat_g, r = 11,8..17,0 -> 100% fora do 608ZZ, XL4015 e biela!)
-        for (s = [-1, 1]) rotate([0, s*bat_g, 0])
-            translate([-2.6, ponte_y0 - 0.05, 11.8]) cube([5.2, 2.55, 5.4]);
     }
 }
 
@@ -497,9 +497,21 @@ module braco_incl(t=tilt) {
     braco_25t(p0, p1, "x");
 }
 
-// Pino batente de aco do giro (parafuso M3 x 12 cabeca cilindrica Ø 5,5 no nariz frontal do garfo!)
+// Pino batente fixo do giro (na face inferior y=50 da ponte em [-12,-12]: M3 x 16 DIN 912 + bucha travante Ø 5,5 x 6,8 mm)
 module pino_batente_giro() {
-    color("Silver") translate([0, garfo_y1, giro_pino_r]) rotate([-90,0,0]) cylinder(d=5.5, h=6.0, $fn=20);
+    // Bucha travante PETG (y = 43,2..50,0, tambem impressa em b_buchas_imp) + cabeca cilindrica M3 (y = 40,2..43,2)
+    color("Gold")   translate([giro_pino_x, garfo_y1 + 0.2, giro_pino_z]) rotate([-90,0,0])
+        cylinder(d=giro_pino_d, h=ponte_y0 - (garfo_y1 + 0.2), $fn=24);
+    color("Silver") translate([giro_pino_x, garfo_y1 - 2.8, giro_pino_z]) rotate([-90,0,0])
+        cylinder(d=giro_pino_d, h=3.0, $fn=24);
+}
+// Arco curvo suave (oblongo circular em torno do eixo Y do giro) p/ aba e sulco do batente no garfo
+module arco_sulco_giro(d_arco, y0, h, ang_max = giro_arc_max, passo = 5.3) {
+    angs = concat([for (a = [-ang_max : passo : ang_max]) a], [ang_max]);
+    for (i = [0 : len(angs) - 2]) hull() {
+        rotate([0, -angs[i],   0]) translate([giro_pino_x, y0, giro_pino_z]) rotate([-90, 0, 0]) cylinder(d=d_arco, h=h, $fn=24);
+        rotate([0, -angs[i+1], 0]) translate([giro_pino_x, y0, giro_pino_z]) rotate([-90, 0, 0]) cylinder(d=d_arco, h=h, $fn=24);
+    }
 }
 
 // 3B. Garfo estrutural principal (100% PLANO em y = garfo_y1 = 43 na mesa A1! Sedes 608ZZ exatas 7,0 mm!)
@@ -507,14 +519,11 @@ module garfo_corpo() {
     pa = giro_pin_a(0);
     color("MediumPurple") difference() {
         union() {
-            // Barra superior (y = 36..43, z = -12..+12) + cubo M8 (y=35,5..43 -> 3,5 mm PETG solido sobre porca M8, livre em -25 deg!)
+            // Barra superior (y = 36..43, z = -12..+12) + cubo M8 (y=35,5..43 -> 3,5 mm PETG solido sobre porca M8)
             translate([-braco_x1, garfo_y0, -braco_z]) cube([2*braco_x1, garfo_y1 - garfo_y0, 2*braco_z]);
             translate([0, garfo_y0 - 0.5, 0]) rotate([-90,0,0]) cylinder(r=10.0, h=garfo_y1 - (garfo_y0 - 0.5), $fn=36);
-            // Nariz frontal chanfrado do pino batente M3 (0 deg, z=+13,0; chanfro inferior livra tubo em -25 deg!)
-            hull() {
-                translate([0, 39.0, giro_pino_r]) rotate([-90,0,0]) cylinder(d=8.2, h=garfo_y1 - 39.0, $fn=24);
-                translate([0, garfo_y0, 8.0])     rotate([-90,0,0]) cylinder(d=8.2, h=garfo_y1 - garfo_y0, $fn=24);
-            }
+            // Aba traseira esquerda em arco (y = 36..43, parede externa 3,0 mm ao redor do sulco do batente do giro!)
+            arco_sulco_giro(giro_sulco_w + 6.0, garfo_y0, garfo_y1 - garfo_y0);
             // Alavanca traseira da biela do giro (pino A em pa = [+7,6, -20,6], plana em y = 43!)
             hull() {
                 translate([pa[0], garfo_y0, -10])   rotate([-90,0,0]) cylinder(r=6.5, h=garfo_y1 - garfo_y0, $fn=24);
@@ -535,7 +544,7 @@ module garfo_corpo() {
             }
             // Prolongamento do braco +x (y = -44..-14, z = -8..+8) onde aparafusa suporte_servo_incl por +x!
             translate([braco_x0, -44, -8]) cube([braco_x1 - braco_x0, 44 - caixa_r + 1, 16]);
-            // Prolongamento do braco -x: mantem z=-12..+12 ate y=-28 (aloja batente TPU inferior!) e afina a 45 deg ate y=-80
+            // Prolongamento do braco -x: mantem z=-12..+12 ate y=-28 (aloja batente inferior!) e afina a 45 deg ate y=-80
             translate([-braco_x1, -28, -braco_z]) cube([braco_x1 - braco_x0, 28 - caixa_r + 1, 2*braco_z]);
             hull() {
                 translate([-braco_x1, -28, -braco_z]) cube([braco_x1 - braco_x0, 1.0, 2*braco_z]);
@@ -567,8 +576,8 @@ module garfo_corpo() {
         translate([0, garfo_y0 - 2.5, 0]) rotate([-90,0,0]) cylinder(d=m8_d, h=15, $fn=24);
         translate([0, garfo_y0 - 1.0, 0]) rotate([-90,0,0]) cylinder(d=m8_hex_d, h=4.5, $fn=6);
 
-        // Inserto M3 frontal do pino batente de aco do giro (entra por +y em y = 43)
-        translate([0, garfo_y1 - 5.2, giro_pino_r]) rotate([-90,0,0]) cylinder(d=ins_d, h=6.2, $fn=16);
+        // Sulco em arco curvo (oblongo) no topo do garfo (y = 39,2..43,0 -> recebe o pino M3 da ponte, trava +-32,5 deg!)
+        arco_sulco_giro(giro_sulco_w, garfo_y1 - giro_sulco_prof, giro_sulco_prof + 1.0);
 
         // Furo passante M3 + rebaixo escareado por BAIXO (y = 36, acesso aberto!) no pino A da biela do giro
         translate([pa[0], garfo_y0 - 1.0, pa[2]]) rotate([-90,0,0]) cylinder(d=m3_d, h=10, $fn=16);
@@ -746,15 +755,8 @@ module haste_incl(t=tilt) {
 }
 
 // =====================================================================
-// 4. BATENTES DE TPU SIMPLES (ENCAIXE RETO P/ COLA RAPIDA CA — ZERO RABO-DE-ANDORINHA!)
+// 4. BATENTES INTEGRADOS DA INCLINACAO (no braco -x do garfo, sem suporte)
 // =====================================================================
-module batentes_giro_tpu() {
-    // 2 blocos TPU na FRENTE da ponte (0 +- bat_g = +-55,5 deg): bloco reto 4,8 x 8,6 x 5,0 mm entra no rebaixo + CA!
-    for (s = [-1, 1]) rotate([0, s*bat_g, 0]) color("Orange") union() {
-        translate([-2.4, garfo_y1 + 0.8, 12.0]) cube([4.8, ponte_y0 - (garfo_y1 + 0.8), 5.0]);
-        translate([-2.4, ponte_y0 - 0.1, 12.0]) cube([4.8, 2.5, 5.0]);
-    }
-}
 function rx_y(y, z, a) = y*cos(a) - z*sin(a);
 function rx_z(y, z, a) = y*sin(a) + z*cos(a);
 
@@ -886,12 +888,12 @@ module cabos(t=tilt, g=giro) {
 // =====================================================================
 // 7. CONJUNTOS, MONTAGENS E ORIENTACOES DE IMPRESSAO (z = 0 na mesa A1)
 // =====================================================================
-module fixo_pecas()    { placa_fixa(); batentes_giro_tpu(); }
-module fixo_pecas_t()  { placa_cunha(); nariz_env_t(); ponte_giro(); batentes_giro_tpu(); }
+module fixo_pecas()    { placa_fixa(); pino_batente_giro(); }
+module fixo_pecas_t()  { placa_cunha(); nariz_env_t(); ponte_giro(); pino_batente_giro(); }
 module fixo_b()        { no_pivo() { fixo_pecas(); servo_giro(); xl4015_ref(); eixo_giro(); } }
 module fixo_sem_eixo() { no_pivo() { fixo_pecas_t(); servo_giro(); xl4015_ref(); } }
 
-module garfo_pecas() { garfo_corpo(); pino_batente_giro(); suporte_servo_incl(); }
+module garfo_pecas() { garfo_corpo(); suporte_servo_incl(); }
 module garfo_b()     { no_pivo() { garfo_pecas(); servo_incl2(); } }
 
 // Gancho sobrescrito por 07_mira_b125r.scad para mostrar colar e tampa rente
@@ -917,24 +919,24 @@ module cena_b(t=tilt, g=giro, capas=mostrar_capas) {
     }
 }
 
-// Explodido completo de engenharia (TODAS as 11 pecas imprimiveis + ferragens de referencia)
+// Explodido completo de engenharia (TODAS as 10 pecas imprimiveis + ferragens de referencia)
 module explodido_mira_b() {
     // 1) Eixo traseiro -> frente (encaixe no cesto -> placa cunha -> nariz beta)
     translate([0,   0, -90]) suporte_u();
     translate([0,   0, -40]) placa_cunha();
     translate([0,   0,  10]) nariz_encaixe();
 
-    // 2) Subconjunto superior do giro (ponte + batentes TPU + XL4015 + eixo M8/608/buchas + servo + biela 683)
+    // 2) Subconjunto superior do giro (ponte + pino batente M3 + XL4015 + eixo M8/608/buchas + servo + biela 683)
     translate([  0,  58, -20]) ponte_giro();
-    translate([  0,  26, -20]) batentes_giro_tpu();
+    translate([  0,  32, -20]) pino_batente_giro();
     translate([-42,  58, -20]) xl4015_ref();
     translate([  0, 120, -20]) servo_giro();
     translate([  0,  90, -20]) braco_giro(0);
     translate([  0, 108, -20]) eixo_giro();
     translate([  0,  34,  18]) biela(0);
 
-    // 3) Subconjunto central do garfo e inclinacao (garfo c/ batentes integrados + eixos M8/608/buchas + suporte/servo/alavanca/haste)
-    translate([  0, -25,  25]) { garfo_corpo(); pino_batente_giro(); }
+    // 3) Subconjunto central do garfo e inclinacao (garfo c/ sulco giro + batentes incl integrados + eixos M8/608 + servo/alavanca/haste)
+    translate([  0, -25,  25]) garfo_corpo();
     for (s = [-1, 1]) translate([s*36, -25, 25]) {
         translate([s*65.5, 0, 0]) rotate([0, -s*90, 0]) parafuso_m8(30);
         translate([s*orelha_x0, 0, 0]) rotate([0, s*90, 0]) porca_m8();
@@ -956,7 +958,7 @@ module explodido_mira_b() {
     translate([  0, -25, 115]) tubo_com_orelhas_local();
 }
 
-// Jogo completo das 11 buchas de anel interno (todas planas em z = 0!)
+// Jogo completo das 12 buchas (11 de anel interno + 1 bucha travante do pino batente M3 do giro, todas planas em z = 0!)
 module jogo_buchas_imp() {
     color("Gold") {
         // Fila 1 (M8 — Ø 12): giro central (12), giro inf (7), giro sup (1,5), 2x incl int (4,5), incl ext +x (2,5), incl ext -x (6,0)
@@ -965,25 +967,21 @@ module jogo_buchas_imp() {
             cylinder(d=12.0, h=b_m8[i], $fn=32);
             translate([0,0,-1]) cylinder(d=m8_d, h=b_m8[i] + 2, $fn=24);
         }
-        // Fila 2 (M3/683ZZ — Ø 4,8): giro A (1,6), giro B (2,65), incl A (3,0), incl B (4,25)
+        // Fila 2 (M3/683ZZ — Ø 4,8): giro A (1,6), giro B (2,65), incl A (3,0), incl B (4,25) + bucha travante pino giro (Ø 5,5 x 6,8)
         b_m3 = [(bi_y0 + 0.8) - garfo_y1, (gb_y - 4.5 - 1.25) - (bi_y0 + 0.8 + r683_b), (hi_x0 + 1.0) - 69.0, (hi_x0 + 1.0) - (sv_incl_x + 5.75)];
         for (i = [0:len(b_m3)-1]) translate([i*12, 16, 0]) difference() {
             cylinder(d=4.8, h=b_m3[i], $fn=24);
             translate([0,0,-1]) cylinder(d=3.2, h=b_m3[i] + 2, $fn=16);
         }
+        // 12a bucha: travamento do parafuso M3 x 16 pino batente do giro na face y=50 da ponte (Ø 5,5 x 6,8 mm)
+        translate([len(b_m3)*12 + 2, 16, 0]) difference() {
+            cylinder(d=giro_pino_d, h=ponte_y0 - (garfo_y1 + 0.2), $fn=24);
+            translate([0,0,-1]) cylinder(d=3.2, h=10, $fn=16);
+        }
     }
 }
 
-// 2 batentes TPU retos simples do giro (colar nos rebaixos da ponte com cola rapida CA!)
-// (Os 2 batentes de inclinacao agora sao integrados direto no braco -x do garfo no angulo exato -26/+33 deg!)
-module jogo_batentes_tpu_imp() {
-    color("Orange") {
-        // 2x batentes giro (bloco reto 4,8 x 8,6 x 5,0 mm -> 2,4 mm entra no rebaixo da ponte + 6,2 mm livre)
-        for (i = [0, 1]) translate([i*14, 0, 0]) cube([4.8, 8.6, 5.0]);
-    }
-}
-
-// Bandeja plana em z = 0 com TODAS as 11 pecas imprimiveis de 06_mira_b.scad (sem ferragens)
+// Bandeja plana em z = 0 com TODAS as 10 pecas imprimiveis de 06_mira_b.scad (100% PETG, ZERO suporte, ZERO cola!)
 module bandeja_pecas_mira_b() {
     // Fileira 1 (fixo): placa_cunha, nariz_encaixe, ponte_giro
     translate([-130, 115, 0]) translate([0, 0, -(z_placa - pf_t)]) placa_cunha();
@@ -993,12 +991,11 @@ module bandeja_pecas_mira_b() {
     translate([-130, -25, 0]) translate([0, 0, garfo_y1]) rotate([-90, 0, 0]) garfo_corpo();
     translate([   0, -25, 0]) translate([0, 0, -(fl_x - 7.0)]) rotate([0, -90, 0]) suporte_servo_incl();
     translate([ 130, -25, 0]) translate([0, 0, u_flange + espiga_h]) rotate([180, 0, 0]) tubo_com_orelhas_local();
-    // Fileira 3 (cinematica + buchas + batentes TPU): biela, haste, alavanca, buchas, batentes TPU
+    // Fileira 3 (cinematica + 12 buchas): biela, haste, alavanca, buchas
     translate([-205, -145, 0]) translate([0, 0, -bi_y0]) rotate([90, 0, 0]) biela_giro_corpo(0);
     translate([-130, -145, 0]) translate([0, 0, -hi_x0]) rotate([0, -90, 0]) haste_incl_corpo(0);
     translate([ -55, -145, 0]) translate([0, 0, 69.0])   rotate([0, 90, 0]) alavanca_incl();
     translate([  35, -155, 0]) jogo_buchas_imp();
-    translate([ 165, -155, 0]) jogo_batentes_tpu_imp();
 }
 
 // Vistas
@@ -1019,12 +1016,11 @@ if (peca == "b_biela_giro_imp")    translate([0, 0, -bi_y0]) rotate([90, 0, 0]) 
 if (peca == "b_haste_incl_imp")    translate([0, 0, -hi_x0]) rotate([0, -90, 0]) haste_incl_corpo(0);        // deitada na mesa
 if (peca == "b_alavanca_incl_imp") translate([0, 0, 69.0])   rotate([0, 90, 0]) alavanca_incl();             // face x=69 100% plana, ponte sobe reto!
 if (peca == "b_buchas_imp")        jogo_buchas_imp();
-if (peca == "b_batentes_tpu_imp")  jogo_batentes_tpu_imp();
 
 // =====================================================================
 // 8. BATERIA DE TESTES DE COLISAO (cada intersecao deve retornar VAZIO)
 // =====================================================================
-module giro_fixo_tudo() { no_pivo() { servo_giro(); ponte_giro(); xl4015_ref(); braco_giro(giro); batentes_giro_tpu(); } }
+module giro_fixo_tudo() { no_pivo() { servo_giro(); ponte_giro(); xl4015_ref(); braco_giro(giro); pino_batente_giro(); } }
 module incl_tudo()      { no_pivo() { servo_incl2(); suporte_servo_incl(); braco_incl(tilt); } }
 module alav_incl_t(t)   { no_pivo() rotate([t, 0, 0]) alavanca_incl(); }
 
@@ -1034,7 +1030,7 @@ if (peca == "b_t_xl_ponte")      intersection() { no_pivo() translate([-0.05, 0.
 if (peca == "b_t_sincl_suporte") intersection() { no_pivo() translate([0.05, 0, 0]) servo_incl2(); no_pivo() { garfo_corpo(); suporte_servo_incl(); } }
 if (peca == "b_t_sgiro_garfo")   intersection() { giro_fixo_tudo(); em_giro(giro) garfo_b(); }
 if (peca == "b_t_sgiro_cabeca")  intersection() { giro_fixo_tudo(); em_giro(giro) cab_t(tilt); }
-if (peca == "b_t_biela")         intersection() { no_pivo() biela(giro); union() { no_pivo() { placa_cunha(); ponte_giro(); batentes_giro_tpu(); servo_giro(); xl4015_ref(); braco_giro(giro); } em_giro(giro) no_pivo() { garfo_corpo(); pino_batente_giro(); suporte_servo_incl(); } } }
+if (peca == "b_t_biela")         intersection() { no_pivo() biela(giro); union() { no_pivo() { placa_cunha(); ponte_giro(); pino_batente_giro(); servo_giro(); xl4015_ref(); braco_giro(giro); } em_giro(giro) no_pivo() { garfo_corpo(); suporte_servo_incl(); } } }
 if (peca == "b_t_sincl_cabeca")  intersection() { incl_tudo(); cab_t(tilt); }
 if (peca == "b_t_alav_garfo")    intersection() { alav_incl_t(tilt); no_pivo() { garfo_corpo(); suporte_servo_incl(); servo_incl2(); } }
 if (peca == "b_t_sincl_fixo")    intersection() { em_giro(giro) union() { incl_tudo(); alav_incl_t(tilt); } union() { fixo_sem_eixo(); no_pivo() { suporte_u(); cesto(); } } }
@@ -1044,8 +1040,8 @@ if (peca == "b_t_garfo_cabeca")  intersection() { garfo_b(); cab_t(tilt); }
 if (peca == "b_t_fixob_cabeca")  intersection() { fixo_sem_eixo(); em_giro(giro) cab_t(tilt); }
 if (peca == "b_t_garfo_fixo")    intersection() { em_giro(giro) garfo_b(); fixo_sem_eixo(); }
 
-// Testes dos batentes (VAZIO dentro do curso normal; toca a ~+-32,5 / -28 / +33)
-if (peca == "bt_giro") intersection() { no_pivo() batentes_giro_tpu(); em_giro(giro) no_pivo() { garfo_corpo(); pino_batente_giro(); } }
+// Testes dos batentes (VAZIO dentro do curso normal; trava em +-32,5 / -26 / +33)
+if (peca == "bt_giro") intersection() { no_pivo() pino_batente_giro(); em_giro(giro) no_pivo() garfo_corpo(); }
 if (peca == "bt_incl") intersection() { no_pivo() batentes_incl_garfo(); no_pivo() rotate([tilt,0,0]) dedo_batente_tubo(); }
 
 // Testes dos cabos (incluindo u_cesto_def e corpo_v4/ESCs!)

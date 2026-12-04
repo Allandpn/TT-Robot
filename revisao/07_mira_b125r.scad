@@ -189,13 +189,13 @@ if (peca == "b_cabos_colar") de_lado2() {
     cabos();
     em_giro(giro) no_pivo() color("#1e2126", 0.25) colar_c();
 }
-// Explodido completo de TODA a Mira B (14 pecas imprimiveis: 12 da mecanica + colar + tampa rente)
+// Explodido completo de TODA a Mira B (12 pecas imprimiveis: 10 da mecanica + colar + tampa rente)
 if (peca == "b_explodido_completo") de_lado2() no_pivo() {
     explodido_mira_b();
     translate([0, -25, 245]) colar_c();
     translate([0, 148, -20]) tampa_c();
 }
-// Bandeja plana em z = 0 com TODAS as 14 pecas imprimiveis da Mira B + carenagem traseira
+// Bandeja plana em z = 0 com TODAS as 12 pecas imprimiveis da Mira B + carenagem traseira (100% PETG!)
 if (peca == "b_bandeja_tudo") {
     bandeja_pecas_mira_b();
     translate([330,  35, 0]) translate([0, 0, -(c2_zb - c2_t)]) colar_c();
