@@ -82,18 +82,26 @@ capa_fix_pts = [
 torre_tras_d = 10.0;    // diametro das 6 torres internas na traseira da capa
 torre_tras_h = 10.0;    // altura reta da torre acima de z_base_topo (-36 -> -26)
 
-/* [Padrao de alcas para abracadeira nylon / enforca-gato (DEC-040)] */
-abr_w       = 5.0;      // largura do rasgo p/ abracadeira 2,5-3,6 mm (com folga)
-abr_h       = 2.4;      // altura do rasgo
-abr_par     = 2.2;      // espessura de parede estrutural da ponte
+/* [Padrao global de passagem de cabos — calha meia-cana + orificios colineares (padrao 08 / DEC-040)] */
+abr_w       = 5.2;      // largura do orificio da abracadeira nylon (2,5-3,6 mm)
+abr_h       = 2.6;      // espessura do orificio da abracadeira (ponte curta, zero suporte)
+abr_par     = 2.4;      // parede estrutural externa nas bochechas (>= 2,4 mm DEC-040)
 
-module alca_abracadeira(larg_base=10.0, alt_total=6.0) {
-    // Ponte fechada em U sobre o plano z=0 (cresce para +z), imprimivel com ponte curta de 5 mm sem suporte
+// Calha meia-cana padrao (base no plano z=0, aberta para +z, eixo do cabo ao longo de X)
+// A abracadeira entra reta em Y por uma bochecha, passa atras do cabo e fecha pela frente (+z)!
+module calha_meia_cana(d_cabo=11.0, comp=10.0, proj=6.0, meia_par=3.0) {
+    larg = d_cabo + 2*meia_par;
     difference() {
-        translate([-larg_base/2, -(abr_w + 2*abr_par)/2, 0])
-            cube([larg_base, abr_w + 2*abr_par, alt_total]);
-        translate([-larg_base/2 - 1, -abr_w/2, alt_total - abr_par - abr_h])
-            cube([larg_base + 2, abr_w, abr_h]);
+        translate([-comp/2, -larg/2, 0])
+            cube([comp, larg, proj]);
+        // Calha semicircular aberta para +z (eixo do cabo em X)
+        translate([-comp/2 - 1, 0, proj - 0.5])
+            rotate([0, 90, 0]) cylinder(d=d_cabo, h=comp + 2, $fn=36);
+        translate([-comp/2 - 1, -d_cabo/2, proj - 0.5])
+            cube([comp + 2, d_cabo, d_cabo]);
+        // 2 orificios colineares em Y atravessando as duas bochechas e cruzando o fundo da meia-cana
+        translate([-abr_w/2, -larg/2 - 1, proj - abr_par - abr_h])
+            cube([abr_w, larg + 2, abr_h]);
     }
 }
 
@@ -151,9 +159,9 @@ module capa_frontal_inteira() {
                 translate([0, 0, -4.5]) cube([15, cap_d - 2.2, 5.5], center=true);  // abertura snap-in voltada p/ tras
             }
 
-            // Passador de abracadeira nylon p/ prender os 3 fios do anel LED + capacitor (DEC-040, em 250°)
+            // Calha meia-cana Ø 6 mm + orificios colineares p/ fios do anel LED + capacitor (padrao 08 / DEC-040, em 250°)
             rotate([0, 0, 250]) translate([51.0, 0, z_capa_int + 0.4])
-                mirror([0, 0, 1]) alca_abracadeira(larg_base=8.0, alt_total=6.4);
+                mirror([0, 0, 1]) calha_meia_cana(d_cabo=6.0, comp=9.0, proj=6.4, meia_par=2.8);
         }
 
         // Furo central Ø 78,6 com chanfro 45° frontal p/ autocentragem do disco_led (Ø 78,6 -> 83,4)
@@ -268,10 +276,10 @@ module bercos_escs() {
     }
 }
 module alca_feixe_base() {
-    // Passador p/ abracadeira nylon na traseira da base, ao lado do furo Ø 11 do feixe principal (270°, DEC-040)
-    // Rotacionado 90° para a abracadeira envolver transversalmente o feixe que chega em 270°
-    rotate([0, 0, 270]) translate([56.5, 0, z_base + 0.4]) rotate([0, 0, 90])
-        mirror([0, 0, 1]) alca_abracadeira(larg_base=10.0, alt_total=6.4);
+    // Calha meia-cana Ø 11 mm + orificios colineares na traseira da base, alinhada radialmente ao furo Ø 11 (270°, padrao 08 / DEC-040)
+    // Eixo do cabo ao longo do raio (X local); abracadeira entra reta transversalmente pelas bochechas!
+    rotate([0, 0, 270]) translate([56.5, 0, z_base + 0.4])
+        mirror([0, 0, 1]) calha_meia_cana(d_cabo=11.0, comp=10.0, proj=6.4, meia_par=3.0);
 }
 module blindagem_ir() {
     // Casulo externo de 6 mm nos 2 lados do tubo guia (em ir_ang e ir_ang + 180)

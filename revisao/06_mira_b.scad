@@ -496,9 +496,12 @@ module garfo_corpo() {
             translate([braco_x0, -44, -8]) cube([braco_x1 - braco_x0, 44 - caixa_r + 1, 16]);
             // Prolongamento do braco -x ate y = -80 (apoia braco inferior -x do colar + guias de cabo!)
             translate([-braco_x1, -80, -6]) cube([braco_x1 - braco_x0, 80 - caixa_r + 1, 12]);
-            // 2 passadores de abracadeira (padrao DEC-040: rasgo 5,2 x 2,6 mm, parede >= 2,2 mm) no braco -x p/ cabo_G
-            for (y = [-54, -32])
-                translate([-braco_x0 - 0.5, y - 4.8, -5.0]) cube([5.2, 9.6, 10.0]);
+            // 2 calhas meia-cana Ø 11 mm com orificios colineares p/ abracadeira (padrao 08 / DEC-040) no braco -x p/ cabo_G
+            // Rampa 45° no lado +y (base na orientacao de impressao b_garfo_imp) -> ZERO suporte!
+            for (yc = [-54, -32]) hull() {
+                translate([-braco_x0 - 0.5, yc - 5.5, -8.3]) cube([6.0, 11.0, 16.6]);
+                translate([-braco_x0 - 0.5, yc + 5.5, -6.0]) cube([0.6,  5.5, 12.0]);
+            }
 
             // Suporte PETG dos batentes TPU da inclinacao (na frente do braco -x)
             for (a = bat_i) hull() {
@@ -529,9 +532,15 @@ module garfo_corpo() {
         for (p = sup_incl_fix_pts)
             translate([braco_x1 - ins_p, p[1], p[2]]) rotate([0, 90, 0]) cylinder(d=ins_d, h=ins_p + 1, $fn=16);
 
-        // Rasgos p/ abracadeira nylon (DEC-040: 5,2 x 2,6 mm) nos 2 passadores de cabo do braco -x
-        for (y = [-54, -32])
-            translate([-braco_x0 + 0.0, y - 2.6, -6.0]) cube([2.6, 5.2, 12.0]);
+        // Cortes das 2 calhas meia-cana Ø 11 mm + orificios colineares 5,2 x 2,6 mm (padrao 08 / DEC-040)
+        // A abracadeira entra reta por um lado em z, passa atras do cabo_G e fecha pela frente (+x)!
+        for (yc = [-54, -32]) {
+            // Calha semicircular aberta para +x (centro em x = -45,0 = eixo do cabo_G)
+            translate([-braco_x0 + 5.0, yc + 12.0, 0]) rotate([90, 0, 0]) cylinder(d=11.0, h=24.0, $fn=36);
+            translate([-braco_x0 + 5.0, yc - 12.0, -5.5]) cube([8.0, 24.0, 11.0]);
+            // 2 orificios colineares (5,2 x 2,6 mm; deixa 2,4 mm de parede externa nas bochechas!)
+            translate([-braco_x0 + 0.5, yc - 2.6, -10.0]) cube([2.6, 5.2, 20.0]);
+        }
 
         // Encaixes rabo-de-andorinha p/ os 2 batentes TPU da inclinacao (pescoco fino em x=-62, cauda larga dentro em x=-59,3)
         for (a = bat_i) rotate([a, 0, 0])
