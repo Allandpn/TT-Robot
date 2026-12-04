@@ -233,7 +233,7 @@ module cab_t_hb(t=tilt) {
 if (peca == "b_t_colar_cabeca")  intersection() { no_pivo() colar_c(); cab_t_hb(tilt); }
 if (peca == "b_t_colar_garfo")   intersection() { no_pivo() colar_c(); garfo_b(); }
 if (peca == "b_t_colar_fixo")    intersection() { em_giro(giro) no_pivo() colar_c(); union() { fixo_sem_eixo(); no_pivo() { suporte_u(); cesto(); } } }
-if (peca == "b_t_colar_mov")     intersection() { no_pivo() colar_c(); no_pivo() { haste_incl(tilt); braco_incl(tilt); rotate([tilt,0,0]) { alavanca_incl(); came_incl(); } } }
+if (peca == "b_t_colar_mov")     intersection() { no_pivo() colar_c(); no_pivo() { haste_incl(tilt); braco_incl(tilt); rotate([tilt,0,0]) alavanca_incl(); } }
 if (peca == "b_t_biela_colar")   intersection() { no_pivo() biela(giro); em_giro(giro) no_pivo() colar_c(); }
 if (peca == "b_t_tampa_colar")   intersection() { no_pivo() tampa_c(); em_giro(giro) no_pivo() colar_c(); }
 if (peca == "b_t_tampa_cabeca")  intersection() { no_pivo() tampa_c(); em_giro(giro) cab_t_hb(tilt); }

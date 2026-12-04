@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 2.0 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 2.1 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Revisão mecânica v3 da Mira B: acionamento positivo na inclinação, batentes retos c/ CA e impressão 100% plana (`06_mira_b.scad`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-048** | **Mira B v3: transmissão positiva de torque (`alavanca_incl` parafusada c/ 2× M3 na orelha `+x` do tubo + dedo batente integrado na orelha `−x`), batentes TPU retos c/ cola rápida (CA), `suporte_servo_incl` invertido p/ `+x` aberto, sedes `608ZZ` exatas (`7,0 mm`) e todas as 11 peças 100% planas na mesa da A1** | Auditoria minuciosa de [`revisao/06_mira_b.scad`](../revisao/06_mira_b.scad) v2 identificou 7 falhas mecânicas/de impressão corrigidas na v3: (1) **transmissão positiva sem torque na rosca M8:** na v2, `alavanca_incl` e `came_incl` agarravam as cabeças dos parafusos M8 enquanto as porcas ficavam no tubo — ao erguer a cabeça (`−tilt`), o torque desapertava o M8! Na v3, `alavanca_incl` tem uma ponte frontal rígida (`z = +28..+39`, livre do garfo em todo `−28°..+33°`) aparafusada com **`2 × M3 × 16`** em 2 insertos na orelha `+x` do tubo + furo liso `Ø 8,4` no M8; no lado `−x`, `came_incl` foi **eliminado** e substituído por um **dedo batente integrado na própria orelha `−x`** (rampa 46,5° sem suporte) — os dois `M8 × 30` idênticos viram **eixos de pivô puros** (zero desaperto, zero folga); (2) **batentes TPU simples p/ cola rápida (CA):** removidos todos os rabos-de-andorinha (que invadiam a parede do `608ZZ` na ponte e não encaixavam em TPU 95A); substituídos por **4 blocos retos** colados c/ CA em rebaixos retos `2,5 mm` — no giro, movidos para a **frente** da ponte (`0° ± 55,5°`, fora do `608ZZ`, `XL4015` e `> 20 mm` livres da biela) batendo num **pino de aço `M3 × 12`** no nariz frontal do garfo (`±32,5°`); na inclinação, colados na face frontal `+z = 12` do braço `−x` do garfo, calibrados exatamente para **`−28°` (cima) e `+33°` (baixo)** (antes só batiam em `−52°/+58°`!); (3) **`tubo_com_orelhas` reforçado e sem suporte:** orelhas engrossadas de `10` para **`11,5 mm`** (parede sólida sob a porca M8 passou de `2,7` para **`4,7 mm`**) com rampa contínua de `47°` integrada à parede do tubo (eliminou degrau horizontal flutuando no ar); (4) **`suporte_servo_incl` invertido (`x = 43..50`, plano na mesa):** servo entra por **fora (`+x`)** e todos os 4× M3 do servo + 2× M3 do garfo entram por `+x` com chave Allen livre (antes bloqueados atrás do corpo do servo); (5) **garfo, ponte, alavanca e buchas:** braços do garfo com `9,5 mm` (`2,5 mm` parede + **`7,0 mm` exato do `608ZZ`**, eliminando `2,5 mm` de folga axial), garfo 100% plano em `y = 43` (`Z = 0,00` + mão-francesa 45° sob o braço inferior `−x` do colar + `3,5 mm` de PETG sólido acima da porca M8), ponte 100% plana em `y = 50` (pilares da mesa do servo até a mesa + piso `2,0 mm` do `XL4015`), bordas de retenção dos `683ZZ` reforçadas (`0,8–1,0 mm`), folga real de `2,0 mm` entre `alavanca_incl` e `haste_incl`, e jogo completo de **11 buchas** de anel interno (`b_buchas_imp`). Total de peças da Mira B caiu de 14 para **13 peças imprimíveis** (`11` em `06` + `2` em `07`). |
 
 ### 04/12/2026 — Simetria vertical da capa triangular do lançador (`ang_sim = -24,67°`)
 
