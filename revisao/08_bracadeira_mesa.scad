@@ -1,17 +1,26 @@
 // =====================================================================
 // Robo de tenis de mesa - BRACADEIRA DUPLA DA MESA (Modo Chao)
-// Versao 1.0 — 02/12/2026
-// Modelo inspirado no TT-Robot by CBTM (docs/imagens/referencias/):
-//   - Peca de CIMA (fixa no cano PVC DN 50): colar bipartido com
-//     aperto M3 + aba larga que apoia SOBRE o tampo da mesa (feltro).
-//   - Peca de BAIXO (deslizavel no cano): abraça o cano + sobe pelos
-//     2 manipulos M6 x 110 mm (ja comprados), apertando POR BAIXO da
-//     saia da mesa (Klopf 1084: saia 42 mm alt x 30 mm esp; tampo 18 mm).
-//   - Porcas: buchas americanas M6 (ja disponiveis) ou porcas M6 na
-//     peca de cima; furos passantes na peca de baixo.
-//   - Curso util: atende bordas de 15 a 75 mm de espessura total.
+// Versao 2.0 — 04/12/2026
+// Revisao v2 (corpo plano uniforme sem "bico de pato", manipulos em cima):
+//   - Corpo PLANO e robusto de altura uniforme (sem degrau nem nervuras
+//     externas), imprimivel 100% SEM SUPORTES na Bambu Lab A1:
+//       * bracadeira_cima  (h = 24 mm): fixa no cano PVC DN 50 por
+//         colar bipartido traseiro com 1x parafuso M6 x 40 + porca M6
+//         sextavada embutida; topo 100% plano para apoio dos 2 manipulos.
+//       * bracadeira_baixo (h = 20 mm): deslizavel no cano PVC DN 50,
+//         com 2 porcas M6 sextavadas capturadas em fendas laterais
+//         (10 mm de PETG macico acima da porca -> impossivel arrancar).
+//   - 2 manipulos M6 x 110 mm entram POR CIMA (acesso ergonomico; sobra
+//     da haste fica oculta sob a mesa), afastados em x = +-46 mm para
+//     garantir folga livre de 24,7 mm ate o cano PVC (cabe volante ate
+//     Ø 44 mm com espaco p/ dedos).
+//   - 2 alcas integradas padrao DEC-040 (abracadeira nylon 2,5-3,6 mm)
+//     no colar traseiro (215° e 325°) para fixar o chicote ao cano.
+//   - Mesa fixa (Klopf 1084): basta afrouxar 3-4 voltas e deslizar a
+//     bracadeira para tras pela borda da mesa.
+//   - Curso util: atende espessura total de 15 a 64 mm na haste 110 mm.
 // Unidades: mm.
-// peca: "montagem" | "cima" | "baixo" | "explodido"
+// peca: "montagem" | "explodido" | "corte" | "cima" | "baixo" | "bandeja"
 // =====================================================================
 
 peca = "montagem";
@@ -22,126 +31,307 @@ folga_desl   = 0.6;     // folga extra na peca deslizavel de baixo
 
 /* [Mesa Klopf 1084 (medido 19/11/2026)] */
 tampo_esp    = 18;      // tampo MDF 18 mm
-saia_h       = 42;      // altura da saia na cabeceira (42 mm; conferir se soma ou inclui tampo)
-saia_esp     = 30;      // profundidade da saia
+saia_h       = 42;      // altura total na borda (conferir se 42 inclui tampo ou soma 18+42=60)
+saia_esp     = 30;      // profundidade da saia sob a borda
 feltro_t     = 2.0;     // espessura da fita de feltro adesiva
+rebaixo_felt = 0.0;     // rebaixo opcional p/ feltro (0 = face 100% plana, zero ponte na impressao)
 
-/* [Manipulos M6 x 110 mm e buchas americanas M6] */
-m6_pass      = 6.6;     // furo passante M6 na peca de baixo
-bucha_m6_d   = 8.6;     // furo piloto p/ bucha americana M6 (ajustar no cupom!)
-m6_x_off     = 36;      // meia-distancia lateral entre os 2 manipulos (72 mm entre centros)
-m6_y_off     = 18;      // recuo dos manipulos para tras do eixo do cano (ou ao lado do cano)
+/* [Manipulos M6 x 110 mm (em cima) e porcas M6 capturadas (embaixo)] */
+m6_pass      = 6.6;     // furo passante M6
+m6_haste_l   = 110;     // comprimento util da haste roscada do manipulo
+manipulo_d   = 38;      // diametro estimado da cabeca/volante do manipulo (conferir no paquimetro)
+manipulo_h   = 22;      // altura visual do volante
+m6_x_off     = 46;      // meia-distancia lateral entre os 2 manipulos (92 mm entre centros)
+m6_y_pos     = -10;     // posicao Y dos manipulos (10 mm atras da borda da mesa y = 0)
+porca_m6_ch  = 10.4;    // chave 10 mm + folga p/ porca sextavada M6 (DIN 934)
+porca_m6_h   = 5.6;     // altura da fenda p/ porca M6 (5,0 mm + 0,6 mm folga)
+porca_z_topo = 10.0;    // parede macica acima da porca M6 na peca de baixo (suporta a tracao)
 
-/* [Dimensoes da bracadeira] */
-parede       = 7.0;     // espessura do anel em volta do cano
-colar_h      = 24;      // altura de cada colar (rigidez contra momento fletor da cabeca)
-aba_comp     = 52;      // quanto a aba entra sobre o tampo/saia da mesa (a partir da parede do cano)
-aba_larg     = 90;      // largura da aba (cobre os 2 manipulos em +-36 mm)
-aba_t        = 12;      // espessura da aba superior (suporta aperto M6 e peso da cabeca)
-aba_b_t      = 12;      // espessura da aba inferior
-fenda_w      = 3.0;     // rasgo de aperto na peca de cima (parafuso M3/M4)
-ins_m3_d     = 4.0;
+/* [Dimensoes da bracadeira — bloco plano uniforme] */
+parede       = 7.5;     // espessura minima do anel em volta do cano PVC
+h_cima       = 24;      // altura uniforme da peca de cima (topo 100% plano)
+h_baixo      = 20;      // altura uniforme da peca de baixo (base 100% plana)
+aba_comp     = 46;      // quanto a aba avanca sobre o tampo/saia (cobre saia 30 mm + 16 mm)
+r_ombro      = 13.0;    // raio dos ombros laterais dos manipulos e cantos frontais
+chanfro_ext  = 1.2;     // pequeno chanfro estetico 45° na face livre (0 para canto vivo)
+
+/* [Aperto traseiro no cano PVC — 1x parafuso M6 x 40 + porca M6 embutida] */
+fenda_w      = 3.0;     // rasgo de aperto traseiro na peca de cima
+orelha_w     = 34;      // largura total da orelha traseira (15,5 + 3,0 + 15,5 -> ideal p/ M6 x 40)
+orelha_comp  = 15;      // projecao da orelha para tras do colar
+porca_tr_p   = 5.5;     // profundidade do nicho sextavado M6 na orelha (+x)
+
+/* [Passadores de abracadeira nylon (padrao DEC-040)] */
+abr_w        = 5.0;     // largura do rasgo (abracadeira 2,5-3,6 mm)
+abr_h        = 2.4;     // espessura do rasgo
+abr_par      = 2.2;     // parede minima da ponte fechada
+alca_angs    = [228, 312]; // posicoes no arco traseiro puro do colar (livres da orelha e dos manipulos)
 
 $fn = 72;
 
-r_ext = cano_de/2 + parede;
-y_cano = -(cano_de/2 + 4);   // eixo do cano: 4 mm de folga atras da borda da mesa (y = 0 = borda da mesa)
+r_ext   = cano_de/2 + parede;
+y_cano  = -(cano_de/2 + 4);       // eixo do cano: 4 mm atras da borda da mesa (y = 0)
+pos_m6  = [[-m6_x_off, m6_y_pos], [m6_x_off, m6_y_pos]];
+porca_m6_d = porca_m6_ch / cos(30); // diametro circunscrito do sextavado M6 (~12,01 mm)
 
-// Posicoes dos 2 manipulos M6 x 110: ao lado do cano, logo atras da borda da mesa
-// Assim a haste M6 nao atravessa a mesa, passa rente por fora da borda (y = -8)!
-pos_m6 = [[-m6_x_off, -10], [m6_x_off, -10]];
+// Conferencia automatica de folgas e curso no console OpenSCAD
+dist_m6_cano  = sqrt(m6_x_off*m6_x_off + (m6_y_pos - y_cano)*(m6_y_pos - y_cano));
+folga_vol_pvc = dist_m6_cano - cano_de/2 - manipulo_d/2;
+haste_nec_42  = 1.5 + h_cima + 2*feltro_t + 42 + porca_z_topo + porca_m6_h;
+haste_nec_60  = 1.5 + h_cima + 2*feltro_t + 60 + porca_z_topo + porca_m6_h;
+echo(str("BRACADEIRA v2 | dist centro M6->cano=", round(dist_m6_cano*10)/10,
+         " mm | raio livre ate PVC=", round((dist_m6_cano - cano_de/2)*10)/10,
+         " mm | folga volante Ø", manipulo_d, "->PVC=", round(folga_vol_pvc*10)/10, " mm"));
+echo(str("HASTE M6x", m6_haste_l, " | uso mesa 42mm=", haste_nec_42,
+         " mm (sobra ", m6_haste_l - haste_nec_42, " mm) | uso mesa 60mm=",
+         haste_nec_60, " mm (sobra ", m6_haste_l - haste_nec_60, " mm)"));
 
-// ---------------- PECA DE CIMA (fixa no cano + apoia sobre o tampo) ----------------
+// ---------------- Geometrias auxiliares ----------------
+// Contorno 2D limpo e plano (colar + ombros laterais dos manipulos + frente reta com cantos arredondados)
+module perfil_aba_2d(off=0) {
+    r_c = r_ext + off;
+    r_o = r_ombro + off;
+    hull() {
+        translate([0, y_cano]) circle(r=r_c);
+        for (s = [-1, 1]) {
+            translate([s*m6_x_off, m6_y_pos]) circle(r=r_o);
+            translate([s*m6_x_off, aba_comp - r_ombro]) circle(r=r_o);
+        }
+    }
+}
+
+// Bloco extrudado plano com chanfro suave na face externa livre (imprime sem suporte)
+// chanfro_topo=true chanfra em z=h (bracadeira_cima); false chanfra em z=0 (bracadeira_baixo)
+module corpo_plano(h, chanfro_topo=true) {
+    c = chanfro_ext;
+    if (c <= 0) {
+        linear_extrude(height=h) perfil_aba_2d(0);
+    } else if (chanfro_topo) {
+        linear_extrude(height=h - c) perfil_aba_2d(0);
+        translate([0, 0, h - c])
+            hull() {
+                linear_extrude(height=0.01) perfil_aba_2d(0);
+                translate([0, 0, c - 0.01]) linear_extrude(height=0.01) perfil_aba_2d(-c);
+            }
+    } else {
+        translate([0, 0, c]) linear_extrude(height=h - c) perfil_aba_2d(0);
+        hull() {
+            linear_extrude(height=0.01) perfil_aba_2d(-c);
+            translate([0, 0, c - 0.01]) linear_extrude(height=0.01) perfil_aba_2d(0);
+        }
+    }
+}
+
+// Alca fechada DEC-040 de altura cheia no colar (pilar + corte separados -> rasgo 100% vazado, zero suporte)
+module alca_colar_boss(ang, z0, h_tot) {
+    larg_t = 9.0;                   // largura tangencial do pilar no colar
+    prof_r = abr_h + abr_par + 4.0; // entra 4 mm no colar + rasgo 2,4 + ponte 2,2
+    translate([0, y_cano, z0])
+        rotate([0, 0, ang])
+            translate([r_ext - 4.0, -larg_t/2, 0])
+                cube([prof_r, larg_t, h_tot]);
+}
+module alca_colar_rasgo(ang, z0, h_tot) {
+    larg_t = 9.0;
+    translate([0, y_cano, z0])
+        rotate([0, 0, ang])
+            // Rasgo vertical da abracadeira nylon (ponte curta de 2,4 mm, vazado de lado a lado)
+            translate([r_ext + 0.0, -larg_t/2 - 2, (h_tot - abr_w)/2])
+                cube([abr_h, larg_t + 4, abr_w]);
+}
+
+// Rebaixo opcional para a fita de feltro na face que encosta na mesa
+module rebaixo_feltro(z0) {
+    if (rebaixo_felt > 0) {
+        larg_f = 2*(m6_x_off - r_ombro) + 12; // fica fora da zona dos furos M6
+        comp_f = aba_comp - 6;
+        translate([-larg_f/2, 2, z0])
+            linear_extrude(height=rebaixo_felt + 0.02)
+                offset(r=4) offset(r=-4)
+                    square([larg_f, comp_f]);
+    }
+}
+
+// ---------------- PECA DE CIMA (fixa no cano + topo plano p/ manipulos) ----------------
 module bracadeira_cima() {
+    y_orelha_furo = y_cano - r_ext - orelha_comp/2;
+    c = chanfro_ext;
     difference() {
         union() {
-            // Colar no cano
-            translate([0, y_cano, 0]) cylinder(r=r_ext, h=colar_h);
-            // Orelha de aperto atras do cano (para travar a altura no PVC)
-            translate([-11, y_cano - r_ext - 12, 0]) cube([22, 16, colar_h]);
-            // Aba larga que apoia SOBRE a mesa (z = 0..aba_t) + orelhas dos manipulos
-            hull() {
-                translate([0, y_cano, 0]) cylinder(r=r_ext, h=aba_t);
-                translate([-aba_larg/2, -18, 0]) cube([aba_larg, aba_comp + 18, aba_t]);
-            }
-            // Nervuras laterais ligando o colar a aba superior (fora dos furos M6 em +-36)
-            for (s = [-1, 1]) hull() {
-                translate([s*(r_ext - 8) - 2, y_cano + 6, aba_t]) cube([4, 12, colar_h - aba_t]);
-                translate([s*22 - 3, 12, aba_t]) cube([6, 26, 2]);
-            }
+            // Bloco plano uniforme de altura h_cima (24 mm) — sem bico de pato nem nervuras externas
+            corpo_plano(h_cima, chanfro_topo=true);
+
+            // Orelha traseira robusta (altura cheia h_cima c/ mesmo chanfro no topo) p/ M6 x 40
+            linear_extrude(height=h_cima - c)
+                offset(r=3) offset(r=-3)
+                    translate([-orelha_w/2, y_cano - r_ext - orelha_comp])
+                        square([orelha_w, orelha_comp + 10]);
+            translate([0, 0, h_cima - c])
+                hull() {
+                    linear_extrude(height=0.01)
+                        offset(r=3) offset(r=-3)
+                            translate([-orelha_w/2, y_cano - r_ext - orelha_comp])
+                                square([orelha_w, orelha_comp + 10]);
+                    translate([0, 0, c - 0.01])
+                        linear_extrude(height=0.01)
+                            offset(r=-c) offset(r=3) offset(r=-3)
+                                translate([-orelha_w/2, y_cano - r_ext - orelha_comp])
+                                    square([orelha_w, orelha_comp + 10]);
+                }
+
+            // Pilares DEC-040 de altura cheia no colar traseiro (228° e 312°)
+            for (ang = alca_angs)
+                alca_colar_boss(ang, 0, h_cima);
         }
+
+        // Rasgos vazados das alcas DEC-040 (subtraidos depois da uniao -> garantia 100% aberta)
+        for (ang = alca_angs)
+            alca_colar_rasgo(ang, 0, h_cima);
+
         // Furo do cano PVC DN 50
-        translate([0, y_cano, -1]) cylinder(d=cano_de, h=colar_h + 2);
-        // Rasgo de aperto na traseira do colar
-        translate([-fenda_w/2, y_cano - r_ext - 15, -1]) cube([fenda_w, r_ext + 15, colar_h + 2]);
-        // 2 furos M3 transversais na orelha de aperto (1 lado passante, outro inserto M3)
-        for (z = [6, colar_h - 6]) {
-            translate([-15, y_cano - r_ext - 6, z]) rotate([0, 90, 0]) cylinder(d=3.4, h=15);
-            translate([0,   y_cano - r_ext - 6, z]) rotate([0, 90, 0]) cylinder(d=ins_m3_d, h=15);
-        }
-        // Furos para buchas americanas M6 (ou porca M6 embutida) nos 2 pontos de aperto
+        translate([0, y_cano, -1]) cylinder(d=cano_de, h=h_cima + 2);
+
+        // Rasgo de aperto traseiro no colar
+        translate([-fenda_w/2, y_cano - r_ext - orelha_comp - 2, -1])
+            cube([fenda_w, r_ext + orelha_comp + 2, h_cima + 2]);
+
+        // Furo transversal M6 (1x M6 x 40) centrado em z = h_cima/2
+        translate([-orelha_w/2 - 2, y_orelha_furo, h_cima/2])
+            rotate([0, 90, 0]) cylinder(d=m6_pass, h=orelha_w + 4);
+
+        // Nicho sextavado embutido para porca M6 no lado +x da orelha (vertice em +z -> auto-suportado!)
+        translate([orelha_w/2 - porca_tr_p, y_orelha_furo, h_cima/2])
+            rotate([0, 90, 0])
+                cylinder(d=porca_m6_d, h=porca_tr_p + 1, $fn=6);
+
+        // 2 furos passantes M6 para os manipulos (entram por cima sobre o topo plano!)
         for (p = pos_m6) {
-            translate([p[0], p[1], -1]) cylinder(d=bucha_m6_d, h=aba_t + 2);
+            translate([p[0], p[1], -1]) cylinder(d=m6_pass, h=h_cima + 2);
         }
-        // Rebaixo de 1 mm sob a aba na zona da mesa (alojamento opcional da fita de feltro)
-        translate([-aba_larg/2 + 4, 2, -0.01]) cube([aba_larg - 8, aba_comp - 4, 1.0]);
+
+        // Rebaixo opcional sob a aba na zona da mesa
+        rebaixo_feltro(-0.01);
     }
 }
 
-// ---------------- PECA DE BAIXO (deslizavel no cano + aperta por baixo da saia) ----------------
+// ---------------- PECA DE BAIXO (deslizavel no cano + 2 porcas M6 capturadas) ----------------
 module bracadeira_baixo() {
+    z_porca_top = -porca_z_topo;                // -10,0 mm (10 mm macicos acima da porca)
+    z_porca_bot = z_porca_top - porca_m6_h;     // -15,6 mm (4,4 mm abaixo p/ reter a porca)
     difference() {
         union() {
-            // Colar deslizavel no cano (altura maior para nao travar/engripar ao apertar)
-            translate([0, y_cano, -colar_h]) cylinder(r=r_ext, h=colar_h);
-            // Aba inferior que empurra por baixo da saia da mesa
-            hull() {
-                translate([0, y_cano, -aba_b_t]) cylinder(r=r_ext, h=aba_b_t);
-                translate([-aba_larg/2, -18, -aba_b_t]) cube([aba_larg, aba_comp + 18, aba_b_t]);
-            }
-            // Nervuras sob a aba (fora dos furos M6 em +-36)
-            for (s = [-1, 1]) hull() {
-                translate([s*(r_ext - 8) - 2, y_cano + 6, -colar_h]) cube([4, 12, colar_h - aba_b_t]);
-                translate([s*22 - 3, 12, -aba_b_t - 2]) cube([6, 26, 2]);
-            }
+            // Bloco plano uniforme de altura h_baixo (20 mm) — sem bico de pato nem nervuras externas
+            translate([0, 0, -h_baixo])
+                corpo_plano(h_baixo, chanfro_topo=false);
+
+            // Pilares DEC-040 de altura cheia no colar traseiro alinhados com a peca de cima
+            for (ang = alca_angs)
+                alca_colar_boss(ang, -h_baixo, h_baixo);
         }
+
+        // Rasgos vazados das alcas DEC-040
+        for (ang = alca_angs)
+            alca_colar_rasgo(ang, -h_baixo, h_baixo);
+
         // Furo deslizavel do cano PVC DN 50
-        translate([0, y_cano, -colar_h - 1]) cylinder(d=cano_de + folga_desl, h=colar_h + 2);
-        // Furos passantes M6 para os 2 manipulos
-        for (p = pos_m6) {
-            translate([p[0], p[1], -colar_h - 1]) cylinder(d=m6_pass, h=colar_h + 2);
-            // Assento plano para arruela M6 / base do manipulo embaixo
-            translate([p[0], p[1], -colar_h - 1]) cylinder(d=14, h=colar_h - aba_b_t + 1);
+        translate([0, y_cano, -h_baixo - 1])
+            cylinder(d=cano_de + folga_desl, h=h_baixo + 2);
+
+        // 2 furos passantes M6 + fendas laterais de porca M6 capturada (entra por +-x)
+        for (s = [-1, 1]) {
+            px = s * m6_x_off;
+            py = m6_y_pos;
+            // Furo passante M6 (a ponta da haste sobra livre por baixo)
+            translate([px, py, -h_baixo - 1]) cylinder(d=m6_pass, h=h_baixo + 2);
+
+            // Alojamento da porca M6 + canal de insercao pela lateral externa (+-x)
+            // Faces planas da porca em +-y travam o giro; 4,4 mm abaixo impedem a porca de cair!
+            hull() {
+                translate([px, py, z_porca_bot])
+                    cylinder(d=porca_m6_d, h=porca_m6_h, $fn=6);
+                translate([px + s*(r_ombro + 4), py, z_porca_bot])
+                    cylinder(d=porca_m6_d, h=porca_m6_h, $fn=6);
+            }
         }
+
+        // Rebaixo opcional no topo da aba inferior
+        rebaixo_feltro(-rebaixo_felt + 0.01);
     }
 }
 
-// ---------------- Referencias visuais (mesa + cano + manipulos) ----------------
+// ---------------- Referencias visuais (mesa + cano + manipulos em cima + ferragens) ----------------
 module ref_mesa() {
-    color("#1e5b88", 0.45) translate([-120, 0, -tampo_esp]) cube([240, 120, tampo_esp]);
-    color("#222", 0.5)     translate([-120, 0, -saia_h])    cube([240, saia_esp, saia_h - tampo_esp]);
+    color("#1e5b88", 0.45) translate([-130, 0, -tampo_esp]) cube([260, 120, tampo_esp]);
+    color("#222", 0.5)     translate([-130, 0, -saia_h])    cube([260, saia_esp, saia_h - tampo_esp]);
 }
 module ref_cano() {
-    color("WhiteSmoke", 0.7) translate([0, y_cano, -160]) difference() {
+    color("WhiteSmoke", 0.7) translate([0, y_cano, -150]) difference() {
         cylinder(d=50, h=300);
-        translate([0,0,-1]) cylinder(d=47.5, h=302);
+        translate([0, 0, -1]) cylinder(d=47.5, h=302);
     }
 }
-module ref_manipulos() {
+module ref_manipulos_cima(z_base_topo, z_porcas) {
     for (p = pos_m6) {
-        color("Silver") translate([p[0], p[1], -saia_h - aba_b_t - 15]) cylinder(d=6, h=110);
-        color("#111")   translate([p[0], p[1], -saia_h - aba_b_t - 32]) cylinder(d=28, h=18);
+        // Arruela M6 apoiada sobre o topo plano de bracadeira_cima
+        color("LightGray") translate([p[0], p[1], z_base_topo]) cylinder(d=14, h=1.5);
+        // Cabeca/volante do manipulo em cima (Ø manipulo_d = 38 mm)
+        color("#1a1a1a")   translate([p[0], p[1], z_base_topo + 1.5]) cylinder(d=manipulo_d, h=manipulo_h);
+        // Haste roscada M6 x 110 mm descendo por dentro da bracadeira
+        color("Silver")    translate([p[0], p[1], z_base_topo + 1.5 - m6_haste_l]) cylinder(d=6, h=m6_haste_l);
+        // Porca M6 capturada dentro da fenda lateral de bracadeira_baixo
+        color("Gold")      translate([p[0], p[1], z_porcas]) cylinder(d=11.5, h=5.0, $fn=6);
+    }
+}
+module ref_parafuso_traseiro(z_centro) {
+    y_f = y_cano - r_ext - orelha_comp/2;
+    // Parafuso M6 x 40 entrando pela esquerda (-x) + porca M6 embutida a direita (+x)
+    color("Silver") translate([-orelha_w/2 - 6, y_f, z_centro]) rotate([0, 90, 0]) {
+        cylinder(d=11.5, h=4.5, $fn=6);          // cabeca sextavada M6
+        translate([0, 0, 4.5]) cylinder(d=12, h=1.5); // arruela M6
+        translate([0, 0, 6.0]) cylinder(d=6, h=40);   // haste M6 x 40
+    }
+    color("Gold") translate([orelha_w/2 - porca_tr_p + 0.2, y_f, z_centro])
+        rotate([0, 90, 0]) cylinder(d=11.5, h=5.0, $fn=6);
+}
+
+// ---------------- Seletores de visualizacao e impressao ----------------
+if (peca == "montagem") {
+    ref_mesa();
+    ref_cano();
+    color("SlateGray") translate([0, 0, feltro_t]) bracadeira_cima();
+    color("DimGray")   translate([0, 0, -saia_h - feltro_t]) bracadeira_baixo();
+    ref_manipulos_cima(feltro_t + h_cima, -saia_h - feltro_t - porca_z_topo - 5.3);
+    ref_parafuso_traseiro(feltro_t + h_cima/2);
+}
+
+if (peca == "explodido") {
+    ref_cano();
+    color("SlateGray") translate([0, 0, 30]) bracadeira_cima();
+    color("DimGray")   translate([0, 0, -45]) bracadeira_baixo();
+    ref_manipulos_cima(30 + h_cima + 28, -45 - porca_z_topo - 5.3);
+    ref_parafuso_traseiro(30 + h_cima/2);
+}
+
+if (peca == "corte") {
+    // Corte no plano y = m6_y_pos (-10 mm) para inspecionar passagem M6, porca capturada e folga do volante
+    difference() {
+        union() {
+            ref_mesa();
+            ref_cano();
+            color("SlateGray") translate([0, 0, feltro_t]) bracadeira_cima();
+            color("DimGray")   translate([0, 0, -saia_h - feltro_t]) bracadeira_baixo();
+            ref_manipulos_cima(feltro_t + h_cima, -saia_h - feltro_t - porca_z_topo - 5.3);
+        }
+        translate([-200, m6_y_pos - 200, -200]) cube([400, 200, 400]);
     }
 }
 
-if (peca == "montagem") {
-    ref_mesa(); ref_cano(); ref_manipulos();
-    color("SlateGray") translate([0, 0, feltro_t]) bracadeira_cima();
-    color("DimGray")   translate([0, 0, -saia_h - feltro_t]) bracadeira_baixo();
-}
-if (peca == "explodido") {
-    color("SlateGray") translate([0, 0, 25]) bracadeira_cima();
-    color("DimGray")   translate([0, 0, -45]) bracadeira_baixo();
-}
+// Pecas individuais orientadas prontas para fatiar (z = 0 na mesa, 100% sem suportes)
 if (peca == "cima")  bracadeira_cima();
-if (peca == "baixo") translate([0, 0, colar_h]) bracadeira_baixo();
+if (peca == "baixo") translate([0, 0, h_baixo]) bracadeira_baixo();
+
+// Bandeja com as 2 pecas juntas para Bambu Lab A1 (~245 x 122 mm -> cabe em 256 x 256 mm)
+if (peca == "bandeja") {
+    translate([-64, 0, 0]) bracadeira_cima();
+    translate([+64, 0, h_baixo]) bracadeira_baixo();
+}

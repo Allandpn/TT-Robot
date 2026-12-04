@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 1.5 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 1.6 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Revisão v2 da braçadeira dupla da mesa (`08_bracadeira_mesa.scad`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-043** | **Braçadeira dupla plana uniforme (`h = 24 / 20 mm`), manípulos `M6 × 110 mm` por cima (`x = ±46 mm`), porcas M6 capturadas embaixo e aperto traseiro `1 × M6 × 40` no PVC** | Na v1 de [`revisao/08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad), os manípulos em `x = ±36 mm` tinham só `8,65 mm` livres até o colar e `15,65 mm` até o cano PVC (colidindo com volantes > Ø 31 mm), o perfil em "bico de pato" (`12 mm` com nervuras externas) gerava degrau e rigidez inferior, o aperto traseiro 2 × M3 c/ inserto era subdimensionado para o PVC liso, e buchas americanas M6 em PETG são pouco práticas. Na v2: (1) corpo 100% plano e espesso (`h_cima = 24 mm`, `h_baixo = 20 mm`, sem "bico de pato" nem nervuras externas, zero suporte, cabem as 2 peças juntas na bandeja da A1); (2) manípulos entram **por cima** sobre o topo plano (acesso ergonômico e sobra da haste oculta sob a mesa), afastados para `x = ±46 mm` (`24,7 mm` livres até o PVC → suporta volantes até Ø 44 mm); (3) **2 porcas M6 sextavadas capturadas** em fenda lateral na peça de baixo (`10 mm` de PETG maciço acima da porca, `4,4 mm` de retenção abaixo — atende mesas de 42 a 60 mm na haste `110 mm`; como a mesa é fixa, basta afrouxar 3–4 voltas e deslizar pela borda); (4) aperto traseiro no cano reforçado para **`1 × M6 × 40`** (já disponível) com nicho sextavado M6 auto-suportado; (5) 2 pares de alças **DEC-040** (`228°/312°`, altura cheia, zero suporte) no colar traseiro. |
 
 ### 04/12/2026 — Estética Híbrido B (colar traseiro limpo + domo ventilado dos ESCs)
 
