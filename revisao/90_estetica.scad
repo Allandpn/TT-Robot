@@ -29,29 +29,36 @@ module frente_hb() {
         for (a = roda_ang) rotate([0, 0, a + 32]) for (k = [-3:3]) rotate([0, 0, k*4.5])
             translate([60, -1.5, -25]) cube([80, 3, 34]);
     }
-    // Base do corpo + domo traseiro conico 45° c/ 3 carenagens dos ESCs (Hibrido B, r=75,5->67,3, h=8,2)
+    // Base do corpo + cone turbina 15 mm c/ 3 carenagens dos ESCs (Hibrido B v2, r=74->52, h=15)
     color(cor_tras) render() difference() {
         union() {
             translate([0, 0, z_base]) linear_extrude(base_t) triangulo(capa_folga - 0.5);
-            translate([0, 0, z_base - 8.2]) cylinder(r1=67.3, r2=75.5, h=8.2, $fn=96);
+            translate([0, 0, z_base - 15.0]) cylinder(r1=52.0, r2=74.0, h=15.0, $fn=96);
             for (a = [30, 150, 245]) rotate([0, 0, a]) hull() {
+                translate([0, 0, z_base - 11.7]) linear_extrude(0.05) translate([56.0, 0]) square([12.0, 22.0], center=true);
                 translate([0, 0, z_base - 8.2]) linear_extrude(0.05) hull() {
-                    translate([62.1, 0]) square([22.8, 30.6], center=true);
-                    translate([71.0, 0]) square([9.4, 10.6], center=true);
+                    translate([62.1, 0]) square([22.6, 30.4], center=true);
+                    translate([71.0, 0]) square([9.2, 10.4], center=true);
                 }
-                translate([0, 0, z_base - 6.7]) linear_extrude(6.7) hull() {
+                translate([0, 0, z_base - 6.6]) linear_extrude(6.6) hull() {
                     translate([62.1, 0]) square([25.8, 33.6], center=true);
                     translate([71.0, 0]) square([12.4, 13.6], center=true);
                 }
             }
-            for (a = [60, 180, 300]) rotate([0, 0, a])
-                translate([73.0, 0, z_base - 8.2]) cylinder(d=9.4, h=8.2, $fn=24);
+            for (a = [60, 180, 300]) rotate([0, 0, a]) hull() {
+                translate([73.0, 0, z_base - 8.2])  cylinder(d=8.8, h=8.2, $fn=24);
+                translate([64.0, 0, z_base - 15.0]) cylinder(d=6.4, h=15.0, $fn=20);
+            }
         }
-        translate([0, 0, z_base - 9.5]) cylinder(d=2*flange_r + 3.0, h=16, $fn=72);
+        translate([0, 0, z_base - 16.0]) cylinder(d=2*flange_r + 3.0, h=17.5, $fn=72);
+        rotate([0, 0, 270]) translate([44.0, 0, z_base - 16.0]) hull() {
+            cylinder(d=13.0, h=17.5, $fn=24);
+            translate([-10.0, 0, 0]) cylinder(d=13.0, h=17.5, $fn=24);
+        }
         for (a = [60, 180, 300]) rotate([0, 0, a])
-            translate([73.0, 0, z_base - 9.0]) cylinder(d=6.2, h=5.5, $fn=20);
+            translate([73.0, 0, z_base - 16.0]) cylinder(d=6.4, h=12.5, $fn=20);
         for (a = [30, 150, 245]) rotate([0, 0, a]) for (dy = [-10, -5, 0, 5, 10])
-            translate([53.5, dy - 1.2, z_base - 9.5]) cube([14.5, 2.4, 11]);
+            translate([53.5, dy - 1.2, z_base - 16.0]) cube([14.5, 2.4, 17.5]);
     }
     // Disco frontal Ø 84 (+5 mm relevo), anel LED ciano e bocal curto conico (DEC-039)
     z_f = capa_z1 + 5.0;

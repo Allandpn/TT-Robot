@@ -294,15 +294,17 @@ module corpo_v4() {
     }
 }
 
-// ---------------- 5. TAMPA TRASEIRA DOS ESCs (Hibrido B — domo conico 45° c/ 3 carenagens de ESC) ----------------
-// Cone chanfrado 45° (8,2 mm, r = 78,0 -> 69,8) + 3 nichos radiais chanfrados 45° exatamente sobre os 3 ESCs
-// (30°/150°/245°) + 3 torres M3 em 60°/180°/300° (r = 73 mm, reutiliza os mesmos parafusos M3 x 14-16 de
-// corpo_v4 — ZERO insertos extras!). Imprime de cabeca p/ baixo apoiado no plano z_base - 8,2 com ZERO suporte!
-// Livra bercos_escs (+1,0 mm radial / +0,6 mm axial), o colar (+4,1 mm) e a tampa rente (+1,8 mm em giro +-30 / tilt -27)!
-tampa_tras_h     = 8.2;   // interno livre = 8,2 - 1,6 = 6,6 mm (bercos ESC e alca feixe tem 6,0 mm -> folga +0,6 mm!)
-tampa_tras_r0    = 75.5;  // base encostada em z_base (-41), conica 45° ate 67,3 (folga +5,7 mm p/ alca feixe!)
-tampa_tras_r1    = 67.3;  // topo plano do cone 45° em z_base - 8,2 (-49,2 -> u = 75,8; livra tampa rente em +-30/-27!)
-tampa_tras_par   = 1.6;   // espessura uniforme da casca
+// ---------------- 5. TAMPA TRASEIRA DOS ESCs (Hibrido B v2 — cone turbina 15 mm c/ 3 carenagens de ESC) ----------------
+// Cone turbina de 15,0 mm (r = 74,0 -> 52,0 mm, fecha o vao visual ate o colar sem aumentar o diametro nem peso!)
+// + 3 carenagens radiais chanfradas 45° exatamente sobre os 3 ESCs (30°/150°/245°) + 3 torres M3 em 60°/180°/300°
+// (r = 73 mm, reutiliza os mesmos parafusos M3 x 14-16 de corpo_v4 — ZERO insertos extras!).
+// Imprime DE PE apoiada na face plana z_base (z = 0 na mesa da A1) com ZERO suporte (cone + pods + assentos M3 sobem a 45-55°)!
+// Livra bercos_escs, alca_feixe_base, garfo + servo_incl (+2,0 mm), colar (+8,6 mm) e tampa_rente (+3,6 mm)!
+tampa_tras_h     = 15.0;  // profundidade visual turbina (quase 2x mais fundo; livra servo_incl em todo tilt -27..+32!)
+tampa_tras_r0    = 74.0;  // base encostada em z_base (-41), 100% inscrita em triangulo(0) (r_min = 78,25)
+tampa_tras_r1    = 52.0;  // anel traseiro aberto (Ø 104 ext / Ø 97 int -> passa direto sobre flange Ø 71 e cabos!)
+tampa_tras_pod_h = 8.2;   // altura externa das 3 carenagens de ESC (interno livre 6,6 mm vs bercos 6,0 mm)
+tampa_tras_par   = 1.6;   // espessura uniforme da casca (~42 g PETG total)
 
 module esc_pod_2d(o=0) {
     // Contorno suave sobre 1 ESC + alca externa da abracadeira (x ate 77,2 em y=+-7; x ate 75,0 em y=+-16,8)
@@ -312,46 +314,51 @@ module esc_pod_2d(o=0) {
     }
 }
 module tampa_tras_solida(o=0) {
-    // Uniao do cone 45° principal + 3 carenagens chanfradas 45° sobre os ESCs (todas sobem a 45° -> ZERO suporte!)
+    // Uniao do cone turbina 15 mm + 3 carenagens de ESC com rampa 45° integrada ao cone (ZERO suporte!)
     union() {
         translate([0, 0, z_base - tampa_tras_h + o])
-            cylinder(r1=tampa_tras_r1 - o*0.41, r2=tampa_tras_r0 - o*0.41 + (o > 0 ? 0.5 : 0),
+            cylinder(r1=tampa_tras_r1 - o*0.65, r2=tampa_tras_r0 - o*0.65 + (o > 0 ? 0.8 : 0),
                      h=tampa_tras_h - o + (o > 0 ? 0.5 : 0), $fn=120);
         for (a = esc_angs) rotate([0, 0, a]) hull() {
-            translate([0, 0, z_base - tampa_tras_h + o])
-                linear_extrude(0.05) esc_pod_2d(1.5 + o*0.41);
-            translate([0, 0, z_base - tampa_tras_h + 1.5 + o*0.41])
-                linear_extrude(tampa_tras_h - 1.5 - o*0.41 + (o > 0 ? 0.5 : 0)) esc_pod_2d(o);
+            // Topo da carenagem inclinado suavemente p/ dentro do cone (evita teto horizontal na impressao!)
+            translate([0, 0, z_base - tampa_tras_pod_h - 3.5 + o])
+                linear_extrude(0.05) translate([56.0, 0]) square([12.0 - 2*o, 22.0 - 2*o], center=true);
+            translate([0, 0, z_base - tampa_tras_pod_h + o])
+                linear_extrude(0.05) esc_pod_2d(1.6 + o*0.41);
+            translate([0, 0, z_base - tampa_tras_pod_h + 1.6 + o*0.41])
+                linear_extrude(tampa_tras_pod_h - 1.6 - o*0.41 + (o > 0 ? 0.5 : 0)) esc_pod_2d(o);
         }
     }
 }
 module tampa_tras_escs() {
     difference() {
         union() {
-            // Casca conica 45° + 3 carenagens dos ESCs
+            // Casca conica turbina + 3 carenagens dos ESCs
             difference() {
                 tampa_tras_solida(0);
                 tampa_tras_solida(tampa_tras_par);
             }
-            // 3 torres M3 integradas (60°/180°/300°, r = 73 mm — faceadas no plano z_base - 8,2 -> ZERO suporte!)
-            for (a = [60, 180, 300]) rotate([0, 0, a])
-                translate([73.0, 0, z_base - tampa_tras_h]) cylinder(d=9.4, h=tampa_tras_h, $fn=24);
+            // 3 torres M3 integradas (60°/180°/300°, r = 73 mm — rampa 45° ate a base do cone -> ZERO suporte!)
+            for (a = [60, 180, 300]) rotate([0, 0, a]) hull() {
+                translate([73.0, 0, z_base - tampa_tras_pod_h]) cylinder(d=8.8, h=tampa_tras_pod_h, $fn=24);
+                translate([64.0, 0, z_base - tampa_tras_h])     cylinder(d=6.4, h=tampa_tras_h, $fn=20);
+            }
         }
-        // Furo central largo Ø 74 mm ao redor do flange do tubo movel (flange Ø 71 mm)
+        // Furo central Ø 74 mm no fundo do cone turbina (esconde trilhos internos dos ESCs e passa livre no flange Ø 71!)
         translate([0, 0, z_base - tampa_tras_h - 1.0])
             cylinder(d=2*flange_r + 3.0, h=tampa_tras_h + 2.0, $fn=96);
         // Passagem limpa do feixe de cabos Ø 10 mm em 270° (alinhado ao furo Ø 11 e alca_feixe_base)
-        rotate([0, 0, 270]) translate([46.0, 0, z_base - tampa_tras_h - 1.0]) hull() {
+        rotate([0, 0, 270]) translate([44.0, 0, z_base - tampa_tras_h - 1.0]) hull() {
             cylinder(d=13.0, h=tampa_tras_h + 2.0, $fn=24);
-            translate([-12.0, 0, 0]) cylinder(d=13.0, h=tampa_tras_h + 2.0, $fn=24);
+            translate([-10.0, 0, 0]) cylinder(d=13.0, h=tampa_tras_h + 2.0, $fn=24);
         }
-        // 3 furos passantes M3 com poco Ø 6,4 + cone 45° auto-suportado (imprime sem suporte; usar M3 x 14-16!)
-        for (a = [60, 180, 300]) rotate([0, 0, a]) translate([73.0, 0, z_base - tampa_tras_h]) {
-            translate([0, 0, -0.5]) cylinder(d=6.4, h=5.0, $fn=24);
+        // 3 furos passantes M3 com poco Ø 6,4 + cone 45° auto-suportado (usar M3 x 14-16; ZERO suporte!)
+        for (a = [60, 180, 300]) rotate([0, 0, a]) translate([73.0, 0, z_base - tampa_tras_pod_h]) {
+            translate([0, 0, -8.0]) cylinder(d=6.4, h=12.5, $fn=24);
             translate([0, 0,  4.4]) cylinder(d1=6.4, d2=3.4, h=1.6, $fn=24);
-            translate([0, 0,  5.9]) cylinder(d=3.4, h=tampa_tras_h - 5.0, $fn=20);
+            translate([0, 0,  5.9]) cylinder(d=3.4, h=tampa_tras_pod_h - 5.0, $fn=20);
         }
-        // Fendas radiais de ventilacao sobre os 3 ESCs (30°, 150°, 245° — dentro do plano traseiro dos pods)
+        // Fendas radiais de ventilacao sobre os 3 ESCs (30°, 150°, 245° — rasgam o teto inclinado dos pods)
         for (a = esc_angs) rotate([0, 0, a]) for (dy = [-10, -5, 0, 5, 10])
             translate([53.5, dy - 1.2, z_base - tampa_tras_h - 1.0]) cube([14.5, 2.4, tampa_tras_h + 2.0]);
     }
@@ -367,7 +374,7 @@ if (peca == "montagem") {
     color("#35e0ff", 0.85) difusor_led();
 }
 if (peca == "explodido") {
-    color("#4a525d")   translate([0, 0, -28]) render() tampa_tras_escs();
+    color("#4a525d")   translate([0, 0, -32]) render() tampa_tras_escs();
     color("Gainsboro") corpo_v4();
     em_cada_roda() modulo_roda();
     color("SlateGray") translate([0, 0, 40]) render() capa_frontal_inteira();
@@ -394,7 +401,7 @@ if (peca == "corte_capa") {
 // - capa_imp: frente plana na mesa (torres traseiras e clipe capacitor sem suporte; apenas 3 suportes em arvore sob as orelhas internas)
 // - disco_imp: traseira 100% plana na mesa (ZERO suporte)
 // - difusor_imp: plano na mesa (ZERO suporte)
-// - tampa_tras_imp: topo chanfrado plano na mesa, chanfro 45° cresce sem suporte (ZERO suporte)
+// - tampa_tras_imp: fundo plano do cone turbina na mesa (z = 0), cone + pods + torres M3 crescem sem suporte (ZERO suporte!)
 if (peca == "capa_imp")       translate([0, 0, capa_z1]) rotate([180, 0, 0]) capa_frontal_inteira();
 if (peca == "disco_imp")      translate([0, 0, -disco_z_tras]) disco_led();
 if (peca == "difusor_imp")    translate([0, 0, -(capa_z1 + disco_relevo - difusor_t)]) difusor_led();

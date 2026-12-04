@@ -26,27 +26,45 @@ usar_stl_b = false;   // true apenas se gerar cache local em ../STL/mira/
 colar_stl  = "../STL/mira/colar_125r.stl";
 tampa_stl  = "../STL/mira/tampa_rente.stl";
 
-/* [Perfil Hibrido B — boca frontal chanfrada limpa sem mordidas] */
-colar_ombro_z = 20.2;   // fim do trecho cilindrico (folga +1,12 mm p/ servo_giro e +1,05 mm p/ haste_incl)
-colar_boca_z  = 21.7;   // ponta da boca frontal chanfrada 45° limpa (livra capa + domo ESCs em -27..+32 e giro +-30!)
+/* [Perfil Hibrido B v2 — boca frontal usinada 45° + curva traseira R 12] */
+colar_ombro_z = 20.2;   // fim do trecho cilindrico interno (folga +1,12 mm p/ servo_giro e +1,05 mm p/ haste_incl)
+colar_boca_z  = 21.7;   // ponta da boca frontal chanfrada 45° limpa (livra capa + cone turbina em -27..+32 e giro +-30!)
 colar_boca_ri = 102.5;  // raio interno da boca circular limpa (Ø 205 mm -> livra haste_incl em todo o curso!)
+colar_r_tras  = 12.0;   // raio traseiro suavizado (antes 10 mm; folga +0,84 mm no servo_giro)
+bezel_dr      = 3.2;    // engrossamento externo da moldura frontal (r_out = 105,8 -> 109,0; Ø 218 mm, 1 peca na A1!)
+bezel_z0      = 10.0;   // inicio da rampa 45° do anel usinado frontal
+bezel_z1      = 17.0;   // inicio do chanfro frontal 45° largo (4,7 mm ate r = 104,3 em z = 21,7!)
 fn_colar      = $preview ? 72 : 120;
 varre_passo   = $preview ? 10 : 6;
 
 // =====================================================================
 // 1. CASCA DE REVOLUCAO DO COLAR E RECORTES TRASEIROS (varre_giro)
 // =====================================================================
-// Perfil fechado de revolucao (o = 0: face interna; o = c2_t: face externa)
+// Perfil fechado de revolucao (o = 0: cavidade interna; o > 0: face externa com moldura frontal usinada!)
 module colar_solido(o=0) {
     zb = c2_zb - o;
-    zf = colar_boca_z + o * 0.414;   // mantem espessura perpendicular constante c2_t no chanfro 45°!
-    rotate_extrude($fn=fn_colar) polygon(concat(
-        [[0, zb], [c3_r + o - c2_r, zb]],
-        [for (t = [90:-15:0]) [c3_r + o - c2_r + c2_r*cos(t), zb + c2_r - c2_r*sin(t)]],
-        [[c3_r + o, colar_ombro_z + o * 0.414],
-         [colar_boca_ri + o, zf],
-         [0, zf]]
-    ));
+    rc = colar_r_tras;
+    if (o == 0) {
+        rotate_extrude($fn=fn_colar) polygon(concat(
+            [[0, zb], [c3_r - rc, zb]],
+            [for (t = [90:-15:0]) [c3_r - rc + rc*cos(t), zb + rc - rc*sin(t)]],
+            [[c3_r, colar_ombro_z],
+             [colar_boca_ri, colar_boca_z],
+             [0, colar_boca_z]]
+        ));
+    } else {
+        zf = colar_boca_z + o * 0.414;
+        rb = c3_r + o + bezel_dr;          // 109,0 mm (Ø 218 mm -> cabe com 38 mm de sobra na A1!)
+        rotate_extrude($fn=fn_colar) polygon(concat(
+            [[0, zb], [c3_r + o - rc, zb]],
+            [for (t = [90:-15:0]) [c3_r + o - rc + rc*cos(t), zb + rc - rc*sin(t)]],
+            [[c3_r + o, bezel_z0],
+             [rb,       bezel_z0 + bezel_dr],
+             [rb,       bezel_z1],
+             [colar_boca_ri + o, zf],
+             [0, zf]]
+        ));
+    }
 }
 // Volume das pecas fixas com folga (atualizado para u_cesto_def ate y = -65 e ponte_y1 = 76)
 module fixo_partes2() {
@@ -75,7 +93,7 @@ module varre_giro() {
 }
 
 // =====================================================================
-// 2. COLAR REDONDO HIBRIDO B (BOCA CHANFRADA LIMPA + 4 REFORCOS M3)
+// 2. COLAR REDONDO HIBRIDO B v2 (MOLDURA USINADA 45° + 4 REFORCOS M3)
 // =====================================================================
 module colar_base() {
     difference() {
@@ -115,14 +133,14 @@ module colar_furado() {
 }
 
 // =====================================================================
-// 3. TAMPA RENTE FIXA CONTINUA (SEM DENTES NO TOPO — PARAFUSADA POR CIMA)
+// 3. TAMPA RENTE FIXA CONTINUA (ACOMPANHA O ANEL USINADO — PARAFUSADA POR CIMA)
 // =====================================================================
-// Acompanha exatamente o cilindro + chanfro 45° da boca; fresta radial 0,8 mm no furo r=45,8.
+// Acompanha exatamente o cilindro + moldura frontal 45°; fresta radial 0,8 mm no furo r=45,8.
 // 2 parafusos M3 x 14 entram por cima pelos pocos Ø 6,4 direto nos insertos da ponte (y = 66).
 module tampa_rente() {
     color("#2c313a") difference() {
         union() {
-            // Casca curva rente ao colar (termina limpa junto a boca chanfrada!)
+            // Casca curva rente ao colar (acompanha continuamente a moldura frontal usinada!)
             intersection() {
                 translate([0, ch_y0, 0]) rotate([-90, 0, 0])
                     cylinder(r=ch_r + c2_t + folga_m - 0.8, h=80, $fn=fn_colar);
@@ -158,7 +176,7 @@ module tampa_cena() { tampa_c(); }
 
 if (peca == "x_colar")           colar_furado();
 if (peca == "b_tampa_rente")     tampa_rente();
-// Prontos p/ fatiar no Bambu Studio (apoiados em z = 0; chanfro 45° cresce sem suporte!)
+// Prontos p/ fatiar no Bambu Studio (apoiados em z = 0; moldura 45° cresce sem suporte!)
 if (peca == "x_colar_imp")       translate([0, 0, -(c2_zb - c2_t)]) colar_furado();
 if (peca == "b_tampa_rente_imp") translate([0, 0, -66.0]) rotate([90, 0, 0]) tampa_rente();
 
@@ -171,22 +189,25 @@ if (peca == "b_cabos_colar") de_lado2() {
 // =====================================================================
 // 5. TESTES DE COLISAO DA CARENAGEM (VAZIO = ok)
 // =====================================================================
-// Inclui envelope exato do domo traseiro dos ESCs (cone 45° r=75,5->67,3 + 3 pods ESC + 3 torres M3) no teste de colisao!
+// Inclui envelope exato do cone turbina 15 mm dos ESCs (r=74->52 + 3 pods ESC + 3 torres M3) no teste de colisao!
 module tampa_tras_env() {
     union() {
-        translate([0, 0, z_base - 8.2]) cylinder(r1=67.3, r2=75.5, h=8.2, $fn=60);
+        translate([0, 0, z_base - 15.0]) cylinder(r1=52.0, r2=74.0, h=15.0, $fn=60);
         for (a = [30, 150, 245]) rotate([0, 0, a]) hull() {
+            translate([0, 0, z_base - 11.7]) linear_extrude(0.05) translate([56.0, 0]) square([12.0, 22.0], center=true);
             translate([0, 0, z_base - 8.2]) linear_extrude(0.05) hull() {
-                translate([62.1, 0]) square([22.8, 30.6], center=true);
-                translate([71.0, 0]) square([9.4, 10.6], center=true);
+                translate([62.1, 0]) square([22.6, 30.4], center=true);
+                translate([71.0, 0]) square([9.2, 10.4], center=true);
             }
-            translate([0, 0, z_base - 6.7]) linear_extrude(6.7) hull() {
+            translate([0, 0, z_base - 6.6]) linear_extrude(6.6) hull() {
                 translate([62.1, 0]) square([25.8, 33.6], center=true);
                 translate([71.0, 0]) square([12.4, 13.6], center=true);
             }
         }
-        for (a = [60, 180, 300]) rotate([0, 0, a])
-            translate([73.0, 0, z_base - 8.2]) cylinder(d=9.4, h=8.2, $fn=20);
+        for (a = [60, 180, 300]) rotate([0, 0, a]) hull() {
+            translate([73.0, 0, z_base - 8.2])  cylinder(d=8.8, h=8.2, $fn=20);
+            translate([64.0, 0, z_base - 15.0]) cylinder(d=6.4, h=15.0, $fn=16);
+        }
     }
 }
 module cab_t_hb(t=tilt) {
@@ -202,4 +223,5 @@ if (peca == "b_t_tampa_colar")   intersection() { no_pivo() tampa_c(); em_giro(g
 if (peca == "b_t_tampa_cabeca")  intersection() { no_pivo() tampa_c(); em_giro(giro) cab_t_hb(tilt); }
 if (peca == "b_t_tampa_garfo")   intersection() { no_pivo() tampa_c(); em_giro(giro) garfo_b(); }
 if (peca == "b_t_tampa_fixo")    intersection() { no_pivo() translate([0, 0.05, 0]) tampa_c(); no_pivo() { servo_giro(); ponte_giro(); xl4015_ref(); braco_giro(giro); } }
+if (peca == "b_t_domo_garfo")    intersection() { no_pivo() rotate([tilt, 0, 0]) translate([0, 0, L]) tampa_tras_env(); union() { garfo_b(); no_pivo() { servo_incl2(); haste_incl(tilt); braco_incl(tilt); } } }
 if (peca == "b_t_incl_fora")     difference()   { no_pivo() { servo_incl2(); suporte_servo_incl(); haste_incl(tilt); } no_pivo() union() { colar_solido(0); translate([0, 0, colar_boca_z - 0.5]) cylinder(r=c3_r, h=40, $fn=fn_colar); } }
