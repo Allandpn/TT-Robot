@@ -11,6 +11,6 @@ Esta pasta contém **exclusivamente** os arquivos **`.stl` definitivos** gerados
 | Arquivo | Origem | Dimensões (mm) | Observações de impressão |
 |---|---|---|---|
 | `cupom_teste.stl` | `revisao/01_cupom_teste.scad` (`tudo`) | `234 × 160 × 9` | Sem suporte; imprimir primeiro em PETG para validar folgas |
-| `nariz_beta.stl` | `revisao/02_camara_beta.scad` (`nariz_imp`) | `50,0 × 50,0 × 39,4` | Sem suporte; **usar brim** (parede da boca com `1,25 mm`) |
-| `tubo_beta.stl` | `revisao/02_camara_beta.scad` (`tubo_imp`) | `71,0 × 71,0 × 76,4` | Sem suporte; face plana frontal apoiada na mesa |
+
+> *(Os demais STLs definitivos — começando por `b_nariz_imp` + `b_tubo_orelhas_imp` do `06_mira_b.scad` — serão exportados para esta pasta somente após o preenchimento das medidas reais com paquímetro em [`docs/medicoes-reais.md`](../docs/medicoes-reais.md).)*
 
