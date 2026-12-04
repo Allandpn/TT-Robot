@@ -24,14 +24,21 @@
 //   5. Batentes TPU separados com encaixe rabo-de-andorinha; cabos ajustados
 //      para livrar u_cesto_def (y = -65) e testados contra corpo_v4 (3 ESCs).
 //
-// Seletores principais (peca = ...):
-//   Montagens:  "b_montagem" | "b_zoom" | "b_explodido" | "b_cabos"
+// Seletores completos (peca = ...):
+//   Montagens:  "b_montagem" | "b_zoom" | "b_explodido" | "b_explodido_pecas"
+//               | "b_cabos"
 //   Impressao:  "b_placa_cunha_imp" | "b_nariz_imp" | "b_ponte_imp"
 //               | "b_garfo_imp" | "b_suporte_incl_imp" | "b_tubo_orelhas_imp"
 //               | "b_biela_giro_imp" | "b_haste_incl_imp"
 //               | "b_alavanca_incl_imp" | "b_came_incl_imp" | "b_buchas_imp"
 //               | "b_batentes_tpu_imp"
-//   Testes:     "b_t_*" (cada intersecao deve retornar geometria VAZIA)
+//   Testes:     "b_t_sgiro_ponte" | "b_t_xl_ponte" | "b_t_sincl_suporte"
+//               | "b_t_sgiro_garfo" | "b_t_sgiro_cabeca" | "b_t_biela"
+//               | "b_t_sincl_cabeca" | "b_t_alav_garfo" | "b_t_sincl_fixo"
+//               | "b_t_haste" | "b_t_haste_fixo" | "b_t_garfo_cabeca"
+//               | "b_t_fixob_cabeca" | "b_t_garfo_fixo" | "b_t_came_fixo"
+//               | "bt_giro" | "bt_incl" | "b_t_caboF" | "b_t_caboG"
+//               | "b_t_caboH" | "b_t_caboH_fixo"
 // =====================================================================
 
 include <02_camara_beta.scad>
@@ -797,19 +804,87 @@ module cena_b(t=tilt, g=giro, capas=mostrar_capas) {
     }
 }
 
-// Vistas
-if (peca == "b_montagem") de_lado2() cena_b();
-if (peca == "b_zoom")     de_lado2() intersection() { cena_b(capas=false); no_pivo() translate([-130,-110,-65]) cube([260,230,130]); }
-if (peca == "b_cabos")    de_lado2() { cena_b(capas=false); cabos(); }
-if (peca == "b_explodido") de_lado2() no_pivo() {
-    translate([0, 0, -25]) suporte_u();
-    placa_cunha();
-    translate([0, 0, 20]) nariz_encaixe();
-    translate([0, 25, 0]) { ponte_giro(); servo_giro(); xl4015_ref(); }
-    translate([0, -20, 0]) garfo_corpo();
-    translate([25, -20, 0]) { suporte_servo_incl(); servo_incl2(); }
-    translate([0, -20, 40]) tubo_com_orelhas_local();
+// Explodido completo de engenharia (TODAS as 12 pecas imprimiveis + ferragens de referencia)
+module explodido_mira_b() {
+    // 1) Eixo traseiro -> frente (encaixe no cesto -> placa cunha -> nariz beta)
+    translate([0,   0, -90]) suporte_u();
+    translate([0,   0, -40]) placa_cunha();
+    translate([0,   0,  10]) nariz_encaixe();
+
+    // 2) Subconjunto superior do giro (ponte + batentes TPU + XL4015 + eixo M8/608/bucha + servo + biela 683)
+    translate([  0,  58, -20]) ponte_giro();
+    translate([  0,  26, -20]) batentes_giro_tpu();
+    translate([-42,  58, -20]) xl4015_ref();
+    translate([  0, 120, -20]) servo_giro();
+    translate([  0,  90, -20]) braco_giro(0);
+    translate([  0, 108, -20]) eixo_giro();
+    translate([  0,  34,  18]) biela(0);
+
+    // 3) Subconjunto central do garfo e inclinacao (garfo + batentes TPU + came + eixos M8/608/buchas + suporte/servo/alavanca/haste)
+    translate([  0, -25,  25]) garfo_corpo();
+    translate([-28, -25,  50]) batentes_incl_tpu();
+    translate([-68, -25,  25]) came_incl();
+    // Eixos M8 + 608ZZ + buchas espacadoras explodidos lateralmente em +-x
+    for (s = [-1, 1]) translate([s*36, -25, 25]) {
+        translate([s*(braco_x1 + 3.6), 0, 0]) rotate([0, -s*90, 0]) parafuso_m8(30);
+        translate([s*(orelha_x0 + 1.0), 0, 0]) rotate([0, s*90, 0]) porca_m8();
+        translate([s*(braco_x0 + 2.5), 0, 0]) rotate([0, s*90, 0]) rol608();
+        color("Gold") {
+            translate([s*(orelha_x1 + 0.3), 0, 0]) rotate([0, s*90, 0])
+                difference() { cylinder(d=12, h=4.5, $fn=24); translate([0,0,-1]) cylinder(d=m8_d, h=8, $fn=20); }
+            translate([s*(braco_x0 + 2.5 + rol_b), 0, 0]) rotate([0, s*90, 0])
+                difference() { cylinder(d=12, h=4.0, $fn=24); translate([0,0,-1]) cylinder(d=m8_d, h=8, $fn=20); }
+        }
+    }
+    translate([ 52, -25,  25]) suporte_servo_incl();
+    translate([102, -25,  25]) servo_incl2();
+    translate([122, -25,  25]) braco_incl(0);
+    translate([ 68, -25,  25]) alavanca_incl();
+    translate([142, -25,  25]) haste_incl(0);
+
+    // 4) Subconjunto frontal (tubo movel com orelhas M8 integradas)
+    translate([  0, -25, 115]) tubo_com_orelhas_local();
 }
+
+// Bandeja plana em z = 0 com TODAS as 12 pecas imprimiveis de 06_mira_b.scad (sem ferragens)
+module bandeja_pecas_mira_b() {
+    // Fileira 1 (fixo): placa_cunha, nariz_encaixe, ponte_giro
+    translate([-130, 115, 0]) translate([0, 0, -(z_placa - pf_t)]) placa_cunha();
+    translate([   0, 115, 0]) translate([0, 0, -(z_placa - 1.4)])  nariz_encaixe();
+    translate([ 130, 115, 0]) translate([0, 0, -ponte_y0]) rotate([90, 0, 0]) ponte_giro();
+    // Fileira 2 (estrutura movel): garfo_corpo, suporte_servo_incl, tubo_com_orelhas
+    translate([-130, -25, 0]) translate([0, 0, ponte_y0]) rotate([-90, 0, 0]) garfo_corpo();
+    translate([   0, -25, 0]) translate([0, 0, -(fl_x + sv_orelha_t)]) rotate([0, -90, 0]) suporte_servo_incl();
+    translate([ 130, -25, 0]) translate([0, 0, u_flange + espiga_h]) rotate([180, 0, 0]) tubo_com_orelhas_local();
+    // Fileira 3 (cinematica + buchas + batentes TPU): biela, haste, alavanca, came, buchas, batentes TPU
+    translate([-205, -145, 0]) translate([0, 0, -bi_y0]) rotate([90, 0, 0]) biela_giro_corpo(0);
+    translate([-130, -145, 0]) translate([0, 0, -hi_x0]) rotate([0, -90, 0]) haste_incl_corpo(0);
+    translate([ -55, -145, 0]) translate([0, 0, -(braco_x1 + 1.5)]) rotate([0, -90, 0]) alavanca_incl();
+    translate([  15, -145, 0]) translate([0, 0, -(braco_x1 + 1.5)]) rotate([0,  90, 0]) came_incl();
+    translate([  75, -155, 0]) color("Gold") {
+        difference() { cylinder(d=12, h=ponte_y1 - ponte_y0 - 2*rol_b, $fn=32); translate([0,0,-1]) cylinder(d=m8_d, h=20, $fn=24); }
+        for (i=[0,1]) translate([18 + i*16, 0, 0]) difference() { cylinder(d=12, h=4.5, $fn=32); translate([0,0,-1]) cylinder(d=m8_d, h=10, $fn=24); }
+        for (i=[0,1]) translate([18 + i*16, 16, 0]) difference() { cylinder(d=12, h=4.0, $fn=32); translate([0,0,-1]) cylinder(d=m8_d, h=10, $fn=24); }
+        translate([0, 16, 0]) difference() { cylinder(d=4.8, h=(hi_x0 + 0.45) - (braco_x1 + 5.75), $fn=24); translate([0,0,-1]) cylinder(d=3.2, h=10, $fn=16); }
+    }
+    translate([ 135, -155, 0]) color("Orange") {
+        for (i=[0,1]) translate([i*16, 0, 0]) union() {
+            cube([5.0, 6.2, 7.0]);
+            translate([2.5, 6.2, 0]) linear_extrude(7.0) rabo_andorinha_2d(4.2, 5.8, 2.5);
+        }
+        for (i=[0,1]) translate([i*16, 20, 0]) union() {
+            cube([8.5, 6.0, 9.0]);
+            translate([8.5, 3.0, 0]) rotate([0, 0, -90]) linear_extrude(8.6) rabo_andorinha_2d(4.0, 5.6, 2.5);
+        }
+    }
+}
+
+// Vistas
+if (peca == "b_montagem")        de_lado2() cena_b();
+if (peca == "b_zoom")            de_lado2() intersection() { cena_b(capas=false); no_pivo() translate([-130,-110,-65]) cube([260,230,130]); }
+if (peca == "b_cabos")           de_lado2() { cena_b(capas=false); cabos(); }
+if (peca == "b_explodido")       de_lado2() no_pivo() explodido_mira_b();
+if (peca == "b_explodido_pecas") bandeja_pecas_mira_b();
 
 // Pecas individuais prontas para fatiar no Bambu Studio (apoiadas em z = 0)
 if (peca == "b_placa_cunha_imp")   translate([0, 0, -(z_placa - pf_t)]) placa_cunha();                     // costas na mesa

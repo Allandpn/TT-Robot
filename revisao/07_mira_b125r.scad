@@ -13,10 +13,14 @@
 //   - tampa_rente() lisa acompanhando o corpo + chanfro 45°, parafusada por cima
 //     com 2x M3 x 14 na ponte (y = 66, [-8,-24] e [+8,-24]).
 //
-// Seletores principais (peca = ...):
-//   Montagens:  "b_montagem" | "b_cabos_colar"
+// Seletores completos (peca = ...):
+//   Montagens:  "b_montagem" | "b_cabos_colar" | "b_explodido_completo"
+//               | "b_bandeja_tudo" (+ herda todos os seletores de 06_mira_b!)
 //   Impressao:  "x_colar_imp" | "b_tampa_rente_imp" | "x_colar" | "b_tampa_rente"
-//   Testes:     "b_t_*" (cada intersecao deve retornar geometria VAZIA)
+//   Testes:     "b_t_colar_cabeca" | "b_t_colar_garfo" | "b_t_colar_fixo"
+//               | "b_t_colar_mov" | "b_t_biela_colar" | "b_t_tampa_colar"
+//               | "b_t_tampa_cabeca" | "b_t_tampa_garfo" | "b_t_tampa_fixo"
+//               | "b_t_domo_garfo" | "b_t_incl_fora"
 // =====================================================================
 
 include <06_mira_b.scad>
@@ -184,6 +188,18 @@ if (peca == "b_cabos_colar") de_lado2() {
     cena_b(capas=false);
     cabos();
     em_giro(giro) no_pivo() color("#1e2126", 0.25) colar_c();
+}
+// Explodido completo de TODA a Mira B (14 pecas imprimiveis: 12 da mecanica + colar + tampa rente)
+if (peca == "b_explodido_completo") de_lado2() no_pivo() {
+    explodido_mira_b();
+    translate([0, -25, 245]) colar_c();
+    translate([0, 148, -20]) tampa_c();
+}
+// Bandeja plana em z = 0 com TODAS as 14 pecas imprimiveis da Mira B + carenagem traseira
+if (peca == "b_bandeja_tudo") {
+    bandeja_pecas_mira_b();
+    translate([330,  35, 0]) translate([0, 0, -(c2_zb - c2_t)]) colar_c();
+    translate([330, -135, 0]) translate([0, 0, -66.0]) rotate([90, 0, 0]) tampa_c();
 }
 
 // =====================================================================
