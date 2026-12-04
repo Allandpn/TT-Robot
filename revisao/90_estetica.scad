@@ -16,9 +16,9 @@ module frente() {
 module cena_est(t=tilt, g=giro) {
     no_pivo() color(cor_tri) suporte_u();
     color(cor_tri) no_pivo() placa_fixa();
-    no_pivo() color(cor_disco) import(tampa_stl);
+    no_pivo() color(cor_disco) tampa_c();
     em_giro(g) {
-        no_pivo() color(cor_disco) import(colar_stl);
+        no_pivo() color(cor_disco) colar_c();
         no_pivo() rotate([t,0,0]) translate([0,0,L]) frente();
     }
 }

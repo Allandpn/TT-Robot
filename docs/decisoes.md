@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 1.3 — 03/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 1.4 — 03/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 03/12/2026 — Revisão estrutural e cinemática da Mira B (`06_mira_b.scad` + `07_mira_b125r.scad`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-041** | **Revisão v2 da Mira B: bielas 1:1 corrigidas ($\mu = 60°–90°$), fixo/garfo modulares, `XL4015` horizontal, passadores DEC-040 e `tubo_com_orelhas` integrado** | Auditoria revelou ponto morto ($\mu = 0°$) em ambas as bielas originais (giro a `+12,5°` e inclinação a `-25°`), além de abas do servo enterradas na mesa, braço do colar invadindo o servo da inclinação, `garfo` sem furo/sextavado M8 real (`chave 13 → Ø 15,36`), falta de buchas de anel interno nos `608ZZ`, e `placa_fixa` incompatível com cunha 1:20 e `nariz_beta`. Corrigido em [`revisao/06_mira_b.scad`](../revisao/06_mira_b.scad) e [`revisao/07_mira_b125r.scad`](../revisao/07_mira_b125r.scad): (1) giro com alavanca para `−z` (`phi_g ≈ -69,7°`) e inclinação para `+z` (`phi_i ≈ 80,5°`), $\mu \ge 60°$ em todo o curso e `alav` parametrizável (`22 mm`); (2) conjunto fixo modular (`placa_cunha` + `nariz_encaixe` beta trocável + `ponte_giro` com `608ZZ` verticais e `XL4015` horizontal no lado `−x` com rasgos padrão **DEC-040**); (3) `garfo` (passadores **DEC-040** no braço `−x`) + `suporte_servo_incl` aparafusado + `tubo_com_orelhas` definitivo (perfil `02_camara_beta` + porcas M8 embutidas); (4) reforços internos de `3,5 mm` nos 4 furos escareados radiais do colar, `tampa_rente` aparafusada por cima na ponte (`[-8,-24]` / `[8,-24]`), batentes TPU em rabo-de-andorinha e eliminação da dependência de `92–94`. |
 
 ### 03/12/2026 — Fixação oculta da capa frontal, disco LED, bocal cônico e padrão global de abraçadeiras
 

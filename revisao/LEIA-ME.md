@@ -26,8 +26,8 @@ Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ### Etapa 3 — Mira B e colar traseiro
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
-| 06 | [`06_mira_b.scad`](06_mira_b.scad) | Mira B: bielas `683ZZ`, `608ZZ` afastados, `M8 × 40`, batentes TPU, suporte `XL4015` (**DEC-037**), 4 braços radiais (**DEC-038**) *(conferir medidas reais do servo DS3218 / braço 25T antes dos STLs)* | `"b_montagem"` \| `"b_zoom"` \| `"b_cabos"` |
-| 07 | [`07_mira_b125r.scad`](07_mira_b125r.scad) | Colar traseiro redondo (`r 104` / parede `1,8`, 4 furos radiais M3) + `tampa_rente()` na ponte `y = 66` | `"x_colar"` \| `"b_tampa_rente"` |
+| 06 | [`06_mira_b.scad`](06_mira_b.scad) | **Revisado v2 (DEC-041):** bielas 1:1 corrigidas ($\mu = 60°–90°$, sem ponto morto), fixo modular (`placa_cunha` 1:20 + `nariz_encaixe` beta + `ponte_giro` c/ `608ZZ` verticais e `XL4015` horizontal), `garfo` + `suporte_servo_incl` aparafusado, `tubo_com_orelhas` M8 integrado, buchas de anel interno e batentes TPU rabo-de-andorinha *(conferir DS3218 / braço 25T antes dos STLs)* | `"b_montagem"` \| `"b_zoom"` \| `"b_explodido"` \| `"b_cabos"` \| `"b_*_imp"` (12 peças prontas em `z = 0`) |
+| 07 | [`07_mira_b125r.scad`](07_mira_b125r.scad) | **Revisado v2 (DEC-041):** colar traseiro redondo (`r 104` / parede `1,8`, 4 reforços internos `3,5 mm` p/ escareado M3 radial) + `tampa_rente()` aparafusada por cima na ponte `y = 66` | `"b_montagem"` \| `"b_cabos_colar"` \| `"x_colar_imp"` \| `"b_tampa_rente_imp"` |
 
 ### Etapa 4 — Fixação na mesa e Interface (Modo Mesa / Modo Chão)
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
@@ -49,7 +49,5 @@ Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 | # | Arquivo `.scad` | Papel |
 |---|---|---|
 | 90 | [`90_estetica.scad`](90_estetica.scad) | Montagem visual completa da cabeça com cores (`peca = "est"`) |
-| 91 | [`91_camara_v1.scad`](91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `corpo_v3`) — incluído por `02`, `05` e `92` |
-| 92 | [`92_mira_v1.scad`](92_mira_v1.scad) | Base da placa fixa, ponte, garfo e orelhas — incluído por `93` |
-| 93 | [`93_capa_servos_v2.scad`](93_capa_servos_v2.scad) | Dependência interna do colar redondo — incluído por `94` |
-| 94 | [`94_capa_servos_v3.scad`](94_capa_servos_v3.scad) | Dependência interna do colar redondo — incluído por `06` |
+| 91 | [`91_camara_v1.scad`](91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `corpo_v3`) — incluído por `02` e `05` |
+| 92–94 | `92_mira_v1.scad` / `93_capa_servos_v2.scad` / `94_capa_servos_v3.scad` | Legado histórico (substituídos por `06_mira_b.scad` + `07_mira_b125r.scad` na **DEC-041**; não são mais incluídos) |
