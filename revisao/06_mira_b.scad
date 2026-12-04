@@ -14,8 +14,8 @@
 //      - Came separado (came_incl) ELIMINADO: dedo batente integrado na orelha -x
 //        do tubo (c/ rampa 45 deg p/ impressao sem suporte) -> ZERO torque no M8 -x!
 //   2. Batentes 100% mecanicos (ZERO cola rapida CA, ZERO TPU obrigatorio!):
-//      - Giro: sulco em arco curvo (oblongo) embutido no topo do garfo (y=39,2..43,0,
-//        r=16,97 mm, +-32,5 deg, largura 5,9 mm) + 1 pino vertical M3 x 16 com bucha
+//      - Giro: sulco em arco curvo (oblongo) embutido no topo do garfo (y=39,0..43,0,
+//        r=16,97 mm, +-32,7 deg, largura 6,5 mm = +0,5 mm folga/lado) + 1 pino vertical M3 x 16 com bucha
 //        travante (Ø 5,5 mm) rosqueado por baixo na ponte (-12, -12 -> 100% plano na A1!).
 //      - Inclinacao: 2 batentes INTEGRADOS direto no braco -x do garfo, com face
 //        de apoio EXATAMENTE no angulo do dedo da orelha em -26 deg e +33 deg e
@@ -171,9 +171,9 @@ xl_z0 = -28.0;         // z: -28..+23
 giro_pino_x     = -12.0;  // pino fixo na viga da ponte (-12, -12, r=16,97 mm -> +3,9 mm do 608ZZ, +3,3 mm da biela!)
 giro_pino_z     = -12.0;
 giro_pino_d     = 5.5;    // cabeca cilindrica M3 x 16 DIN 912 + bucha travante Ø 5,5 x 6,8 mm (y = 40,2..50,0)
-giro_sulco_w    = 5.9;    // largura do sulco em arco no topo do garfo (+0,20 mm folga/lado)
-giro_sulco_prof = 3.8;    // profundidade do sulco (y = 39,2..43,0; fundo solido 3,2 mm + 1,0 mm livre sob o pino!)
-giro_arc_max    = 31.8;   // arco dos centros (+-31,8 + 0,68 deg folga = parada exata em +-32,5 deg!)
+giro_sulco_w    = 6.5;    // largura folgada do sulco (+0,50 mm livre/lado -> ZERO atrito no giro!)
+giro_sulco_prof = 4.0;    // profundidade do sulco (y = 39,0..43,0; fundo solido 3,0 mm + 1,2 mm livre sob o pino!)
+giro_arc_max    = 31.0;   // arco dos centros (+-31,0 + 1,69 deg folga = parada limpa em +-32,7 deg!)
 bat_incl_sup    = -26.0;  // angulo exato de parada p/ cima (trava o dedo em -26 deg ANTES do tubo tocar o garfo!)
 bat_incl_inf    =  33.0;  // angulo exato de parada p/ baixo (face integrada no braco -x paralela ao dedo em +33 deg!)
 
@@ -522,11 +522,10 @@ module garfo_corpo() {
             // Barra superior (y = 36..43, z = -12..+12) + cubo M8 (y=35,5..43 -> 3,5 mm PETG solido sobre porca M8)
             translate([-braco_x1, garfo_y0, -braco_z]) cube([2*braco_x1, garfo_y1 - garfo_y0, 2*braco_z]);
             translate([0, garfo_y0 - 0.5, 0]) rotate([-90,0,0]) cylinder(r=10.0, h=garfo_y1 - (garfo_y0 - 0.5), $fn=36);
-            // Aba traseira esquerda em arco (y = 36..43, parede externa 3,0 mm ao redor do sulco do batente do giro!)
-            arco_sulco_giro(giro_sulco_w + 6.0, garfo_y0, garfo_y1 - garfo_y0);
-            // Alavanca traseira da biela do giro (pino A em pa = [+7,6, -20,6], plana em y = 43!)
+            // Plataforma traseira continua (y = 36..43) fundindo barra superior, berco do sulco em arco e alavanca pino A (ZERO brecha!)
             hull() {
-                translate([pa[0], garfo_y0, -10])   rotate([-90,0,0]) cylinder(r=6.5, h=garfo_y1 - garfo_y0, $fn=24);
+                translate([-24.0, garfo_y0, -braco_z]) cube([38.0, garfo_y1 - garfo_y0, braco_z]);
+                arco_sulco_giro(giro_sulco_w + 5.6, garfo_y0, garfo_y1 - garfo_y0);
                 translate([pa[0], garfo_y0, pa[2]]) rotate([-90,0,0]) cylinder(r=6.2, h=garfo_y1 - garfo_y0, $fn=24);
             }
 
