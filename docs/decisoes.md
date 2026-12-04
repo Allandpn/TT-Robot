@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 1.4 — 03/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 1.5 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Estética Híbrido B (colar traseiro limpo + domo ventilado dos ESCs)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-042** | **Estética Híbrido B: colar traseiro recuado com boca circular chanfrada 45° limpa (`Ø 205 mm`, sem cortes `varre_capa`/`varre_incl`) + domo traseiro ventilado [`tampa_tras_escs()`](../revisao/05_capa_frontal_v2.scad) sobre os 3 ESCs** | Os cortes booleanos (`varre_capa` / `varre_incl`) no colar original deixavam a carenagem traseira dentada e a traseira da cabeça lançadora exposta. No conceito **Híbrido B**: (1) em [`revisao/07_mira_b125r.scad`](../revisao/07_mira_b125r.scad), o colar foi recuado para `z = -30..+20,2 mm` com boca frontal circular chanfrada 45° limpa (`z = +20,2..+21,7`, `Ø 205 mm`), eliminando totalmente `varre_capa()` e `varre_incl()`, e mantendo [`tampa_rente()`](../revisao/07_mira_b125r.scad) contínua e lisa no topo (~101 g PETG no colar, ~19 g na tampa); (2) em [`revisao/05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad), foi adicionado o domo traseiro [`tampa_tras_escs()`](../revisao/05_capa_frontal_v2.scad) (`cone 45° r = 75,5 → 67,3 mm`, altura `8,2 mm`, 3 carenagens chanfradas ventiladas em `30°/150°/245°`, ~29 g PETG, imprime de cabeça p/ baixo com **zero suporte**), fixado pelos mesmos 3 parafusos `M3 × 14–16` já existentes em `corpo_v4` (`60°/180°/300°`, `r = 73 mm`, **zero insertos extras**, **zero peças importadas**); (3) [`revisao/90_estetica.scad`](../revisao/90_estetica.scad) atualizado com toda a mecânica interna da mira em preto fosco + capa grafite (`est` e `est_tilt`). Validado no OpenSCAD CGAL com **35/35 testes de colisão VAZIO** em todo o curso (`giro = ±30°`, `tilt = -27°..+32°`, folga mínima `≥ 1,05 mm`) sem alterar [`06_mira_b.scad`](../revisao/06_mira_b.scad). |
 
 ### 03/12/2026 — Revisão estrutural e cinemática da Mira B (`06_mira_b.scad` + `07_mira_b125r.scad`)
 

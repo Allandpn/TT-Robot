@@ -1,6 +1,6 @@
 # Pasta `revisao` — Arquivos `.scad` em Revisão (Numerados na Ordem de Revisão/Impressão)
 
-Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
+Atualizado em **04/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
 
 > **Fluxo:** abra o `.scad` no OpenSCAD seguindo a ordem `01 → 13` → peça ajustes de forma/medidas → assim que você aprovar a peça, geramos o `.stl` definitivo diretamente em [`Para impressao/`](../Para%20impressao/) e promovemos o `.scad` aprovado para [`SCAD/`](../SCAD/).
 
@@ -21,13 +21,13 @@ Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
 | 04 | [`04_cabeca_v2.scad`](04_cabeca_v2.scad) | **Próximo passo:** gabaritos de aperto (`δ = 0,75–2,25`) + placas de motor M3 (imprimir 1 placa + gabaritos p/ testar motor A2212 e roda Kyosho) | `"montagem"` \| `"placa"` \| `"gabarito"` |
-| 05 | [`05_capa_frontal_v2.scad`](05_capa_frontal_v2.scad) | Corpo `corpo_v4` (3 ESCs + IR + 6 furos M3 pelo fundo) + capa frontal lisa (sem parafusos aparentes, 6 torres traseiras + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` (encaixe c/ ressaltos) | `"montagem"` \| `"explodido"` \| `"corte_capa"` \| `"corpo_v4_imp"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` |
+| 05 | [`05_capa_frontal_v2.scad`](05_capa_frontal_v2.scad) | Corpo `corpo_v4` (3 ESCs + IR + 6 furos M3 pelo fundo) + capa frontal lisa (sem parafusos aparentes, 6 torres traseiras + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` + **domo traseiro ventilado `tampa_tras_escs` (Híbrido B — DEC-042, zero suporte)** | `"montagem"` \| `"explodido"` \| `"corte_capa"` \| `"corpo_v4_imp"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` \| `"tampa_tras_imp"` |
 
 ### Etapa 3 — Mira B e colar traseiro
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
 | 06 | [`06_mira_b.scad`](06_mira_b.scad) | **Revisado v2 (DEC-041):** bielas 1:1 corrigidas ($\mu = 60°–90°$, sem ponto morto), fixo modular (`placa_cunha` 1:20 + `nariz_encaixe` beta + `ponte_giro` c/ `608ZZ` verticais e `XL4015` horizontal), `garfo` + `suporte_servo_incl` aparafusado, `tubo_com_orelhas` M8 integrado, buchas de anel interno e batentes TPU rabo-de-andorinha *(conferir DS3218 / braço 25T antes dos STLs)* | `"b_montagem"` \| `"b_zoom"` \| `"b_explodido"` \| `"b_cabos"` \| `"b_*_imp"` (12 peças prontas em `z = 0`) |
-| 07 | [`07_mira_b125r.scad`](07_mira_b125r.scad) | **Revisado v2 (DEC-041):** colar traseiro redondo (`r 104` / parede `1,8`, 4 reforços internos `3,5 mm` p/ escareado M3 radial) + `tampa_rente()` aparafusada por cima na ponte `y = 66` | `"b_montagem"` \| `"b_cabos_colar"` \| `"x_colar_imp"` \| `"b_tampa_rente_imp"` |
+| 07 | [`07_mira_b125r.scad`](07_mira_b125r.scad) | **Híbrido B (DEC-042):** colar traseiro recuado com boca circular chanfrada 45° limpa (`Ø 205 mm`, zero cortes `varre_capa`/`varre_incl`, 4 reforços internos `3,5 mm` p/ escareado M3 radial) + `tampa_rente()` contínua aparafusada por cima na ponte `y = 66` | `"b_montagem"` \| `"b_cabos_colar"` \| `"x_colar_imp"` \| `"b_tampa_rente_imp"` |
 
 ### Etapa 4 — Fixação na mesa e Interface (Modo Mesa / Modo Chão)
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
@@ -48,6 +48,6 @@ Atualizado em **03/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ## Visualização geral e dependências internas (`90–94`, não imprimem diretamente)
 | # | Arquivo `.scad` | Papel |
 |---|---|---|
-| 90 | [`90_estetica.scad`](90_estetica.scad) | Montagem visual completa da cabeça com cores (`peca = "est"`) |
+| 90 | [`90_estetica.scad`](90_estetica.scad) | Montagem visual completa **Híbrido B (DEC-042)** com cores PETG grafite + preto fosco (`peca = "est"` \| `"est_tilt"`) |
 | 91 | [`91_camara_v1.scad`](91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `corpo_v3`) — incluído por `02` e `05` |
 | 92–94 | `92_mira_v1.scad` / `93_capa_servos_v2.scad` / `94_capa_servos_v3.scad` | Legado histórico (substituídos por `06_mira_b.scad` + `07_mira_b125r.scad` na **DEC-041**; não são mais incluídos) |
