@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 1.6 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 1.7 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Revisão v2 do disco dosador para MDF 6 mm × 25 cm (`10_disco_v1.scad` + molde 1:1)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-044** | **Tabuleiros MDF 6 mm × 25 cm (`t = mdf = 6`), impressão apenas da cúpula raiada `cupula_imp` no arquivo `10` (corrigida p/ zero suporte) e desenho/molde 1:1 de cortes do disco superior** | Confirmada a compra do **Kit c/ 2 Tabuleiros em MDF 6 mm × 25 cm (`Ø 250 mm`)**, eliminando a impressão dos discos e do gabarito PLA (substituído por molde em papel 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/)). Atualizações aplicadas em [`revisao/10_disco_v1.scad`](../revisao/10_disco_v1.scad) e sincronizadas em [`revisao/11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad): (1) espessura atualizada para **`t = mdf = 6 mm`** → disco superior em `z = 17,0..23,0 mm` (centrado no equador da bola `z = 20 mm`), eixo dos `683ZZ` em `z = 12,0 mm` e lâmina de saída automaticamente em `z_l0 = 24,5 mm`; (2) **4 correções críticas na cúpula raiada (`cupula_imp`):** corte plano garantido em `z = 0` (`teste_cupula = VAZIO`; antes as 12 estrias vazavam `1,14 mm` abaixo da base, impedindo impressão plana), degrau mínimo de borda `1,2 mm` (sem fio-faca), platô `r_topo = 26 mm` com mini-cone central anti-estagnação (`r = 13 → 2 mm`, topo `+2,5 mm`) + 12 estrias deslocadas `+15°` começando em `r = 26 mm` (deixando o anel dos 3 escareados M3 100% livre e simétrico), escareados M3 corrigidos com rebaixo `0,8 mm` (`M3 × 20–22 mm` cabeça chata + porca M3 no `cubo_disco`); (3) **alinhamento e restauração dos 3 furos M3 em `30° / 150° / 270°` (`r = 20 mm`)** entre `disco2d()`, `cupula_separada()` e `cubo_disco()` — movidos para fora da cadeia `offset(delta = +2)` em `disco2d()` que antes apagava os furos `Ø 3,4 mm` (`Contours: 2 → 5`), e unificados no ângulo `30°/150°/270°` (antes `10` usava `0°/120°/240°` e `11` usava `30°/150°/270°`); (4) exportados DXF/SVG 1:1, PDF multi-página (desenho cotado + molde A3 1:1 + molde A4 dividido em 2 folhas com 5 cruzetas de emenda e barra de conferência `100 mm`) e PNG técnico em [`revisao/renders/disco_superior_cortes_mdf6mm.png`](../revisao/renders/disco_superior_cortes_mdf6mm.png). **Lembrete:** conferir `R_cesto` real (atualmente nominal `Ø 234 mm` → disco `Ø 230 mm`) antes de cortar o MDF; `cubo_disco` e `pista` dos rolamentos seguem imprimíveis no arquivo `11`. |
 
 ### 04/12/2026 — Revisão v2 da braçadeira dupla da mesa (`08_bracadeira_mesa.scad`)
 

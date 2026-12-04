@@ -1,23 +1,23 @@
 // =====================================================================
 // Robo de tenis de mesa - PEDESTAIS DO DISCO DOSADOR v1 (RASCUNHO) - 25/11/2026
-// Versao MDF (pratos de bolo 5 mm): anel de piso r 65-115 + circulo interno
+// Versao MDF (Kit c/ 2 tabuleiros 25 cm x 6 mm): anel de piso r 65-115 + circulo interno
 // (motor) no fundo do cesto + disco de cima apoiado em 4 rolamentos 683ZZ.
 // Cada pedestal: pe no fundo do cesto (insertos M3, parafuso por baixo),
 // prateleira sob a borda interna do anel (inserto M3, parafuso por cima),
 // braco para dentro e garfo com o 683ZZ (eixo radial, M3 + porca) que rola
 // numa pista de PETG colada sob o disco de cima.
 // z = 0 = face de cima do anel (piso da bola). Unidades: mm.
-// peca: "pedestal_montagem" | "aberta" | "corte" | "pedestal" | "explodido" (acoplamento)  (precisa de disco_v1.scad na mesma pasta)
+// peca: "pedestal_montagem" | "aberta" | "corte" | "pedestal" | "centro" | "explodido" (precisa de 10_disco_v1.scad na mesma pasta)
 // =====================================================================
 include <10_disco_v1.scad>
 peca = "pedestal_montagem";      // desliga a montagem do disco_v1
-t    = 5;                        // MDF 5 mm -> face de baixo do disco de cima a 17,5
+t    = 6;                        // MDF 6 mm -> face de baixo do disco de cima em gap = 17,0 mm
 
 /* [Pedestais] */
 n_ped    = 4;
 ang_ped  = 45;                   // primeiro pedestal (o furo de saida fica em 0)
 H        = 155;                  // DEC-034 (02/12): face de cima do anel ate fundo do cesto -> furo de saida a 180 mm (Modo Mesa livre ate -30°)
-mdf      = 5;
+mdf      = 6;                    // espessura real do tabuleiro MDF 6 mm (Kit c/ 2 de 25 cm)
 r_anel_i = 65;                   // borda interna do anel
 r_circ   = 63.5;                 // circulo interno (motor), descontado o corte
 /* [Rolamento 683ZZ 3x7x3] */
@@ -127,7 +127,7 @@ module cubo_disco() {       // cubo impresso preso embaixo do MDF do disco de ci
         }
         for (a = [0, 180]) rotate(a) translate([pino_r,0,z_fl + folga_v - 1]) cylinder(d = 3.6, h = pino_l + 1, $fn = 16);
         translate([0,0,z_fl + folga_v - 1]) cylinder(d = 7, h = 5, $fn = 24);
-        for (a = [30:120:270]) rotate(a) translate([20,0,gap - 10]) cylinder(d = 3.4, h = 20, $fn = 16);
+        for (a = ang_fix_sand) rotate(a) translate([r_fix_sand, 0, gap - 10]) cylinder(d = 3.4, h = 20, $fn = 24);
     }
 }
 module circulo_motor() {
@@ -157,7 +157,8 @@ module montagem_ped() {
     anel();
     for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { color("Orange") pedestal(); rolamento(); }
     pista();
-    disco_cima();
+    cubo_disco();
+    disco_cima(false);
     color("Gold") translate([R_cesto - bola_d/2, 0, bola_d/2]) sphere(d = bola_d, $fn = 48);
 }
 

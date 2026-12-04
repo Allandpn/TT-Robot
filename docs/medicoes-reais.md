@@ -52,7 +52,7 @@ Versão 1.0 — 02/12/2026 · Preencher quando as peças físicas forem medidas 
 | Face do redutor: círculo dos furos M3 e ressalto central | — | copo motor | | Conferir quantos furos M3 e se o eixo é excêntrico! **(JGB37 costuma ter eixo deslocado do centro do cilindro!)** |
 | Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `6,0` | flange | | |
 | Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | Ø 16 nos furos | acoplamento | | Conferir se cabem 2 parafusos `M3 × 20` opostos |
-| Pratos de bolo MDF 25 cm: espessura real e Ø real | `5,0` / `250` | `t`, `mdf` | | Conferir planicidade antes de cortar |
+| Kit c/ 2 tabuleiros MDF 25 cm: espessura real e Ø real | `6,0` / `250` | `t`, `mdf` | | Conferir planicidade e espessura real (paquímetro) antes de cortar |
 
 ## 5. Outros conferíveis na bancada
 

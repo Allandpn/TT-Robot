@@ -36,9 +36,9 @@ Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 ### Alimentador (Fase 2)
 | Arquivo | Papel atual | Estado |
 |---|---|---|
-| [`revisao/10_disco_v1.scad`](../revisao/10_disco_v1.scad) | Disco dosador misto MDF 5 mm (`t = 5`, ponta ~3 mm, `gabarito` PLA + `cupula` PETG separada com 3 M3 — **DEC-029**) | 🔎 Em revisão |
-| [`revisao/11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** (**DEC-034**) com coluna reforçada + acoplamento vertical | 🔎 Em revisão |
-| [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°) | 🔎 Em revisão |
+| [`revisao/10_disco_v1.scad`](../revisao/10_disco_v1.scad) | **Revisado v2 (DEC-044):** disco superior em **MDF 6 mm × 25 cm** (`t = 6`, `gap = 17,0 mm`) + **única peça imprimível aqui: `cupula_imp` (cúpula raiada PETG, base plana `z = 0`, zero suporte, 3× M3 em `30°/150°/270°`)** + molde/desenho 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/) | 🔎 Em revisão |
+| [`revisao/11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** (**DEC-034**), sincronizado para **MDF 6 mm** (`t = mdf = 6`, `z_eixo = 12,0 mm`), `cubo_disco` alinhado (`30°/150°/270°`) + `pista` PETG + acoplamento vertical | 🔎 Em revisão |
+| [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°, `z_l0 = 24,5 mm` p/ MDF 6 mm) | 🔎 Em revisão |
 | [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | Defletor de alimentação em 180° (opcional) | 🔎 Em revisão |
 
 ### Arquivados (`SCAD/arquivo/` e legado `92–94`)

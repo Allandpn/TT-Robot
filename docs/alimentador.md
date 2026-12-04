@@ -1,31 +1,31 @@
 # Alimentador e Disco Dosador — Fase 2
 
-Versão 1.1 — 02/12/2026 · Consolida o projeto do disco dosador (25/11) atualizado com a nova altura **`H = 155 mm`** (**DEC-034**, centro do furo de saída a `180 mm` do fundo do cesto para suportar o Modo Mesa sobre o tampo).
+Versão 1.2 — 04/12/2026 · Consolida o projeto do disco dosador atualizado para **Kit c/ 2 tabuleiros MDF 6 mm × 25 cm** (**DEC-029 / DEC-044**) e altura **`H = 155 mm`** (**DEC-034**, centro do furo de saída a `180 mm` do fundo do cesto para suportar o Modo Mesa sobre o tampo).
 
-Arquivos ativos em `SCAD/`: [`disco_v1.scad`](../SCAD/disco_v1.scad), [`pedestal_v1.scad`](../SCAD/pedestal_v1.scad), [`lamina_v1.scad`](../SCAD/lamina_v1.scad) e [`defletor_v1.scad`](../SCAD/defletor_v1.scad). Histórico descartado (`saida_v1.scad`, `coletor_v1.scad`) arquivado em `SCAD/arquivo/`.
+Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.scad), [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) e [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad). Desenho técnico e molde 1:1 do disco superior em [`revisao/gabaritos/`](../revisao/gabaritos/). Histórico descartado (`saida_v1.scad`, `coletor_v1.scad`) arquivado em `SCAD/arquivo/`.
 
-> **Atenção:** todos os arquivos da Fase 2 ainda são rascunhos com medidas estimadas do cesto e do motorredutor. Ajustar após preencher [`docs/medicoes-reais.md`](medicoes-reais.md) e atualizar `disco_v1.scad` para a versão MDF 5 mm + `H = 155 mm` na Etapa D.
+> **Atenção:** o diâmetro do cesto (`R_cesto = 117 mm` → disco `Ø 230 mm`) ainda é nominal. Conferir o diâmetro interno real do cesto a `180 mm` de altura em [`docs/medicoes-reais.md`](medicoes-reais.md) **antes de cortar o MDF**.
 
 ---
 
 ## 1. Conceito funcional (modelo TT-Robot)
 
-- **Dois discos finos:** anel de base fixa embaixo (piso da bola) + disco giratório em cima na meia altura da bola (`z = 17,5..22,5 mm`), com **2 cavidades opostas (180°)** cuja face em espiral logarítmica (30°) faz empurrão positivo da bola para o furo de saída Ø 50.
+- **Dois discos finos (MDF 6 mm):** anel de base fixa embaixo (piso da bola, `z = -6..0 mm`) + disco giratório em cima na meia altura da bola (`z = 17,0..23,0 mm`), com **2 cavidades opostas (180°)** cuja face em espiral logarítmica (30°) faz empurrão positivo da bola para o furo de saída Ø 50.
 - **Cadência:** 2 bolas por volta (`cadência = 2 × rpm` → 20–90 bolas/min = 10–45 rpm). A 45 rpm o empurrão leva ~0,17 s dentro da janela de 0,67 s (trecho curto para maximizar a janela livre da mira).
 - **Duas peças fixas acima do disco:**
-  - **Lâmina de saída** (logo após o furo): desvia para o centro as bolas que estão *em cima* do disco, impedindo entalamento na parte superior do furo.
+  - **Lâmina de saída** (logo após o furo, `z_l0 = 24,5 mm`): desvia para o centro as bolas que estão *em cima* do disco, impedindo entalamento na parte superior do furo.
   - **Defletor de alimentação** (lado oposto, 180°, opcional nos testes): leva bolas soltas sobre a cúpula para a faixa da cavidade.
 - **Sentido de giro assumido:** **anti-horário visto de cima** (`+ângulo`). Se o motor girar ao contrário, espelhar cavidades, estrias, lâmina e defletor.
 
-## 2. Material — 2 pratos de bolo de MDF 25 cm × 5–6 mm (DEC-029)
+## 2. Material — Kit c/ 2 tabuleiros MDF 6 mm × 25 cm (DEC-029 / DEC-044)
 
-- **Base fixa (1º prato cortado em 2 peças):**
+- **Base fixa (1º tabuleiro cortado em 2 peças):**
   - **Anel de piso (`r 65–115 mm`):** faixa de 5 cm onde a bola rola (centro da bola entre `r 95` e `115`; fundo da cavidade começa em `r 73`). O corte de 2–3 mm não deixa bola passar e o disco superior tampa o centro.
-  - **Círculo interno (`Ø ~130 mm`):** fixado no fundo do cesto como base do copo do motorredutor (ou elevado num sub-fundo falso para acomodar `H = 155 mm`).
-- **Disco giratório (2º prato — versão mista MDF + PETG):**
-  - **MDF 5 mm:** recorte 2D das 2 cavidades em espiral (serra copo/tico-tico + lima usando **gabarito impresso**). Ponta da cunha com ~3 mm de largura, endurecida com cola branca ou cianoacrilato.
-  - **PETG (A1):** **cúpula central** (`r ≤ 70`, sobe 9 mm, topo plano `r 20`, com 12 estrias curvas a 20° de `3 × 2,5 mm`) por cima + **cubo** por baixo, unidos em sanduíche por 3 parafusos M3 atravessando o MDF.
-- **Acabamento obrigatório no MDF:** conferir na compra se tem 5–6 mm reais e está plano (evitar 3 mm que empena); remover revestimento de papel/alumínio e **selar todas as faces e bordas cortadas** com seladora/verniz antes da montagem.
+  - **Círculo interno (`Ø ~127–130 mm`):** fixado no fundo do cesto como base do copo do motorredutor.
+- **Disco giratório (2º tabuleiro — versão mista MDF 6 mm + cúpula PETG):**
+  - **MDF 6 mm (`Ø 230 mm` recortado do tabuleiro de `Ø 250 mm`):** recorte 2D das 2 cavidades em espiral (serra copo Ø 44 mm em `r = 95` + tico-tico + lima usando o **molde em papel 1:1** em [`revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf), ou corte a laser via `.dxf`/`.svg`). Ponta da cunha com ~3 mm de largura, endurecida com cola branca ou cianoacrilato.
+  - **PETG (A1 — única peça do arquivo `10`):** **cúpula raiada `cupula_imp`** (`r ≤ 70`, altura 9 mm + mini-cone central anti-estagnação `+2,5 mm`, borda `1,2 mm`, platô `r 26`, 12 estrias curvas a 20° de `3 × 2,5 mm` começando em `r = 26` deslocadas `+15°`, base 100% plana em `z = 0` e **zero suporte**) por cima + **cubo** (`11_pedestal_v1.scad`) por baixo, unidos em sanduíche por **3 × `M3 × 20–22 mm` escareados** (`r = 20 mm`, `30° / 150° / 270°`) atravessando o MDF 6 mm.
+- **Acabamento obrigatório no MDF:** conferir planicidade antes de cortar e **selar todas as faces e bordas cortadas** com seladora/verniz antes da montagem.
 
 ## 3. Altura da saída (`H = 155 mm`) e 4 pedestais com `683ZZ` (DEC-028 / DEC-034)
 
@@ -34,7 +34,7 @@ Arquivos ativos em `SCAD/`: [`disco_v1.scad`](../SCAD/disco_v1.scad), [`pedestal
   - Garante folga completa da cabeça inclinada a −30° e do painel frontal (`XT60 + 2×RJ45`) com o cesto apoiado direto no tampo da mesa.
   - Capacidade útil restante acima do disco num cesto de 50 cm: ~32 cm → **~210 bolas**.
 - **4 pedestais impressos em PETG a `45°, 135°, 225°, 315°`** (furo de saída em `0°`):
-  - Pé no fundo do cesto (`r 66–92`, 2 insertos M3, parafusado por baixo atravessando o PP com arruela larga) → coluna (`r 66–76`) → prateleira sob a borda interna do anel (`r 66–80`, inserto M3, parafuso escareado por cima) → braço interno → garfo em **`r ≈ 57 mm`** com 1 rolamento **`683ZZ`** (eixo radial M3 + porca, `z_eixo = 12,5 mm`).
+  - Pé no fundo do cesto (`r 66–92`, 2 insertos M3, parafusado por baixo atravessando o PP com arruela larga) → coluna (`r 66–76`) → prateleira sob a borda interna do anel (`r 66–80`, inserto M3, parafuso escareado por cima) → braço interno → garfo em **`r ≈ 57 mm`** com 1 rolamento **`683ZZ`** (eixo radial M3 + porca, `z_eixo = 12,0 mm` para MDF 6 mm).
   - *Nota para `H = 155 mm`:* como as colunas ficaram 65 mm mais altas, na Etapa D avaliar travamento cruzado/nervura ou anel intermediário ligando os 4 pedestais para garantir rigidez lateral.
 - **Pista de rolamento:** anel de PETG (`r 51–63`, espessura `1,5 mm`) colado sob o disco de MDF → os `683ZZ` rolam no PETG (não marcam o MDF) e sustentam o peso das bolas (~300 g ≈ 75 g/rolamento) fora do redutor do motor.
 

@@ -42,8 +42,8 @@ Atualizado em **04/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ### Etapa 5 — Alimentador (Fase 2)
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
-| 10 | [`10_disco_v1.scad`](10_disco_v1.scad) | Disco misto MDF 5 mm (`t = 5`, ponta ~3 mm, `gabarito` PLA + `cupula` PETG — **DEC-029**) | `"montagem"` \| `"cupula"` \| `"gabarito"` \| `"dxf2d"` |
-| 11 | [`11_pedestal_v1.scad`](11_pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** reforçados (**DEC-034**) + acoplamento vertical do motorredutor | `"pedestal_montagem"` \| `"aberta"` \| `"pedestal"` \| `"explodido"` |
+| 10 | [`10_disco_v1.scad`](10_disco_v1.scad) | **Revisado v2 (DEC-044):** disco superior em **MDF 6 mm × 25 cm** (`t = 6`, `gap = 17,0 mm`, `Ø 230 mm` recortado do tabuleiro `Ø 250 mm`) + **única peça imprimível neste arquivo: `cupula_imp` (cúpula raiada PETG, base plana `z = 0`, zero suporte, 3× M3 escareados em `30°/150°/270°` alinhados ao cubo)** + desenho cotado e molde 1:1 em [`gabaritos/`](gabaritos/) | `"montagem"` \| `"cupula_imp"` \| `"cupula"` \| `"dxf2d"` \| `"gabarito"` \| `"disco"` \| `"teste_cupula"` |
+| 11 | [`11_pedestal_v1.scad`](11_pedestal_v1.scad) | 4 pedestais `683ZZ` em **`H = 155 mm`** reforçados (**DEC-034**), sincronizado para **MDF 6 mm** (`t = mdf = 6`, `z_eixo = 12,0 mm`) + `cubo_disco` alinhado (`30°/150°/270°`) + `pista` PETG + acoplamento vertical do motorredutor | `"pedestal_montagem"` \| `"aberta"` \| `"corte"` \| `"pedestal"` \| `"centro"` \| `"explodido"` |
 | 12 | [`12_lamina_v1.scad`](12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°) | `"lamina"` \| `"pecas"` \| `"topo"` |
 | 13 | [`13_defletor_v1.scad`](13_defletor_v1.scad) | Defletor de alimentação em 180° *(opcional)* | `"montagem"` \| `"pecas_defletor"` \| `"vista_topo"` |
 

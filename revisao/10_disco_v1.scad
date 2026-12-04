@@ -1,36 +1,52 @@
 // =====================================================================
-// Robo de tenis de mesa - DISCO DOSADOR v1 (RASCUNHO GROSSO) - 22/11/2026
-// Dois discos finos: BASE FIXA (madeira, piso) + DISCO DE CIMA giratorio
-// (impresso, na meia altura da bola) com 2 cavidades; a bola cai na
-// cavidade e a face inclinada (espiral a 30 graus) empurra ela pelo furo.
+// Robo de tenis de mesa - DISCO DOSADOR v2 (MDF 6 mm 25 cm + Cupula PETG) - 04/12/2026
+// Dois tabuleiros de MDF 6 mm x 25 cm (Kit c/ 2 — DEC-029):
+//   - BASE FIXA embaixo (anel de piso r 65-115 + circulo interno do motor)
+//   - DISCO SUPERIOR giratorio em MDF 6 mm recortado (meia altura da bola:
+//     z = 17..23 mm) com 2 cavidades em espiral logaritmica (30 graus) +
+//     CUPULA RAIADA impressa em PETG em cima (unica peca a imprimir neste arquivo;
+//     cubo inferior e pista de rolamento ficam em 11_pedestal_v1.scad).
 // Unidades: mm. z = 0 e a face de cima da base fixa.
-// peca: "montagem" | "disco" | "dxf2d"
+// Giro assumido: anti-horario visto de cima (+angulo). Furo de saida em 0 grau.
+//
+// peca: "montagem"    (base fixa MDF + disco MDF + cupula PETG + parede + bola)
+//     | "cupula_imp"  (PECA UNICA A IMPRIMIR AQUI — cupula raiada PETG, base plana z=0, zero suporte)
+//     | "cupula"      (alias de cupula_imp)
+//     | "dxf2d"       (perfil 2D 1:1 do disco superior MDF 6 mm p/ corte / DXF / SVG)
+//     | "gabarito"    (gabarito fino opcional 2 mm em PLA, se nao usar o molde em papel 1:1)
+//     | "disco"       (disco superior montado: chapa MDF 6 mm + cupula PETG)
+//     | "teste_cupula"(colisao/verificacao: deve sair VAZIO — checa estrias abaixo de z=0)
 // =====================================================================
 peca = "montagem";
 
-/* [Bola e cesto] */
+/* [Bola e cesto — CONFERIR diametro real do cesto antes de cortar o MDF!] */
 bola_d    = 40;
-R_cesto   = 117;     // metade do diametro interno (~234, conferir)
-R_disco   = 115;     // folga de 2 mm para a parede
+R_cesto   = 117;     // metade do diametro interno (~234 mm nominal — conferir em medicoes-reais.md)
+R_disco   = 115;     // folga de 2 mm para a parede (Ø 230 mm, recortado do tabuleiro de Ø 250 mm)
 
-/* [Disco de cima — versao mista MDF 5 mm + PETG (DEC-029)] */
-t         = 5;       // espessura da chapa MDF 5 mm (antes 6; face de baixo em gap = 17,5)
-dome_h    = 9;       // altura da cupula acima da chapa
-r_dome    = 70;      // a cupula comeca aqui; de r_dome para fora e plano
-r_topo    = 20;      // raio do topo plano da cupula
-r_hub     = 14;      // cubo central
-n_estrias = 12;      // estrias na cupula (agitam as bolas ao girar); 0 = sem estrias
-curva     = 20;      // angulo da estria com o raio (graus): 0 = radial; 20 = curva varrida para tras
-estria_w  = 3;       // largura da estria
-estria_h  = 2.5;     // altura acima da cupula
-estria_r0 = 8;       // raio onde comecam (a parte plana r > r_dome fica lisa para a bola cair na cavidade)
-r_fix_sand = 20;     // raio dos 3 parafusos M3 do sanduiche cupula/MDF/cubo
+/* [Disco superior — MDF 6 mm (Kit c/ 2 tabuleiros 25 cm) + Cupula raiada PETG (DEC-029)] */
+t            = 6;       // espessura real da chapa MDF 6 mm -> face de baixo em gap = 17,0 mm (topo 23,0 mm)
+dome_h       = 9;       // altura da cupula acima da chapa MDF
+dome_borda   = 1.2;     // degrau minimo na borda externa (evita fio-faca de 0 mm na impressao PETG)
+r_dome       = 70;      // raio externo da cupula (fica 3 mm aquem do fundo da cavidade em r = 73)
+r_topo       = 26;      // raio do plato plano da cupula (acomoda 100% os 3 escareados M3 em r = 20)
+r_pico_base  = 13;      // base do mini-cone central anti-estagnacao (impede bola parada no centro)
+r_pico_topo  = 2;       // topo plano pequeno do mini-cone central
+r_hub        = 15;      // referencia do cubo central (modelado em detalhe em 11_pedestal_v1.scad)
+n_estrias    = 12;      // 12 estrias espirais na cupula (agitam as bolas ao girar); 0 = sem estrias
+curva        = 20;      // angulo da estria com o raio (graus): 0 = radial; 20 = varrida para tras
+estria_w     = 3;       // largura da estria
+estria_h     = 2.5;     // altura da estria acima do cone da cupula
+estria_r0    = 26;      // raio onde as estrias comecam (= r_topo: deixa o anel dos 3 M3 100% livre!)
+r_fix_sand   = 20;      // raio dos 3 parafusos M3 escareados do sanduiche cupula / MDF 6 mm / cubo
+ang_fix_sand = [30, 150, 270]; // alinhado com cubo_disco() em 11_pedestal_v1.scad (fora dos pinos em 0/180)
+r_centro_ref = 4;       // furo central Ø 8 mm no MDF (referencia de compasso/centro; livra cubo Ø 7)
 
-/* [Cavidade] */
-xc        = 95;      // centro do arco do fundo (raio)
-r_arco    = 22;      // fundo R22 -> largura 44
+/* [Cavidade (2x a 180 graus)] */
+xc        = 95;      // centro do arco do fundo (raio; serra copo Ø 44 mm centrada em r = 95)
+r_arco    = 22;      // fundo R 22 -> largura 44 mm (inner tangent em r = 73 mm)
 a_face    = 30;      // inclinacao da face de empurrao em relacao ao giro (graus)
-ponta_r   = 1.5;     // ponta da cunha ~3 mm de largura (MDF 5 mm endurecido com cola/CA)
+ponta_r   = 1.5;     // ponta da cunha ~3 mm de largura (MDF 6 mm endurecido com cola branca/CA)
 canto_r   = 2;       // raio dos cantos internos
 
 /* [Saida] */
@@ -38,7 +54,7 @@ furo_d    = 50;
 furo_z    = 25;      // centro do furo acima da base fixa
 
 // ---------------- derivados ----------------
-gap   = bola_d/2 - t/2;                 // face de baixo do disco de cima (17,5 mm p/ t=5)
+gap   = bola_d/2 - t/2;                 // face de baixo do disco superior (17,0 mm p/ t = 6)
 k     = tan(90 - a_face);               // espiral logaritmica: angulo constante com a tangente
 alfa0 = 175.6;                          // onde a face encontra o arco do fundo
 P0    = [xc + r_arco*cos(alfa0), r_arco*sin(alfa0)];
@@ -56,73 +72,106 @@ cav   = concat(face, fora, [[140, r_arco]], arco);
 
 // angulo da ponta (borda) e fim do curso da bola, no referencial do disco
 ph_tip = ph(R_disco);
+echo(str("MDF t = ", t, " mm | gap = ", gap, " mm | topo disco = ", gap + t, " mm"));
 echo(str("ponta da cunha no angulo ", ph_tip, " graus; recuo angular ~", ph0 - ph_tip, " graus"));
 
 module cavidade2d() { polygon(cav); }
 
+// Perfil 2D em escala 1:1 do disco superior em MDF 6 mm (Ø 230 mm)
+// Os furos (centro Ø 8 e 3x M3 Ø 3,4) sao subtraidos DEPOIS dos offsets de arredondamento
+// para evitar que offset(delta = +2) apague os furos de r = 1,7 mm!
 module disco2d() {
-    offset(r = -canto_r) offset(delta = canto_r)          // cantos internos (concavos)
-    offset(r = ponta_r) offset(delta = -ponta_r)          // ponta da cunha arredondada (~3 mm)
     difference() {
-        circle(r = R_disco, $fn = 240);
-        for (a = [0, 180]) rotate(a) cavidade2d();
-        circle(r = 4, $fn = 32);                          // centro de referencia
-        for (a = [0, 120, 240]) rotate(a) translate([r_fix_sand, 0]) circle(d = 3.4, $fn = 20);
+        offset(r = -canto_r) offset(delta = canto_r)          // cantos internos (concavos)
+        offset(r = ponta_r) offset(delta = -ponta_r)          // ponta da cunha arredondada (~3 mm)
+        difference() {
+            circle(r = R_disco, $fn = 240);
+            for (a = [0, 180]) rotate(a) cavidade2d();
+        }
+        circle(r = r_centro_ref, $fn = 32);                   // furo central Ø 8 mm (referencia)
+        for (a = ang_fix_sand) rotate(a) translate([r_fix_sand, 0]) circle(d = 3.4, $fn = 24);
     }
 }
 
-// estrias em espiral (angulo constante "curva" com o raio), varridas PARA TRAS do giro
-function z_dome(r) = r <= r_topo ? dome_h : dome_h * (r_dome - r) / (r_dome - r_topo);
-function th_e(r)   = -tan(curva) * ln(r / estria_r0) * 180 / PI;
-module estrias() {
-    z0 = gap + t;
-    r1 = r_dome - 2;
+// Altura da superficie da cupula no raio r (usada tambem por 13_defletor_v1.scad)
+function z_dome(r) =
+    r <= r_topo
+        ? dome_h
+        : dome_borda + (dome_h - dome_borda) * (r_dome - r) / (r_dome - r_topo);
+
+// Estrias em espiral (angulo constante "curva" com o raio), varridas PARA TRAS do giro
+function th_e(r) = -tan(curva) * ln(r / estria_r0) * 180 / PI;
+
+module estrias_locais() {
+    r1 = r_dome - estria_w/2 - 0.5;   // para 0,5 mm antes da borda externa
     n  = 16;
+    a0 = 180 / n_estrias;             // +15° p/ 12 estrias: centraliza os 3 furos M3 (30/150/270°) entre pares de estrias
     pts = [for (i = [0:n]) let(r = estria_r0 + (r1 - estria_r0) * i / n) [r, th_e(r), z_dome(r)]];
-    for (k = [0 : n_estrias-1]) rotate(k * 360 / n_estrias)
-        for (i = [0 : n-1]) hull() for (p = [pts[i], pts[i+1]])
-            translate([p[0]*cos(p[1]), p[0]*sin(p[1]), z0 + p[2] - 1.5])
-                cylinder(d = estria_w, h = estria_h + 1.5, $fn = 16);
+    for (k = [0 : n_estrias - 1]) rotate(a0 + k * 360 / n_estrias)
+        for (i = [0 : n - 1]) hull() for (p = [pts[i], pts[i+1]])
+            translate([p[0]*cos(p[1]), p[0]*sin(p[1]), max(0, p[2] - 1.2)])
+                cylinder(d = estria_w, h = estria_h + min(1.2, p[2]), $fn = 16);
 }
 
-// Cupula separada imprimivel em PETG (com 3 furos escareados M3 p/ sanduiche com o MDF e cubo)
+// Alias legado (caso algum arquivo externo chame estrias() no referencial da montagem)
+module estrias() {
+    translate([0, 0, gap + t]) estrias_locais();
+}
+
+// Cupula raiada imprimivel em PETG (base 100% plana em z = 0, ZERO suporte!)
+// Fixacao em sanduiche: 3 x M3 x 20-22 mm escareado (cabeça chata DIN 7991) -> MDF 6 mm -> cubo_disco
+// Recesso de 0,8 mm acima do cone escareado: protege a cabeca do parafuso e permite M3 x 20 com porca cheia.
 module cupula_separada() {
     difference() {
-        union() {
-            rotate_extrude($fn = 120) polygon([[0,0],[r_dome,0],[r_topo,dome_h],[0,dome_h]]);
-            if (n_estrias > 0) translate([0, 0, -(gap + t)]) estrias();
+        intersection() {
+            union() {
+                rotate_extrude($fn = 144) polygon([
+                    [0, 0],
+                    [r_dome, 0],
+                    [r_dome, dome_borda],
+                    [r_topo, dome_h],
+                    [r_pico_base, dome_h],
+                    [r_pico_topo, dome_h + estria_h],
+                    [0, dome_h + estria_h]
+                ]);
+                if (n_estrias > 0) estrias_locais();
+            }
+            // Garante base 100% plana em z = 0 e contorno contido em r_dome
+            cylinder(r = r_dome, h = dome_h + estria_h + 2, $fn = 144);
         }
-        for (a = [0, 120, 240]) rotate(a) translate([r_fix_sand, 0, -1]) {
-            cylinder(d = 3.4, h = dome_h + 4, $fn = 20);
-            translate([0, 0, dome_h - 1.5]) cylinder(d1 = 3.4, d2 = 6.4, h = 2.0, $fn = 20);
+        // 3 furos escareados M3 em r = 20 mm (30 / 150 / 270 graus), 100% sobre o plato plano
+        for (a = ang_fix_sand) rotate(a) translate([r_fix_sand, 0, 0]) {
+            translate([0, 0, -1]) cylinder(d = 3.4, h = dome_h + 4, $fn = 24);
+            // Cone escareado 90° (M3 cabeça Ø 6,0 -> Ø 6,6 p/ folga) rebaixado 0,8 mm do plato
+            translate([0, 0, dome_h - 2.6]) cylinder(d1 = 3.4, d2 = 6.6, h = 1.8, $fn = 24);
+            translate([0, 0, dome_h - 0.81]) cylinder(d = 6.6, h = 4.0, $fn = 24);
         }
     }
 }
 
-// Gabarito fino (2 mm, PLA) para riscar as 2 cavidades e furos no prato de bolo de MDF 25 cm
+// Gabarito fino opcional (2 mm, PLA) para riscar as 2 cavidades e furos no tabuleiro de MDF 25 cm
 module gabarito_mdf() {
     linear_extrude(height = 2.0) disco2d();
 }
 
-module disco_cima() {
-    color("SteelBlue") {
-        translate([0,0,gap]) linear_extrude(height = t) disco2d();
-        translate([0,0,gap+t]) cupula_separada();
-        cylinder(r = r_hub, h = gap + 0.01, $fn = 60);
-    }
+module disco_cima(com_cubo_ref = true) {
+    color("Peru") translate([0, 0, gap]) linear_extrude(height = t) disco2d();
+    color("SteelBlue") translate([0, 0, gap + t]) cupula_separada();
+    if (com_cubo_ref)
+        color("SteelBlue", 0.7) translate([0, 0, 3]) cylinder(r = r_hub, h = gap - 3 + 0.01, $fn = 60);
 }
 
 module base_fixa() {
-    color("BurlyWood") translate([0,0,-t]) difference() {
+    color("BurlyWood") translate([0, 0, -t]) difference() {
         cylinder(r = R_disco, h = t, $fn = 240);
-        translate([0,0,-1]) cylinder(r = 5, h = t + 2, $fn = 32);
+        translate([0, 0, -1]) cylinder(r = 5, h = t + 2, $fn = 32);
     }
 }
 
 module parede_cesto() {
-    color("Gainsboro", 0.55) rotate([0,0,-80]) difference() {
-        rotate_extrude(angle = 160, $fn = 240) translate([R_cesto,0]) square([3, 70]);
-        rotate([0,0,80]) translate([R_cesto-5, 0, furo_z]) rotate([0,90,0]) cylinder(d = furo_d, h = 12, $fn = 64);
+    color("Gainsboro", 0.55) rotate([0, 0, -80]) difference() {
+        rotate_extrude(angle = 160, $fn = 240) translate([R_cesto, 0]) square([3, 70]);
+        rotate([0, 0, 80]) translate([R_cesto - 5, 0, furo_z]) rotate([0, 90, 0]) cylinder(d = furo_d, h = 12, $fn = 64);
     }
 }
 
@@ -137,7 +186,7 @@ echo(str("bola no fim: r = ", norm(fim_loc), " angulo ", ang_fim));
 
 module montagem() {
     base_fixa();
-    rotate([0,0,-ang_fim]) {          // gira o disco para a bola do fim ficar no eixo do furo (+x)
+    rotate([0, 0, -ang_fim]) {          // gira o disco para a bola do fim ficar no eixo do furo (+x)
         disco_cima();
         // bola no inicio (na cavidade, encostada na parede do cesto)
         color("Orange") translate([R_cesto - bola_d/2, 0, bola_d/2]) sphere(d = bola_d, $fn = 60);
@@ -147,8 +196,18 @@ module montagem() {
     parede_cesto();
 }
 
-if (peca == "montagem")     montagem();
-else if (peca == "disco")   disco_cima();
-else if (peca == "dxf2d")   disco2d();
-else if (peca == "cupula")  cupula_separada();
-else if (peca == "gabarito") gabarito_mdf();
+// Teste de verificacao da cupula: deve resultar VAZIO (nenhuma geometria abaixo de z = 0)
+module teste_cupula() {
+    intersection() {
+        cupula_separada();
+        translate([-100, -100, -20.01]) cube([200, 200, 20]);
+    }
+}
+
+if (peca == "montagem")         montagem();
+else if (peca == "cupula_imp")  cupula_separada();
+else if (peca == "cupula")      cupula_separada();
+else if (peca == "dxf2d")       disco2d();
+else if (peca == "gabarito")    gabarito_mdf();
+else if (peca == "disco")       disco_cima();
+else if (peca == "teste_cupula") teste_cupula();

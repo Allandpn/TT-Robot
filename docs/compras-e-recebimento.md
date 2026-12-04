@@ -62,7 +62,7 @@ Versão 1.0 — 02/12/2026 · Consolida `compras-pendentes.md` (22/11) e os iten
 - [ ] **Plaquinha perfurada pequena** (para montar o `SN74AHCT125N` + capacitor `100 nF` + divisores resistivos na caixa elétrica).
 
 ### Fases 2 e 3
-- [ ] **2 pratos de bolo de MDF `25 cm × 5–6 mm`** (conferir espessura real e planicidade) + seladora/verniz + cola branca/CA (**DEC-029**).
+- [ ] **Kit c/ 2 tabuleiros em MDF `6 mm × 25 cm`** (conferir espessura real e planicidade) + seladora/verniz + cola branca/CA (**DEC-029 / DEC-044**).
 - [ ] **Cano PVC esgoto `DN 50` + 2 curvas longas 90° DN 50**.
 - [ ] **Parafusos M8 sextavados da mira:** **1 × `M8 × 40`** (giro — ponte alta) + **2 × `M8 × 25`** (inclinação) + 3 porcas M8 + arruelas M8.
 - [ ] **Porcas e arruelas M6 da braçadeira da mesa (DEC-043):** **3 porcas sextavadas M6** (chave 10 mm — 2 capturadas dos manípulos + 1 do aperto traseiro `M6 × 40`) + **3 arruelas lisas M6**.
