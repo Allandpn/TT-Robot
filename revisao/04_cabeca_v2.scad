@@ -16,9 +16,13 @@
 //     ja comprados (O 4,6 x 5,7 -> furo O 4,0 x 6,7).
 //
 // Sistema de coordenadas: z = eixo da bola (sai para +z); z = 0 e o
-// plano das rodas. Rodas a 90 (em cima), 210 e 330 graus. Pivo em z = -L.
+// plano das rodas. Rodas a 65,33°, 185,33° e 305,33° (ang_sim = -24,67°
+// -> pontas da capa em 90°, 210° e 330°, DEC-047). Pivo em z = -L.
 //
-// peca: "montagem" | "explodido" | "corpo" | "placa" | "gabarito" | "colisao"
+// peca: "montagem" | "explodido" | "ajuste" | "corpo" | "placa" | "gabarito"
+//       | "colisao" | "capa_montagem" | "capa_explodido" | "capa_lateral"
+//       | "capa_frente" | "colisao_capa" | "teste_contorno" | "teste_corte"
+//       | "corpo_contorno"
 // =====================================================================
 
 peca = "montagem";
@@ -31,7 +35,11 @@ roda_d = 64;
 roda_l = 26;
 delta  = 1.25;
 R = bola_d/2 + roda_d/2 - delta;   // 50.75
-roda_ang = [90, 210, 330];
+// Alinhamento simetrico da capa triangular (DEC-047): gira as 3 rodas em -24,67° para que
+// 1 ponta da capa fique EXATAMENTE no topo (90°) e a base inferior fique 100% horizontal (270°)!
+lobo_c   = [R + 1.5, 24];          // centro do lobulo (moldura local da roda): cobre roda, motor e aba
+ang_sim  = -atan2(lobo_c[1], lobo_c[0]);   // ~-24,671°
+roda_ang = [90 + ang_sim, 210 + ang_sim, 330 + ang_sim];   // [65,33°, 185,33°, 305,33°] -> pontas em [90°, 210°, 330°]
 
 /* [Motor A2212 (conferir)] */
 motor_d   = 27.5;
@@ -92,7 +100,7 @@ furo_feixe    = 11;    // passagem do feixe principal (embaixo, 270 graus) - 22/
 /* [Sensor IR] */
 ir_d   = 5.2;
 ir_z   = -30;
-ir_ang = 0;
+ir_ang = ang_sim;      // acompanha rotacao das rodas (-24,67° -> livra 30° de cada roda!)
 
 /* [Gabarito] */
 delta_gabarito = 1.25;
@@ -100,12 +108,11 @@ folga_encaixe  = 0.25;
 
 /* [Contorno em 3 lobulos] */
 r_corpo  = 99;         // (versao redonda, nao usada)
-lobo_c   = [R + 1.5, 24];   // centro do lobulo (moldura local da roda): cobre roda, motor e aba
 lobo_r   = 51;              // raio do lobulo da base
 cubo_r   = 40;              // circulo central (tubo + saida)
 lobo_cil = 41;              // raio da "roda" da capa (vista de lado), em volta do eixo do motor
 
-/* [Contorno triangular com pontas arredondadas (aprovado 21/11)] */
+/* [Contorno triangular com pontas arredondadas (aprovado 21/11; alinhado simetrico DEC-044)] */
 tri_rc = 48;           // raio das pontas (48: roda no curso maximo ainda nao encosta na lateral)
 tri_d  = norm(lobo_c) + lobo_r - tri_rc;   // centro do arredondamento: ponta tangente ao lobulo
 function ang_lobo(a) = a + atan2(lobo_c[1], lobo_c[0]);

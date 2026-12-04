@@ -3,7 +3,7 @@
 Versão 0.1 — 02/12/2026 · Controle seguro dos 3 ESCs (`LittleBee 30A-S`) via página web no celular (Wi-Fi AP do ESP32) para os testes de bancada da Fase 1.6 e 1.7.
 
 ## Segurança implementada
-- **Pinos livres no boot:** `GPIO 16` (ESC 1 — cima 90°), `GPIO 17` (ESC 2 — esq. 210°), `GPIO 18` (ESC 3 — dir. 330°), conforme [`docs/eletrica-e-pinagem.md`](../docs/eletrica-e-pinagem.md).
+- **Pinos livres no boot:** `GPIO 16` (ESC 1 — sup. 65,3°), `GPIO 17` (ESC 2 — esq. 185,3°), `GPIO 18` (ESC 3 — inf. 305,3°, conforme **DEC-047**), de acordo com [`docs/eletrica-e-pinagem.md`](../docs/eletrica-e-pinagem.md).
 - **Nunca arma sozinho no boot:** os 3 ESCs iniciam em `1000 µs` (desarmado/parado) até comando explícito na interface.
 - **Rampa suave ≥ 0,5 s:** variação máxima de `100%` em `0,8 s` (referência AIMY), evitando picos de corrente na fonte colmeia `12 V / 10 A`.
 - **Partida escalonada:** ao sair de `0%`, os motores sobem com defasagem de `400 ms` entre si para proteger o OCP da fonte.

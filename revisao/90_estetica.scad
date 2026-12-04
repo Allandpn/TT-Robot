@@ -34,7 +34,7 @@ module frente_hb() {
         union() {
             translate([0, 0, z_base]) linear_extrude(base_t) triangulo(capa_folga - 0.5);
             translate([0, 0, z_base - 15.0]) cylinder(r1=52.0, r2=74.0, h=15.0, $fn=96);
-            for (a = [30, 150, 245]) rotate([0, 0, a]) hull() {
+            for (a = [30 + ang_sim, 150 + ang_sim, 245 + ang_sim]) rotate([0, 0, a]) hull() {
                 translate([0, 0, z_base - 11.7]) linear_extrude(0.05) translate([56.0, 0]) square([12.0, 22.0], center=true);
                 translate([0, 0, z_base - 8.2]) linear_extrude(0.05) hull() {
                     translate([62.1, 0]) square([22.6, 30.4], center=true);
@@ -45,9 +45,9 @@ module frente_hb() {
                     translate([71.0, 0]) square([12.4, 13.6], center=true);
                 }
             }
-            for (a = [60, 180, 300]) rotate([0, 0, a]) hull() {
+            for (a = [60 + ang_sim, 180 + ang_sim, 300 + ang_sim]) rotate([0, 0, a]) hull() {
                 translate([73.0, 0, z_base - 8.2])  cylinder(d=8.8, h=8.2, $fn=24);
-                translate([64.0, 0, z_base - 15.0]) cylinder(d=6.4, h=15.0, $fn=20);
+                translate([66.8, 0, z_base - 15.0]) cylinder(d=6.0, h=15.0, $fn=20);
             }
         }
         translate([0, 0, z_base - 16.0]) cylinder(d=2*flange_r + 3.0, h=17.5, $fn=72);
@@ -55,9 +55,9 @@ module frente_hb() {
             cylinder(d=13.0, h=17.5, $fn=24);
             translate([-10.0, 0, 0]) cylinder(d=13.0, h=17.5, $fn=24);
         }
-        for (a = [60, 180, 300]) rotate([0, 0, a])
+        for (a = [60 + ang_sim, 180 + ang_sim, 300 + ang_sim]) rotate([0, 0, a])
             translate([73.0, 0, z_base - 16.0]) cylinder(d=6.4, h=12.5, $fn=20);
-        for (a = [30, 150, 245]) rotate([0, 0, a]) for (dy = [-10, -5, 0, 5, 10])
+        for (a = [30 + ang_sim, 150 + ang_sim, 245 + ang_sim]) rotate([0, 0, a]) for (dy = [-10, -5, 0, 5, 10])
             translate([53.5, dy - 1.2, z_base - 16.0]) cube([14.5, 2.4, 17.5]);
     }
     // Disco frontal Ø 84 (+5 mm relevo), anel LED ciano e bocal curto conico (DEC-039)

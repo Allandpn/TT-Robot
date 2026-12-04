@@ -226,7 +226,7 @@ module xl4015_ref() {
 }
 // Referencia fiel dos 3 ESCs na traseira do corpo_v4 (05_capa_frontal_v2.scad)
 module escs_ref() {
-    for (a = [30, 150, 245]) rotate([0, 0, a]) translate([57.0, 0, z_base - 3.0])
+    for (a = [30 + ang_sim, 150 + ang_sim, 245 + ang_sim]) rotate([0, 0, a]) translate([60.5, 0, z_base - 3.0])
         color("#1f4e78", 0.9) cube([24.0, 36.0, 6.2], center=true);
 }
 // Referencia fiel do suporte U do cesto (09_item4_interface.scad, desce ate y = -65)

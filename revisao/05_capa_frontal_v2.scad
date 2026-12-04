@@ -60,12 +60,12 @@ cap_d       = 10.6;     // diametro + folga (conferir)
 cap_l       = 17.5;
 cap_r       = 56.5;     // raio no vao livre de 270° (orientado tangencial, livra a orelha de 270°)
 
-/* [3x ESC LittleBee 30A-S na traseira do corpo (DEC-037)] */
+/* [3x ESC LittleBee 30A-S na traseira do corpo (DEC-037 / DEC-044)] */
 esc_l       = 36.0;
 esc_w       = 18.0;
 esc_h       = 6.0;
-esc_r       = 60.5;             // afasta alca interna do furo Ø 7 do cabo LED em 30° (r = 42)
-esc_angs    = [30, 150, 245];   // 245° livra o furo Ø 11 do feixe de cabos em 270°
+esc_r       = 60.5;             // afasta alca interna do furo Ø 7 do cabo LED
+esc_angs    = [30 + ang_sim, 150 + ang_sim, 245 + ang_sim];   // [5,3°, 125,3°, 220,3°] -> livra furo 270°, M3 e tampa_rente!
 
 /* [Fixacao do disco LED por dentro do canal (3 orelhas internas na capa)] */
 disco_fix_angs = [30, 150, 270];
@@ -73,11 +73,12 @@ disco_fix_r    = (anel_de/2 + anel_di/2) / 2;   // 31,5 mm (centro do canal do L
 orelha_h       = 7.0;                           // altura da orelha p/ inserto M3 (5,7 mm)
 orelha_folga_z = 0.2;                           // folga p/ garantir assentamento do flange frontal
 
-/* [Fixacao da capa pelo fundo da base (6 parafusos M3 escareados ocultos)] */
-// [angulo, raio] — 3 nos lados planos (60/180/300) + 3 nos cantos (102/222/342, fora das fendas de ventilacao)
+/* [Fixacao da capa pelo fundo da base (6 parafusos M3 escareados ocultos — acompanham ang_sim DEC-044)] */
+// [angulo, raio] — 3 nos lados planos (35,3°/155,3°/275,3° -> tambem prendem tampa_tras_escs!) + 3 nos cantos (77,3°/197,3°/317,3°)
+capa_fix_angs_int = [60 + ang_sim, 180 + ang_sim, 300 + ang_sim];
 capa_fix_pts = [
-    [60,  73.0], [180, 73.0], [300, 73.0],
-    [102, 99.4], [222, 99.4], [342, 99.4]
+    for (a = capa_fix_angs_int) [a, 73.0],
+    for (a = [102, 222, 342])   [a + ang_sim, 99.4]
 ];
 torre_tras_d = 10.0;    // diametro das 6 torres internas na traseira da capa
 torre_tras_h = 10.0;    // altura reta da torre acima de z_base_topo (-36 -> -26)
@@ -278,7 +279,7 @@ module bercos_escs() {
 module alca_feixe_base() {
     // Calha meia-cana Ø 11 mm + orificios colineares na traseira da base, alinhada radialmente ao furo Ø 11 (270°, padrao 08 / DEC-040)
     // Eixo do cabo ao longo do raio (X local); abracadeira entra reta transversalmente pelas bochechas!
-    rotate([0, 0, 270]) translate([56.5, 0, z_base + 0.4])
+    rotate([0, 0, 270]) translate([55.0, 0, z_base + 0.4])
         mirror([0, 0, 1]) calha_meia_cana(d_cabo=11.0, comp=10.0, proj=6.4, meia_par=3.0);
 }
 module blindagem_ir() {
@@ -350,10 +351,10 @@ module tampa_tras_escs() {
                 tampa_tras_solida(0);
                 tampa_tras_solida(tampa_tras_par);
             }
-            // 3 torres M3 integradas (60°/180°/300°, r = 73 mm — rampa 45° ate a base do cone -> ZERO suporte!)
-            for (a = [60, 180, 300]) rotate([0, 0, a]) hull() {
+            // 3 torres M3 integradas (acompanham capa_fix_angs_int em r = 73 mm — rampa 45° ate a base do cone -> ZERO suporte!)
+            for (a = capa_fix_angs_int) rotate([0, 0, a]) hull() {
                 translate([73.0, 0, z_base - tampa_tras_pod_h]) cylinder(d=8.8, h=tampa_tras_pod_h, $fn=24);
-                translate([64.0, 0, z_base - tampa_tras_h])     cylinder(d=6.4, h=tampa_tras_h, $fn=20);
+                translate([66.8, 0, z_base - tampa_tras_h])     cylinder(d=6.0, h=tampa_tras_h, $fn=20);
             }
         }
         // Furo central Ø 74 mm no fundo do cone turbina (esconde trilhos internos dos ESCs e passa livre no flange Ø 71!)
@@ -365,7 +366,7 @@ module tampa_tras_escs() {
             translate([-10.0, 0, 0]) cylinder(d=13.0, h=tampa_tras_h + 2.0, $fn=24);
         }
         // 3 furos passantes M3 com poco Ø 6,4 + cone 45° auto-suportado (usar M3 x 14-16; ZERO suporte!)
-        for (a = [60, 180, 300]) rotate([0, 0, a]) translate([73.0, 0, z_base - tampa_tras_pod_h]) {
+        for (a = capa_fix_angs_int) rotate([0, 0, a]) translate([73.0, 0, z_base - tampa_tras_pod_h]) {
             translate([0, 0, -8.0]) cylinder(d=6.4, h=12.5, $fn=24);
             translate([0, 0,  4.4]) cylinder(d1=6.4, d2=3.4, h=1.6, $fn=24);
             translate([0, 0,  5.9]) cylinder(d=3.4, h=tampa_tras_pod_h - 5.0, $fn=20);

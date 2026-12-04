@@ -22,14 +22,14 @@ Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 | Arquivo | Papel atual | Estado |
 |---|---|---|
 | [`revisao/01_cupom_teste.scad`](../revisao/01_cupom_teste.scad) | Cupom de calibração de folgas e insertos | ✅ STL gerado |
-| [`revisao/04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | Base do corpo, placas de motor M3, gabaritos, contorno da capa | 🔎 Em revisão |
-| [`revisao/05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | Capa frontal lisa (6 M3 pelo fundo + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` + `corpo_v4` (3 ESCs + IR + 6 furos M3 — **DEC-039/040**) + **cone turbina traseiro `tampa_tras_escs` (`tampa_tras_imp`, 15 mm, zero suporte — DEC-042)** | 🔎 Em revisão |
+| [`revisao/04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | Base do corpo, placas de motor M3, gabaritos, contorno da capa (**DEC-047**: ponta no topo `90°`, `ang_sim = -24,67°`) | 🔎 Em revisão |
+| [`revisao/05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | Capa frontal lisa **simétrica 90° (DEC-047)** (6 M3 pelo fundo + 3 orelhas internas + clipe cap. 1000 µF) + `disco_led` (3 M3 ocultos no canal de 12,2 mm, bocal cônico Ø 47,6→50,0) + `difusor_led` + `corpo_v4` (3 ESCs + IR + 6 furos M3 — **DEC-039/040**) + **cone turbina traseiro `tampa_tras_escs` (`tampa_tras_imp`, 15 mm, zero suporte — DEC-042)** | 🔎 Em revisão |
 | [`revisao/91_camara_v1.scad`](../revisao/91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `r_furo_flange = 30,5` — **DEC-024**) | 🔎 Dependência |
 | [`revisao/02_camara_beta.scad`](../revisao/02_camara_beta.scad) | Base geométrica da câmara (`L = 125`, chanfro 45°, flange Ø 71 — **DEC-024**); **não precisa imprimir separado** (substituído por `b_nariz_imp` + `b_tubo_orelhas_imp` em `06_mira_b.scad`) | 🔁 Dependência do `06` |
 | [`revisao/03_gabarito_camara_teste.scad`](../revisao/03_gabarito_camara_teste.scad) | Berço angular fixo (25°/30°/0°) p/ testar `nariz_beta` + `tubo_beta` (**DEC-025**) | ⏭️ Opcional |
 | [`revisao/06_mira_b.scad`](../revisao/06_mira_b.scad) | **Mira B v2 (DEC-041):** bielas 1:1 corrigidas ($\mu = 60°–90°$), fixo modular (`placa_cunha` + `nariz_encaixe` + `ponte_giro` + `XL4015` horizontal), `garfo` + `suporte_servo_incl`, `tubo_com_orelhas` M8 integrado, buchas `608ZZ`, batentes TPU rabo-de-andorinha e passadores **DEC-040** | 🔎 Em revisão |
 | [`revisao/07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | **Híbrido B v2 (DEC-042):** colar traseiro recuado c/ moldura frontal usinada 45° (`Ø 218 mm`, zero cortes `varre_capa`/`varre_incl`, 4 reforços internos `3,5 mm` p/ escareado M3 radial) + `tampa_rente()` contínua | 🔎 Em revisão |
-| [`revisao/90_estetica.scad`](../revisao/90_estetica.scad) | Montagem visual completa **Híbrido B v2** (`peca = "est"` \| `"est_tilt"`) | 🔎 Visualização |
+| [`revisao/90_estetica.scad`](../revisao/90_estetica.scad) | Montagem visual completa **Híbrido B v2 + DEC-047** (`peca = "est"` \| `"est_tilt"`) | 🔎 Visualização |
 | [`revisao/09_item4_interface.scad`](../revisao/09_item4_interface.scad) | **Item 4 v2 (DEC-045):** cunha 1:20 corrigida (travamento lateral + rampa Z), `u_cesto` (4× M5 escareados livres da lâmina `12` + funil `Ø 50→47,5`), `contra_chapas` c/ porcas M5 planas, `u_cano` modular 2 peças (luva curta `22 mm` p/ ponta da curva 90° PVC DN 50 + 3× M3 + meias-canas `Ø 14 mm`), `adaptador_pvc` (luva curta `22 mm` p/ ponta da curva 90° + 2× M3 + pegador), `painel` (keystone 1,8 mm + `trava_xt60` + `contra_chapa_painel` + gravação `12V`/`SINAL`/`LED` + meia-cana `Ø 11 mm`), trava M3 (**DEC-032/019**) e padrão **DEC-040**, 100% sem suporte | 🔎 Em revisão |
 | [`revisao/08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | **Braçadeira dupla v2 (DEC-043):** corpo plano `h = 24 / 20 mm`, manípulos `M6 × 110 mm` em cima (`x = ±46`), porcas M6 capturadas, aperto `M6 × 40` e calhas meia-cana `Ø 14 mm` (**DEC-040**) | 🔎 Em revisão |
 
@@ -47,11 +47,11 @@ Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 ## 3. Checklist da Etapa B / C / D (consolidado em 04/12/2026)
 
 1. **Câmara + corpo + capa frontal (`02_camara_beta` + `05_capa_frontal_v2`):**
-   - [x] Ampliar flange do tubo para Ø 71 (`flange_r = 35,5`, furos em `r = 30,5`), atualizar `corpo_v3()` (`teste_ressaltos` OK) e exportar `tubo_beta.stl` (**DEC-024**).
-   - [x] Modelar `capa_frontal_inteira()` lisa (6 M3 pelo fundo + 3 orelhas internas + clipe cap. `1000 µF`), `disco_led()`, `difusor_led()`, berços dos **3 ESCs** (`30°/150°/245°`), blindagem óptica **IR** (**DEC-039/040**) e **cone turbina traseiro `tampa_tras_escs()` (`tampa_tras_imp`, 15 mm, zero suporte — DEC-042)**.
+   - [x] Ampliar flange do tubo para Ø 71 (`flange_r = 35,5`, furos em `r = 30,5`), atualizar `corpo_v3()` (`teste_ressaltos` OK) (**DEC-024**).
+   - [x] Modelar `capa_frontal_inteira()` lisa **simétrica 90° (DEC-047)** (6 M3 pelo fundo + 3 orelhas internas + clipe cap. `1000 µF`), `disco_led()`, `difusor_led()`, berços dos **3 ESCs** (`5,3°/125,3°/220,3°`), blindagem óptica **IR** (**DEC-039/040**) e **cone turbina traseiro `tampa_tras_escs()` (`tampa_tras_imp`, 15 mm, zero suporte — DEC-042)**.
 2. **Mira B (`06_mira_b` + `07_mira_b125r`):**
    - [x] Revisão estrutural/cinemática v2 (**DEC-041**): bielas 1:1 $\mu = 60°–90°$, `XL4015` horizontal, fixo/garfo modulares e `tubo_com_orelhas` integrado.
-   - [x] Estética Híbrido B v2 (**DEC-042**): colar recuado c/ moldura frontal usinada 45° (`Ø 218 mm`) + `tampa_rente()` contínua, **40/40 testes de colisão OpenSCAD = VAZIO**.
+   - [x] Estética Híbrido B v2 (**DEC-042**) + simetria vertical 90° (**DEC-047**): colar recuado c/ moldura frontal usinada 45° (`Ø 218 mm`) + `tampa_rente()` contínua, **100% testes de colisão OpenSCAD = VAZIO**.
    - [ ] Exportar STLs finais da Mira B em `Para impressao/` após conferência das medidas reais do servo/braço 25T (`docs/medicoes-reais.md`).
 3. **Item 4 definitivo + Braçadeira (`09_item4_interface` + `08_bracadeira_mesa`):**
    - [x] Todas as peças modeladas em `revisao/`.

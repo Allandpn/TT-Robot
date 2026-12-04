@@ -2,9 +2,9 @@
 // TT-Robot DIY — Firmware v0 (Bancada do Lancador — Fase 1.6)
 // Versao 0.1 — 02/12/2026
 // Mapa de pinos conforme docs/eletrica-e-pinagem.md (v8.0):
-//   - ESC 1 (roda cima 90°):  GPIO 16
-//   - ESC 2 (roda esq. 210°): GPIO 17
-//   - ESC 3 (roda dir. 330°): GPIO 18
+//   - ESC 1 (roda sup. 65,3°, DEC-047):  GPIO 16
+//   - ESC 2 (roda esq. 185,3°, DEC-047): GPIO 17
+//   - ESC 3 (roda inf. 305,3°, DEC-047): GPIO 18
 //
 // Seguranca (AIMY + docs/plano-macro.md):
 //   - Nunca religa motores automaticamente no boot/reset.
@@ -141,11 +141,11 @@ static const char INDEX_HTML[] PROGMEM = R"rawliteral(
 </div>
 
 <div class="card">
-  <div class="row"><strong>M1 — Cima (90°) [GPIO 16]</strong><span id="v0">0%</span></div>
+  <div class="row"><strong>M1 — Sup. (65,3°) [GPIO 16]</strong><span id="v0">0%</span></div>
   <input type="range" id="s0" min="0" max="60" value="0" oninput="sendMotors()">
-  <div class="row"><strong>M2 — Esq. (210°) [GPIO 17]</strong><span id="v1">0%</span></div>
+  <div class="row"><strong>M2 — Esq. (185,3°) [GPIO 17]</strong><span id="v1">0%</span></div>
   <input type="range" id="s1" min="0" max="60" value="0" oninput="sendMotors()">
-  <div class="row"><strong>M3 — Dir. (330°) [GPIO 18]</strong><span id="v2">0%</span></div>
+  <div class="row"><strong>M3 — Inf. (305,3°) [GPIO 18]</strong><span id="v2">0%</span></div>
   <input type="range" id="s2" min="0" max="60" value="0" oninput="sendMotors()">
 </div>
 

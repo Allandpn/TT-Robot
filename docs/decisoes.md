@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 1.9 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 2.0 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Simetria vertical da capa triangular do lançador (`ang_sim = -24,67°`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-047** | **Rotação interna do conjunto lançador em `ang_sim = -atan2(24, 52,25) ≈ -24,67°` (`roda_ang = [65,33°, 185,33°, 305,33°]`) para alinhar uma ponta da capa exatamente no topo (`90°`) e a base inferior horizontal (`270°`)** | Como cada motor fica deslocado lateralmente "em catavento" (`lobo_c = [52,25, 24]`), as rodas originais em `90°/210°/330°` inclinavam os vértices do triângulo da capa em `+24,67°` (ponta superior em `114,67°`), deixando o visual frontal assimétrico. Ao girar o conjunto interno em `ang_sim = -24,671°` em [`revisao/04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) (propagado automaticamente para [`05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad), [`06_mira_b.scad`](../revisao/06_mira_b.scad), [`07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) e [`90_estetica.scad`](../revisao/90_estetica.scad)): (1) os 3 vértices da capa ficam exatamente em **`90°`, `210°` e `330°`** (`x = ±103,8 mm`, 100% simétrica esquerda/direita, base plana horizontal em `270°`); (2) `ir_ang = ang_sim` mantém o sensor IR livre das 3 rodas; (3) os 3 ESCs (`5,3°/125,3°/220,3°`) e as 6 torres M3 (`capa_fix_angs_int` + `capa_fix_pts`) acompanham a rotação mantendo folgas intactas no colar, `tampa_rente` e passagem de cabos `270°` (`alca_feixe_base` em `r = 55 mm` + rampa M3 em `r = 66,8 mm` / `47,6°`, folga `+3,5 mm`); (4) no **Modo Mesa (`H = 155 mm`)**, a folga do lançador até o tampo em `tilt = +30°` melhora de `10,3 mm` para **`26,8 mm`** (`+16,5 mm` extras); (5) no firmware da Fase 5, a decomposição vetorial de efeito 360° usa `roda_ang = [65,33°, 185,33°, 305,33°]` — exatamente a mesma capacidade de spin 360° em qualquer direção. Validado em OpenSCAD CGAL (**21/21 testes de colisão VAZIO** em `04`, `05`, `06` e `07`). |
 
 ### 04/12/2026 — Revisão v2 do apoio do disco e motor excêntrico (`11_pedestal_v1.scad` + molde 1:1 inferior)
 

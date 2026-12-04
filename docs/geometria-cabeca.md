@@ -24,7 +24,7 @@ Versão 1.5 — 02/12/2026 · Base paramétrica para o OpenSCAD (`SCAD/`). Atual
 
 ## 2. Rodas e regulagem radial
 
-- **Arranjo a 120°:** 1 roda em cima (`90°` / 12 h) + 2 embaixo (`210°` e `330°` / 4 h e 8 h). A bola em repouso se apoia nas duas inferiores e entra centrada. Top/backspin = roda superior vs. par inferior; sidespin = esquerda vs. direita.
+- **Arranjo a 120° simétrico (DEC-047):** originalmente em `90° / 210° / 330°`, o conjunto interno foi girado em `ang_sim = -atan2(24, 52,25) ≈ -24,67°` → rodas em **`65,33°`, `185,33°` e `305,33°`** para que os 3 vértices da capa triangular (deslocados pelos motores "em catavento") fiquem exatamente em **`90°` (topo), `210°` e `330°`**, com a base inferior 100% horizontal (`270°`) e `+16,5 mm` extras de folga sobre a mesa no Modo Mesa. A decomposição vetorial de efeito 360° no firmware projeta o spin desejado sobre `roda_ang = [65,33°, 185,33°, 305,33°]`.
 - **Distância eixo da bola → eixo da roda:** `R = 20 + 32 − δ` (`diâmetro de aperto = 40 − 2δ`).
   - **Nominal inicial:** `δ = 1,25 mm` → aperto **Ø 37,5 mm** → **`R = 50,75 mm`** (calibrado pelo paper do AIMY, que testou Ø 35,3–38,6 mm e observou maior dispersão no mais apertado).
   - **Faixa de teste (gabaritos impressos):** `δ = 0,75 / 1,25 / 1,75 / 2,25 mm` (aperto Ø 38,5 / 37,5 / 36,5 / 35,5 mm).

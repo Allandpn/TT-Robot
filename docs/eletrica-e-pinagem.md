@@ -71,12 +71,12 @@ Como as 8 vias ficam 100% ocupadas, agrupamos os sinais mais ruidosos/críticos 
 
 | Pino RJ45 (T568B) | Cor T568B | Função | Nível / Sentido |
 |---|---|---|---|
-| 1 | Branco/Laranja | **ESC 1** (roda cima 90°) | 3,3 V direto ESP32 (suporta DSHOT bidir.) |
+| 1 | Branco/Laranja | **ESC 1** (roda sup. 65,3° — DEC-047) | 3,3 V direto ESP32 (suporta DSHOT bidir.) |
 | 2 | Laranja | **GND de sinal** | Referência lógica (par do ESC 1) |
-| 3 | Branco/Verde | **ESC 2** (roda 210°) | 3,3 V direto ESP32 |
+| 3 | Branco/Verde | **ESC 2** (roda esq. 185,3° — DEC-047) | 3,3 V direto ESP32 |
 | 4 | Azul | **Servo Giro** (PWM 50–333 Hz) | **5 V via `74AHCT125`** (unidirecional) |
 | 5 | Branco/Azul | **Servo Inclinação** | **5 V via `74AHCT125`** (unidirecional) |
-| 6 | Verde | **ESC 3** (roda 330°) | 3,3 V direto ESP32 |
+| 6 | Verde | **ESC 3** (roda inf. 305,3° — DEC-047) | 3,3 V direto ESP32 |
 | 7 | Branco/Marrom | **+3,3 V** (alimentação IR chegada) | Baixa corrente (~25 mA) |
 | 8 | Marrom | **IR chegada (sinal)** | Retorno para ESP32 |
 
@@ -102,9 +102,9 @@ Critérios de segurança aplicados:
 
 | Função | GPIO sugerido | Tipo | Observação |
 |---|---|---|---|
-| ESC 1 (cima 90°) | `GPIO 16` | Saída / Bidir. (RMT) | Livre no boot; direto 3,3 V |
-| ESC 2 (210°) | `GPIO 17` | Saída / Bidir. (RMT) | Livre no boot; direto 3,3 V |
-| ESC 3 (330°) | `GPIO 18` | Saída / Bidir. (RMT) | Livre no boot; direto 3,3 V |
+| ESC 1 (sup. 65,3°) | `GPIO 16` | Saída / Bidir. (RMT) | Livre no boot; direto 3,3 V |
+| ESC 2 (esq. 185,3°) | `GPIO 17` | Saída / Bidir. (RMT) | Livre no boot; direto 3,3 V |
+| ESC 3 (inf. 305,3°) | `GPIO 18` | Saída / Bidir. (RMT) | Livre no boot; direto 3,3 V |
 | Servo Giro | `GPIO 19` | PWM (LEDC) | Via `74AHCT125` canal 2 |
 | Servo Inclinação | `GPIO 21` | PWM (LEDC) | Via `74AHCT125` canal 3 |
 | Anel de LED `WS2812B` | `GPIO 22` | Dados (RMT) | Via `74AHCT125` canal 1 + `330 Ω` |
