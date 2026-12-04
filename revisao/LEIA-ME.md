@@ -3,6 +3,10 @@
 Atualizado em **04/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
 
 > **Fluxo:** abra o `.scad` no OpenSCAD seguindo a ordem `01 → 13` → peça ajustes de forma/medidas → assim que você aprovar a peça, geramos o `.stl` definitivo diretamente em [`Para impressao/`](../Para%20impressao/) e promovemos o `.scad` aprovado para [`SCAD/`](../SCAD/).
+>
+> **Regras obrigatórias para qualquer alteração nesta pasta:**
+> 1. **Listar todas as views/seletores (`peca = ...`):** toda criação ou edição de `.scad` deve manter **100% dos seletores** (montagens, peças imprimíveis `*_imp` e testes de colisão) listados no cabeçalho do próprio `.scad` e na tabela abaixo.
+> 2. **Sempre fazer `git commit` + `git push`:** após concluir e validar qualquer alteração, fazer push imediato para `origin/main` para permitir `git pull` e inspeção direta no OpenSCAD local.
 
 *(Todos os `.scad` em revisão ficam juntos nesta pasta para que os `include <...>` funcionem sem erro ao abrir no OpenSCAD. Os arquivos `90–94` são apenas visualizações completas ou bases internas usadas pelos outros arquivos e não imprimem peças diretamente.)*
 
