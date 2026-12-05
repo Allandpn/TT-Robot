@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 2.1 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 2.2 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 04/12/2026 — Revisão v3 do alimentador: 3× `608ZZ` em `r = 63 mm` direto na lâmina MDF + 3 pedestais no fundo sem furos laterais (`11_pedestal_v1.scad`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-049** | **Alimentador v3 (`11_pedestal_v1.scad`): 3× `608ZZ` a 120° (`60°/180°/300°`) afastados até `r = 63 mm` (`Ø 126 mm`) rolando direto na lâmina do MDF 6 mm (sem pista PETG), 3 pedestais verticais em T apoiados em MDF no fundo (zero furo na parede lateral do cesto) e motor `JGB37-520` fixado sob o tabuleiro inferior** | Refina a **DEC-046** com 4 melhorias práticas fechadas na revisão: (1) **tripé isostático com 3× `608ZZ` em `r = 63,0 mm` (`Ø 126 mm`, `+22 mm` mais aberto que `r = 52 mm`):** garante 3 pontos de apoio sempre em contato (sem efeito mesa bamba) mantendo `6,5 mm` de margem dentro da área maciça antes das cavidades (`r = 73 mm`) e `5,0 mm` livre da bola (`r = 76,5 mm` na altura do mancal), em `60°/180°/300°` (simétrico à saída `0°`); (2) **eliminação da pista de rolamento PETG (`pista_t = 0`):** como os tabuleiros de MDF 6 mm têm face laminada dura, o `608ZZ` (`Ø 22 × 7 mm`, ~270 g/rolamento) rola direto sobre a lâmina sem desgaste → sobe `z_eixo` para **`+6,0 mm`**, deixando o fundo do `608ZZ` em `z = -5,0 mm` (nem vaza sob o MDF inferior de 6 mm!) e aumentando a folga do parafuso `M3 × 20–25` + `bucha_608_imp`; (3) **zero furos na parede lateral do cesto:** substituídos os 4 suportes de parede por **3 pedestais verticais em T (`pedestal_fundo_imp`, `60°/180°/300°`, costas planas em `r = 113 mm` = `4 mm` livre da parede, altura automática `H - mdf - mdf_fundo = 143 mm` p/ `mdf_fundo = 6 mm`, rasgos **DEC-040** p/ cabos)** apoiados sobre um pedaço de MDF fixado no fundo interno do cesto, mantendo um vão central livre de **`Ø 186 × 143 mm`** no caixão morto; imprimem deitados nas costas sem suporte; (4) **motor `JGB37-520` excêntrico (`7,0 mm`) mantido sob o tabuleiro inferior** (`suporte_motor_imp` + flange `6 mm` + 2 pinos deslizantes `M3 × 12` no `cubo_imp`, folga vertical `2 mm`): alinhamento rígido direto no disco base e manutenção rápida sacando o conjunto inteiro. Todas as **11 peças** cabem numa única bandeja A1 (`bandeja_imp`, zero suporte), **12/12 testes CGAL VAZIO** (`teste_colisoes`) e molde 1:1 do tabuleiro inferior atualizado (18 contornos: `Ø 230` + `Ø 28` + 3× `Ø 24` + 13× M3). |
 
 ### 04/12/2026 — Revisão mecânica v3 da Mira B: acionamento positivo na inclinação, batentes retos c/ CA e impressão 100% plana (`06_mira_b.scad`)
 

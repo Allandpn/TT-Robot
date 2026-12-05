@@ -1,60 +1,63 @@
 // =====================================================================
-// Robo de tenis de mesa - APOIO 608ZZ, MOTOR EXCENTRICO E CAIXAO MORTO v2 - 04/12/2026
-// Arquitetura atualizada p/ Kit c/ 2 tabuleiros MDF 6 mm x 25 cm (DEC-044 / DEC-046):
-//   - TABULEIRO INFERIOR INTEIRO em MDF 6 mm (Ø 230 mm, z = -6..0 mm), elevado em
-//     H = 155 mm (DEC-034) por 4 suportes curvos de parede -> deixa TODO o
-//     "caixao morto" (149 mm livres abaixo) aberto p/ motor, encoder e fiacao!
-//   - APOIO DO DISCO SUPERIOR: 4 rolamentos 608ZZ (8x22x7 mm) em mancais aparafusados
-//     no tabuleiro inferior (r = 52 mm, 45/135/225/315°), usando eixo M3 + bucha PETG
-//     (zero colisao com z = 0) rolando sob pista de PETG (1,5 mm) colada no disco superior.
+// Robo de tenis de mesa - APOIO 3x 608ZZ, PEDESTAIS NO FUNDO E MOTOR EXCENTRICO v3 - 04/12/2026
+// Arquitetura fechada p/ Kit c/ 2 tabuleiros MDF 6 mm x 25 cm (DEC-044 / DEC-049):
+//   - ZERO FUROS NA PAREDE LATERAL DO CESTO: uma base auxiliar de MDF (espessura
+//     parametrizavel mdf_fundo = 6 mm) e presa no fundo interno do cesto, e 3 PEDESTAIS
+//     VERTICAIS EM T (143 mm p/ mdf_fundo = 6, perto da borda r = 93..113 mm, 60/180/300°)
+//     sustentam o TABULEIRO INFERIOR INTEIRO em H = 155 mm -> centro do caixao morto
+//     (Ø 186 x 143 mm) 100% livre p/ motor, encoder e fiacao!
+//   - APOIO DO DISCO SUPERIOR: 3 rolamentos 608ZZ (8x22x7 mm) a 120° (tripe isostatico,
+//     60°/180°/300°) afastados ate r = 63 mm (Ø 126 mm; 6,5 mm dentro da zona macica
+//     antes das cavidades em r = 73 mm), rolando DIRETO NA LAMINA DO MDF 6 mm (SEM pista
+//     PETG -> z_eixo = +6,0 mm, fundo do 608ZZ em z = -5,0 mm nem vaza sob o MDF!).
+//     Eixo M3 x 20-25 + bucha PETG Ø 7,9 x Ø 3,3 (bucha_608_imp) p/ livrar z = 0.
 //   - MOTOR JGB37-520 (eixo Ø 6 mm EXCENTRICO 7,0 mm, 6x M3 em Ø 31 mm): fixado sob o
-//     tabuleiro inferior por adaptador PETG compacto (8 mm, imprime sem suporte), com
-//     flange rigida 6 mm (Ø 22, h = 12 mm, furos M3 em Ø 16 mm) passando pelo furo Ø 28 mm
-//     e acoplamento deslizante (2x M3 x 12 mm, folga vertical 2 mm) -> ZERO carga axial no eixo!
+//     tabuleiro inferior por adaptador PETG compacto (8 mm + colar 10 mm, zero suporte),
+//     flange rigida 6 mm (Ø 22, h = 12 mm) subindo pelo furo Ø 28 mm e 2 pinos deslizantes
+//     M3 x 12 mm no cubo_imp (folga vertical 2 mm) -> ZERO carga axial no eixo!
 //
 // Unidades: mm. z = 0 = face de cima do tabuleiro inferior (piso da bola).
 // Precisa de 10_disco_v1.scad na mesma pasta.
 //
-// peca: "pedestal_montagem"  (montagem completa: cesto + caixao morto + 2 discos + motor + 608ZZ)
+// peca: "pedestal_montagem"  (montagem completa: cesto + MDF fundo + 3 pedestais + 2 discos + motor + 3x 608ZZ)
 //     | "aberta"             (sem parede do cesto, disco superior translucido)
-//     | "corte"              (corte vertical passando pelo centro, 608ZZ, suportes e caixao morto)
-//     | "centro"             (zoom em corte no motor JGB37-520 excentrico, flange 6 mm e cubo)
+//     | "corte"              (corte vertical passando por 1 pedestal, 608ZZ, motor excentrico e bola)
+//     | "centro"             (zoom em corte no motor JGB37-520 excentrico, flange 6 mm, pinos e cubo)
 //     | "explodido"          (vista explodida vertical do conjunto central)
-//     | "dxf2d_inferior"     (perfil 2D 1:1 do TABULEIRO INFERIOR MDF 6 mm p/ corte / DXF / SVG)
-//     | "mancal_608_imp"     (IMPRIMIR 4x em PETG — mancal do 608ZZ, plano z=0, zero suporte)
-//     | "bucha_608_imp"      (IMPRIMIR 4x em PETG — bucha Ø 7,9 x Ø 3,3 p/ eixo M3 no 608ZZ)
-//     | "suporte_parede_imp" (IMPRIMIR 4x em PETG — suporte curvo de parede H=155, zero suporte)
+//     | "dxf2d_inferior"     (perfil 2D 1:1 do TABULEIRO INFERIOR MDF 6 mm — 18 contornos, so furos redondos)
+//     | "pedestal_fundo_imp" (IMPRIMIR 3x em PETG — pedestal T vertical deitado nas costas, zero suporte)
+//     | "mancal_608_imp"     (IMPRIMIR 3x em PETG — mancal do 608ZZ em r = 63 mm, plano z=0, zero suporte)
+//     | "bucha_608_imp"      (IMPRIMIR 3x em PETG — bucha Ø 7,9 x Ø 3,3 p/ eixo M3 no 608ZZ)
 //     | "suporte_motor_imp"  (IMPRIMIR 1x em PETG — adaptador excentrico 7 mm JGB37-520, zero suporte)
 //     | "cubo_imp"           (IMPRIMIR 1x em PETG — cubo deslizante c/ 3 porcas M3, zero suporte)
-//     | "pista_imp"          (IMPRIMIR 1x em PETG — pista de rolamento r 46-58 x 1,5 mm)
-//     | "bandeja_imp"        (todas as pecas imprimiveis juntas na mesa da Bambu Lab A1)
-//     | "pedestal"           (alias legado: 1 suporte de parede + 1 mancal 608ZZ montados)
+//     | "bandeja_imp"        (TODAS as 11 pecas imprimiveis juntas na mesa da Bambu Lab A1, zero suporte)
+//     | "pedestal"           (alias legado: 1 pedestal + 1 mancal 608ZZ montados)
 //     | "teste_colisoes"     (bateria CGAL de colisao: DEVE SAIR VAZIO!)
 // =====================================================================
 include <10_disco_v1.scad>
 peca = "pedestal_montagem";      // desliga a montagem do 10_disco_v1.scad
 t    = 6;                        // MDF 6 mm (Kit c/ 2 tabuleiros 25 cm) -> gap = 17,0 mm
 
-/* [Tabuleiro inferior e Caixao Morto (H = 155 mm — DEC-034)] */
-mdf       = 6;                   // espessura real do tabuleiro inferior MDF 6 mm
-H         = 155;                 // face superior do tabuleiro inferior ate fundo interno do cesto
-n_ped     = 4;
-ang_ped   = 45;                  // 45° / 135° / 225° / 315° (livra u_cesto em 0° e caixa eletrica em 180°)
-r_sup_furo = 104;                // raio dos 4 parafusos M3 escareados que prendem o tabuleiro nos suportes
+/* [Tabuleiro inferior, MDF no fundo e Caixao Morto (H = 155 mm — DEC-034 / DEC-049)] */
+mdf        = 6;                  // espessura real do tabuleiro inferior MDF 6 mm
+mdf_fundo  = 6;                  // espessura do pedaco de MDF fixado no fundo do cesto (ajustar se usar 9/12/15!)
+H          = 155;                // face superior do tabuleiro inferior ate fundo interno do cesto
+n_ped      = 3;                  // tripe isostatico (120°): sempre apoia 100% os 3 rolamentos!
+ang_ped    = 60;                 // 60° / 180° / 300° (simetrico em relacao a saida 0°; livra painel frontal 0°!)
+r_ped_out  = 113;                // costas do pedestal (4 mm livre da parede R_cesto=117 -> absorve conicidade!)
+r_ped_furo = 103;                // raio dos 3 parafusos M3 escareados que travam o tabuleiro inferior nos pedestais
 
-/* [Rolamento 608ZZ (8 x 22 x 7 mm) + Mancal + Pista PETG] */
+/* [Rolamento 608ZZ (8 x 22 x 7 mm) direto na lamina do MDF — SEM pista PETG] */
 rol_d      = 22;                 // diametro externo do 608ZZ
 rol_id     = 8;                  // furo interno do 608ZZ
 rol_l      = 7;                  // largura do 608ZZ
-r_rol      = 52;                 // raio da pista de apoio (Ø 104 mm; 100% sob a zona macica r <= 70)
-pista_t    = 1.5;                // pista PETG colada sob o disco superior
-pista_r_in = r_rol - 6;          // 46 mm
-pista_r_ex = r_rol + 6;          // 58 mm
-furo_608_d = 24;                 // furo Ø 24 mm no MDF inferior (passa base do 608ZZ c/ 1 mm de folga)
+r_rol      = 63;                 // raio de apoio afastado (Ø 126 mm; rolamento em 59,5..66,5 -> 6,5 mm aquem da cavidade!)
+pista_t    = 0;                  // 0 mm: rola direto sobre a lamina dura do tabuleiro MDF (DEC-049)
+furo_608_d = 24;                 // furo Ø 24 mm no MDF inferior (passa base do 608ZZ em z = -5 mm c/ 1 mm de folga)
 manc_y_fix = 18;                 // parafusos M3 do mancal em +-18 mm tangencial (6 mm de MDF ate o furo Ø 24)
-manc_folga = 0.8;                // folga lateral entre 608ZZ e bochecha (ressalto central encosta so no anel interno)
+manc_folga = 0.8;                // folga lateral entre 608ZZ e bochecha (ressalto toca so o anel interno)
 manc_boch  = 4.2;                // espessura de cada bochecha do mancal
-bucha_od   = 7.90;               // diametro externo da bucha PETG (encaixe deslizante justo no 608ZZ Ø 8)
+bucha_od   = 7.90;               // diametro externo da bucha PETG (encaixe justo no furo Ø 8 do 608ZZ)
 bucha_id   = 3.30;               // furo interno p/ parafuso M3 x 20-25 mm
 
 /* [Insertos M3 (padrao do projeto: Ø 4,0 x 6,7 mm)] */
@@ -62,44 +65,47 @@ ins_d = 4.0;
 ins_p = 6.7;
 
 /* [Motor JGB37-520 (eixo excentrico 7 mm, 6x M3 em Ø 31) + Flange rigida 6 mm] */
-ecc_mot     = 7.0;               // EXCENTRICIDADE real do JGB37-520 (conferir 6,8-7,0 mm no paquimetro!)
-mot_d       = 37.0;              // diametro da caixa de reducao
-mot_l       = 68.0;              // comprimento total aprox. (redutor + motor + encoder Hall)
-mot_boss_d  = 12.0;              // ressalto em volta do eixo
-mot_boss_h  = 5.5;               // altura do ressalto acima da face do redutor
-mot_eixo_l  = 21.0;              // ponta do eixo acima da face do redutor (5,5 boss + 15,5 eixo Ø 6)
-mot_pcd     = 31.0;              // circulo dos 6 furos roscados M3 na face do redutor
-mot_placa_t = 8.0;               // espessura da placa adaptadora PETG sob o MDF (z = -14..-6 mm)
-mot_saia_h  = 10.0;              // colar de apoio ao redor da caixa Ø 37 (z = -24..-14 mm)
-mot_fix_r   = 31.0;              // raio dos 4 parafusos M3 escareados que prendem o adaptador no MDF (0/90/180/270°)
+ecc_mot      = 7.0;              // EXCENTRICIDADE real do JGB37-520 (conferir 6,8-7,0 mm no paquimetro!)
+mot_d        = 37.0;             // diametro da caixa de reducao
+mot_l        = 68.0;             // comprimento total aprox. (redutor + motor + encoder Hall)
+mot_boss_d   = 12.0;             // ressalto em volta do eixo
+mot_boss_h   = 5.5;              // altura do ressalto acima da face do redutor
+mot_eixo_l   = 21.0;             // ponta do eixo acima da face do redutor (5,5 boss + 15,5 eixo Ø 6)
+mot_pcd      = 31.0;             // circulo dos 6 furos roscados M3 na face do redutor
+mot_placa_t  = 8.0;              // espessura da placa adaptadora PETG sob o MDF (z = -14..-6 mm)
+mot_saia_h   = 10.0;             // colar de apoio ao redor da caixa Ø 37 (z = -24..-14 mm)
+mot_fix_r    = 31.0;             // raio dos 4 parafusos M3 escareados que prendem o adaptador no MDF (0/90/180/270°)
 furo_cen_inf = 28.0;             // furo central Ø 28 mm no MDF inferior (passa a flange Ø 22 ja montada!)
 
 /* [Flange rigida 6 mm (foto real: Ø 22, h = 12 mm, furos M3 em Ø 16 mm)] */
-fl_d      = 22.0;                // diametro da aba da flange
-fl_t      = 2.0;                 // espessura da aba da flange
-fl_hub_d  = 10.0;                // diametro do cubo da flange (com parafuso Allen lateral)
-fl_hub_h  = 10.0;                // altura do cubo da flange (total 12 mm)
-pino_r    = 8.0;                 // raio dos furos M3 da flange (circulo Ø 16 mm)
-z_mot     = -mdf - mot_placa_t;  // -14,0 mm (face superior do redutor)
+fl_d       = 22.0;               // diametro da aba da flange
+fl_t       = 2.0;                // espessura da aba da flange
+fl_hub_d   = 10.0;               // diametro do cubo da flange (com parafuso Allen lateral)
+fl_hub_h   = 10.0;               // altura do cubo da flange (total 12 mm)
+pino_r     = 8.0;                // raio dos furos M3 da flange (circulo Ø 16 mm)
+z_mot      = -mdf - mot_placa_t; // -14,0 mm (face superior do redutor)
 z_eixo_top = z_mot + mot_eixo_l; // +7,0 mm (ponta do eixo Ø 6 mm)
-z_fl      = 6.0;                 // topo da aba da flange (cubo de z = -6 a +4; aba de z = +4 a +6 mm)
-folga_v   = 2.0;                 // vao vertical entre flange (z=6) e cubo_disco (z=8) -> ZERO carga axial no motor!
-pino_l    = 10.0;                // comprimento do pino M3 x 12 acima da flange (z = 6..16 mm -> 1 mm livre do MDF!)
-cubo_d    = 30.0;
+z_fl       = 6.0;                // topo da aba da flange (cubo z = -6..+4; aba z = +4..+6 mm)
+folga_v    = 2.0;                // vao vertical livre entre flange (z=6) e cubo_disco (z=8) -> ZERO carga axial!
+pino_l     = 10.0;               // pino M3 x 12 acima da flange (z = 6..16 mm -> 1 mm livre do MDF!)
+cubo_d     = 30.0;
 cubo_aba_d = 50.0;
 cubo_aba_t = 3.0;
 
 /* [Derivados] */
-z_disco = gap;                            // 17,0 mm (face inferior do disco superior MDF 6 mm)
-z_eixo  = z_disco - pista_t - rol_d/2;    // +4,5 mm (eixo do 608ZZ -> topo 15,5; fundo -6,5)
-z_prat  = -mdf;                           // -6,0 mm (face inferior do tabuleiro inferior)
-z_fundo = -H;                             // -155,0 mm (fundo interno do cesto)
+z_disco      = gap;                         // 17,0 mm (face laminada inferior do disco superior MDF 6 mm)
+z_eixo       = z_disco - pista_t - rol_d/2; // +6,0 mm (eixo do 608ZZ -> topo 17,0; fundo -5,0!)
+z_prat       = -mdf;                        // -6,0 mm (face inferior do tabuleiro inferior)
+z_fundo      = -H;                          // -155,0 mm (fundo interno do cesto)
+z_base_fundo = z_fundo + mdf_fundo;         // -149,0 mm (topo do pedaco de MDF fixado no fundo do cesto)
+ped_h        = z_prat - z_base_fundo;       // 143,0 mm (altura exata dos 3 pedestais entre os dois MDFs)
 
-echo(str("608ZZ eixo z = ", z_eixo, " mm | disco sup z = ", z_disco, "..", z_disco + t,
-         " mm | motor face z = ", z_mot, " mm | flange topo z = ", z_fl, " mm | caixao morto = ", H - mdf, " mm"));
+echo(str("3x 608ZZ em r = ", r_rol, " mm (Ø ", 2*r_rol, " mm) | z_eixo = +", z_eixo,
+         " mm | fundo 608ZZ = ", z_eixo - rol_d/2, " mm | ped_h = ", ped_h, " mm (mdf_fundo=", mdf_fundo, ")"));
 
 // =====================================================================
 // 1. TABULEIRO INFERIOR INTEIRO EM MDF 6 mm (2D 1:1 + 3D)
+//    18 contornos: Ø 230 + centro Ø 28 + 3x Ø 24 (608ZZ) + 4x M3 motor + 6x M3 mancal + 3x M3 pedestal
 // =====================================================================
 module base_inferior_2d() {
     difference() {
@@ -107,11 +113,11 @@ module base_inferior_2d() {
         circle(d = furo_cen_inf, $fn = 72);                                  // furo central Ø 28 mm (passa flange Ø 22)
         // 4 furos M3 escareados p/ adaptador do motor (r = 31 mm em 0/90/180/270°)
         for (a = [0 : 90 : 270]) rotate(a) translate([mot_fix_r, 0]) circle(d = 3.4, $fn = 24);
-        // 4 conjuntos em 45°/135°/225°/315°: furo Ø 24 p/ 608ZZ + 2x M3 do mancal + 1x M3 do suporte de parede
+        // 3 conjuntos a 120° (60°/180°/300°): furo Ø 24 p/ 608ZZ + 2x M3 do mancal + 1x M3 do pedestal
         for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) {
-            translate([r_rol, 0]) circle(d = furo_608_d, $fn = 64);          // Ø 24 mm (base do 608ZZ)
+            translate([r_rol, 0]) circle(d = furo_608_d, $fn = 64);          // Ø 24 mm (base do 608ZZ em z = -5)
             for (sy = [-1, 1]) translate([r_rol, sy * manc_y_fix]) circle(d = 3.4, $fn = 24); // 2x M3 mancal
-            translate([r_sup_furo, 0]) circle(d = 3.4, $fn = 24);            // 1x M3 suporte de parede
+            translate([r_ped_furo, 0]) circle(d = 3.4, $fn = 24);            // 1x M3 pedestal no fundo
         }
     }
 }
@@ -121,18 +127,17 @@ module anel() {   // mantem nome legado p/ compatibilidade com 12_lamina_v1 e 13
 }
 
 // =====================================================================
-// 2. MANCAL DO ROLAMENTO 608ZZ (4x, aparafusado em z = 0) + BUCHA M3->8 mm
+// 2. MANCAL DO ROLAMENTO 608ZZ (3x em r = 63 mm, z_eixo = +6,0 mm) + BUCHA
 // =====================================================================
 module mancal_608() {
-    x_in0  = r_rol - rol_l/2 - manc_folga - manc_boch;   // 43,5 mm
-    x_in1  = r_rol - rol_l/2 - manc_folga;               // 47,7 mm
-    x_out0 = r_rol + rol_l/2 + manc_folga;               // 56,3 mm
-    x_out1 = r_rol + rol_l/2 + manc_folga + manc_boch;   // 60,5 mm
+    x_in0  = r_rol - rol_l/2 - manc_folga - manc_boch;   // 54,5 mm
+    x_in1  = r_rol - rol_l/2 - manc_folga;               // 58,7 mm
+    x_out0 = r_rol + rol_l/2 + manc_folga;               // 67,3 mm
+    x_out1 = r_rol + rol_l/2 + manc_folga + manc_boch;   // 71,5 mm (5,0 mm livre da bola!)
     w_rad  = x_out1 - x_in0;                             // 17,0 mm
     y_slot = 12.5;                                       // vao 25 mm (folga 1,5 mm p/ 608ZZ Ø 22)
     y_ext  = 23.5;                                       // abas laterais p/ parafusos em y = +-18
     h_base = 4.5;
-    h_boch = 11.2;                                       // 4,3 mm abaixo da pista (z = 15,5)
 
     difference() {
         intersection() {
@@ -141,7 +146,7 @@ module mancal_608() {
                 for (sy = [-1, 1])
                     translate([x_in0, sy > 0 ? y_slot : -y_ext, 0])
                         cube([w_rad, y_ext - y_slot, h_base]);
-                // 2 bochechas ligando as abas e subindo ate o eixo (z = 4,5 mm)
+                // 2 bochechas ligando as abas e subindo ate o eixo (z = 6,0 mm -> topo z = 12,25 mm)
                 for (bx = [x_in0, x_out0]) {
                     translate([bx, -y_ext, 0]) cube([manc_boch, 2 * y_ext, h_base]);
                     hull() {
@@ -149,16 +154,16 @@ module mancal_608() {
                         translate([bx, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 12.5, h = manc_boch, $fn = 36);
                     }
                 }
-                // Ressaltos internos Ø 11,5 mm (encostam SOMENTE no anel interno do 608ZZ, livrando o anel externo!)
+                // Ressaltos internos Ø 11,5 mm (encostam SOMENTE no anel interno do 608ZZ!)
                 translate([x_in1 - 0.01, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 11.5, h = manc_folga + 0.01, $fn = 32);
                 translate([x_out0 - manc_folga, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 11.5, h = manc_folga + 0.01, $fn = 32);
             }
-            // Garante base 100% plana em z = 0 (evita que a base do arco Ø 12,5 vaze 1,75 mm abaixo de z = 0!)
+            // Garante base 100% plana em z = 0
             translate([x_in0 - 2, -y_ext - 2, 0]) cube([w_rad + 4, 2 * y_ext + 4, 30]);
         }
         // Furo do eixo M3 (passa pelas 2 bochechas e pela bucha PETG dentro do 608ZZ)
         translate([x_in0 - 1, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 3.4, h = w_rad + 2, $fn = 24);
-        // Nicho sextavado de porca M3 capturada na bochecha interna (chave 5,5 -> d = 6,55 mm; fundo em z = +1,65 > 0!)
+        // Nicho sextavado de porca M3 capturada na bochecha interna (chave 5,5 -> d = 6,55 mm; fundo z = +3,25!)
         translate([x_in0 - 0.5, 0, z_eixo]) rotate([0, 90, 0]) rotate([0, 0, 30])
             cylinder(d = 6.55, h = 2.6, $fn = 6);
         // 2 furos M3 de fixacao no tabuleiro inferior MDF (y = +-18 mm)
@@ -167,7 +172,7 @@ module mancal_608() {
     }
 }
 
-module bucha_608() {   // bucha PETG que adapta parafuso M3 ao furo Ø 8 mm do 608ZZ
+module bucha_608() {   // bucha PETG que adapta parafuso M3 (Ø 3) ao furo central Ø 8 mm do 608ZZ
     difference() {
         cylinder(d = bucha_od, h = rol_l + 2 * manc_folga - 0.2, $fn = 40);  // 8,4 mm
         translate([0, 0, -1]) cylinder(d = bucha_id, h = 12, $fn = 24);
@@ -185,60 +190,76 @@ module rolamento() {
 }
 
 // =====================================================================
-// 3. SUPORTE CURVO DE PAREDE (4x, fixa o tabuleiro inferior em H = 155 mm)
+// 3. PEDESTAL VERTICAL EM T APOIADO NO MDF DO FUNDO (3x, ZERO furo lateral!)
+//    Costas planas em r = 113 mm (imprime deitado nas costas com ZERO suporte!)
+//    Altura automatica = H - mdf - mdf_fundo (143 mm p/ mdf_fundo = 6 mm)
 // =====================================================================
-module suporte_parede() {
-    z_top = z_prat;        // -6,0 mm (encosta na face inferior do tabuleiro MDF)
-    z_bot = z_prat - 50;   // -56,0 mm (50 mm de altura -> caixao morto 100% livre abaixo!)
-    ang_s = 10.0;          // +-10° (~41 mm de largura na parede do cesto)
-    r_in_s = 92.0;         // prateleira de 25 mm sob a borda do MDF (r = 92..117 mm)
-    par_w  = 5.0;          // espessura da costa curva contra o cesto
+module pedestal_fundo() {
+    x_back  = r_ped_out;       // 113,0 mm (face plana das costas -> mesa PEI na impressao!)
+    web_t   = 5.0;             // espessura da aba traseira (r = 108..113)
+    col_w   = 24.0;            // largura da coluna (y = -12..+12)
+    rib_t   = 6.0;             // espessura da nervura central em T (y = -3..+3)
+    r_in    = 93.0;            // borda interna da nervura (deixa Ø 186 mm livres no centro!)
+    top_h   = 8.5;             // bloco superior sob o tabuleiro inferior (recebe inserto M3 em r = 103)
+    foot_h  = 8.0;             // pe inferior sobre o MDF do fundo (recebe 2 parafusos madeira/M4 em y = +-17)
+    foot_w  = 46.0;            // largura total do pe (y = -23..+23)
+    foot_in = 91.0;            // ponta interna do pe
 
     difference() {
         union() {
-            // Costa curva acompanhando a parede interna do cesto (R_cesto = 117 mm)
-            translate([0, 0, z_bot]) rotate(-ang_s) rotate_extrude(angle = 2 * ang_s, $fn = 180)
-                translate([R_cesto - par_w, 0]) square([par_w, z_top - z_bot]);
-            // Prateleira superior sob o MDF (8 mm espessura: z = -14..-6 mm)
-            translate([0, 0, z_top - 8]) rotate(-ang_s) rotate_extrude(angle = 2 * ang_s, $fn = 180)
-                translate([r_in_s, 0]) square([R_cesto - r_in_s, 8]);
-            // 2 nervuras laterais em mao-francesa (deixam canal central y = -9..+9 livre p/ parafusos na parede!)
-            for (sy = [-1, 1]) hull() {
-                translate([r_in_s + 1, sy > 0 ? 9 : -14, z_top - 8]) cube([R_cesto - par_w - r_in_s, 5, 0.5]);
-                translate([R_cesto - par_w - 1, sy > 0 ? 9 : -14, z_bot]) cube([2, 5, 1]);
+            // Costa traseira plana (face x = x_back vai deitada na PEI -> zero suporte!)
+            translate([x_back - web_t, -col_w/2, z_base_fundo])
+                cube([web_t, col_w, ped_h]);
+            // Nervura central em T ao longo de toda a altura (rigidez radial altissima!)
+            translate([r_in, -rib_t/2, z_base_fundo])
+                cube([x_back - r_in, rib_t, ped_h]);
+            // Bloco superior sob o tabuleiro inferior (z = -14,5..-6,0 mm) + chanfro 45° de transicao
+            translate([r_in, -col_w/2, z_prat - top_h])
+                cube([x_back - r_in, col_w, top_h]);
+            hull() {
+                translate([r_in, -col_w/2, z_prat - top_h]) cube([x_back - r_in, col_w, 0.5]);
+                translate([x_back - web_t, -col_w/2, z_prat - top_h - 14]) cube([web_t, col_w, 0.5]);
             }
-            // Face plana interna no canal central p/ arruela/porca M4 ou rebite assentar reto
-            translate([R_cesto - par_w - 2.5, -8.5, z_bot + 3]) cube([4.0, 17.0, z_top - 8 - z_bot - 3]);
+            // Pe inferior alargado sobre o MDF do fundo (2 orelhas laterais + maos-francesas 45°)
+            translate([foot_in, -foot_w/2, z_base_fundo])
+                cube([x_back - foot_in, foot_w, foot_h]);
+            // Maos-francesas 45° nas costas (continuam 100% planas na face x = x_back -> zero suporte!)
+            hull() {
+                translate([x_back - web_t, -foot_w/2, z_base_fundo]) cube([web_t, foot_w, foot_h]);
+                translate([x_back - web_t, -col_w/2, z_base_fundo + 24]) cube([web_t, col_w, 0.5]);
+            }
+            // Reforco diagonal frontal do pe
+            hull() {
+                translate([foot_in, -col_w/2, z_base_fundo]) cube([x_back - foot_in, col_w, foot_h]);
+                translate([r_in, -rib_t/2, z_base_fundo + 22]) cube([x_back - r_in, rib_t, 0.5]);
+            }
         }
-        // Garante que nada ultrapasse o raio interno do cesto R_cesto
-        translate([0, 0, z_bot - 2]) difference() {
-            cylinder(r = R_cesto + 15, h = 80, $fn = 180);
-            translate([0, 0, -1]) cylinder(r = R_cesto, h = 82, $fn = 180);
-        }
-        // Inserto M3 no topo da prateleira (r = 104 mm, recebe parafuso M3 escareado por cima do MDF)
-        translate([r_sup_furo, 0, z_top - ins_p]) cylinder(d = ins_d, h = ins_p + 1, $fn = 24);
-        // 2 furos horizontais Ø 4,4 mm na parede do cesto (M4 + arruela larga ou rebite 4 mm)
-        for (zf = [z_top - 20, z_top - 38])
-            translate([R_cesto - 15, 0, zf]) rotate([0, 90, 0]) cylinder(d = 4.4, h = 22, $fn = 24);
-        // 2 rasgos p/ abracadeira de nylon (5,2 x 2,6 mm — DEC-040) nas nervuras p/ prender cabos no caixao morto
+        // Inserto M3 no topo (r = 103 mm, recebe M3 x 14 escareado por cima do tabuleiro inferior)
+        translate([r_ped_furo, 0, z_prat - ins_p]) cylinder(d = ins_d, h = ins_p + 1, $fn = 24);
+        // 2 furos Ø 4,2 mm nas orelhas do pe (parafusar na madeira/MDF do fundo c/ parafuso madeira ou M4!)
         for (sy = [-1, 1])
-            translate([R_cesto - 13, sy > 0 ? 8 : -15, z_top - 28]) cube([2.6, 7.0, 5.2]);
+            translate([102.0, sy * 17.0, z_base_fundo - 1]) cylinder(d = 4.2, h = foot_h + 2, $fn = 24);
+        // 2 rasgos p/ abracadeira de nylon (5,2 x 2,6 mm — DEC-040) na nervura p/ organizar fios no caixao morto
+        for (zf = [z_prat - 45, z_base_fundo + 45])
+            translate([r_in + 4.5, -rib_t/2 - 1, zf]) cube([2.6, rib_t + 2, 5.2]);
     }
 }
 
 module pedestal() {   // mantem nome legado p/ compatibilidade com 12_lamina_v1 e 13_defletor_v1
-    color("Orange") suporte_parede();
+    color("Orange") pedestal_fundo();
     color("DarkOrange") mancal_608();
 }
 
 // =====================================================================
-// 4. PISTA DE ROLAMENTO PETG (colada sob o disco superior MDF 6 mm)
+// 4. PISTA DE ROLAMENTO (DESATIVADA na DEC-049: 608ZZ rola direto na lamina MDF!)
+//    Mantem modulo vazio p/ compatibilidade com 12_lamina_v1 e 13_defletor_v1
 // =====================================================================
 module pista() {
-    color("SteelBlue") translate([0, 0, z_disco - pista_t]) difference() {
-        cylinder(r = pista_r_ex, h = pista_t, $fn = 144);
-        translate([0, 0, -1]) cylinder(r = pista_r_in, h = pista_t + 2, $fn = 144);
-    }
+    if (pista_t > 0)
+        color("SteelBlue") translate([0, 0, z_disco - pista_t]) difference() {
+            cylinder(r = r_rol + 6, h = pista_t, $fn = 144);
+            translate([0, 0, -1]) cylinder(r = r_rol - 6, h = pista_t + 2, $fn = 144);
+        }
 }
 
 // =====================================================================
@@ -264,7 +285,6 @@ module suporte_motor() {
         // Passagem central do ressalto Ø 12 mm + eixo (EM (0, 0)!)
         translate([0, 0, z_mot - 1]) cylinder(d = mot_boss_d + 1.0, h = mot_placa_t + 2, $fn = 48);
         // 6 furos M3 na face do redutor (Ø 31 mm, angulos 30/90/150/210/270/330° em volta de (-ecc_mot, 0))
-        // Cabeca do M3 x 8-10 mm fica rebaixada abaixo de z = -6 mm -> topo 100% plano contra o MDF!
         for (a = [30 : 60 : 330])
             translate([-ecc_mot + (mot_pcd/2) * cos(a), (mot_pcd/2) * sin(a), z_mot - 1]) {
                 cylinder(d = 3.4, h = mot_placa_t + 2, $fn = 24);
@@ -294,7 +314,7 @@ module motor_e_flange() {
             for (a = [0 : 90 : 270]) rotate(a) translate([pino_r, 0, -1]) cylinder(d = 3.1, h = fl_t + 2, $fn = 16);
         }
     }
-    // 2 pinos de arraste = 2x M3 x 12 mm montados por baixo da flange (z = 4..16 mm -> 1 mm livre do MDF!)
+    // 2 pinos de arraste = 2x M3 x 12 mm presos na flange (de baixo p/ cima) deslizando livres no cubo!
     color("DimGray") for (a = [0, 180]) rotate(a) translate([pino_r, 0, z_fl - fl_t - 2.0]) {
         cylinder(d = 5.5, h = 2.0, $fn = 20);
         cylinder(d = 3.0, h = fl_t + 2.0 + pino_l, $fn = 16);
@@ -308,35 +328,37 @@ module circulo_motor() {   // mantem nome legado p/ compatibilidade com 12_lamin
 
 // =====================================================================
 // 6. CUBO DESLIZANTE DO DISCO SUPERIOR (sanduiche c/ cupula via 3x M3)
-//    3 nichos de porca M3 capturada (30/150/270°, r = 20 mm) + 2 furos Ø 3,6 p/ pinos
 // =====================================================================
 module cubo_disco() {
-    z_c0 = z_fl + folga_v;   // +8,0 mm (folga vertical de 2,0 mm acima da flange em z = 6,0!)
+    z_c0 = z_fl + folga_v;   // +8,0 mm (folga vertical livre de 2,0 mm acima da flange em z = 6,0!)
     color("SteelBlue") difference() {
         union() {
             translate([0, 0, z_c0]) cylinder(d = cubo_d, h = gap - z_c0, $fn = 64);
             translate([0, 0, gap - cubo_aba_t]) cylinder(d = cubo_aba_d, h = cubo_aba_t, $fn = 72);
         }
-        // 2 furos deslizantes Ø 3,6 mm p/ os pinos M3 x 12 da flange (em 0° e 180°, r = 8 mm)
+        // 2 furos lisos deslizantes Ø 3,6 mm p/ os 2 pinos M3 da flange (0° e 180°, r = 8 mm)
         for (a = [0, 180]) rotate(a) translate([pino_r, 0, z_c0 - 0.5]) {
             cylinder(d = 3.6, h = gap - z_c0 + 1.5, $fn = 24);
-            // Alivio opcional Ø 6,8 x 2,2 mm na entrada (caso use porca trava sobre a flange)
-            cylinder(d = 6.8, h = 2.2, $fn = 24);
+            // Alivio Ø 6,8 x 2,6 mm na entrada (p/ porca M3 travando o parafuso por cima da aba da flange!)
+            cylinder(d = 6.8, h = 2.6, $fn = 24);
         }
-        // Alivio central Ø 8 mm (livra ponta do eixo Ø 6 em z = 7 mm e permite sacar facilmente)
+        // Alivio central Ø 8 mm (livra ponta do eixo Ø 6 em z = 7 mm)
         translate([0, 0, z_c0 - 0.5]) cylinder(d = 8.0, h = 4.0, $fn = 32);
-        // 3 furos M3 alinhados com 10_disco_v1.scad (ang_fix_sand = [30, 150, 270], r = 20 mm)
+        // 3 furos M3 alinhados com 10_disco_v1.scad (30/150/270°, r = 20 mm) + nichos sextavados de porca M3
         for (a = ang_fix_sand) rotate(a) translate([r_fix_sand, 0, gap - cubo_aba_t - 0.5]) {
             cylinder(d = 3.4, h = cubo_aba_t + 1.5, $fn = 24);
-            // Rebaixo sextavado raso p/ travar porca M3 por baixo (facilita apertar a cupula por cima!)
             rotate([0, 0, 30]) cylinder(d = 6.55, h = 1.6, $fn = 6);
         }
     }
 }
 
 // =====================================================================
-// 7. VISTAS DE MONTAGEM, CORTE, EXPLODIDO, BANDEJA A1 E TESTE DE COLISAO
+// 7. MADEIRA DO FUNDO DO CESTO + PAREDE + VISTAS DE MONTAGEM / CORTE / BANDEJA
 // =====================================================================
+module madeira_fundo() {   // pedaco de MDF (espessura mdf_fundo) fixado no fundo interno do cesto
+    color("Tan") translate([0, 0, z_fundo]) cylinder(r = R_disco - 1, h = mdf_fundo, $fn = 160);
+}
+
 module fundo_e_parede() {
     color("Gainsboro", 0.45) {
         translate([0, 0, z_fundo - 3]) cylinder(r = R_cesto + 3, h = 3, $fn = 120);
@@ -354,10 +376,10 @@ module disco_vidro() {
 
 module montagem_ped() {
     fundo_e_parede();
+    madeira_fundo();
     circulo_motor();
     anel();
     for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { pedestal(); rolamento(); }
-    pista();
     cubo_disco();
     disco_cima(false);
     color("Gold") translate([R_cesto - bola_d/2, 0, bola_d/2]) sphere(d = bola_d, $fn = 48);
@@ -365,24 +387,24 @@ module montagem_ped() {
 
 module montagem_aberta() {
     color("Gainsboro", 0.45) translate([0, 0, z_fundo - 3]) cylinder(r = R_cesto + 3, h = 3, $fn = 120);
+    madeira_fundo();
     circulo_motor();
     anel();
     for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { pedestal(); rolamento(); }
-    pista();
     cubo_disco();
     disco_vidro();
 }
 
-module corte() {   // corte vertical passando por 1 suporte de parede + 1 mancal 608ZZ + motor excentrico
+module corte() {   // corte vertical passando por 1 pedestal (em 180° = -X!), 608ZZ, motor excentrico e bola
     intersection() {
         union() {
             fundo_e_parede();
-            rotate(-ang_ped) anel();
+            madeira_fundo();
+            anel();
             circulo_motor();
-            pista();
             cubo_disco();
-            rotate(-ang_ped) disco_cima(false);
-            for (i = [0 : n_ped - 1]) rotate(i * 360 / n_ped) { pedestal(); rolamento(); }
+            disco_cima(false);
+            for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { pedestal(); rolamento(); }
             color("Gold", 0.7) translate([95, 20, bola_d/2]) sphere(d = bola_d, $fn = 48);
         }
         translate([-140, 0, -200]) cube([280, 140, 300]);
@@ -396,11 +418,10 @@ module centro_corte() {
             suporte_motor();
             motor_e_flange();
             cubo_disco();
-            pista();
             color("Peru", 0.85) translate([0, 0, gap]) linear_extrude(height = t) disco2d();
             color("SteelBlue", 0.85) translate([0, 0, gap + t]) cupula_separada();
         }
-        translate([-75, 0, -120]) cube([150, 75, 180]);
+        translate([-80, 0, -120]) cube([160, 80, 180]);
     }
 }
 
@@ -427,48 +448,64 @@ module centro_explodido() {
     translate([0, 0, 96]) color("SteelBlue") translate([0, 0, gap + t]) cupula_separada();
 }
 
-// Pecas orientadas p/ impressao SEM SUPORTE (base plana em z = 0)
-module mancal_608_imp()     { translate([-r_rol, 0, 0]) mancal_608(); }
-module bucha_608_imp()      { bucha_608(); }
-module suporte_parede_imp() { translate([0, 0, z_prat]) rotate([180, 0, 0]) translate([-104, 0, 0]) suporte_parede(); }
-module suporte_motor_imp()  { translate([0, 0, -mdf]) rotate([180, 0, 0]) suporte_motor(); }
-module cubo_imp()           { translate([0, 0, gap]) rotate([180, 0, 0]) cubo_disco(); }
-module pista_imp()          { translate([0, 0, -(z_disco - pista_t)]) pista(); }
+// =====================================================================
+// 8. PECAS ORIENTADAS P/ IMPRESSAO SEM SUPORTE (base plana em z = 0!)
+// =====================================================================
+module pedestal_fundo_imp() {
+    // Deitado sobre a costa plana x = r_ped_out -> 0 suporte, maxima resistencia nas camadas!
+    translate([-(z_base_fundo + ped_h/2), 0, r_ped_out])
+        rotate([0, 90, 0]) pedestal_fundo();
+}
+module mancal_608_imp()    { translate([-r_rol, 0, 0]) mancal_608(); }
+module bucha_608_imp()     { bucha_608(); }
+module suporte_motor_imp() { translate([0, 0, -mdf]) rotate([180, 0, 0]) suporte_motor(); }
+module cubo_imp()          { translate([0, 0, gap]) rotate([180, 0, 0]) cubo_disco(); }
 
-module bandeja_imp() {   // cabe tudo junto numa unica bandeja da Bambu Lab A1 (256 x 256 mm)
-    // Pista PETG Ø 116 mm no canto superior esquerdo (com cubo + 4 buchas aproveitando o centro livre!)
-    translate([-55, 55, 0]) {
-        pista_imp();
-        cubo_imp();
-        for (a = [45 : 90 : 315]) rotate(a) translate([34, 0, 0]) bucha_608_imp();
-    }
-    // Adaptador do motor Ø 72 mm no canto superior direito
-    translate([65, 65, 0]) suporte_motor_imp();
-    // 4 mancais 608ZZ na faixa inferior esquerda
-    for (i = [0 : 3]) translate([-95 + i * 26, -55, 0]) mancal_608_imp();
-    // 4 suportes de parede na faixa inferior direita
-    for (i = [0 : 1]) for (j = [0 : 1])
-        translate([42 + i * 48, -32 - j * 54, 0]) rotate([0, 0, 90]) suporte_parede_imp();
+module bandeja_imp() {   // TODAS as 11 pecas juntas numa unica bandeja da Bambu Lab A1 (256 x 256 mm!)
+    // 3 pedestais em T deitados na metade superior (143 x 46 mm cada)
+    for (i = [0 : 2])
+        translate([-20, 82 - i * 52, 0]) pedestal_fundo_imp();
+    // 3 mancais 608ZZ na faixa inferior esquerda
+    for (i = [0 : 2])
+        translate([-72 + i * 26, -80, 0]) mancal_608_imp();
+    // 3 buchas 608 ao lado dos mancais
+    for (i = [0 : 2])
+        translate([8, -96 + i * 16, 0]) bucha_608_imp();
+    // Adaptador do motor Ø 72 mm no canto inferior direito
+    translate([68, -74, 0]) suporte_motor_imp();
+    // Cubo deslizante Ø 50 mm na direita central
+    translate([82, 22, 0]) cubo_imp();
 }
 
-// Bateria de verificacao CGAL: TODOS os pares devem resultar VAZIO!
+// =====================================================================
+// 9. BATERIA DE VERIFICACAO CGAL: TODOS OS PARES DEVEM SAIR VAZIO!
+// =====================================================================
 module teste_colisoes() {
-    // 1. Mancal 608ZZ x rolamento 608ZZ (folga 0,8 mm nas faces laterais; ressalto toca so no anel interno)
+    // 1. Mancal 608ZZ x rolamento 608ZZ (folga 0,8 mm nas faces laterais; ressalto toca so o anel interno)
     intersection() {
         mancal_608();
         translate([r_rol - rol_l/2 + 0.05, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = rol_d, h = rol_l - 0.1, $fn = 48);
     }
-    // 2. Mancal 608ZZ x pista PETG (4,3 mm livre)
-    intersection() { mancal_608(); pista(); }
-    // 3. Mancal 608ZZ x tabuleiro inferior MDF (senta em z = 0)
-    intersection() { mancal_608(); translate([0, 0, -mdf]) linear_extrude(height = mdf - 0.02) base_inferior_2d(); }
-    // 4. Rolamento 608ZZ x tabuleiro inferior MDF (passa no furo Ø 24 mm)
+    // 2. Mancal 608ZZ x disco superior MDF (4,75 mm livre abaixo de z = 17!)
+    intersection() {
+        mancal_608();
+        translate([0, 0, gap]) linear_extrude(height = t) disco2d();
+    }
+    // 3. Mancal 608ZZ x tabuleiro inferior MDF (senta plano em z = 0)
+    intersection() {
+        mancal_608();
+        translate([0, 0, -mdf]) linear_extrude(height = mdf - 0.02) rotate(-ang_ped) base_inferior_2d();
+    }
+    // 4. Rolamento 608ZZ x tabuleiro inferior MDF (passa no furo Ø 24 mm, fundo em z = -5)
     intersection() {
         translate([r_rol - rol_l/2, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = rol_d, h = rol_l, $fn = 48);
         rotate(-ang_ped) anel();
     }
     // 5. Adaptador do motor x tabuleiro inferior MDF (senta em z = -6 mm)
-    intersection() { suporte_motor(); translate([0, 0, -mdf + 0.02]) linear_extrude(height = mdf) base_inferior_2d(); }
+    intersection() {
+        suporte_motor();
+        translate([0, 0, -mdf + 0.02]) linear_extrude(height = mdf) base_inferior_2d();
+    }
     // 6. Flange rigida 6 mm x tabuleiro inferior MDF (passa no furo Ø 28 mm)
     intersection() {
         union() {
@@ -482,15 +519,34 @@ module teste_colisoes() {
         translate([0, 0, z_fl - fl_t]) cylinder(d = fl_d, h = fl_t, $fn = 48);
         cubo_disco();
     }
-    // 8. Suporte de parede x tabuleiro inferior MDF (senta em z = -6 mm)
-    intersection() { suporte_parede(); translate([0, 0, -mdf + 0.02]) linear_extrude(height = mdf) rotate(-ang_ped) base_inferior_2d(); }
-    // 9. Mancal 608ZZ x bola na cavidade (r = 95, z = 20)
-    intersection() { mancal_608(); translate([95, 0, bola_d/2]) sphere(d = bola_d, $fn = 48); }
-    // 10. Adaptador do motor x rolamento 608ZZ (no angulo mais proximo: 135°/225°)
+    // 8. Pedestal vertical x tabuleiro inferior MDF (senta em z = -6 mm)
+    intersection() {
+        pedestal_fundo();
+        translate([0, 0, -mdf + 0.02]) linear_extrude(height = mdf) rotate(-ang_ped) base_inferior_2d();
+    }
+    // 9. Pedestal vertical x madeira do fundo (senta em z = -149 mm)
+    intersection() {
+        pedestal_fundo();
+        translate([0, 0, z_fundo]) cylinder(r = R_disco, h = mdf_fundo - 0.02, $fn = 64);
+    }
+    // 10. Mancal 608ZZ (em r = 63!) x bola na cavidade (r = 95, z = 20 -> 5 mm livres!)
+    intersection() {
+        mancal_608();
+        translate([95, 0, bola_d/2]) sphere(d = bola_d, $fn = 48);
+    }
+    // 11. Adaptador do motor x rolamentos 608ZZ (nos 3 angulos 60/180/300°)
     intersection() {
         suporte_motor();
         for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped)
             translate([r_rol - rol_l/2, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = rol_d, h = rol_l, $fn = 32);
+    }
+    // 12. Pedestal vertical x parede do cesto (4 mm livre da parede!)
+    intersection() {
+        pedestal_fundo();
+        difference() {
+            translate([0, 0, z_fundo]) cylinder(r = R_cesto + 5, h = H, $fn = 120);
+            translate([0, 0, z_fundo - 1]) cylinder(r = R_cesto, h = H + 2, $fn = 120);
+        }
     }
 }
 
@@ -500,12 +556,11 @@ else if (peca == "corte")              corte();
 else if (peca == "centro")             centro_corte();
 else if (peca == "explodido")          centro_explodido();
 else if (peca == "dxf2d_inferior")     base_inferior_2d();
+else if (peca == "pedestal_fundo_imp") pedestal_fundo_imp();
 else if (peca == "mancal_608_imp")     mancal_608_imp();
 else if (peca == "bucha_608_imp")      bucha_608_imp();
-else if (peca == "suporte_parede_imp") suporte_parede_imp();
 else if (peca == "suporte_motor_imp")  suporte_motor_imp();
 else if (peca == "cubo_imp")           cubo_imp();
-else if (peca == "pista_imp")          pista_imp();
 else if (peca == "bandeja_imp")        bandeja_imp();
 else if (peca == "pedestal")           pedestal();
 else if (peca == "teste_colisoes")     teste_colisoes();

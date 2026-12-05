@@ -27,10 +27,10 @@ Ponto de partida único do projeto. **Atualizado em 04/12/2026.**
 
 | Documento | Conteúdo | Versão |
 |---|---|---|
-| [`docs/decisoes.md`](docs/decisoes.md) | **Registro oficial de decisões** (fechadas em ordem cronológica e pendentes) | v1.9 — 04/12/2026 |
+| [`docs/decisoes.md`](docs/decisoes.md) | **Registro oficial de decisões** (fechadas em ordem cronológica e pendentes) | v2.2 — 04/12/2026 |
 | [`docs/plano-macro.md`](docs/plano-macro.md) | **Fonte da verdade de escopo:** requisitos, arquitetura, metas, fases 0–7, riscos e viabilidade | v4.0 — 02/12/2026 |
 | [`docs/geometria-cabeca.md`](docs/geometria-cabeca.md) | Geometria da cabeça (`L = 125 mm`), rodas, câmara beta, mira B, capas e conferência AIMY/Rhea | v1.5 — 02/12/2026 |
-| [`docs/alimentador.md`](docs/alimentador.md) | Alimentador MDF 6 mm (25 cm), apoio `608ZZ`, motor `JGB37-520` excêntrico, caixão morto `H = 155 mm`, lâmina e defletor | v1.3 — 04/12/2026 |
+| [`docs/alimentador.md`](docs/alimentador.md) | Alimentador MDF 6 mm (25 cm), 3× `608ZZ` em `r = 63` sem pista, 3 pedestais no fundo, motor `JGB37-520` excêntrico, lâmina e defletor | v1.4 — 04/12/2026 |
 | [`docs/eletrica-e-pinagem.md`](docs/eletrica-e-pinagem.md) | Diagrama de blocos, energia, 2 cabos RJ45, `74AHCT125`, mapa de GPIOs ESP32 e segurança | v8.0 — 02/12/2026 |
 | [`docs/roteiro-bancada.md`](docs/roteiro-bancada.md) | Roteiro seguro de bancada (1.5), validação Bluejay/DSHOT (1.6) e testes físicos (1.7) | v1.0 — 02/12/2026 |
 | [`docs/compras-e-recebimento.md`](docs/compras-e-recebimento.md) | Checklist completo de compras, impressões 3D e notas de montagem | v1.0 — 02/12/2026 |
