@@ -1,20 +1,29 @@
 # Status do CAD (OpenSCAD) — Item 1.4 e Fase 2
 
-Versão 1.3 — 04/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece nos arquivos **`.scad`** em [`revisao/`](../revisao/) (+ prévias em `revisao/renders/`); somente após aprovação explícita do Allan geramos os **`.stl`** finais em [`Para impressao/`](../Para%20impressao/) e promovemos os `.scad` aprovados para `SCAD/`.
+Versão 1.4 — 08/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece nos arquivos **`.scad`** em [`revisao/`](../revisao/) (+ prévias em `revisao/renders/`); somente após aprovação explícita do Allan geramos os **`.stl`** finais em [`Para impressao/`](../Para%20impressao/) e promovemos os `.scad` aprovados para `SCAD/`.
 
 ---
 
 ## 1. Regras de impressão (Bambu Lab A1)
 
-- **Impressora:** Bambu Lab A1 (mesa `256 × 256 × 256 mm`; limite adotado `max_peca = 240 mm`).
-- **Materiais:** **PETG** em toda a estrutura; **PETG branco/natural translúcido** no difusor do anel de LED; **TPU 95A** em batentes da mira, buchas e passa-fios; **PLA** apenas em gabaritos e testes descartáveis.
-- **Perfil base no Bambu Studio:** PETG Basic/Generic, camada `0,20 mm`, `3–4` paredes (`4` paredes + `25–30%` gyroid obrigatórios em `b_ponte_imp` e `b_garfo_imp`, com `rol_furo` calibrado prensado sem folga no cupom `01`), preenchimento `15–25%` gyroid nas demais peças, sem suporte nas peças projetadas para impressão limpa, **brim no nariz** (parede da boca com `1,25 mm`), placa PEI texturizada.
+- **Impressora e bico:** Bambu Lab A1 (mesa `256 × 256 × 256 mm`; limite adotado `max_peca = 240 mm`), **bico único `0,4 mm` em todas as peças** (**DEC-050** — sem necessidade de bico `0,2 mm`, garantindo resistência mecânica em PETG e mesma calibração dimensional do cupom `01`), placa PEI texturizada.
+- **Materiais:** **PETG** em toda a estrutura; **PETG branco/natural translúcido** no difusor do anel de LED; **TPU 95A** apenas se necessário em passa-fios opcionais; **PLA** apenas em gabaritos e testes descartáveis.
+- **Organização obrigatória por perfil de impressão (DEC-050):** ao preparar os STLs em [`Para impressao/`](../Para%20impressao/) e montar as bandejas no **Bambu Studio**, **agrupar as peças conforme a configuração de impressão necessária para cada grupo** (em vez de misturar peças estruturais pesadas, carenagens leves e peças pequenas de precisão na mesma bandeja; ou usar configurações por objeto quando dividirem cor/material):
+
+| Perfil / Grupo | Configuração no Bambu Studio (bico `0,4 mm`, PETG) | Peças do projeto |
+|---|---|---|
+| **A — Estrutural reforçado** | Camada `0,20 mm`, **`4` paredes**, **`25–30%` gyroid**, sem suporte (`rol_furo` calibrado prensado no cupom `01`) | `b_ponte_imp`, `b_garfo_imp`, `b_placa_cunha_imp`, `b_tubo_orelhas_imp`, `b_alavanca_incl_imp`, `b_suporte_incl_imp`, `corpo_v4_imp`, `placa` (motores), `u_cesto_imp`, `u_cano_trilho_imp`, `u_cano_luva_imp`, `adaptador_pvc_imp`, braçadeira (`cima`/`baixo`), `pedestal_fundo_imp`, `suporte_motor_imp`, `cubo_imp` |
+| **B — Carenagem / padrão** | Camada `0,20 mm`, **`3` paredes**, **`15–20%` gyroid**, sem suporte | `capa_imp`, `x_colar_imp`, `b_tampa_rente_imp`, `tampa_tras_imp`, `cupula_imp`, `contra_chapas_imp`, `contra_chapa_painel_imp`, `lamina`, `defletor` |
+| **C — Peças pequenas / precisão** | Camada **`0,12–0,16 mm`**, gerador **`Arachne`**, `3–4` paredes (sólido nas buchas), parede externa lenta (`40–60 mm/s`), **brim externo** nas buchas | `b_buchas_imp` (imprimir todas juntas p/ resfriamento), `b_biela_giro_imp`, `b_haste_incl_imp`, `bucha_608_imp`, `mancal_608_imp`, `trava_xt60_imp` |
+| **D — Detalhes finos / brim específico** | **`Arachne`** + ajuste fino por peça: **brim obrigatório** no nariz (parede `1,25 mm`); camada adaptativa `0,12–0,20 mm` no disco LED; `0,16 mm` face frontal na PEI no painel (`12V`/`SINAL`/`LED`) | `b_nariz_imp`, `disco_imp`, `painel_imp` |
+| **E — Material dedicado** | Bandeja separada por filamento: `difusor_imp` em **PETG branco/natural translúcido** (`0,16–0,20 mm`, sólido/concêntrico); gabaritos em **PLA** ou PETG barato | `difusor_imp`, `01_cupom_teste`, `gabarito` (`04_cabeca_v2.scad`) |
+
 - **Padrão global de passagem de cabos (DEC-040 — referência [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad)):** todo ponto de roteamento de cabos no projeto deve usar **calha meia-cana** (`Ø 14 mm` chicote externo, `Ø 11 mm` feixe principal, `Ø 6 mm` fios finos) com bochechas laterais (parede externa ≥ `2,4 mm`) e **2 orifícios colineares (`5,2 × 2,6 mm`, zero suporte)** para a abraçadeira de nylon entrar reta por trás do cabo e fechar pela frente. *(Aplicado em `05`, `06`, `08` e `09`; replicar em futuras peças.)*
 - **Ordem sugerida de impressão (rolo PETG barato primeiro):**
   1. `01_cupom_teste.scad` (validar folgas de insertos M3 `Ø 4,0 × 6,7`, `608ZZ`, `683ZZ`, M8 e trilhos).
   2. `06_mira_b.scad` (`b_nariz_imp` + `b_tubo_orelhas_imp`, que já substituem o `02_camara_beta.scad` com abas M3 e orelhas M8 definitivas!) + teste de passagem da bola (PEND-04) antes de imprimir o resto.
   3. Gabaritos de aperto (`δ = 0,75–2,25`) + 1 placa de motor.
-  4. Corpo, capa da frente + cone turbina dos ESCs, restante da Mira B + colar Híbrido B, suportes em U + adaptador `U → PVC 50`, braçadeira da mesa e peças do alimentador.
+  4. Demais peças agrupadas por perfil de impressão (**A–E**, **DEC-050**) e cor de filamento (grafite vs. preto fosco vs. translúcido).
 
 ## 2. Inventário de arquivos `.scad` em revisão (`revisao/`)
 

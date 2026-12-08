@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 2.2 — 04/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 2.3 — 08/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 08/12/2026 — Bico único `0,4 mm` e agrupamento das peças para impressão por perfil de fatiamento (`Bambu Studio`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-050** | **Padronizar bico `0,4 mm` em 100% das peças (incluindo peças pequenas) e organizar/agrupar os STLs e bandejas de impressão conforme a configuração de fatiamento necessária para cada grupo** | Auditoria das menores geometrias do CAD (`b_buchas_imp` com parede `0,80 mm`, `b_biela_giro_imp`/`b_haste_incl_imp` c/ sedes `683ZZ` e borda `0,8–1,0 mm`, `bucha_608_imp`, gravações `12V`/`SINAL`/`LED` em `painel_imp`, micro-ressaltos em `disco_imp`) confirmou que o **bico `0,4 mm`** atende todas as peças em PETG com melhor resistência mecânica entre camadas, menor risco de entupimento/stringing do que `0,2 mm` e **mesma calibração dimensional validada em `01_cupom_teste.scad`**. Para garantir qualidade e resistência sem desperdiçar tempo nem misturar requisitos incompatíveis na mesma mesa, ao preparar os STLs finais em [`Para impressao/`](../Para%20impressao/) e montar as bandejas no Bambu Studio as peças **devem ser agrupadas por perfil de impressão** (e por material/cor): **(1) Estrutural reforçado** (`0,20 mm`, `4` paredes, `25–30%` gyroid — ex.: ponte, garfo, placas, suportes U, braçadeira, pedestais, motor); **(2) Carenagem / padrão** (`0,20 mm`, `3` paredes, `15–20%` gyroid — ex.: capa frontal, colar, tampa rente, cone ESCs, cúpula, contra-chapas); **(3) Peças pequenas e de precisão** (`0,12–0,16 mm`, `Arachne`, `3–4` paredes / sólido nas buchas, velocidade externa `40–60 mm/s`, **brim externo** nas buchas — ex.: `b_buchas_imp`, `b_biela_giro_imp`, `b_haste_incl_imp`, `bucha_608_imp`, `mancal_608_imp`, `trava_xt60_imp`); **(4) Detalhes finos / brim específico** (`Arachne` + camada adaptativa `0,12–0,20 mm` ou brim — `b_nariz_imp`, `disco_imp`, `painel_imp`); **(5) Material dedicado** (`difusor_imp` em PETG branco/natural translúcido; gabaritos em PLA/PETG barato). |
 
 ### 04/12/2026 — Revisão v3 do alimentador: 3× `608ZZ` em `r = 63 mm` direto na lâmina MDF + 3 pedestais no fundo sem furos laterais (`11_pedestal_v1.scad`)
 
