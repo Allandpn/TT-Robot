@@ -26,9 +26,9 @@
 
 peca = "montagem";
 
-/* [Cano PVC DN 50 (conferir em medicoes-reais.md)] */
-cano_de      = 50.2;    // diametro externo do PVC DN 50 (+ folga ajuste)
-folga_desl   = 0.6;     // folga extra na peca deslizavel de baixo
+/* [Cano PVC DN 50 (NBR 5688: DE 50,7 mm — conferir em medicoes-reais.md)] */
+cano_de      = 50.8;    // diametro externo do PVC DN 50 (50,7 + 0,1 folga ajuste c/ fenda traseira)
+folga_desl   = 0.6;     // folga extra na peca deslizavel de baixo (Ø 51,4 mm)
 
 /* [Mesa Klopf 1084 (medido 19/11/2026)] */
 tampo_esp    = 18;      // tampo MDF 18 mm
@@ -302,7 +302,7 @@ module ref_mesa() {
 }
 module ref_cano() {
     color("WhiteSmoke", 0.7) translate([0, y_cano, -150]) difference() {
-        cylinder(d=50, h=300);
+        cylinder(d=50.7, h=300);
         translate([0, 0, -1]) cylinder(d=47.5, h=302);
     }
 }

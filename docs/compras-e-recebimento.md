@@ -66,7 +66,7 @@ Versão 1.0 — 02/12/2026 · Consolida `compras-pendentes.md` (22/11) e os iten
 - [ ] **Cano PVC esgoto `DN 50` + 2 curvas longas 90° DN 50**.
 - [ ] **Parafusos M8 sextavados da mira:** **1 × `M8 × 40`** (giro — ponte alta) + **2 × `M8 × 25`** (inclinação) + 3 porcas M8 + arruelas M8.
 - [ ] **Porcas e arruelas M6 da braçadeira da mesa (DEC-043):** **3 porcas sextavadas M6** (chave 10 mm — 2 capturadas dos manípulos + 1 do aperto traseiro `M6 × 40`) + **3 arruelas lisas M6**.
-- [ ] **Fixação no cesto (`u_cesto` — DEC-045):** **4 × `M5 × 20–25` escareados (DIN 7991) + 4 porcas sextavadas M5** (chave 8 mm, capturadas nas contra-chapas internas) + parafusos M3 do kit (`4 × M3 × 16` escareados + 4 porcas M3 no painel frontal; `2 × M3 × 14` na trava `XT60H`; `4 × M3 × 14` escareados na união de `u_cano`; `2 × M3 × 10` radiais nas luvas PVC; `1 × M3 × 12` escareado na trava de segurança **DEC-032**).
+- [ ] **Fixação no cesto (`u_cesto` — DEC-045/051):** **4 × `M5 × 20–25` escareados (DIN 7991) + 4 porcas sextavadas M5** (chave 8 mm, capturadas nas contra-chapas internas) + parafusos M3 do kit (`4 × M3 × 16` escareados + 4 porcas M3 no painel frontal; `2 × M3 × 14` na trava `XT60H`; `4 × M3 × 14` escareados na união de `u_cano_trilho` + `u_cano_espiga`; `1 × M3 × 12` escareado na trava de segurança **DEC-032**) + **cola estrutural (epóxi bicomponente / cola PU / Durepoxi)** para fixar permanentemente as 2 curvas 90° PVC DN 50 nas espigas internas (`adaptador_pvc` e `u_cano_espiga`).
 - [ ] **Pés de borracha antiderrapantes** para o fundo do cesto.
 - [ ] **Passa-fios de borracha** (ou imprimir em TPU) para furos caixa ↔ cesto.
 - [ ] **Compensado 15 mm** — somente se o fundo falso/contrapeso precisar.

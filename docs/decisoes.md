@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 2.3 — 08/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 2.4 — 08/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 08/12/2026 — Revisão v3 dos encaixes PVC DN 50: espiga interna na curva 90° Ponta × Bolsa e curvas fixas nos encaixes (`09_item4_interface.scad` + `08_bracadeira_mesa.scad`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-051** | **Inverter a conexão PVC 50 em `u_cano` e `adaptador_pvc` de luva externa para ESPIGA INTERNA (`DE = 47,2 mm`, `DI = 43,0 mm`, parede `2,1 mm`, comp. `22 mm`) entrando por dentro da ponta lisa (`DI = 47,5 mm`) da curva 90° PVC esgoto DN 50 (Ponta × Bolsa, NBR 5688), com as 2 curvas fixadas permanentemente por cola estrutural nos encaixes (igual ao TT-Robot)** | Revisão frente ao manual/fotos do TT-Robot mostrou que na arquitetura original as duas curvas 90° (Ponta × Bolsa) ficam **permanentemente fixadas** em `u_cano` (topo) e `adaptador_pvc` (base), com as **bolsas** voltadas uma para a outra para encaixe rápido do cano reto vertical — e a peça impressa entra **por dentro** da ponta lisa do PVC (sem luva externa volumosa nem ressaltos de parafusos radiais). Atualizado em [`revisao/09_item4_interface.scad`](../revisao/09_item4_interface.scad) v3: (1) **`u_cano_espiga` (substitui `u_cano_luva`, mantendo `u_cano` modular em 2 peças por `4 × M3` + espiga cônica 45°)** e **`adaptador_u_pvc50`** passaram para **espiga interna `DE = 47,2 / DI = 43,0 mm`** (5 perímetros sólidos de PETG no bico `0,4 mm`, `+3,0 mm` livre para a bola `40 mm` e maior que `tubo_di = 42 mm` da cabeça), com filete 45° de `0,6 mm` na raiz (casa com chanfro interno de preparo do PVC), **3 ranhuras circunferenciais V-45° (`0,35 mm`)** + **4 canais axiais (`0,30 mm`, alívio de ar/cola + trava anti-torção)** para colagem estrutural (epóxi/PU/Durepoxi, ~3.260 mm² de área colada) e **2 marcas gravadas (`y = ±27,5 mm`)** para alinhar a curva a prumo na colagem; (2) **passagem da bola sem degrau:** no `adaptador_u_pvc50`, a placa de `8 mm` faz funil cônico suave `Ø 47,5 → 43,0 mm` (`15,7°`) e a saída alarga `43,0 → 47,5 mm`; no `u_cano_espiga`, a ponta livre da espiga tem **funil cônico interno longo `Ø 45,2 → 43,0 mm` (`6 mm`, `10,4°`)** e o `u_cano_trilho` segue nivelado em **`Ø 43,0 mm`** direto até o funil `47,5 → 42,0 mm` do `nariz_encaixe` (saída `u_cesto_def` mantida em `Ø 50 → 47,5 mm` p/ compatibilidade direta com a cabeça no Modo Mesa); (3) **folga ampliada no `u_cesto`:** a ponta da curva PVC (`DE = 50,7 mm`, `r = 25,35 mm`) encosta rente na placa de `adaptador_u_pvc50` com **`6,0 mm` livres por lado** dentro da boca do U (`±31,35 mm`); (4) **padrão ABNT NBR 5688 (`DE = 50,7 mm`):** atualizado `de_cano = 50,7` em `09_item4_interface.scad` e `cano_de = 50,8` (`50,7 + 0,1` ajuste; deslizável `51,4 mm`) em [`revisao/08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) (conferir no paquímetro em `docs/medicoes-reais.md`). Validado em OpenSCAD CGAL (**12/12 testes v3 = VAZIO**, incluindo `t_curva_u_cesto`, `t_curva_adaptador`, `t_curva_u_cano` e `t_colar_u_cano` `giro = 0/±30°`) e todas as peças planas em `Z = 0,000` sem suporte (`bandeja_chao = 202,5 × 200,5 × 98,5 mm`). |
 
 ### 08/12/2026 — Bico único `0,4 mm` e agrupamento das peças para impressão por perfil de fatiamento (`Bambu Studio`)
 

@@ -1,25 +1,31 @@
 // =====================================================================
-// Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha v2)
-// Versao 2.0 — 04/12/2026 (Revisao completa DEC-045)
+// Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha v3)
+// Versao 3.0 — 08/12/2026 (Revisao DEC-051: espiga INTERNA na curva 90° PVC 50)
 //
 // Implementa as decisoes fechadas:
 //   - DEC-023: encaixe nos trilhos em U por CUNHA 1:20 (sem lingueta,
-//              sem alavanca de bike, sem ima), agora com folga calibrada
+//              sem alavanca de bike, sem ima), com folga calibrada
 //              e rebaixo de fundo (-2,5 mm) para travamento real nas
 //              laterais + rampa frontal Z apertando no fim do curso.
 //   - DEC-032 + DEC-019: trava opcional M3 no topo do trilho direito
 //              (inserto M3 no trilho + parafuso M3 x 12 escareado rente
 //              cuja ponta entra no furo Ø 4,2 da placa_cunha — sem M4!).
-//   - DEC-033: adaptador_u_pvc50() — placa macho em cunha + pegador
-//              superior + luva curta p/ ponta de curva 90° PVC DN 50
-//              (22 mm, livre das abas do U!) + 2x insertos M3 radiais.
+//   - DEC-033 + DEC-051: adaptador_u_pvc50() e u_cano_espiga() com
+//              ESPIGA INTERNA (DE 47,2 / DI 43,0 mm, parede 2,1 mm,
+//              comp. 22 mm) entrando POR DENTRO da ponta lisa (DI 47,5)
+//              da curva 90° PVC esgoto DN 50 (Ponta x Bolsa, NBR 5688 —
+//              igual ao TT-Robot!). As 2 curvas 90° ficam fixadas
+//              permanentemente nos encaixes (ranhuras V-45° + canais
+//              axiais p/ epoxi/PU + marcas de alinhamento vertical),
+//              100% lisas por fora; na montagem basta encaixar o cano
+//              reto vertical DN 50 nas bolsas!
 //   - DEC-034: H = 155 mm -> centro do furo de saida a 180 mm do fundo
 //              do cesto -> cabeca livre a tilt = +32° (para baixo) no
 //              Modo Mesa; painel frontal (XT60H + 2x RJ45 keystone) em
 //              y = -152..-112 (28..68 mm da mesa, abaixo do colar Hibrido B).
 //   - DEC-040 (padrao 08): calhas meia-cana com orificios colineares
 //              (5,2 x 2,6 mm, parede >= 2,4 mm, zero suporte) em
-//              u_cano_luva (Ø 14 mm p/ chicote externo) e painel_cesto
+//              u_cano_espiga (Ø 14 mm p/ chicote externo) e painel_cesto
 //              (Ø 11 mm p/ subida do feixe), + passadores integrados
 //              sem saliencia no trilho -x de u_cesto e contra_chapa_painel.
 //   - Melhorias estruturais e de impressao (100% SEM SUPORTES na A1):
@@ -32,15 +38,19 @@
 //       2. contra_chapas_cesto: topo estreito (x = +-26 -> livre da
 //          lamina em >= 13°), base y = -65..-34 (3 mm abaixo do MDF 6 mm),
 //          4x nichos sextavados M5 planos perpendiculares a Z.
-//       3. u_cano modular em 2 pecas (u_cano_trilho + u_cano_luva) com
-//          4x M3 + insertos + espiga conica 45° de centragem + luva curta
-//          22 mm p/ ponta da curva 90° PVC DN 50 (3x M3 radiais: -x,+x,+y)
-//          -> 100% sem suporte e luva redonda!
-//       4. painel_cesto: imprime de frente na PEI (zero suporte), texto
+//       3. u_cano modular em 2 pecas (u_cano_trilho + u_cano_espiga) com
+//          4x M3 + insertos + espiga conica 45° de centragem + espiga
+//          interna 22 mm p/ ponta da curva 90° PVC DN 50 com funil
+//          interno suave (Ø 45,2->43,0 mm) na ponta -> 100% sem suporte,
+//          espiga redonda, piso nivelado Ø 43,0 mm ate o nariz!
+//       4. adaptador_u_pvc50: espiga interna 22 mm + funil suave na placa
+//          (Ø 47,5->43,0 mm); ponta PVC encosta rente na placa com 6,0 mm
+//          de folga lateral por lado dentro da boca do U!
+//       5. painel_cesto: imprime de frente na PEI (zero suporte), texto
 //          gravado (12V / SINAL / LED), rasgos RJ45 keystone reais
 //          (14,8 x 19,4 em aba 1,8 mm + bolso traseiro), XT60H com
 //          trava_xt60 traseira (2x M3) + contra_chapa_painel c/ porcas M3.
-//       5. Parametro cesto_cone_deg (padrao 0°) pronto para PEND-01 e
+//       6. Parametro cesto_cone_deg (padrao 0°) pronto para PEND-01 e
 //          referencia visual real da curva 90° PVC DN 50 (ponta x bolsa).
 //
 // Unidades: mm. Coordenadas no pivo (y para cima, z para frente).
@@ -50,32 +60,37 @@
 //               | "explodido_item4" | "corte_mesa" | "corte_chao"
 //               | "corte_cano" | "corte_painel"
 //   Pecas ref:  "u_cesto" | "contra_chapas" | "u_cano" | "u_cano_trilho"
-//               | "u_cano_luva" | "adaptador_pvc" | "painel"
+//               | "u_cano_espiga" | "adaptador_pvc" | "painel"
 //               | "trava_xt60" | "contra_chapa_painel"
 //   Impressao:  "u_cesto_imp" | "contra_chapas_imp" | "u_cano_trilho_imp"
-//               | "u_cano_luva_imp" | "adaptador_pvc_imp" | "painel_imp"
+//               | "u_cano_espiga_imp" | "adaptador_pvc_imp" | "painel_imp"
 //               | "trava_xt60_imp" | "contra_chapa_painel_imp"
 //               | "bandeja_cesto" | "bandeja_chao"
-//   Testes:     "t_placa_u" | "t_adaptador_u" | "t_colar_u_cesto"
-//               | "t_colar_u_cano" | "t_colar_painel" | "t_cabeca_mesa"
-//               | "t_caboF_u_cesto" | "t_lamina_contra" | "t_u_cano_pecas"
-//               | "t_trava_painel"
+//   Testes:     "t_placa_u" | "t_adaptador_u" | "t_curva_u_cesto"
+//               | "t_curva_adaptador" | "t_curva_u_cano"
+//               | "t_colar_u_cesto" | "t_colar_u_cano" | "t_colar_painel"
+//               | "t_cabeca_mesa" | "t_caboF_u_cesto" | "t_lamina_contra"
+//               | "t_u_cano_pecas" | "t_trava_painel"
 // =====================================================================
 
 include <07_mira_b125r.scad>
 
 peca = "montagem_mesa";
 
-/* [Curva 90° PVC DN 50 (Ponta x Bolsa) e Cesto (conferir em docs/medicoes-reais.md — PEND-01)] */
-de_cano          = 50.0;      // diametro externo da ponta da curva 90° PVC DN 50 (ou bolsa se usar B x B)
-di_cano          = 47.5;      // diametro interno da curva/cano PVC DN 50
-luva_folga       = 0.4;       // folga diametral de encaixe da ponta da curva (Ø interno = 50,4)
-curva_ponta_prof = 22.0;      // profundidade da luva p/ ponta reta da curva 90° PVC DN 50 (antes 35 mm nao cabia!)
-luva_par         = 3.6;       // parede da luva DN 50 (Ø ext = 57,2 -> folga 2,75 mm nas abas do U)
-luva_flange_t    = 7.5;       // espessura do flange da u_cano_luva (comporta inserto M3 6,7 mm)
+/* [Curva 90° PVC Esgoto DN 50 (Ponta x Bolsa — NBR 5688) e Espiga Interna (PEND-01)] */
+de_cano          = 50.7;      // Ø externo real da ponta/cano PVC esgoto DN 50 (NBR 5688: 50,7 +0,3 mm)
+di_cano          = 47.5;      // Ø interno real da ponta da curva 90° PVC DN 50 (50,7 - 2*1,6; conferir paquimetro!)
+espiga_folga     = 0.3;       // folga diametral p/ encaixe + camada de cola estrutural (DE espiga = 47,2 mm)
+espiga_par       = 2.1;       // parede da espiga PETG (5 perimetros bico 0,4 -> DI = 43,0 mm; bola = 40,0!)
+espiga_comp      = 22.0;      // comprimento util da espiga interna na ponta reta da curva (~3.260 mm² de colagem)
+espiga_ranh_p    = 0.35;      // profundidade das 3 ranhuras circunferenciais V-45° p/ ancoragem de epoxi/PU
+espiga_flange_t  = 7.5;       // espessura do flange da u_cano_espiga (comporta inserto M3 6,7 mm)
 curva_r_centro   = 70.0;      // raio medio visual da curva 90° PVC DN 50 (~60 curta / ~90 longa)
-curva_bolsa_de   = 56.0;      // Ø externo visual da bolsa (onde entra o cano vertical DN 50)
+curva_bolsa_de   = 56.5;      // Ø externo visual da bolsa (onde entra o cano vertical DN 50)
 curva_bolsa_h    = 38.0;      // profundidade visual da bolsa da curva 90°
+
+espiga_de        = di_cano - espiga_folga;     // 47,2 mm (entra por dentro da ponta DI 47,5 da curva!)
+espiga_di        = espiga_de - 2*espiga_par;   // 43,0 mm (+3,0 mm livre p/ bola 40; > 42,0 da cabeca!)
 
 cesto_r_ext    = 120.0;       // raio externo do cesto na altura da saida (y = 0)
 cesto_par      = 3.0;         // espessura da parede de PP do cesto
@@ -154,10 +169,13 @@ abr_p = 2.4;                  // parede minima nas bochechas (>= 2,4 mm DEC-040)
 function meia_w(y) = placa_w/2 - (y_u1 - min(y, y_u1)) * cunha;
 
 // Conferencia automatica no console OpenSCAD
-echo(str("ITEM 4 v2 | boca U em y=0: +-", meia_w(0) - lip_u,
-         " mm | raio luva adaptador=", de_cano/2 + luva_par,
-         " mm (folga ", (meia_w(0) - lip_u) - (de_cano/2 + luva_par), " mm/lado)"));
-echo(str("ITEM 4 v2 | furos sup u_cesto x=+-20 -> angulo ",
+echo(str("ITEM 4 v3 | boca U em y=0: +-", meia_w(0) - lip_u,
+         " mm | raio ext curva PVC DN 50=", de_cano/2,
+         " mm (folga ", (meia_w(0) - lip_u) - de_cano/2, " mm/lado — 100% livre!)"));
+echo(str("ITEM 4 v3 | espiga interna PVC: DE=", espiga_de, " / DI=", espiga_di,
+         " mm (parede=", espiga_par, " mm, comp=", espiga_comp,
+         " mm, folga p/ bola 40=", espiga_di - 40, " mm)"));
+echo(str("ITEM 4 v3 | furos sup u_cesto x=+-20 -> angulo ",
          round(asin(20/(cesto_r_ext - cesto_par))*10)/10,
          " deg (contra-chapa +-26 mm = ",
          round(asin(26/(cesto_r_ext - cesto_par))*10)/10,
@@ -216,6 +234,46 @@ module meia_cana_y_corte(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2) {
     // 2 orificios colineares em Z atravessando as 2 bochechas (ponte curta de 5,2 mm -> ZERO suporte!)
     translate([x_abr - abr_h, -abr_w/2, -larg/2 - 2])
         cube([abr_h, abr_w, larg + 4]);
+}
+
+// Espiga interna p/ ponta da curva 90° PVC DN 50 (eixo em +z, z=0 na face plana de encosto do PVC):
+//   - Filete 45° na raiz (0,6 mm -> reforca flexao, casa com chanfro interno de preparo do PVC!)
+//   - 3 ranhuras circunferenciais V-45° (0,35 mm -> ancoragem mecanica do epoxi/PU, ZERO suporte!)
+//   - Chanfro de entrada 0,4 mm na ponta (guia a curva PVC sem raspar a cola!)
+module espiga_pvc_bloco(comp=espiga_comp) {
+    r_e = espiga_de / 2;
+    p   = espiga_ranh_p;
+    r_f = 0.6;                           // filete 45° na raiz (r = 23,6 -> 24,2 < 25,35 DE PVC!)
+    c_p = 0.4;                           // chanfro 45° externo na ponta (deixa borda >= 0,6 mm c/ funil!)
+    z1  = comp * 0.25;                   // 5,5 mm
+    z2  = comp * 0.50;                   // 11,0 mm
+    z3  = comp * 0.75;                   // 16,5 mm
+    rotate_extrude($fn=96) polygon([
+        [0,        -0.02],
+        [r_e + r_f, -0.02],
+        [r_e + r_f,  0.0],
+        [r_e,        r_f],
+        [r_e,        z1 - p], [r_e - p, z1], [r_e, z1 + p],
+        [r_e,        z2 - p], [r_e - p, z2], [r_e, z2 + p],
+        [r_e,        z3 - p], [r_e - p, z3], [r_e, z3 + p],
+        [r_e,        comp - c_p],
+        [r_e - c_p,  comp],
+        [0,          comp]
+    ]);
+}
+
+// 4 canais axiais rasos (0,30 mm em 45°/135°/225°/315°): alivio de ar/excesso de cola + trava anti-torcao!
+module espiga_pvc_canais(comp=espiga_comp) {
+    r_e = espiga_de / 2;
+    for (ang = [45, 135, 225, 315]) rotate([0, 0, ang])
+        translate([r_e - 0.30, -0.6, 2.0]) cube([1.5, 1.2, comp]);
+}
+
+// 2 marcas gravadas em y = +-27,5 mm (fora do DE 50,7 da curva PVC) p/ alinhar vertical na colagem!
+module marcas_alinhamento_pvc(z_face, dir=1) {
+    z0 = dir > 0 ? z_face - 0.5 : z_face - 0.1;
+    for (s = [-1, 1])
+        translate([-0.7, s*27.5 - 2.0, z0]) cube([1.4, 4.0, 0.6]);
 }
 
 // Perfil 2D do XT60H com chanfros do lado positivo (+x)
@@ -280,12 +338,12 @@ module u_cunha_corpo() {
 }
 
 // Cortes internos comuns a todo suporte U (canal, boca, passagem da bola, trava M3 DEC-032)
-module u_cunha_cortes() {
+module u_cunha_cortes(d_pass=di_cano) {
     w_ext = placa_w + 2*u_trilho_w;
     canal_cunha_v2();
     boca_frontal_u();
-    // Passagem lisa da bola (DI 47,5 mm)
-    translate([0, 0, z_u0 - 2]) cylinder(d=di_cano, h=u_base_t + pf_t + 10, $fn=96);
+    // Passagem lisa da bola (47,5 mm em u_cesto; 43,0 mm em u_cano_trilho alinhado a espiga interna)
+    translate([0, 0, z_u0 - 2]) cylinder(d=d_pass, h=u_base_t + pf_t + 10, $fn=96);
     // Trava opcional M3 no topo do trilho direito (+x, DEC-032 + DEC-019):
     // Inserto M3 (Ø 4,0) instalado por fora atras do escareado M3 (parafuso M3 x 12 fica 100% rente em x=+48!)
     translate([meia_w(pino_y) - 1, pino_y, pino_z]) rotate([0, 90, 0])
@@ -391,20 +449,20 @@ module contra_chapas_cesto() {
 }
 
 // =====================================================================
-// 4. SUPORTE U DA PONTA DO CANO (MODULAR 2 PECAS — 100% SEM SUPORTES!)
+// 4. SUPORTE U DA PONTA DO CANO (MODULAR 2 PECAS — ESPIGA INTERNA PVC 50)
 // =====================================================================
 // 4A. Trilho U do cano (imprime de ponta-cabeca em y = y_u1 -> zero suporte, camadas em C!)
 module u_cano_trilho() {
     color("DimGray") difference() {
         union() {
             u_cunha_corpo();
-            // Espiga conica 45° de centragem nas costas (parede 2,25 mm em volta de Ø 47,5 -> auto-suportada!)
+            // Espiga conica 45° de centragem nas costas (parede 4,5 mm em volta de Ø 43,0 -> super rigida!)
             translate([0, 0, z_u0 - 1.5]) cylinder(r1=26.0, r2=27.5, h=1.55, $fn=96);
         }
-        u_cunha_cortes();
-        // Furo da bola atravessando a espiga conica
-        translate([0, 0, z_u0 - 3]) cylinder(d=di_cano, h=10, $fn=96);
-        // 4 furos M3 escareados rentes no fundo do canal (prendem u_cano_luva nos 4 insertos M3!)
+        u_cunha_cortes(d_pass=espiga_di);
+        // Passagem continua nivelada (Ø 43,0 mm -> entrega direto p/ funil 47,5->42,0 do nariz_encaixe!)
+        translate([0, 0, z_u0 - 3]) cylinder(d=espiga_di, h=10, $fn=96);
+        // 4 furos M3 escareados rentes no fundo do canal (prendem u_cano_espiga nos 4 insertos M3!)
         for (p = furos_u_cano) {
             translate([p[0], p[1], z_u0 - 3]) cylinder(d=m3_d, h=u_base_t + 6, $fn=20);
             translate([p[0], p[1], z_placa - pf_t - 1.8])
@@ -413,32 +471,22 @@ module u_cano_trilho() {
     }
 }
 
-// 4B. Flange + luva curta 22 mm p/ ponta da curva 90° PVC DN 50 (imprime no flange z = z_u0 -> luva redonda, zero suporte!)
-module u_cano_luva() {
-    d_ext = de_cano + 2*luva_par;            // 57,2 mm
-    d_int = de_cano + luva_folga;            // 50,4 mm
-    z_fl0 = z_u0 - luva_flange_t;            // -66,5 mm
-    z_lv0 = z_fl0 - curva_ponta_prof;        // -88,5 mm (luva 22 mm p/ ponta reta da curva 90°!)
-    z_trv = z_fl0 - curva_ponta_prof * 0.5;  // centro dos 3 insertos M3 radiais (11 mm do batente)
+// 4B. Flange + ESPIGA INTERNA 22 mm p/ ponta da curva 90° PVC DN 50 (DEC-051 — 100% liso por fora como o TT-Robot!)
+// Imprime apoiado no flange (z = z_u0) -> espiga perfeitamente redonda, ranhuras V-45° e funil interno ZERO suporte!
+module u_cano_espiga() {
+    z_fl0 = z_u0 - espiga_flange_t;          // -66,5 mm (face traseira plana onde a ponta do PVC encosta rente!)
+    z_sp0 = z_fl0 - espiga_comp;             // -88,5 mm (ponta livre da espiga dentro da curva 90°!)
+    funil_h = 6.0;                           // comprimento do funil interno suave na ponta (45,2 -> 43,0 mm = 10,4°)
+    funil_d = espiga_de - 2.0;               // 45,2 mm (borda final solida de 0,6 mm, transicao suave da curva 47,5!)
     color("SlateGray") difference() {
         union() {
             // Flange plano arredondado (76 x 94 x 7,5 mm -> comporta insertos M3 6,7 mm!)
-            translate([0, -2.5, z_fl0]) linear_extrude(luva_flange_t)
+            translate([0, -2.5, z_fl0]) linear_extrude(espiga_flange_t)
                 offset(r=6) offset(r=-6) square([76, 94], center=true);
-            // Colar de reforco 45° na base da luva (rigidez p/ 1,3 kg da cabeca, zero suporte!)
-            translate([0, 0, z_fl0 - 3.5]) cylinder(d1=d_ext, d2=d_ext + 7.0, h=3.55, $fn=96);
-            // Luva curta p/ ponta da curva 90° PVC DN 50
-            translate([0, 0, z_lv0]) cylinder(d=d_ext, h=curva_ponta_prof + 0.5, $fn=96);
-            // 3 ressaltos radiais (-x, +x e +y topo externo da curva) p/ insertos M3 travando a curva 90°!
-            for (ang = [0, 90, 180]) rotate([0, 0, ang]) hull() {
-                translate([d_ext/2 - 1.0, 0, z_trv]) rotate([0, 90, 0])
-                    cylinder(d=10.5, h=4.6, $fn=28);
-                // Rampa 45° em direcao ao flange para imprimir em pe 100% sem suporte!
-                translate([d_ext/2 - 1.0, 0, z_trv + 6.0]) rotate([0, 90, 0])
-                    cylinder(d=8.0, h=1.0, $fn=24);
-            }
+            // Espiga interna entrando POR DENTRO da ponta lisa da curva 90° PVC DN 50 (em -z a partir de z_fl0)
+            translate([0, 0, z_fl0]) rotate([180, 0, 0]) espiga_pvc_bloco(espiga_comp);
             // 2 calhas meia-cana Ø 14 mm (padrao 08 / DEC-040) nas laterais do flange (-x e +x) p/ chicote Modo Chao!
-            // Face frontal em z_u0 -> apoia 100% plana na PEI em u_cano_luva_imp (ZERO suporte, parede 2,4 mm)!
+            // Face frontal em z_u0 -> apoia 100% plana na PEI em u_cano_espiga_imp (ZERO suporte, parede 2,4 mm)!
             for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0])
                 translate([38, -32, z_u0 - 10.0])
                     meia_cana_z_bloco(d_cabo=14.0, h_c=10.0, proj=6.5, bochecha=3.5);
@@ -448,15 +496,13 @@ module u_cano_luva() {
         // 4 insertos M3 entrando pela face frontal (z = z_u0)
         for (p = furos_u_cano)
             translate([p[0], p[1], z_u0 - ins_p]) cylinder(d=ins_d, h=ins_p + 1, $fn=20);
-        // Encaixe da ponta da curva 90° PVC DN 50 + chanfro largo 2,0 mm na boca (acomoda inicio da curva!)
-        translate([0, 0, z_lv0 - 1]) cylinder(d=d_int, h=curva_ponta_prof + 1.05, $fn=96);
-        translate([0, 0, z_lv0 - 0.1]) cylinder(d1=d_int + 4.2, d2=d_int, h=2.1, $fn=96);
-        // Passagem lisa da bola (DI 47,5 mm)
-        translate([0, 0, z_fl0 - 1]) cylinder(d=di_cano, h=luva_flange_t + 3, $fn=96);
-        // 3 furos de insertos M3 radiais (-x, +x, +y) atravessando ate o PVC (M3 x 10 trava rotacao/saida!)
-        for (ang = [0, 90, 180]) rotate([0, 0, ang])
-            translate([d_int/2 - 1, 0, z_trv]) rotate([0, 90, 0])
-                cylinder(d=ins_d, h=luva_par + 6.5, $fn=24);
+        // 4 canais axiais rasos na espiga (alivio de ar/excesso de cola + trava anti-torcao)
+        translate([0, 0, z_fl0]) rotate([180, 0, 0]) espiga_pvc_canais(espiga_comp);
+        // 2 marcas gravadas na face traseira (y = +-27,5) p/ alinhar a curva 90° perfeitamente vertical na colagem!
+        marcas_alinhamento_pvc(z_fl0, dir=-1);
+        // Passagem lisa da bola (Ø 43,0 mm continuo) + funil conico longo na ponta da espiga (45,2 -> 43,0 mm)!
+        translate([0, 0, z_sp0 - 1]) cylinder(d=espiga_di, h=espiga_comp + espiga_flange_t + 3, $fn=96);
+        translate([0, 0, z_sp0 - 0.1]) cylinder(d1=funil_d, d2=espiga_di, h=funil_h + 0.1, $fn=96);
         // Cortes das 2 calhas meia-cana Ø 14 mm + orificios colineares 5,2 x 2,6 mm (DEC-040)
         for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0])
             translate([38, -32, z_u0 - 10.0])
@@ -466,16 +512,15 @@ module u_cano_luva() {
 
 module u_cano_def() {
     u_cano_trilho();
-    u_cano_luva();
+    u_cano_espiga();
 }
 
 // =====================================================================
-// 5. ADAPTADOR U -> CURVA 90° PVC 50 (MODO CHAO, DESLIZA NO u_cesto — DEC-033)
+// 5. ADAPTADOR U -> CURVA 90° PVC 50 (MODO CHAO, ESPIGA INTERNA — DEC-033/051)
 // =====================================================================
+// Desliza no u_cesto com a curva 90° inferior JA FIXADA permanentemente na espiga interna!
+// Ponta do PVC (DE 50,7 -> r=25,35) encosta RENTE na placa com 6,0 mm livres/lado dentro da boca do U!
 module adaptador_u_pvc50() {
-    d_ext = de_cano + 2*luva_par;                  // 57,2 mm (raio 28,6 -> folga 2,75 mm dentro da boca +-31,35 do U!)
-    d_int = de_cano + luva_folga;                  // 50,4 mm
-    z_trv = z_placa + 4.0 + curva_ponta_prof * 0.5; // z = -30,0 (10,8 mm A FRENTE das abas do U -> zero colisao!)
     color("Teal") difference() {
         union() {
             // Placa macho em cunha 1:20 (mesmo perfil exato de placa_cunha em 06_mira_b.scad)
@@ -491,37 +536,26 @@ module adaptador_u_pvc50() {
                     translate([-24, 0]) square([48, 2]);
                     for (s = [-1, 1]) translate([s*20, 10]) circle(r=4, $fn=24);
                 }
-            // Colar de reforco 45° na base da luva (r = 30,2 -> 28,6 -> 1,15 mm LIVRE das abas frontais +-31,35!)
-            translate([0, 0, z_placa - 0.01]) cylinder(d1=d_ext + 3.2, d2=d_ext, h=2.0, $fn=96);
-            // Luva frontal curta (22 mm) onde encaixa a ponta da curva 90° inferior do PVC DN 50 (virada p/ cima!)
-            translate([0, 0, z_placa - 0.01]) cylinder(d=d_ext, h=curva_ponta_prof + 4.01, $fn=96);
-            // 2 nervuras verticais compactas (90° e 270°, x = +-2,5 -> 100% longe das abas laterais e do joelho!)
-            for (s = [0, 1]) mirror([0, s, 0]) hull() {
-                translate([-2.5, d_ext/2 - 1.0, z_placa]) cube([5.0, 5.0, 0.01]);
-                translate([-2.5, d_ext/2 - 1.0, z_placa + 12.0]) cube([5.0, 1.5, 0.01]);
-            }
-            // 2 ressaltos radiais (+-x, em z = -30,0 fora do U) p/ insertos M3 travando a curva 90° PVC!
-            for (s = [-1, 1]) hull() {
-                translate([s*(d_ext/2 - 1.0), 0, z_trv]) rotate([0, s*90, 0])
-                    cylinder(d=10.5, h=4.6, $fn=28);
-                // Rampa 45° para baixo (z menor) -> imprime deitado em z_placa-pf_t 100% SEM SUPORTE!
-                translate([s*(d_ext/2 - 1.0), 0, z_trv - 6.0]) rotate([0, s*90, 0])
-                    cylinder(d=8.0, h=1.0, $fn=24);
-            }
+            // Espiga interna (DE 47,2 / comp 22 mm) entrando POR DENTRO da ponta lisa da curva 90° inferior!
+            // Zero luva externa, zero ressalto lateral -> 100% liso por fora igual ao TT-Robot!
+            translate([0, 0, z_placa]) espiga_pvc_bloco(espiga_comp);
         }
-        // Encaixe da ponta da curva 90° PVC DN 50 + chanfro largo 2,0 mm na boca (acomoda inicio da curva!)
-        translate([0, 0, z_placa + 4.0]) cylinder(d=d_int, h=curva_ponta_prof + 2, $fn=96);
-        translate([0, 0, z_placa + 4.0 + curva_ponta_prof - 2.0])
-            cylinder(d1=d_int, d2=d_int + 4.2, h=2.1, $fn=96);
-        // Passagem lisa da bola (DI 47,5 mm)
-        translate([0, 0, z_placa - pf_t - 1]) cylinder(d=di_cano, h=pf_t + 8, $fn=96);
+        // 4 canais axiais rasos na espiga (alivio de ar/excesso de cola + trava anti-torcao)
+        translate([0, 0, z_placa]) espiga_pvc_canais(espiga_comp);
+        // 2 marcas gravadas na face frontal (y = +-27,5) p/ alinhar a curva 90° perfeitamente vertical na colagem!
+        marcas_alinhamento_pvc(z_placa, dir=1);
+        // Passagem da bola sem degrau:
+        //   - Na placa (pf_t = 8,0 mm): funil conico suave Ø 47,5 (u_cesto) -> Ø 43,0 (espiga, angulo 15,7°!)
+        //   - Na espiga: Ø 43,0 liso + leve chanfro de saida 1,2 mm (43,0 -> 44,2; bola alarga p/ 47,5 na curva!)
+        translate([0, 0, z_placa - pf_t - 0.1])
+            cylinder(d1=di_cano, d2=espiga_di, h=pf_t + 0.15, $fn=96);
+        translate([0, 0, z_placa - 0.5])
+            cylinder(d=espiga_di, h=espiga_comp + 2, $fn=96);
+        translate([0, 0, z_placa + espiga_comp - 1.2])
+            cylinder(d1=espiga_di, d2=espiga_di + 1.2, h=1.3, $fn=96);
         // Alojamento cego da trava M3 de seguranca (+x, DEC-032)
         translate([meia_w(pino_y) - 9, pino_y, pino_z]) rotate([0, 90, 0])
             cylinder(d=pino_d_cego, h=11, $fn=24);
-        // 2 furos de insertos M3 radiais (+-x) para travar a curva 90° PVC DN 50
-        for (s = [-1, 1])
-            translate([s*(d_int/2 - 1), 0, z_trv]) rotate([0, s*90, 0])
-                cylinder(d=ins_d, h=luva_par + 6.5, $fn=24);
         // Rasgo de pegada no topo (ajuda a puxar c/ os dedos ou passar um cordao)
         translate([0, y_u1 + 6.5, z_placa - pf_t - 1])
             hull() for (s = [-1, 1]) translate([s*9, 0, 0]) cylinder(d=4.5, h=pf_t + 2, $fn=20);
@@ -699,17 +733,20 @@ module ref_cesto_e_mesa(opaco=false) {
     color("#1e5b88", 0.35) translate([-180, y_fundo - 18, -240]) cube([360, 18, 520]);
 }
 
-// Referencia visual fiel da curva 90° PVC esgoto DN 50 (Ponta x Bolsa — igual ao TT-Robot!):
-// Local: ponta entra em z = 0..curva_ponta_prof (+z), curva 90° vira para +y, bolsa recebe o cano vertical DN 50!
+// Referencia visual fiel da curva 90° PVC esgoto DN 50 (Ponta x Bolsa — NBR 5688, igual ao TT-Robot!):
+// Local: ponta lisa (DE 50,7 / DI 47,5) encosta em z = 0, abraçando a espiga interna em z = 0..espiga_comp (+z),
+// curva 90° vira para +y e termina na BOLSA femea que recebe o cano vertical DN 50!
 // Para a curva superior em u_cano (ponta em -z, vira p/ -y), basta aplicar rotate([180, 0, 0]).
 module ref_curva_pvc90(cano_vert_h=110) {
     R = curva_r_centro;
-    p = curva_ponta_prof;
-    // 1) Ponta reta (Ø 50) + trecho curvo 90°
+    p = espiga_comp;
+    // 1) Ponta reta (DE 50,7 / DI 47,5 + leve chanfro interno de preparo 0,8 mm) + trecho curvo 90°
     color("WhiteSmoke", 0.80) {
         difference() {
             cylinder(d=de_cano, h=p + 0.2, $fn=64);
             translate([0, 0, -1]) cylinder(d=di_cano, h=p + 2.2, $fn=64);
+            // Chanfro interno 0,8 mm de preparo na boca do PVC (casa com filete 0,6 mm da raiz da espiga!)
+            translate([0, 0, -0.05]) cylinder(d1=di_cano + 1.7, d2=di_cano, h=0.85, $fn=64);
         }
         translate([0, R, p]) rotate([0, -90, 0]) rotate([0, 0, -90])
             rotate_extrude(angle=90, $fn=48)
@@ -717,7 +754,7 @@ module ref_curva_pvc90(cano_vert_h=110) {
                     circle(d=de_cano, $fn=48);
                     circle(d=di_cano, $fn=48);
                 }
-        // 2) Bolsa femea (Ø 56) na extremidade vertical onde entra o cano DN 50
+        // 2) Bolsa femea (DE ~56,5) na extremidade vertical onde entra o cano DN 50
         translate([0, R - 0.2, p + R]) rotate([-90, 0, 0]) difference() {
             union() {
                 cylinder(d=curva_bolsa_de, h=curva_bolsa_h, $fn=64);
@@ -757,7 +794,7 @@ module contra_chapas_imp() {
     translate([ 38, -68, -y_cesto_bot]) rotate([90, 0, 0]) contra_chapa_inf();
 }
 module u_cano_trilho_imp()       { translate([0,  51, y_u1]) rotate([-90, 0, 0]) u_cano_trilho(); }
-module u_cano_luva_imp()         { translate([0, -2.5, z_u0]) rotate([180, 0, 0]) u_cano_luva(); }
+module u_cano_espiga_imp()       { translate([0, -2.5, z_u0]) rotate([180, 0, 0]) u_cano_espiga(); }
 module adaptador_pvc_imp()       { translate([0, -6.5, -(z_placa - pf_t)]) adaptador_u_pvc50(); }
 module painel_imp()              { translate([0, y_pm, z_p_frente]) rotate([180, 0, 0]) painel_cesto(); }
 module trava_xt60_imp()          { translate([-xt60_x, -y_pm, -(z_p_frente - 25.0)]) trava_xt60(); }
@@ -771,7 +808,7 @@ if (peca == "u_cesto")             u_cesto_def();
 if (peca == "contra_chapas")       contra_chapas_cesto();
 if (peca == "u_cano")              u_cano_def();
 if (peca == "u_cano_trilho")       u_cano_trilho();
-if (peca == "u_cano_luva")         u_cano_luva();
+if (peca == "u_cano_espiga")       u_cano_espiga();
 if (peca == "adaptador_pvc")       adaptador_u_pvc50();
 if (peca == "painel")              painel_cesto();
 if (peca == "trava_xt60")          trava_xt60();
@@ -798,14 +835,14 @@ if (peca == "montagem_chao") de_lado2() no_pivo() {
     trava_xt60();
     contra_chapa_painel();
     adaptador_u_pvc50();
-    // Curva 90° inferior encaixada na luva curta 22 mm do adaptador, subindo p/ o cano vertical DN 50!
-    translate([0, 0, z_placa + 4.0]) ref_curva_pvc90(cano_vert_h=120);
+    // Curva 90° inferior encaixada POR FORA da espiga interna do adaptador, encostando rente na placa em z_placa!
+    translate([0, 0, z_placa]) ref_curva_pvc90(cano_vert_h=120);
 }
 
 if (peca == "montagem_cano") de_lado2() no_pivo() {
     u_cano_def();
-    // Curva 90° superior encaixada na luva curta 22 mm da u_cano_luva, descendo p/ o cano vertical DN 50!
-    translate([0, 0, z_u0 - luva_flange_t]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=120);
+    // Curva 90° superior encaixada POR FORA da espiga interna de u_cano_espiga, encostando rente no flange!
+    translate([0, 0, z_u0 - espiga_flange_t]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=120);
     placa_cunha();
 }
 
@@ -815,7 +852,7 @@ if (peca == "explodido_item4") de_lado2() no_pivo() {
     u_cesto_def();
     painel_cesto();
     translate([0, 0,  60]) adaptador_u_pvc50();
-    translate([0, 0, 170]) u_cano_luva();
+    translate([0, 0, 170]) u_cano_espiga();
     translate([0, 0, 215]) u_cano_trilho();
 }
 
@@ -838,7 +875,7 @@ if (peca == "corte_chao") de_lado2() no_pivo() difference() {
         u_cesto_def();
         contra_chapas_cesto();
         adaptador_u_pvc50();
-        translate([0, 0, z_placa + 4.0]) ref_curva_pvc90(cano_vert_h=90);
+        translate([0, 0, z_placa]) ref_curva_pvc90(cano_vert_h=90);
     }
     translate([0, -250, -300]) cube([250, 500, 500]);
 }
@@ -846,7 +883,7 @@ if (peca == "corte_chao") de_lado2() no_pivo() difference() {
 if (peca == "corte_cano") de_lado2() no_pivo() difference() {
     union() {
         u_cano_def();
-        translate([0, 0, z_u0 - luva_flange_t]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=90);
+        translate([0, 0, z_u0 - espiga_flange_t]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=90);
         placa_cunha();
     }
     translate([0, -250, -300]) cube([250, 500, 500]);
@@ -866,7 +903,7 @@ if (peca == "corte_painel") de_lado2() no_pivo() difference() {
 if (peca == "u_cesto_imp")             u_cesto_imp();
 if (peca == "contra_chapas_imp")       contra_chapas_imp();
 if (peca == "u_cano_trilho_imp")       u_cano_trilho_imp();
-if (peca == "u_cano_luva_imp")         u_cano_luva_imp();
+if (peca == "u_cano_espiga_imp")       u_cano_espiga_imp();
 if (peca == "adaptador_pvc_imp")       adaptador_pvc_imp();
 if (peca == "painel_imp")              painel_imp();
 if (peca == "trava_xt60_imp")          trava_xt60_imp();
@@ -882,7 +919,7 @@ if (peca == "bandeja_cesto") {
 }
 if (peca == "bandeja_chao") {
     translate([-55,  50, 0]) u_cano_trilho_imp();
-    translate([ 55,  50, 0]) u_cano_luva_imp();
+    translate([ 55,  50, 0]) u_cano_espiga_imp();
     translate([  0, -52, 0]) adaptador_pvc_imp();
 }
 
@@ -893,19 +930,25 @@ if (peca == "bandeja_chao") {
 if (peca == "t_placa_u")        intersection() { u_cesto_def(); placa_cunha(); }
 // 2) adaptador_u_pvc50 dentro de u_cesto_def (posicao nominal e deslizando em +y)
 if (peca == "t_adaptador_u")    intersection() { u_cesto_def(); union() { adaptador_u_pvc50(); translate([0, 25, 0]) adaptador_u_pvc50(); translate([0, 50, 0]) adaptador_u_pvc50(); } }
-// 3) Colar Hibrido B (giro +-30) contra u_cesto_def (incluindo aba inferior + alca DEC-040)
+// 3) Curva 90° PVC DN 50 (DE 50,7) colada no adaptador contra u_cesto_def (nominal e deslizando em +y)
+if (peca == "t_curva_u_cesto")  intersection() { u_cesto_def(); union() { translate([0, 0, z_placa]) ref_curva_pvc90(cano_vert_h=80); translate([0, 25, z_placa]) ref_curva_pvc90(cano_vert_h=80); translate([0, 50, z_placa]) ref_curva_pvc90(cano_vert_h=80); } }
+// 4) Encaixe espiga interna de adaptador_u_pvc50 dentro da curva 90° PVC (afasta 0,05 mm face coplanar z_placa)
+if (peca == "t_curva_adaptador") intersection() { adaptador_u_pvc50(); translate([0, 0, z_placa + 0.05]) ref_curva_pvc90(cano_vert_h=0); }
+// 5) Encaixe espiga interna de u_cano_espiga dentro da curva 90° PVC (afasta 0,05 mm face coplanar z_fl0)
+if (peca == "t_curva_u_cano")    intersection() { u_cano_def(); translate([0, 0, z_u0 - espiga_flange_t - 0.05]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=0); }
+// 6) Colar Hibrido B (giro +-30) contra u_cesto_def (incluindo aba inferior + alca DEC-040)
 if (peca == "t_colar_u_cesto")  intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cesto_def(); }
-// 4) Colar Hibrido B (giro +-30) contra u_cano_def (trilho + luva + alcas DEC-040)
+// 7) Colar Hibrido B (giro +-30) contra u_cano_def (trilho + espiga + alcas DEC-040)
 if (peca == "t_colar_u_cano")   intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cano_def(); }
-// 5) Colar Hibrido B + cabeca inclinada contra painel_cesto
+// 8) Colar Hibrido B + cabeca inclinada contra painel_cesto
 if (peca == "t_colar_painel")   intersection() { union() { em_giro(giro) no_pivo() colar_c(); em_giro(giro) cab_t_hb(tilt); } no_pivo() painel_cesto(); }
-// 6) Cabeca inclinada (tilt = +32° p/ baixo) contra o tampo da mesa em y = -180 (DEC-034)
+// 9) Cabeca inclinada (tilt = +32° p/ baixo) contra o tampo da mesa em y = -180 (DEC-034)
 if (peca == "t_cabeca_mesa")    intersection() { em_giro(giro) cab_t_hb(tilt); no_pivo() translate([-200, y_fundo - 18, -260]) cube([400, 18, 520]); }
-// 7) Cabo F (06_mira_b) contra u_cesto_def
+// 10) Cabo F (06_mira_b) contra u_cesto_def
 if (peca == "t_caboF_u_cesto")  intersection() { no_pivo() trilha(cabo_F); no_pivo() u_cesto_def(); }
-// 8) Contra-chapa superior contra a aba da lamina de saida (12_lamina_v1.scad, angle >= 13°)
+// 11) Contra-chapa superior contra a aba da lamina de saida (12_lamina_v1.scad, angle >= 13°)
 if (peca == "t_lamina_contra")  intersection() { contra_chapa_sup(); ref_aba_lamina_env(); }
-// 9) Encaixe entre as 2 pecas de u_cano (afasta 0,05 mm apenas face coplanar nominal em z_u0)
-if (peca == "t_u_cano_pecas")   intersection() { translate([0, 0, 0.05]) u_cano_trilho(); u_cano_luva(); }
-// 10) Encaixe trava_xt60 atras de painel_cesto (afasta 0,05 mm face coplanar em z_xt_back)
+// 12) Encaixe entre as 2 pecas de u_cano (afasta 0,05 mm apenas face coplanar nominal em z_u0)
+if (peca == "t_u_cano_pecas")   intersection() { translate([0, 0, 0.05]) u_cano_trilho(); u_cano_espiga(); }
+// 13) Encaixe trava_xt60 atras de painel_cesto (afasta 0,05 mm face coplanar em z_xt_back)
 if (peca == "t_trava_painel")   intersection() { painel_cesto(); translate([0, 0, -0.05]) trava_xt60(); }
