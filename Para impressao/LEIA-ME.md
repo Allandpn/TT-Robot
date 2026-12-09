@@ -11,6 +11,7 @@ Esta pasta contém **exclusivamente** os arquivos **`.stl` definitivos** gerados
    - **Perfil C — Peças pequenas e de precisão:** **`0,12–0,16 mm`**, **`Arachne`**, `3–4` paredes (sólido nas buchas), velocidade externa `40–60 mm/s`, **brim externo** nas buchas (`b_buchas_imp` todas juntas, `b_biela_giro_imp`, `b_haste_incl_imp`, `bucha_608_imp`, `mancal_608_imp`, `trava_xt60_imp`).
    - **Perfil D — Detalhes finos / brim específico:** **`Arachne`** + ajuste dedicado (`b_nariz_imp` c/ brim obrigatório; `disco_imp` c/ camada adaptativa `0,12–0,20 mm`; `painel_imp` em `0,16 mm` c/ face gravada na PEI).
    - **Perfil E — Material dedicado:** `difusor_imp` (PETG branco/natural translúcido, sólido/concêntrico) e gabaritos/testes (PLA ou PETG barato).
+4. **Manuais oficiais Bambu Lab:** para orientações de configuração, calibração, filamentos e operação da Bambu Lab A1 / Bambu Studio, consultar sempre os manuais oficiais da **Bambu Lab Academy** em https://bambulab.com/pt-br/support/academy/6/course/995323256069713920/chapter/98.
 
 ## STLs gerados
 | Arquivo | Origem | Perfil (**DEC-050**) | Dimensões (mm) | Observações de impressão |

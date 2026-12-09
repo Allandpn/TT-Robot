@@ -69,3 +69,11 @@ Startup nascida em universidade de Santa Catarina, licenciada pela CBTM (PVC + i
   - **Modo sem dica:** desliga antecipação do efeito (mostra apenas estado/erro).
   - **Contagem regressiva:** luz percorre o anel antes do disparo.
   - **Erro / travamento:** vermelho piscando (integrado à detecção encoder + IR).
+
+---
+
+## 5. Impressão 3D — Manuais e Orientações Oficiais Bambu Lab
+
+- **Bambu Lab Academy (A1 / Bambu Studio — PT-BR):** https://bambulab.com/pt-br/support/academy/6/course/995323256069713920/chapter/98
+- **Regra de consulta:** buscar sempre as orientações oficiais da Bambu Lab nos manuais e cursos da Bambu Lab Academy acima antes de definir ou ajustar procedimentos de operação, calibração, perfis de filamento/fatiamento e manutenção da **Bambu Lab A1**.
+
