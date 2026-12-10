@@ -286,8 +286,10 @@ module placa_cunha() {
             translate([-meia_w_m(placa_y0), placa_y0, z_placa - pf_t])
                 cube([2*meia_w_m(placa_y0), 0.01, pf_t]);
         }
-        // Passagem da bola (espessura total 8 mm mantida — centragem pelos 3x M3 do nariz)
+        // Passagem da bola
         translate([0, 0, z_placa - pf_t - 1]) cylinder(r=r_cano, h=pf_t + 2, $fn=96);
+        // Rebaixo circular original (1,5 mm) — mantido compativel com placa_cunha ja impressa
+        translate([0, 0, z_placa - 1.5]) cylinder(r=r_nariz + 0.25, h=2.0, $fn=96);
         // 3 insertos M3 para prender o nariz_encaixe (entram pela frente)
         for (a = nariz_fix_angs) rotate([0, 0, a])
             translate([nariz_fix_r, 0, z_placa - ins_p]) cylinder(d=ins_d, h=ins_p + 1, $fn=16);
@@ -305,23 +307,26 @@ module placa_cunha() {
 }
 
 // 2B. Nariz destacavel com perfil 02_camara_beta (chanfro 45 deg + labio R 0,5)
-// Base 100% plana em z = z_placa (flange continuo Ø 53 mm + 3 orelhas M3 apoiados direto na PEI, ZERO suporte!)
+// Base 100% plana em z = z_placa (flange anelar oco Ø 53 mm + 3 orelhas M3 apoiados direto na PEI, ZERO suporte!)
 module nariz_encaixe() {
     color("LightSteelBlue") difference() {
         union() {
-            // Perfil beta completo (z_placa = u_tras = -45 ate labio)
+            // Perfil beta completo (z_placa = u_tras = -45 ate labio, 100% vazado Ø 47,5 -> Ø 42,0 mm)
             rotate_extrude($fn=120) nariz_2d();
-            // Flange continuo de apoio na base (r = 26,5 mm, parede 2,75 mm + chanfro 45 deg -> ~3x mais aderencia na PEI)
-            translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=4.2, $fn=96);
-            translate([0, 0, z_placa + 4.2 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.5, $fn=96);
-            // 3 orelhas de fixacao M3 planas na base (z = z_placa -> 100% na mesa, livres das abas do suporte U)
-            for (a = nariz_fix_angs) rotate([0, 0, a]) hull() {
-                translate([r_nariz - 2, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
-                translate([nariz_fix_r, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
+            // Flange continuo (r = 26,5 mm + chanfro 45 deg) + 3 orelhas M3, vazados em r >= 24,2 mm
+            // para soldar apenas na parede externa sem nunca obstruir o canal da bola nem o funil conico!
+            difference() {
+                union() {
+                    translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=4.2, $fn=96);
+                    translate([0, 0, z_placa + 4.2 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.5, $fn=96);
+                    for (a = nariz_fix_angs) rotate([0, 0, a]) hull() {
+                        translate([r_nariz - 1.0, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
+                        translate([nariz_fix_r, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
+                    }
+                }
+                translate([0, 0, z_placa - 1]) cylinder(r=r_nariz - 0.8, h=8.0, $fn=96);
             }
         }
-        // Recorte interno apenas no trecho cilindrico da base (ate u_funil0 = -42 -> NAO invade o funil conico!)
-        translate([0, 0, z_placa - 1]) cylinder(r=r_cano, h=4.0, $fn=96);
         for (a = nariz_fix_angs) rotate([0, 0, a])
             translate([nariz_fix_r, 0, z_placa - 1]) cylinder(d=m3_d, h=7, $fn=16);
     }

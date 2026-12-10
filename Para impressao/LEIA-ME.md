@@ -20,9 +20,9 @@ Esta pasta contém **exclusivamente** os arquivos **`.stl` definitivos** gerados
 | Arquivo | Origem | Perfil (**DEC-050**) | Lote / Observações de impressão |
 |---|---|---|---|
 | `cupom_teste.stl` | `revisao/01_cupom_teste.scad` (`tudo`) | **E — Teste** (`0,20 mm`, `4` paredes, `20%` giroide) | ✅ Impresso e medido em 09/12/2026 (`234 × 160 × 9 mm`) |
-| `b_nariz_imp.stl` | `revisao/06_mira_b.scad` (`b_nariz_imp`) | **A — Estrutural** (`0,20 mm`, `Arachne`, `4` paredes, `25%` giroide, **brim externo 5 mm opcional**) | **Lote 1/2 (rev. 10/12)** — Base 100% plana em `Z=0` (flange `Ø 53 mm` + 3 orelhas M3 na PEI, funil interno corrigido, **zero suporte**) |
+| `b_nariz_imp.stl` | `revisao/06_mira_b.scad` (`b_nariz_imp`) | **A — Estrutural** (`0,20 mm`, `Arachne`, `4` paredes, `25%` giroide, **brim externo 5 mm opcional**) | **Lote 2 (rev. 10/12)** — Base 100% plana em `Z=0`, canal 100% vazado (`Ø 47,5 → 42,0 mm`), flange oco `Ø 53 mm` + 3 orelhas M3 na PEI, **zero suporte** |
 | `b_tubo_orelhas_imp.stl` | `revisao/06_mira_b.scad` (`b_tubo_orelhas_imp`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, suporte só na placa 20° sob flange) | ✅ Impresso 10/12 (`Ø int 42,1–42,2 mm`, porca M8 `13,0 mm`) |
-| `b_placa_cunha_imp.stl` | `revisao/06_mira_b.scad` (`b_placa_cunha_imp`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 2 (rev. 10/12)** — Placa traseira em cunha 1:20 da Mira B (8 mm maciço, costas planas na PEI, zero suporte) |
+| `b_placa_cunha_imp.stl` | `revisao/06_mira_b.scad` (`b_placa_cunha_imp`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | ✅ Impressa 10/12 (100% compatível com `b_nariz_imp.stl` plano) |
 | `bracadeira_cima.stl` | `revisao/08_bracadeira_mesa.scad` (`cima`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 2** — Braçadeira dupla superior (PVC DN 50 + `M6 × 40` + manípulos `M6 × 110`) |
 | `bracadeira_baixo.stl` | `revisao/08_bracadeira_mesa.scad` (`baixo`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 2** — Braçadeira dupla inferior deslizável (2 porcas M6 capturadas) |
 
