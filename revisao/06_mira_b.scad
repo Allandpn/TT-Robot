@@ -286,10 +286,8 @@ module placa_cunha() {
             translate([-meia_w_m(placa_y0), placa_y0, z_placa - pf_t])
                 cube([2*meia_w_m(placa_y0), 0.01, pf_t]);
         }
-        // Passagem da bola
+        // Passagem da bola (espessura total 8 mm mantida — centragem pelos 3x M3 do nariz)
         translate([0, 0, z_placa - pf_t - 1]) cylinder(r=r_cano, h=pf_t + 2, $fn=96);
-        // Rebaixo circular de centragem do nariz_encaixe (1,5 mm)
-        translate([0, 0, z_placa - 1.5]) cylinder(r=r_nariz + 0.25, h=2.0, $fn=96);
         // 3 insertos M3 para prender o nariz_encaixe (entram pela frente)
         for (a = nariz_fix_angs) rotate([0, 0, a])
             translate([nariz_fix_r, 0, z_placa - ins_p]) cylinder(d=ins_d, h=ins_p + 1, $fn=16);
@@ -307,23 +305,23 @@ module placa_cunha() {
 }
 
 // 2B. Nariz destacavel com perfil 02_camara_beta (chanfro 45 deg + labio R 0,5)
+// Base 100% plana em z = z_placa (flange continuo Ø 53 mm + 3 orelhas M3 apoiados direto na PEI, ZERO suporte!)
 module nariz_encaixe() {
     color("LightSteelBlue") difference() {
         union() {
             // Perfil beta completo (z_placa = u_tras = -45 ate labio)
             rotate_extrude($fn=120) nariz_2d();
-            // Espiga de centragem que entra 1,4 mm na placa_cunha
-            translate([0, 0, z_placa - 1.4]) difference() {
-                cylinder(r=r_nariz, h=1.5, $fn=96);
-                translate([0, 0, -0.5]) cylinder(r=r_cano, h=3, $fn=96);
-            }
-            // 3 orelhas de fixacao M3 na base do nariz (livres das abas do suporte U)
+            // Flange continuo de apoio na base (r = 26,5 mm, parede 2,75 mm + chanfro 45 deg -> ~3x mais aderencia na PEI)
+            translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=4.2, $fn=96);
+            translate([0, 0, z_placa + 4.2 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.5, $fn=96);
+            // 3 orelhas de fixacao M3 planas na base (z = z_placa -> 100% na mesa, livres das abas do suporte U)
             for (a = nariz_fix_angs) rotate([0, 0, a]) hull() {
                 translate([r_nariz - 2, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
                 translate([nariz_fix_r, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
             }
         }
-        translate([0, 0, z_placa - 2]) cylinder(r=r_cano, h=12, $fn=96);
+        // Recorte interno apenas no trecho cilindrico da base (ate u_funil0 = -42 -> NAO invade o funil conico!)
+        translate([0, 0, z_placa - 1]) cylinder(r=r_cano, h=4.0, $fn=96);
         for (a = nariz_fix_angs) rotate([0, 0, a])
             translate([nariz_fix_r, 0, z_placa - 1]) cylinder(d=m3_d, h=7, $fn=16);
     }
@@ -846,6 +844,8 @@ module cabeca_movel() {
 module nariz_env_t() {
     u_cone = -c_nariz - (r_nariz - r_furo);   // -8,9 mm
     translate([0, 0, z_placa]) cylinder(r=r_nariz, h=u_cone - z_placa, $fn=36);
+    translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=4.2, $fn=36);
+    translate([0, 0, z_placa + 4.2 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.5, $fn=36);
     translate([0, 0, u_cone])  cylinder(r1=r_nariz, r2=r_furo, h=-c_nariz - u_cone, $fn=36);
     for (a = nariz_fix_angs) rotate([0, 0, a]) translate([nariz_fix_r, 0, z_placa]) cylinder(d=9.2, h=4.2, $fn=16);
 }
@@ -984,7 +984,7 @@ module jogo_buchas_imp() {
 module bandeja_pecas_mira_b() {
     // Fileira 1 (fixo): placa_cunha, nariz_encaixe, ponte_giro
     translate([-130, 115, 0]) translate([0, 0, -(z_placa - pf_t)]) placa_cunha();
-    translate([   0, 115, 0]) translate([0, 0, -(z_placa - 1.4)])  nariz_encaixe();
+    translate([   0, 115, 0]) translate([0, 0, -z_placa])          nariz_encaixe();
     translate([ 130, 115, 0]) translate([0, 0, -ponte_y0]) rotate([90, 0, 0]) ponte_giro();
     // Fileira 2 (estrutura movel): garfo_corpo, suporte_servo_incl, tubo_com_orelhas
     translate([-130, -25, 0]) translate([0, 0, garfo_y1]) rotate([-90, 0, 0]) garfo_corpo();
@@ -1006,7 +1006,7 @@ if (peca == "b_explodido_pecas") bandeja_pecas_mira_b();
 
 // Pecas individuais prontas para fatiar no Bambu Studio (100% PLANAS em z = 0, ZERO suporte!)
 if (peca == "b_placa_cunha_imp")   translate([0, 0, -(z_placa - pf_t)]) placa_cunha();                       // costas na mesa
-if (peca == "b_nariz_imp")         translate([0, 0, -(z_placa - 1.4)])  nariz_encaixe();                     // base do nariz na mesa
+if (peca == "b_nariz_imp")         translate([0, 0, -z_placa])          nariz_encaixe();                     // base plana + 3 orelhas M3 na mesa (ZERO suporte!)
 if (peca == "b_ponte_imp")         translate([0, 0, -ponte_y0]) rotate([90, 0, 0]) ponte_giro();             // face y=50 100% plana na mesa!
 if (peca == "b_garfo_imp")         translate([0, 0, garfo_y1])  rotate([-90, 0, 0]) garfo_corpo();           // face y=43 100% plana na mesa!
 if (peca == "b_suporte_incl_imp")  translate([0, 0, -(fl_x - 7.0)]) rotate([0, -90, 0]) suporte_servo_incl();// face x=43 100% plana na mesa!
