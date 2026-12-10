@@ -313,12 +313,12 @@ module nariz_encaixe() {
         union() {
             // Perfil beta completo (z_placa = u_tras = -45 ate labio, 100% vazado Ø 47,5 -> Ø 42,0 mm)
             rotate_extrude($fn=120) nariz_2d();
-            // Flange continuo (r = 26,5 mm + chanfro 45 deg) + 3 orelhas M3, vazados em r >= 24,2 mm
-            // para soldar apenas na parede externa sem nunca obstruir o canal da bola nem o funil conico!
+            // Flange continuo (r = 26,5 mm, h=2,7 + chanfro 45 deg ate 4,2 mm) + 3 orelhas M3, vazados em r >= 24,2 mm
+            // para soldar apenas na parede externa sem obstruir o canal da bola nem as cabecas M3 em z = z_placa + 4,2!
             difference() {
                 union() {
-                    translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=4.2, $fn=96);
-                    translate([0, 0, z_placa + 4.2 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.5, $fn=96);
+                    translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=2.7, $fn=96);
+                    translate([0, 0, z_placa + 2.7 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.51, $fn=96);
                     for (a = nariz_fix_angs) rotate([0, 0, a]) hull() {
                         translate([r_nariz - 1.0, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
                         translate([nariz_fix_r, 0, z_placa]) cylinder(d=9.0, h=4.2, $fn=24);
@@ -327,8 +327,11 @@ module nariz_encaixe() {
                 translate([0, 0, z_placa - 1]) cylinder(r=r_nariz - 0.8, h=8.0, $fn=96);
             }
         }
-        for (a = nariz_fix_angs) rotate([0, 0, a])
+        for (a = nariz_fix_angs) rotate([0, 0, a]) {
             translate([nariz_fix_r, 0, z_placa - 1]) cylinder(d=m3_d, h=7, $fn=16);
+            // Alivio livre Ø 6,2 mm acima da face da orelha (z_placa + 4,2) p/ cabeca M3 DIN 912 / abaulada
+            translate([nariz_fix_r, 0, z_placa + 4.2]) cylinder(d=m3_cab, h=10, $fn=20);
+        }
     }
 }
 
@@ -849,8 +852,8 @@ module cabeca_movel() {
 module nariz_env_t() {
     u_cone = -c_nariz - (r_nariz - r_furo);   // -8,9 mm
     translate([0, 0, z_placa]) cylinder(r=r_nariz, h=u_cone - z_placa, $fn=36);
-    translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=4.2, $fn=36);
-    translate([0, 0, z_placa + 4.2 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.5, $fn=36);
+    translate([0, 0, z_placa]) cylinder(r=r_nariz + 1.5, h=2.7, $fn=36);
+    translate([0, 0, z_placa + 2.7 - 0.01]) cylinder(r1=r_nariz + 1.5, r2=r_nariz, h=1.51, $fn=36);
     translate([0, 0, u_cone])  cylinder(r1=r_nariz, r2=r_furo, h=-c_nariz - u_cone, $fn=36);
     for (a = nariz_fix_angs) rotate([0, 0, a]) translate([nariz_fix_r, 0, z_placa]) cylinder(d=9.2, h=4.2, $fn=16);
 }
