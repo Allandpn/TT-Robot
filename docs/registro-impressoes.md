@@ -1,0 +1,181 @@
+# Registro de Impressões 3D — Controle de Peças, Reimpressões e Impacto de Ajustes
+
+Versão 1.0 — 10/12/2026 · **Fonte única de controle** de todas as peças 3D do TT-Robot: já impressas, prontas para imprimir, pendentes de medição/modelagem, reimpressões (com causa-raiz) e matriz de peças afetadas por ajustes.
+
+> **Referências vinculadas:**
+> - Regras de bico `0,4 mm`, perfis **A–E (DEC-050)** e calibração PETG A1: [`Para impressao/LEIA-ME.md`](../Para%20impressao/LEIA-ME.md)
+> - Status dos arquivos `.scad` e seletores: [`revisao/LEIA-ME.md`](../revisao/LEIA-ME.md) e [`docs/cad-status.md`](cad-status.md)
+> - Ficha de medições com paquímetro (gatilho para liberar os demais STLs): [`docs/medicoes-reais.md`](medicoes-reais.md)
+> - Registro oficial de decisões: [`docs/decisoes.md`](decisoes.md)
+
+---
+
+## 1. Resumo Executivo (10/12/2026)
+
+| Categoria | Quantidade | Observação |
+|---|---|---|
+| ✅ **Já impressas e aprovadas** | **3** | `cupom_teste.stl`, `b_tubo_orelhas_imp.stl`, `b_placa_cunha_imp.stl` |
+| 🔄 **Precisou reimprimir (STL corrigido pronto)** | **1** | `b_nariz_imp.stl` (v1 descartada; rev. 3 `292d4ae` pronta em `Para impressao/`) |
+| 📦 **STL pronto em `Para impressao/` (aguardando impressão)** | **2** | `bracadeira_cima.stl`, `bracadeira_baixo.stl` (Lote 2) |
+| ⏳ **Modeladas em `revisao/`, aguardando medição/revisão p/ gerar STL** | **31** *(54 sólidos)* | Cabeça (`04`/`05`), Mira B (`06`/`07`), Interface (`09`) e Alimentador (`10`–`12`), excluindo opcionais |
+| ⏭️ **Opcionais / condicionais (já modeladas)** | **3** | `03_gabarito_camara_teste`, `10_disco_v1` (`gabarito` PLA), `13_defletor_v1` |
+| 📝 **Ainda a modelar em `.scad`** | **2** *(+1 opcional)* | Suportes curvos da caixa elétrica, tampa isolante 220 V (+ passa-fios TPU opcional) |
+| 🔁 **Substituídas / NÃO imprimir** | **5** | `02_camara_beta` (`nariz_imp`/`tubo_imp`), `04` (`corpo`/`capa_lateral`/`capa_frente`), pista PETG e `came_incl` antigos |
+
+---
+
+## 2. Peças Já Impressas (Histórico de Produção)
+
+Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PETG Generico 235C`): bico `235 °C`, mesa `80/75 °C`, fluxo `0,95`, vol. máx. `8 mm³/s`, **Shrinkage `99,6%`**, **Compensação de furo X-Y `+0,20 mm`**, **Pé de elefante `0,15 mm`**.
+
+| # | Arquivo STL | Origem `.scad` (seletor) | Data | Perfil (**DEC-050**) | Resultado / Medições reais | Status atual |
+|---|---|---|---|---|---|---|
+| 1 | [`cupom_teste.stl`](../Para%20impressao/cupom_teste.stl) | [`01_cupom_teste.scad`](../revisao/01_cupom_teste.scad) (`tudo`) | 09/12/2026 | **E — Teste** (`0,20 mm`, 4 paredes, 20% giroide) | `234 × 160 × 9 mm`; mediu contração linear `0,40%` (`117,6/118,0` e `129,4/130,0`) e `−0,40 mm` nos furos → definiu `Shrinkage 99,6%` e `Comp. furo +0,20 mm` | ✅ Aprovado (calibração base) |
+| 2 | [`b_tubo_orelhas_imp.stl`](../Para%20impressao/b_tubo_orelhas_imp.stl) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_tubo_orelhas_imp`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, suporte só na placa 20° sob flange) | `Ø int = 42,1–42,2 mm` (nominal `42,0`), alojamento porca M8 = `13,0 mm` exato | ✅ Aprovada (definitiva) |
+| 3 | [`b_placa_cunha_imp.stl`](../Para%20impressao/b_placa_cunha_imp.stl) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_placa_cunha_imp`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, sem brim) | Impressa na versão `39d1878` (com rebaixo circular `1,5 mm`). Compatibilidade **preservada 100%** no ajuste do nariz (`8d8c596`) | ✅ Aprovada (**não precisa reimprimir**) |
+| 4 | [`b_nariz_imp.stl`](../Para%20impressao/b_nariz_imp.stl) *(v1 — `39d1878`)* | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_nariz_imp`) | 10/12/2026 | **D — Brim obrigatório** (`0,20 mm`, `Arachne`, 4 paredes, brim 5 mm) | Falha geométrica de base/funil (ver Seção 3 abaixo) | ❌ Descartada → 🔄 **Reimprimir rev. 3 (`292d4ae`)** |
+
+---
+
+## 3. Registro de Reimpressões (Causa-Raiz e Correções)
+
+### 3.1 `b_nariz_imp.stl` (`revisao/06_mira_b.scad` → `nariz_encaixe()`)
+
+- **Versão descartada:** v1 exportada no Lote 1 (`commit 39d1878`, 10/12/2026).
+- **Por que precisou ser reimpressa:**
+  1. **Base não-plana / orelhas flutuantes:** a v1 tinha uma espiga circular de centragem projetada `1,4 mm` para baixo (`z_placa - 1.4`) com parede muito fina (`1,25 mm`) em contato com a placa PEI, deixando as **3 orelhas de fixação M3 suspensas no ar a `1,4 mm` da mesa** (exigindo suporte ou gerando falha de adesão/acabamento).
+  2. **Degrau indevido no funil interno da bola:** o cilindro de recorte interno (`cylinder(r=r_cano, h=12)` em `z_placa - 2`) invadia o trecho cônico do funil (`u_funil0 = -42`), cortando parte da transição suave `Ø 47,5 → Ø 42,0 mm`.
+- **Sequência de correções aplicadas no CAD (10/12/2026):**
+  1. **Rev. 1 (`commit 4299423`):** removeu a espiga saliente de `1,4 mm`, tornou a base **100% plana em `Z = 0`** com flange contínuo de apoio (`Ø 53 mm`, `r = 26,5 mm`) + 3 orelhas M3 direto na PEI (**zero suporte**, ~3× mais área de contato) e restringiu o recorte interno para não invadir o funil cônico. *(Ao revisar a malha, percebeu-se que o flange maciço de `4,2 mm` e o `hull()` das orelhas invadiam o canal interno da bola — corrigido imediatamente na Rev. 2.)*
+  2. **Rev. 2 (`commit 8d8c596`):** vazou internamente o flange e as 3 orelhas em `r >= 24,2 mm` (`r_nariz - 0.8`), deixando o **canal `Ø 47,5 → Ø 42,0 mm` 100% livre** e soldando o reforço apenas na parede externa; também **restaurou o rebaixo circular `1,5 mm` na `placa_cunha()`** para manter compatibilidade total com a `b_placa_cunha_imp.stl` já impressa.
+  3. **Rev. 3 (`commit 292d4ae` — STL atual em `Para impressao/b_nariz_imp.stl`):** baixou o chanfro 45° da saia do flange de `4,2..5,7 mm` para **`2,7..4,2 mm`** e abriu **alívio livre `Ø 6,2 mm` (`m3_cab`) acima da face da orelha (`z_placa + 4,2`)** para assentar perfeitamente cabeças M3 DIN 912 / abauladas sem interferência com a saia.
+- **Peças vizinhas verificadas após o ajuste:**
+  - `b_placa_cunha_imp.stl` (já impressa): ✅ **100% compatível, sem reimpressão** — o flange `Ø 53 mm` + 3 orelhas M3 apoiam na face plana ao redor do rebaixo (`Ø 50,5 mm`) e os 3 parafusos M3 garantem a centragem.
+  - `b_tubo_orelhas_imp.stl` (já impressa): ✅ **100% compatível** — o lábio frontal e o perfil beta da junta esférica não foram alterados.
+  - `u_cesto_imp` / `u_cano_trilho_imp` (`09_item4_interface.scad`): ✅ **100% compatíveis** — orelhas e flange `Ø 53 mm` ficam livres das abas frontais do U (`±31,35 mm`).
+- **Ação pendente:** reimprimir [`Para impressao/b_nariz_imp.stl`](../Para%20impressao/b_nariz_imp.stl) (Perfil A, `0,20 mm`, `Arachne`, `4` paredes, `25%` giroide, **zero suporte**, brim externo 5 mm opcional) e realizar o teste físico de passagem da bola com `b_tubo_orelhas_imp` (**PEND-04**).
+
+---
+
+## 4. Lista Completa de Todas as Peças a Imprimir
+
+> **Legenda de Status:**
+> `✅ Impressa` · `🔄 Reimprimir` · `📦 STL pronto` · `⏳ Aguardando medição/revisão` · `📝 A modelar` · `⏭️ Opcional`
+
+### 4.1 Testes e Gabaritos
+
+| Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+|---|---|---:|---|---|---|---|
+| `cupom_teste.stl` (`tudo`) | [`01_cupom_teste.scad`](../revisao/01_cupom_teste.scad) | 1 | **E — Teste** | PETG | ✅ Impressa (09/12) | Reimprimir apenas se trocar marca/tipo de filamento para recalibrar encolhimento/folgas |
+| `gabarito` (`δ = 0,75 / 1,25 / 1,75 / 2,25`) | [`04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | 4 | **E — Teste** | PLA ou PETG barato | ⏳ Aguardando medição | `roda_d`, `bola_d`, `tubo_di` (`PEND-01`, `PEND-06`) |
+| `gab_imp` (berço angular 25°/30°/0°) | [`03_gabarito_camara_teste.scad`](../revisao/03_gabarito_camara_teste.scad) | 0–1 | **E — Teste** | PLA / PETG barato | ⏭️ Opcional | Pode testar `b_nariz_imp` + `b_tubo_orelhas_imp` na mão sobre risco no papel |
+| `gabarito` (molde 2 mm do disco MDF) | [`10_disco_v1.scad`](../revisao/10_disco_v1.scad) | 0 | **E — Teste** | PLA | ⏭️ Opcional | Substituído pelo molde em papel 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/) (**DEC-044**) |
+
+### 4.2 Cabeça Lançadora (`04_cabeca_v2.scad` + `05_capa_frontal_v2.scad`) — 8 peças
+
+| Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+|---|---|---:|---|---|---|---|
+| `placa` (placa de motor M3) | [`04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | 3 | **A — Estrutural** | PETG *(ASA/Al se aquecer — PEND-07)* | ⏳ Aguardando medição | `motor_d`, `motor_l`, `cruz_a`, `cruz_b`, `folga_adaptador`, `roda_d`, `roda_l` (**imprimir 1 de teste antes das 3**) |
+| `corpo_v4_imp` (corpo + 3 berços ESC + IR + 6 M3) | [`05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | `A2212`, `Kyosho`, `LittleBee 30A-S`, sensor IR `5 mm` (`ir_d`), `flange Ø 71` (DEC-024/047) |
+| `capa_imp` (capa frontal triangular lisa 90°) | [`05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | `roda_d`, `roda_l`, `motor_l`, capacitor `1000 µF` (clipe interno), `DEC-047` |
+| `disco_imp` (disco LED Ø 84 + bocal cônico) | [`05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | 1 | **D — Detalhes** (`0,12–0,20` adapt., `Arachne`) | PETG (cor final) | ⏳ Aguardando medição | Anel `WS2812B` (`anel_de`, `anel_di`, `anel_esp`), `fita_esp` |
+| `difusor_imp` (anel difusor do LED) | [`05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | 1 | **E — Dedicado** (sólido/concêntrico) | **PETG branco/natural translúcido** | ⏳ Aguardando medição | Acompanha medidas de `disco_imp` e anel `WS2812B` |
+| `tampa_tras_imp` (cone turbina ventilado 15 mm dos ESCs) | [`05_capa_frontal_v2.scad`](../revisao/05_capa_frontal_v2.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | Dimensões reais dos `LittleBee 30A-S` + saída de fios (`DEC-042`) |
+
+### 4.3 Mira B e Colar Traseiro (`06_mira_b.scad` + `07_mira_b125r.scad`) — 12 arquivos (23 sólidos)
+
+| Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+|---|---|---:|---|---|---|---|
+| `b_tubo_orelhas_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG | ✅ Impressa (10/12) | Validada (`Ø 42,1–42,2 mm`, M8 `13,0 mm`). Sujeita apenas a `PEND-04` (teste físico com bola) |
+| `b_placa_cunha_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG | ✅ Impressa (10/12) | Mantida 100% compatível após ajuste do nariz (`8d8c596`) |
+| `b_nariz_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A/D** (`0,20`, `Arachne`, 4 paredes, brim opcional) | PETG | 🔄 **Reimprimir (rev. 3 `292d4ae`)** | Corrigida base plana + flange vazado + alívio cabeça M3; testar passagem da bola (`PEND-04`) |
+| `b_ponte_imp` (ponte giro + berço XL4015) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO` (`sv_*`), `XL4015` (dimensões/furação), folga `608ZZ` (`rol_furo`) |
+| `b_garfo_imp` (garfo + sulco giro + batentes incl.) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO`, `608ZZ` (`rol_furo` prensado) |
+| `b_suporte_incl_imp` (suporte servo inclinação) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO` (corpo e abas de fixação) |
+| `b_alavanca_incl_imp` (alavanca c/ ponte `2× M3`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | Braço alumínio 25T (`alav` real — **CRÍTICO!**) |
+| `b_biela_giro_imp` (biela giro `2× 683ZZ`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG (preto fosco) | ⏳ Aguardando medição | Braço 25T (`alav`), `DS3218 PRO`, folga `683ZZ` |
+| `b_haste_incl_imp` (haste incl. `2× 683ZZ`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG (preto fosco) | ⏳ Aguardando medição | Braço 25T (`alav`), `DS3218 PRO`, folga `683ZZ` |
+| `b_buchas_imp` (jogo c/ **12 buchas** M8/M3/pino giro) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 jogo (12 un.) | **C — Precisão** (sólido, brim externo, imprimir juntas) | PETG | ⏳ Aguardando medição | `DS3218 PRO` / braço 25T / folgas `608ZZ` e `683ZZ` |
+| `x_colar_imp` (colar traseiro Híbrido B `Ø 218`) | [`07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | Folgas mínimas com `capa_imp`, `servo_giro` e `haste_incl` (`1,05–1,4 mm` — conferir após medir servos/rodas) |
+| `b_tampa_rente_imp` (tampa superior contínua) | [`07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | Sincronizada com `b_ponte_imp` (`ponte_topo_y = 72`) e `x_colar_imp` |
+
+### 4.4 Braçadeira da Mesa e Interface U / PVC (`08_bracadeira_mesa.scad` + `09_item4_interface.scad`) — 11 peças
+
+| Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+|---|---|---:|---|---|---|---|
+| `bracadeira_cima.stl` (`cima`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 📦 **STL pronto (Lote 2)** | ⚠️ **Conferir `DE` real do PVC DN 50** (CAD usa `cano_de = 50,8` p/ NBR 5688 `50,7 mm`) antes de imprimir |
+| `bracadeira_baixo.stl` (`baixo`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 📦 **STL pronto (Lote 2)** | ⚠️ **Conferir `DE` real do PVC DN 50** (`folga_desl = 0,6` → `Ø 51,4 mm`) e porcas M6 |
+| `u_cesto_imp` (trilho U fixado no cesto) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | `cesto_r_ext`, `cesto_par`, **`cesto_cone_deg`** (conicidade real do cesto!) e encaixe na `b_placa_cunha_imp` já impressa |
+| `contra_chapas_imp` (par sup. + inf. no cesto) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 par (2 un.) | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto`, `cesto_cone_deg`, `cesto_par` |
+| `u_cano_trilho_imp` (trilho U do topo da coluna) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | Encaixe na `b_placa_cunha_imp` já impressa + alinhamento com `u_cano_espiga_imp` |
+| `u_cano_espiga_imp` (espiga interna curva 90° sup.) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | **CRÍTICO (DEC-051):** medir `di_cano` real (nominal `47,5 → espiga_de 47,2`) e `espiga_comp` (`22 mm`) da ponta lisa da curva 90° DN 50 |
+| `adaptador_pvc_imp` (cunha + espiga curva 90° inf.) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | **CRÍTICO (DEC-051):** medir `di_cano` real e `espiga_comp` da ponta da curva 90° DN 50 |
+| `painel_imp` (painel `XT60H` + `2× RJ45`) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **D — Detalhes** (`0,16`, `Arachne`, face na PEI) | PETG | ⏳ Aguardando medição | `cesto_r_ext`, `cesto_cone_deg`, dimensões reais dos **keystones RJ45** e do **`XT60H`** |
+| `trava_xt60_imp` (trava traseira do `XT60H`) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG | ⏳ Aguardando medição | Dimensões reais do corpo do `XT60H` |
+| `contra_chapa_painel_imp` (contra-chapa painel) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto`, `cesto_cone_deg`, `cesto_par` |
+
+### 4.5 Alimentador no Cesto (`10_disco_v1.scad` a `13_defletor_v1.scad`) — 13 peças (+1 opcional / +2 testes)
+
+| Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+|---|---|---:|---|---|---|---|
+| `cupula_imp` (cúpula raiada 12 estrias) | [`10_disco_v1.scad`](../revisao/10_disco_v1.scad) | 1 | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto` (se alterar muito `R_disco`), `t` real do MDF 6 mm (`DEC-044`) |
+| `pedestal_fundo_imp` (pedestal T vertical no fundo) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **A — Estrutural** | PETG | ⏳ Aguardando medição | `R_cesto` (no fundo e em `H = 155`), **`mdf`** e **`mdf_fundo`** reais (define altura `H - mdf - mdf_fundo`), `DEC-049` |
+| `mancal_608_imp` (mancal `608ZZ` em `r = 63`) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG | ⏳ Aguardando medição | Espessura real do MDF (`t`), folga do `608ZZ` |
+| `bucha_608_imp` (bucha `Ø 7,9 × Ø 3,3` p/ M3) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **C — Precisão** (sólido, brim) | PETG | ⏳ Aguardando medição | Folga do furo interno `Ø 8 mm` do `608ZZ` e parafuso M3 |
+| `suporte_motor_imp` (adaptador excêntrico `JGB37-520`) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | **CRÍTICO:** confirmar no paquímetro excentricidade real (`ecc_mot`: `6,8` vs `7,0 mm`), `mot_pcd`, `mot_boss_*` |
+| `cubo_imp` (cubo deslizante c/ 3 porcas M3) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | Flange rígida `6 mm` (`fl_*`, `pino_r`), `t` do MDF 6 mm, `PEND-09` (retenção axial na reversão) |
+| `peca` / `pecas` (lâmina de saída em espiral) | [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | 1 *(até 3 p/ teste 30°/40°/50°)* | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto` (na altura da saída), `cesto_cone_deg`, `t` do MDF (`z_l0 = gap + t + 1,5`), `PEND-09` |
+| `pecas_defletor` (defletor 180° + braço) | [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | 0–1 | **B — Carenagem** | PETG | ⏭️ Opcional | Só imprimir se testes físicos no cesto cheio pedirem (`PEND-09`); depende de `R_cesto` e `t` |
+
+### 4.6 Caixa Elétrica e Acabamentos (Ainda a modelar em `.scad`)
+
+| Peça prevista | Origem | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+|---|---|---:|---|---|---|---|
+| Suportes curvos da caixa elétrica no cesto | *A criar `.scad`* | 2–4 | **A — Estrutural** | PETG | 📝 A modelar | `cesto_r_ext`, `cesto_cone_deg`, dimensões/furação reais da caixa `25 × 19,6 × 10 cm` |
+| Tampa isolante 220 V (bornes da fonte colmeia) | *A criar `.scad`* | 1 | **B — Carenagem** | PETG | 📝 A modelar | Dimensões reais da fonte colmeia `12 V / 10 A` e posição dos bornes AC |
+| Passa-fios caixa ↔ cesto | *A criar `.scad`* | 0–2 | **E — Dedicado** | TPU 95A | ⏭️ Opcional | Apenas se não usar passa-fios de borracha comprados |
+
+> **Nota (utilitário fora do robô):** existe também [`SCAD/Utils/Caixa Filamento/caixa_seca_eixo_m8.scad`](../SCAD/Utils/Caixa%20Filamento/caixa_seca_eixo_m8.scad) (`caixa_seca_pecas.stl` — 7 peças do eixo telescópico M8 para caixa seca de filamento), que é um acessório da impressora e não integra a lista de peças do TT-Robot.
+
+---
+
+## 5. Matriz de Peças Afetadas por Ajustes
+
+### 5.1 Ajustes já aplicados (impacto cruzado e peças substituídas)
+
+| Ajuste / Decisão | O que mudou | Peças diretamente afetadas | Situação / Ação necessária |
+|---|---|---|---|
+| **Revisão do nariz (`4299423` → `8d8c596` → `292d4ae`, 10/12)** | Removida espiga `1,4 mm`; base plana `Z = 0` com flange anelar oco `Ø 53 mm` (`h = 2,7 + chanfro até 4,2 mm`); canal `Ø 47,5→42,0` 100% vazado; alívio `Ø 6,2 mm` para cabeças M3 | `b_nariz_imp` *(reimprimir)*; `b_placa_cunha_imp` *(rebaixo `1,5 mm` mantido → compatível)*; `b_tubo_orelhas_imp` *(compatível)*; `u_cesto_imp` / `u_cano_trilho_imp` *(livres)* | 🔄 Reimprimir apenas `b_nariz_imp.stl`; **não** reimprimir `b_placa_cunha_imp` nem `b_tubo_orelhas_imp` |
+| **Calibração PETG no `cupom_teste.stl` (09/12)** | `Shrinkage = 99,6%`, `Compensação de furo X-Y = +0,20 mm`, `Pé de elefante = 0,15 mm` no Bambu Studio | **Todas as peças em PETG** (mantém `.scad` no nominal) | Ao trocar para o rolo final de PETG (branco/grafite/preto fosco), conferir novamente no cupom antes de imprimir sedes `608ZZ`/`683ZZ` e cunha 1:20 |
+| **DEC-051 (08/12) — Espiga interna curva 90° PVC DN 50 (NBR 5688)** | Luva externa substituída por espiga interna `DE 47,2 / DI 43,0 × 22 mm`; `de_cano = 50,7` / `cano_de = 50,8` | `u_cano_espiga_imp` (substituiu `u_cano_luva`), `adaptador_pvc_imp`, `u_cesto_imp`, `bracadeira_cima.stl`, `bracadeira_baixo.stl` | Já atualizado em `08` e `09`; conferir `DE` e `DI` reais do PVC DN 50 antes de imprimir |
+| **DEC-049 (04/12) — Alimentador v3** | 3× `608ZZ` em `r = 63` direto no MDF (sem pista PETG) + 3 pedestais no fundo (sem furos laterais) | `pedestal_fundo_imp`, `mancal_608_imp`, `bucha_608_imp`, `suporte_motor_imp`, `cubo_imp` | Já atualizado em `11_pedestal_v1.scad`; eliminou pista PETG e 4 suportes de parede |
+| **DEC-048 (04/12) — Mira B v3 (100% PETG, zero cola/TPU)** | Acionamento positivo `2× M3` na inclinação, sulco em arco no garfo + pino M3 na ponte, batentes integrados chanfrados, viga reforçada `30 × 22` | Todas as 10 peças de `06_mira_b.scad` + `b_tampa_rente_imp` (`07_mira_b125r.scad`, `ponte_topo_y = 72`) | Já atualizado em `06` e `07`; eliminou `came_incl` e batentes TPU |
+| **DEC-047 + DEC-042 (04/12) — Simetria 90° + Híbrido B v2** | Rotação interna `ang_sim = -24,67°`, colar limpo `Ø 218` + cone turbina `15 mm` | `placa` (`04`), todas as 5 peças de `05_capa_frontal_v2.scad`, `x_colar_imp` e `b_tampa_rente_imp` (`07`) | Já sincronizado entre `04`, `05`, `06` e `07` |
+| **DEC-024 + Substituições de legado** | Flange `Ø 71 mm` + unificação de arquivos imprimíveis | **NÃO imprimir:** `02_camara_beta` (`nariz_imp`/`tubo_imp`), `04_cabeca_v2` (`corpo`/`capa_lateral`/`capa_frente`), nem qualquer arquivo em `revisao/92–94` ou `SCAD/arquivo/` | Sempre exportar a câmara pelo `06` e corpo/capa/disco pelo `05` |
+
+### 5.2 Ajustes pendentes (medições físicas e testes) → Peças afetadas
+
+> **Regra de ouro:** não exportar nem imprimir as peças abaixo antes de preencher a medição correspondente em [`docs/medicoes-reais.md`](medicoes-reais.md) e atualizar os parâmetros `.scad`.
+
+| Origem do ajuste pendente | Parâmetros `.scad` controlados | Peças afetadas (se houver desvio) | Criticidade |
+|---|---|---|---|
+| **Cano PVC DN 50 + curvas 90° Ponta × Bolsa** (`PEND-01` / `DEC-051`) | `cano_de` (`08`), `de_cano`, `di_cano` → `espiga_de`, `espiga_comp` (`09`) | `bracadeira_cima.stl`, `bracadeira_baixo.stl` *(já no Lote 2!)*, `u_cano_espiga_imp`, `adaptador_pvc_imp` | 🔴 **Alta** — espiga interna precisa folga exata (`~0,3 mm`) na ponta da curva |
+| **Teste físico da bola na câmara** (`PEND-04`) | Perfil do funil/chanfro `45°` ou limite de inclinação | `b_nariz_imp.stl`, `b_tubo_orelhas_imp.stl` *(plano B: `camara_piso.scad`)* | 🔴 **Alta** — validar assim que reimprimir `b_nariz_imp.stl` |
+| **Servos `DS3218 PRO` + braço 25T (`alav`) + `XL4015`** (`PEND-01`) | `sv_*`, `alav` (`22/25 mm`), mesa/furação `XL4015` | `b_ponte_imp`, `b_garfo_imp`, `b_suporte_incl_imp`, `b_alavanca_incl_imp`, `b_biela_giro_imp`, `b_haste_incl_imp`, `b_buchas_imp`, `x_colar_imp`, `b_tampa_rente_imp` | 🔴 **Alta** — bloqueia todo o restante da Mira B |
+| **Motor `A2212 1000KV` + adaptador hélice + rodas `Kyosho`** (`PEND-01`, `PEND-02`, `PEND-06`, `PEND-07`) | `roda_d`, `roda_l`, `motor_d`, `motor_l`, `cruz_a`, `cruz_b`, `folga_adaptador`, `delta_gabarito` | `placa` (3× — *também sujeita a troca de material se aquecer*), `gabarito` (4×), `corpo_v4_imp`, `capa_imp` | 🔴 **Alta** — bloqueia toda a cabeça lançadora |
+| **ESCs `LittleBee 30A-S` + Anel LED `WS2812B` + Cap. `1000 µF` + IR `5 mm`** (`PEND-01`) | Berços ESC, `anel_de`, `anel_di`, `anel_esp`, `ir_d`, clipe capacitor | `corpo_v4_imp`, `capa_imp`, `disco_imp`, `difusor_imp`, `tampa_tras_imp` | 🟠 **Média** — afeta encaixe eletrônico da cabeça |
+| **Cesto plástico real (Ø em 3 alturas, conicidade, altura, parede PP)** (`PEND-01`) | `R_cesto`, `cesto_r_ext`, `cesto_par`, `cesto_cone_deg`, `H` | `u_cesto_imp`, `contra_chapas_imp`, `painel_imp`, `contra_chapa_painel_imp`, `pedestal_fundo_imp` (3×), `lamina`, `defletor`, `cupula_imp` *(se mudar muito `R_disco`)*, suportes da caixa elétrica | 🔴 **Alta** — conicidade afeta tudo que encosta na parede do cesto |
+| **Keystones `RJ45` + conector `XT60H`** (`PEND-01`) | Rasgo keystone (`14,8 × 19,4 × 1,8`), corpo `XT60H` | `painel_imp`, `trava_xt60_imp`, `contra_chapa_painel_imp` | 🟠 **Média** — encaixe de pressão sem cola |
+| **Motorredutor `JGB37-520` (`ecc_mot`) + flange `6 mm` + MDF `6 mm` real** (`PEND-01`, `PEND-09`) | `ecc_mot` (`6,8` vs `7,0`), `mot_pcd`, `mot_boss_*`, `fl_*`, `t`, `mdf`, `mdf_fundo` | `suporte_motor_imp`, `cubo_imp`, `pedestal_fundo_imp` (3×), `mancal_608_imp` (3×), `bucha_608_imp` (3×), `cupula_imp`, `lamina`, `defletor` | 🔴 **Alta** — excentricidade de `0,2 mm` e espessura real do MDF afetam todo o alimentador |
+| **Testes físicos do alimentador no cesto cheio** (`PEND-09`) | Ângulo da lâmina (`30°/40°/50°`), necessidade do defletor, retenção axial do cubo | `lamina` (`12`), `defletor` (`13`), `cubo_imp` (`11`) | 🟡 **Condicional** — avaliado na Fase 2 |
+| **Caixa elétrica `25 × 19,6 × 10` + fonte colmeia `12 V / 10 A`** (`PEND-01`) | Dimensões internas/externas e posição dos bornes 220 V | Suportes curvos da caixa elétrica, tampa isolante 220 V | 🟠 **Média** — peças ainda não modeladas |
+
+---
+
+## 6. Protocolo de Atualização deste Registro
+
+Sempre que uma peça for impressa, ajustada ou precisar de reimpressão:
+1. Atualizar o status na **Seção 4** e os contadores na **Seção 1**.
+2. Se impressa, registrar data, perfil e medições reais (paquímetro) na **Seção 2**.
+3. Se precisou reimprimir, documentar **versão anterior, causa-raiz, correção e peças vizinhas afetadas** na **Seção 3**.
+4. Se um parâmetro `.scad` mudar após medição física, registrar na **Seção 5** quais peças já impressas continuam compatíveis e quais precisam ser reexportadas/reimpressas.
