@@ -12,11 +12,19 @@ Esta pasta contém **exclusivamente** os arquivos **`.stl` definitivos** gerados
    - **Perfil D — Detalhes finos / brim específico:** **`Arachne`** + ajuste dedicado (`b_nariz_imp` c/ brim obrigatório; `disco_imp` c/ camada adaptativa `0,12–0,20 mm`; `painel_imp` em `0,16 mm` c/ face gravada na PEI).
    - **Perfil E — Material dedicado:** `difusor_imp` (PETG branco/natural translúcido, sólido/concêntrico) e gabaritos/testes (PLA ou PETG barato).
 4. **Manuais oficiais Bambu Lab:** para orientações de configuração, calibração, filamentos e operação da Bambu Lab A1 / Bambu Studio, consultar sempre os manuais oficiais da **Bambu Lab Academy** em https://bambulab.com/pt-br/support/academy/6/course/995323256069713920/chapter/98.
+5. **Calibração dimensional validada no `cupom_teste.stl` (09/12/2026 — Bambu Lab A1 + PETG genérico `220–240 °C`):**
+   - **Filamento (`PETG Generico 235C`):** bico **`235 °C`**, mesa PEI **`80 °C` (1ª) / `75 °C`**, taxa de fluxo **`0,95`**, velocidade volumétrica máx. **`8 mm³/s`**, ventoinha **`0%` (4 primeiras camadas) / `20–50%`**, **Encolhimento (*Shrinkage*): `99,6%`** (medido `117,6 / 118,0` e `129,4 / 130,0` = `0,40%` de contração linear).
+   - **Processo (`TT-Robot Perfil A`):** `0,20 mm`, **`Arachne`**, **`4` paredes**, `5` topo / `4` base, **`20–25%` Giroide**, parede externa / topo **`100 mm/s`**, 1ª camada **`40 mm/s`**, **`Compensação de furo X-Y: +0,20 mm`** (corrige contração de `−0,40 mm` nos furos internos mantendo os `.scad` no nominal), **`Compensação pé de elefante: 0,15 mm`**.
 
 ## STLs gerados
-| Arquivo | Origem | Perfil (**DEC-050**) | Dimensões (mm) | Observações de impressão |
-|---|---|---|---|---|
-| `cupom_teste.stl` | `revisao/01_cupom_teste.scad` (`tudo`) | **E — Teste** (`0,20 mm`, `3` paredes, `15%`) | `234 × 160 × 9` | Sem suporte; imprimir primeiro em PETG (bico `0,4 mm`) para validar folgas |
+| Arquivo | Origem | Perfil (**DEC-050**) | Lote / Observações de impressão |
+|---|---|---|---|
+| `cupom_teste.stl` | `revisao/01_cupom_teste.scad` (`tudo`) | **E — Teste** (`0,20 mm`, `4` paredes, `20%` giroide) | ✅ Impresso e medido em 09/12/2026 (`234 × 160 × 9 mm`) |
+| `b_nariz_imp.stl` | `revisao/06_mira_b.scad` (`b_nariz_imp`) | **D — Brim obrigatório** (`0,20 mm`, `Arachne`, `4` paredes, **brim externo 5 mm**) | **Lote 1** — Câmara Mira B (lábio `1,25 mm`; ligar brim só neste objeto se dividir mesa) |
+| `b_tubo_orelhas_imp.stl` | `revisao/06_mira_b.scad` (`b_tubo_orelhas_imp`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 1** — Câmara Mira B (flange Ø 71 + 2 orelhas M8, zero suporte) |
+| `b_placa_cunha_imp.stl` | `revisao/06_mira_b.scad` (`b_placa_cunha_imp`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 2** — Placa traseira em cunha 1:20 da Mira B (costas planas na PEI) |
+| `bracadeira_cima.stl` | `revisao/08_bracadeira_mesa.scad` (`cima`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 2** — Braçadeira dupla superior (PVC DN 50 + `M6 × 40` + manípulos `M6 × 110`) |
+| `bracadeira_baixo.stl` | `revisao/08_bracadeira_mesa.scad` (`baixo`) | **A — Estrutural** (`0,20 mm`, `4` paredes, `25%` giroide, **sem brim**) | **Lote 2** — Braçadeira dupla inferior deslizável (2 porcas M6 capturadas) |
 
-> *(Os demais STLs definitivos — começando por `b_nariz_imp` + `b_tubo_orelhas_imp` do `06_mira_b.scad` — serão exportados para esta pasta já organizados por perfil **A–E** somente após o preenchimento das medidas reais com paquímetro em [`docs/medicoes-reais.md`](../docs/medicoes-reais.md).)*
+> *(Os demais STLs definitivos serão exportados para esta pasta após a chegada e medição das peças importadas em [`docs/medicoes-reais.md`](../docs/medicoes-reais.md).)*
 
