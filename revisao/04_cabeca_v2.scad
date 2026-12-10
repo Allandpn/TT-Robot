@@ -247,7 +247,8 @@ module gabarito() {
             translate([0,0,comp_guia]) cylinder(d=d_aperto, h=-z_tubo_fim + 8);
             translate([0,0,-4]) cylinder(d=tubo_di + 12, h=4);
         }
-        translate([0,0,-5]) linear_extrude(1.2) mirror([1,0,0]) text(str(d_aperto), size=6, halign="center", valign="center");
+        // Gravacao 0,4 mm (2 camadas de 0,20 mm) na base plana p/ leitura nitida na PEI texturizada
+        translate([0,0,-4.2]) linear_extrude(0.6) mirror([1,0,0]) text(str(d_aperto), size=6, halign="center", valign="center");
     }
 }
 
@@ -267,7 +268,7 @@ if (peca == "explodido" || peca == "ajuste") {   // uma roda (a de 330 graus) vi
 }
 if (peca == "corpo")    translate([0,0,-z_base]) corpo();
 if (peca == "placa")    rotate([-90,0,0]) placa();
-if (peca == "gabarito") gabarito();
+if (peca == "gabarito") translate([0,0,4]) gabarito();
 if (peca == "colisao") {
     for (dx = [-curso, curso]) {
         for (i=[0:2]) for (j=[0:2]) if (i != j) intersection() {

@@ -16,8 +16,8 @@ Versão 1.0 — 10/12/2026 · **Fonte única de controle** de todas as peças 3D
 |---|---|---|
 | ✅ **Já impressas e aprovadas** | **3** | `cupom_teste.stl`, `b_tubo_orelhas_imp.stl`, `b_placa_cunha_imp.stl` |
 | 🖨️ **Em impressão agora (Lote 2, 10/12)** | **3** *(1 reimpressão + 2 novas)* | `b_nariz_imp.stl` (rev. 3 `292d4ae`), `bracadeira_cima.stl`, `bracadeira_baixo.stl` |
-| 📦 **STL pronto em `Para impressao/` (Lote 3A)** | **1** | `u_cano_trilho_imp.stl` (exportado 10/12, orientado em pé no piso sólido `Z=0`) |
-| ⏳ **Modeladas em `revisao/`, aguardando medição/revisão p/ gerar STL** | **30** *(53 sólidos)* | Cabeça (`04`/`05`), Mira B (`06`/`07`), Interface (`09`) e Alimentador (`10`–`12`), excluindo opcionais |
+| 📦 **STL pronto em `Para impressao/` (Lote 3A/3B/3C)** | **7 arquivos** *(9 sólidos)* | `u_cano_trilho_imp.stl` (3A), `cupula_imp.stl` + 4× `gabarito_d*.stl` (3B), `bucha_608_imp.stl` × 3 (3C) |
+| ⏳ **Modeladas em `revisao/`, aguardando medição/revisão p/ gerar STL** | **27** *(45 sólidos)* | Cabeça (`04`/`05`), Mira B (`06`/`07`), Interface (`09`) e Alimentador (`11`–`12`), excluindo opcionais |
 | ⏭️ **Opcionais / condicionais (já modeladas)** | **3** | `03_gabarito_camara_teste`, `10_disco_v1` (`gabarito` PLA), `13_defletor_v1` |
 | 📝 **Ainda a modelar em `.scad`** | **2** *(+1 opcional)* | Suportes curvos da caixa elétrica, tampa isolante 220 V (+ passa-fios TPU opcional) |
 | 🔁 **Substituídas / NÃO imprimir** | **5** | `02_camara_beta` (`nariz_imp`/`tubo_imp`), `04` (`corpo`/`capa_lateral`/`capa_frente`), pista PETG e `came_incl` antigos |
@@ -70,7 +70,7 @@ Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PE
 | Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
 |---|---|---:|---|---|---|---|
 | `cupom_teste.stl` (`tudo`) | [`01_cupom_teste.scad`](../revisao/01_cupom_teste.scad) | 1 | **E — Teste** | PETG | ✅ Impressa (09/12) | Reimprimir apenas se trocar marca/tipo de filamento para recalibrar encolhimento/folgas |
-| `gabarito` (`δ = 0,75 / 1,25 / 1,75 / 2,25`) | [`04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | 4 | **E — Teste** | PLA ou PETG barato | ⏳ Aguardando medição | `roda_d`, `bola_d`, `tubo_di` (`PEND-01`, `PEND-06`) |
+| `gabarito_d38_5` / `d37_5` / `d36_5` / `d35_5.stl` (`δ = 0,75–2,25`) | [`04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | 4 | **E — Teste** (`0,20`, 3 paredes, 15% giroide) | PLA ou PETG barato | 📦 **STLs prontos (Lote 3B, 10/12)** | Base ajustada p/ `Z=0` e texto gravado `0,4 mm` na base (`Ø 41,5 mm` guia p/ `tubo_di = 42`) |
 | `gab_imp` (berço angular 25°/30°/0°) | [`03_gabarito_camara_teste.scad`](../revisao/03_gabarito_camara_teste.scad) | 0–1 | **E — Teste** | PLA / PETG barato | ⏭️ Opcional | Pode testar `b_nariz_imp` + `b_tubo_orelhas_imp` na mão sobre risco no papel |
 | `gabarito` (molde 2 mm do disco MDF) | [`10_disco_v1.scad`](../revisao/10_disco_v1.scad) | 0 | **E — Teste** | PLA | ⏭️ Opcional | Substituído pelo molde em papel 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/) (**DEC-044**) |
 
@@ -121,10 +121,10 @@ Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PE
 
 | Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
 |---|---|---:|---|---|---|---|
-| `cupula_imp` (cúpula raiada 12 estrias) | [`10_disco_v1.scad`](../revisao/10_disco_v1.scad) | 1 | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto` (se alterar muito `R_disco`), `t` real do MDF 6 mm (`DEC-044`) |
+| `cupula_imp.stl` (cúpula raiada 12 estrias) | [`10_disco_v1.scad`](../revisao/10_disco_v1.scad) | 1 | **B — Carenagem** (`0,20`, 3 paredes, 15–20% giroide) | PETG | 📦 **STL pronto (Lote 3B, 10/12)** | Independente de MDF/cesto (`r_dome = 70`, 3× M3 em `r = 20`, `teste_cupula = VAZIO`) |
 | `pedestal_fundo_imp` (pedestal T vertical no fundo) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **A — Estrutural** | PETG | ⏳ Aguardando medição | `R_cesto` (no fundo e em `H = 155`), **`mdf`** e **`mdf_fundo`** reais (define altura `H - mdf - mdf_fundo`), `DEC-049` |
 | `mancal_608_imp` (mancal `608ZZ` em `r = 63`) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG | ⏳ Aguardando medição | Espessura real do MDF (`t`), folga do `608ZZ` |
-| `bucha_608_imp` (bucha `Ø 7,9 × Ø 3,3` p/ M3) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **C — Precisão** (sólido, brim) | PETG | ⏳ Aguardando medição | Folga do furo interno `Ø 8 mm` do `608ZZ` e parafuso M3 |
+| `bucha_608_imp.stl` (bucha `Ø 7,9 × Ø 3,3` p/ M3) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 3 | **C — Precisão** (`0,12–0,16`, `Arachne`, sólido, brim) | PETG | 📦 **STL pronto (Lote 3C, 10/12)** | Independente (norma ISO `608ZZ` + M3); clonar **3×** juntas no Bambu Studio |
 | `suporte_motor_imp` (adaptador excêntrico `JGB37-520`) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | **CRÍTICO:** confirmar no paquímetro excentricidade real (`ecc_mot`: `6,8` vs `7,0 mm`), `mot_pcd`, `mot_boss_*` |
 | `cubo_imp` (cubo deslizante c/ 3 porcas M3) | [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | Flange rígida `6 mm` (`fl_*`, `pino_r`), `t` do MDF 6 mm, `PEND-09` (retenção axial na reversão) |
 | `peca` / `pecas` (lâmina de saída em espiral) | [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | 1 *(até 3 p/ teste 30°/40°/50°)* | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto` (na altura da saída), `cesto_cone_deg`, `t` do MDF (`z_l0 = gap + t + 1,5`), `PEND-09` |
