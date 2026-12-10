@@ -451,7 +451,7 @@ module contra_chapas_cesto() {
 // =====================================================================
 // 4. SUPORTE U DA PONTA DO CANO (MODULAR 2 PECAS — ESPIGA INTERNA PVC 50)
 // =====================================================================
-// 4A. Trilho U do cano (imprime de ponta-cabeca em y = y_u1 -> zero suporte, camadas em C!)
+// 4A. Trilho U do cano (imprime EM PE apoiado no piso solido y = y_u0 -> 2,5x mais base na PEI, ZERO ponte 60 mm no canal, camadas em C!)
 module u_cano_trilho() {
     color("DimGray") difference() {
         union() {
@@ -793,7 +793,7 @@ module contra_chapas_imp() {
     translate([-38, -68, -31])          rotate([90, 0, 0]) contra_chapa_sup();
     translate([ 38, -68, -y_cesto_bot]) rotate([90, 0, 0]) contra_chapa_inf();
 }
-module u_cano_trilho_imp()       { translate([0,  51, y_u1]) rotate([-90, 0, 0]) u_cano_trilho(); }
+module u_cano_trilho_imp()       { translate([0, -51, -y_u0]) rotate([90, 0, 0]) u_cano_trilho(); }
 module u_cano_espiga_imp()       { translate([0, -2.5, z_u0]) rotate([180, 0, 0]) u_cano_espiga(); }
 module adaptador_pvc_imp()       { translate([0, -6.5, -(z_placa - pf_t)]) adaptador_u_pvc50(); }
 module painel_imp()              { translate([0, y_pm, z_p_frente]) rotate([180, 0, 0]) painel_cesto(); }
