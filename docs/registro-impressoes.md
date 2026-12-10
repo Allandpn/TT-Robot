@@ -15,8 +15,7 @@ Versão 1.0 — 10/12/2026 · **Fonte única de controle** de todas as peças 3D
 | Categoria | Quantidade | Observação |
 |---|---|---|
 | ✅ **Já impressas e aprovadas** | **3** | `cupom_teste.stl`, `b_tubo_orelhas_imp.stl`, `b_placa_cunha_imp.stl` |
-| 🔄 **Precisou reimprimir (STL corrigido pronto)** | **1** | `b_nariz_imp.stl` (v1 descartada; rev. 3 `292d4ae` pronta em `Para impressao/`) |
-| 📦 **STL pronto em `Para impressao/` (aguardando impressão)** | **2** | `bracadeira_cima.stl`, `bracadeira_baixo.stl` (Lote 2) |
+| 🖨️ **Em impressão agora (Lote 2, 10/12)** | **3** *(1 reimpressão + 2 novas)* | `b_nariz_imp.stl` (rev. 3 `292d4ae`), `bracadeira_cima.stl`, `bracadeira_baixo.stl` |
 | ⏳ **Modeladas em `revisao/`, aguardando medição/revisão p/ gerar STL** | **31** *(54 sólidos)* | Cabeça (`04`/`05`), Mira B (`06`/`07`), Interface (`09`) e Alimentador (`10`–`12`), excluindo opcionais |
 | ⏭️ **Opcionais / condicionais (já modeladas)** | **3** | `03_gabarito_camara_teste`, `10_disco_v1` (`gabarito` PLA), `13_defletor_v1` |
 | 📝 **Ainda a modelar em `.scad`** | **2** *(+1 opcional)* | Suportes curvos da caixa elétrica, tampa isolante 220 V (+ passa-fios TPU opcional) |
@@ -24,7 +23,7 @@ Versão 1.0 — 10/12/2026 · **Fonte única de controle** de todas as peças 3D
 
 ---
 
-## 2. Peças Já Impressas (Histórico de Produção)
+## 2. Peças Já Impressas / Em Impressão (Histórico de Produção)
 
 Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PETG Generico 235C`): bico `235 °C`, mesa `80/75 °C`, fluxo `0,95`, vol. máx. `8 mm³/s`, **Shrinkage `99,6%`**, **Compensação de furo X-Y `+0,20 mm`**, **Pé de elefante `0,15 mm`**.
 
@@ -33,7 +32,10 @@ Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PE
 | 1 | [`cupom_teste.stl`](../Para%20impressao/cupom_teste.stl) | [`01_cupom_teste.scad`](../revisao/01_cupom_teste.scad) (`tudo`) | 09/12/2026 | **E — Teste** (`0,20 mm`, 4 paredes, 20% giroide) | `234 × 160 × 9 mm`; mediu contração linear `0,40%` (`117,6/118,0` e `129,4/130,0`) e `−0,40 mm` nos furos → definiu `Shrinkage 99,6%` e `Comp. furo +0,20 mm` | ✅ Aprovado (calibração base) |
 | 2 | [`b_tubo_orelhas_imp.stl`](../Para%20impressao/b_tubo_orelhas_imp.stl) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_tubo_orelhas_imp`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, suporte só na placa 20° sob flange) | `Ø int = 42,1–42,2 mm` (nominal `42,0`), alojamento porca M8 = `13,0 mm` exato | ✅ Aprovada (definitiva) |
 | 3 | [`b_placa_cunha_imp.stl`](../Para%20impressao/b_placa_cunha_imp.stl) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_placa_cunha_imp`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, sem brim) | Impressa na versão `39d1878` (com rebaixo circular `1,5 mm`). Compatibilidade **preservada 100%** no ajuste do nariz (`8d8c596`) | ✅ Aprovada (**não precisa reimprimir**) |
-| 4 | [`b_nariz_imp.stl`](../Para%20impressao/b_nariz_imp.stl) *(v1 — `39d1878`)* | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_nariz_imp`) | 10/12/2026 | **D — Brim obrigatório** (`0,20 mm`, `Arachne`, 4 paredes, brim 5 mm) | Falha geométrica de base/funil (ver Seção 3 abaixo) | ❌ Descartada → 🔄 **Reimprimir rev. 3 (`292d4ae`)** |
+| 4 | [`b_nariz_imp.stl`](../Para%20impressao/b_nariz_imp.stl) *(v1 — `39d1878`)* | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_nariz_imp`) | 10/12/2026 | **D — Brim obrigatório** (`0,20 mm`, `Arachne`, 4 paredes, brim 5 mm) | Falha geométrica de base/funil (ver Seção 3 abaixo) | ❌ Descartada (substituída pelo #5) |
+| 5 | [`b_nariz_imp.stl`](../Para%20impressao/b_nariz_imp.stl) *(rev. 3 — `292d4ae`)* | [`06_mira_b.scad`](../revisao/06_mira_b.scad) (`b_nariz_imp`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, `Arachne`, 4 paredes, 25% giroide, zero suporte) | Reimpressão corrigida (base plana `Z=0`, flange vazado `Ø 53`, chanfro `4,2 mm`, alívio cabeça M3 `Ø 6,2`) | 🖨️ Em impressão (concluindo 10/12) |
+| 6 | [`bracadeira_cima.stl`](../Para%20impressao/bracadeira_cima.stl) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) (`cima`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, sem brim) | Lote 2 (`cano_de = 50,8` p/ PVC DN 50 NBR 5688) | 🖨️ Em impressão (concluindo 10/12) |
+| 7 | [`bracadeira_baixo.stl`](../Para%20impressao/bracadeira_baixo.stl) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) (`baixo`) | 10/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, sem brim) | Lote 2 (`Ø 51,4 mm` deslizável + 2 porcas M6 capturadas) | 🖨️ Em impressão (concluindo 10/12) |
 
 ---
 
@@ -88,23 +90,23 @@ Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PE
 |---|---|---:|---|---|---|---|
 | `b_tubo_orelhas_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG | ✅ Impressa (10/12) | Validada (`Ø 42,1–42,2 mm`, M8 `13,0 mm`). Sujeita apenas a `PEND-04` (teste físico com bola) |
 | `b_placa_cunha_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG | ✅ Impressa (10/12) | Mantida 100% compatível após ajuste do nariz (`8d8c596`) |
-| `b_nariz_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A/D** (`0,20`, `Arachne`, 4 paredes, brim opcional) | PETG | 🔄 **Reimprimir (rev. 3 `292d4ae`)** | Corrigida base plana + flange vazado + alívio cabeça M3; testar passagem da bola (`PEND-04`) |
+| `b_nariz_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A/D** (`0,20`, `Arachne`, 4 paredes, brim opcional) | PETG | 🖨️ **Em impressão (rev. 3 `292d4ae`, 10/12)** | Corrigida base plana + flange vazado + alívio cabeça M3; testar passagem da bola (`PEND-04`) |
 | `b_ponte_imp` (ponte giro + berço XL4015) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO` (`sv_*`), `XL4015` (dimensões/furação), folga `608ZZ` (`rol_furo`) |
-| `b_garfo_imp` (garfo + sulco giro + batentes incl.) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO`, `608ZZ` (`rol_furo` prensado) |
+| `b_garfo_imp` (garfo + sulco giro + batentes incl.) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO`, `alav` (braço 25T), `608ZZ` (`rol_furo` prensado) |
 | `b_suporte_incl_imp` (suporte servo inclinação) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | `DS3218 PRO` (corpo e abas de fixação) |
 | `b_alavanca_incl_imp` (alavanca c/ ponte `2× M3`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG (preto fosco) | ⏳ Aguardando medição | Braço alumínio 25T (`alav` real — **CRÍTICO!**) |
 | `b_biela_giro_imp` (biela giro `2× 683ZZ`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG (preto fosco) | ⏳ Aguardando medição | Braço 25T (`alav`), `DS3218 PRO`, folga `683ZZ` |
 | `b_haste_incl_imp` (haste incl. `2× 683ZZ`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG (preto fosco) | ⏳ Aguardando medição | Braço 25T (`alav`), `DS3218 PRO`, folga `683ZZ` |
 | `b_buchas_imp` (jogo c/ **12 buchas** M8/M3/pino giro) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 jogo (12 un.) | **C — Precisão** (sólido, brim externo, imprimir juntas) | PETG | ⏳ Aguardando medição | `DS3218 PRO` / braço 25T / folgas `608ZZ` e `683ZZ` |
-| `x_colar_imp` (colar traseiro Híbrido B `Ø 218`) | [`07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | Folgas mínimas com `capa_imp`, `servo_giro` e `haste_incl` (`1,05–1,4 mm` — conferir após medir servos/rodas) |
+| `x_colar_imp` (colar traseiro Híbrido B `Ø 218`) | [`07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | Folgas mínimas com `capa_imp`, `servo_giro`, `haste_incl` (`1,05–1,4 mm`) e `cesto_r` |
 | `b_tampa_rente_imp` (tampa superior contínua) | [`07_mira_b125r.scad`](../revisao/07_mira_b125r.scad) | 1 | **B — Carenagem** | PETG (cor final) | ⏳ Aguardando medição | Sincronizada com `b_ponte_imp` (`ponte_topo_y = 72`) e `x_colar_imp` |
 
 ### 4.4 Braçadeira da Mesa e Interface U / PVC (`08_bracadeira_mesa.scad` + `09_item4_interface.scad`) — 11 peças
 
 | Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
 |---|---|---:|---|---|---|---|
-| `bracadeira_cima.stl` (`cima`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 📦 **STL pronto (Lote 2)** | ⚠️ **Conferir `DE` real do PVC DN 50** (CAD usa `cano_de = 50,8` p/ NBR 5688 `50,7 mm`) antes de imprimir |
-| `bracadeira_baixo.stl` (`baixo`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 📦 **STL pronto (Lote 2)** | ⚠️ **Conferir `DE` real do PVC DN 50** (`folga_desl = 0,6` → `Ø 51,4 mm`) e porcas M6 |
+| `bracadeira_cima.stl` (`cima`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 🖨️ **Em impressão (Lote 2, 10/12)** | Conferir encaixe no PVC DN 50 real (`cano_de = 50,8` p/ NBR 5688 `50,7 mm`) quando chegar |
+| `bracadeira_baixo.stl` (`baixo`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 🖨️ **Em impressão (Lote 2, 10/12)** | Conferir deslizamento no PVC DN 50 real (`Ø 51,4 mm`) e encaixe das 2 porcas M6 |
 | `u_cesto_imp` (trilho U fixado no cesto) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | `cesto_r_ext`, `cesto_par`, **`cesto_cone_deg`** (conicidade real do cesto!) e encaixe na `b_placa_cunha_imp` já impressa |
 | `contra_chapas_imp` (par sup. + inf. no cesto) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 par (2 un.) | **B — Carenagem** | PETG | ⏳ Aguardando medição | `R_cesto`, `cesto_cone_deg`, `cesto_par` |
 | `u_cano_trilho_imp` (trilho U do topo da coluna) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | Encaixe na `b_placa_cunha_imp` já impressa + alinhamento com `u_cano_espiga_imp` |
