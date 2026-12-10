@@ -15,10 +15,10 @@
 include <12_lamina_v1.scad>
 peca = "montagem";
 
-/* [Defletor] */
+/* [Defletor — atualizado p/ cesto real DEC-052: R_cesto = 114,4, r_dome = 67] */
 beta    = 35;          // angulo com o caminho da bola
 d_r0    = 35;          // raio da ponta de dentro
-d_r1    = 70;          // raio da ponta de fora (NAO passar de ~72: bola da cavidade ocupa r >= 76)
+d_r1    = 67;          // raio da ponta de fora (acompanha r_dome = 67; bola da cavidade ocupa r >= 74,4)
 d_amid  = 180;         // o defletor fica centrado no lado oposto ao furo
 d_t     = 4;           // espessura
 d_folga = 1.5;         // vao acima das estrias da cupula
@@ -28,10 +28,10 @@ d_top   = 58;          // topo (bola em cima da cupula tem centro em ~43-52)
 b_z0 = 72;  b_z1 = 80; // braco acima da 1a camada de bolas sobre a cupula
 b_w  = 10;             // largura do braco
 s_d  = 10;             // haste (coluna) entre o defletor e o braco
-ab_t = 4;  ab_da = 12; ab_z0 = 62; ab_z1 = 100;   // aba na parede (+-12 graus em volta do braco)
+ab_t = 4;  ab_da = 12; ab_z0 = 62; ab_z1 = 100;   // aba conica na parede (+-12 graus em volta do braco)
 
 // espiral: r cresce com o angulo -> a face de tras (de onde vem a bola) empurra para fora
-d_span = ln(d_r1 / d_r0) / tan(beta) * 180 / PI;          // ~57 graus para beta 35
+d_span = ln(d_r1 / d_r0) / tan(beta) * 180 / PI;          // ~53 graus para beta 35
 d_a0   = d_amid - d_span / 2;
 function rd(a)   = d_r0 * exp((a - d_a0) * PI / 180 * tan(beta));
 function zb(r)   = gap + t + max(0, z_dome(r)) + (r < r_dome ? estria_h : 0) + d_folga;   // fundo do defletor
@@ -58,20 +58,28 @@ module defletor() {
 }
 
 module braco() {
+    r_ab0 = r_cesto_z(ab_z0);
+    r_ab1 = r_cesto_z(ab_z1);
+    r_b   = r_cesto_z(b_z0);
     color("Coral") {
         hull() {
-            translate(concat(lp(R_cesto - ab_t, a_w2), [b_z0])) cylinder(d = b_w, h = b_z1 - b_z0, $fn = 24);
+            translate(concat(lp(r_b - ab_t, a_w2), [b_z0])) cylinder(d = b_w, h = b_z1 - b_z0, $fn = 24);
             translate(concat(s_p, [b_z0])) cylinder(d = b_w + 2, h = b_z1 - b_z0, $fn = 24);
         }
         // mao-francesa embaixo do braco, junto a parede
         hull() {
-            translate(concat(lp(R_cesto - ab_t - 1, a_w2), [ab_z0 + 2])) cylinder(d = 4, h = b_z1 - ab_z0 - 2, $fn = 12);
-            translate(concat(lp(R_cesto - 25, a_w2), [b_z0])) cylinder(d = 4, h = 1, $fn = 12);
+            translate(concat(lp(r_ab0 - ab_t - 1, a_w2), [ab_z0 + 2])) cylinder(d = 4, h = b_z1 - ab_z0 - 2, $fn = 12);
+            translate(concat(lp(r_b - 25, a_w2), [b_z0])) cylinder(d = 4, h = 1, $fn = 12);
         }
-        difference() {   // aba curva na parede, 3 furos M3
-            translate([0, 0, ab_z0]) rotate(a_w2 - ab_da) rotate_extrude(angle = 2 * ab_da, $fn = 120)
-                translate([R_cesto - ab_t, 0]) square([ab_t, ab_z1 - ab_z0]);
-            for (f = [[-8, 70], [8, 70], [0, 93]]) translate(concat(lp(R_cesto - 8, a_w2 + f[0]), [f[1]]))
+        difference() {   // aba curva conica na parede, 3 furos M3 flangeados
+            rotate(a_w2 - ab_da) rotate_extrude(angle = 2 * ab_da, $fn = 120)
+                polygon([
+                    [r_ab0 - ab_t, ab_z0],
+                    [r_ab0,        ab_z0],
+                    [r_ab1,        ab_z1],
+                    [r_ab1 - ab_t, ab_z1]
+                ]);
+            for (f = [[-8, 70], [8, 70], [0, 93]]) translate(concat(lp(r_cesto_z(f[1]) - 8, a_w2 + f[0]), [f[1]]))
                 rotate([0, 90, a_w2 + f[0]]) cylinder(d = 3.4, h = 14, $fn = 16);
         }
     }
@@ -80,9 +88,10 @@ module braco() {
 module parafuso_haste() { color("DimGray") translate(concat(s_p, [b_z0 - 6])) cylinder(d = 3, h = b_z1 - b_z0 + 8, $fn = 12); }
 
 module parede_toda() {
-    color("Gainsboro", 0.4) difference() {
-        rotate_extrude($fn = 220) translate([R_cesto, z_fundo - 3]) square([3, H + 110]);
-        translate([R_cesto - 5, 0, furo_z]) rotate([0,90,0]) cylinder(d = furo_d, h = 12, $fn = 64);
+    color("Gainsboro", 0.35) difference() {
+        cesto_int_cone(dr = cesto_par, z0 = z_fundo - cesto_par, z1 = 110, fn = 180);
+        cesto_int_cone(dr = 0, z0 = z_fundo - cesto_par - 1, z1 = 111, fn = 180);
+        translate([R_cesto - 5, 0, furo_z]) rotate([0,90,0]) cylinder(d = furo_d, h = 14, $fn = 64);
     }
 }
 
@@ -96,17 +105,20 @@ module bola_no_defletor() {
     rp = norm(p);
     color("Gold") translate(concat(p, [gap + t + max(0, z_dome(rp)) + estria_h + bola_d/2])) sphere(d = bola_d, $fn = 48);
 }
-// bola na cavidade passando embaixo do defletor (centro r 95, z 20)
-module bola_cavidade(a = 180) { color("Gold") translate(concat(lp(95, a), [bola_d/2])) sphere(d = bola_d, $fn = 48); }
+// bola na cavidade passando embaixo do defletor (centro r = xc = 92,5, z 20)
+module bola_cavidade(a = 180) { color("Gold") translate(concat(lp(xc, a), [bola_d/2])) sphere(d = bola_d, $fn = 48); }
 
 module cena_completa(parede = true) {
     if (parede) parede_toda();
-    color("Gainsboro", 0.5) translate([0,0,z_fundo - 3]) cylinder(r = R_cesto + 3, h = 3, $fn = 120);
+    ressaltos_cesto();
+    suportes_parede();
+    ref_apoio_frontal();
+    color("Gainsboro", 0.5) translate([0,0,z_fundo - cesto_par]) cylinder(r = r_cesto_z(z_fundo) + cesto_par, h = cesto_par, $fn = 120);
     circulo_motor(); anel(); pista(); cubo_disco();
-    for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { color("Orange") pedestal(); rolamento(); }
-    rotate(ang_disco) disco_cima();
+    for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { pedestal(); rolamento(); }
+    rotate(ang_disco) disco_cima(false);
     lamina(); bola_desviada();
-    color("Gold", 0.45) translate([134, 0, bola_d/2]) sphere(d = bola_d, $fn = 48);
+    color("Gold", 0.45) translate([R_cesto + 17, 0, bola_d/2]) sphere(d = bola_d, $fn = 48);
     defletor(); braco(); parafuso_haste(); bola_no_defletor();
     bola_cavidade(rotate_cav);
 }
@@ -117,21 +129,21 @@ if (peca == "defletor") cena_completa(true);
 if (peca == "pecas_defletor") {
     // defletor de cabeca para baixo (topo plano na mesa); braco+aba deitado de lado
     translate([0, 0, d_top + (b_z0 - d_top)]) rotate([180, 0, 0]) translate(concat(-s_p, [0])) defletor();
-    translate([90, 0, 0]) rotate([0, 0, 0]) translate(concat(-lp(R_cesto, a_w2), [-ab_z0])) braco();
+    translate([90, 0, 0]) rotate([0, 0, 0]) translate(concat(-lp(r_cesto_z(ab_z0), a_w2), [-ab_z0])) braco();
 }
 if (peca == "vista_topo") {
-    color("Gainsboro") difference() { cylinder(r = R_cesto + 3, h = 1, $fn = 160); translate([0,0,-1]) cylinder(r = R_cesto, h = 3, $fn = 160); }
+    color("Gainsboro") difference() { cylinder(r = R_cesto + cesto_par, h = 1, $fn = 160); translate([0,0,-1]) cylinder(r = R_cesto, h = 3, $fn = 160); }
     color("LightSteelBlue") translate([0, 0, -1]) linear_extrude(1) rotate(ang_disco) disco2d();
     color("Red") translate([R_cesto, -furo_d/2, 0]) cube([4, furo_d, 2]);
     color("MediumSeaGreen") translate([0,0,2]) linear_extrude(1) projection() lamina();
     color("Coral") translate([0,0,3]) linear_extrude(1) projection() braco();
     color("Tomato") translate([0,0,4]) linear_extrude(1) projection() defletor();
-    for (a = [0 : 30 : 330]) color("Gray") translate(concat(lp(108, a + 15), [5])) rotate(a + 15 + 90) linear_extrude(1)
+    for (a = [0 : 30 : 330]) color("Gray") translate(concat(lp(106, a + 15), [5])) rotate(a + 15 + 90) linear_extrude(1)
         polygon([[-5, -2], [5, 0], [-5, 2]]);   // setas do giro
 }
 if (peca == "teste") {
-    // nada pode aparecer: defletor x bola da cavidade (r 95 e 97, varrendo o lado do defletor), defletor x cupula
-    intersection() { defletor(); union() { for (a = [d_a0 - 10 : 3 : d_a0 + d_span + 10]) for (r = [95, 97]) translate(concat(lp(r, a), [bola_d/2])) sphere(d = bola_d, $fn = 32); } }
-    intersection() { defletor(); disco_cima(); }
+    // nada pode aparecer: defletor x bola da cavidade (r = xc e R_cesto-20), defletor x cupula
+    intersection() { defletor(); union() { for (a = [d_a0 - 10 : 3 : d_a0 + d_span + 10]) for (r = [xc, R_cesto - bola_d/2]) translate(concat(lp(r, a), [bola_d/2])) sphere(d = bola_d, $fn = 32); } }
+    intersection() { defletor(); disco_cima(false); }
     intersection() { defletor(); bola_no_defletor(); }
 }

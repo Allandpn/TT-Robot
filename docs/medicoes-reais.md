@@ -33,16 +33,18 @@ Versão 1.0 — 02/12/2026 · Preencher quando as peças físicas forem medidas 
 | Capacitor `1000 µF / 25 V` (Ø × A) | `~10 × 17` | berço frontal | | Conferir para o espaço atrás do disco Ø 84 |
 | Receptor IR 5 mm | 2 pinos / Ø 5 | `ir_d` (`5,2`) | | Confirmar se é fototransistor ou fotodiodo (testar com multímetro) |
 
-## 3. Cesto Plástico (`SCAD/item4_rascunho.scad`, `SCAD/disco_v1.scad`, `SCAD/pedestal_v1.scad`)
+## 3. Cesto Plástico (`revisao/09_item4_interface.scad`, `10_disco_v1.scad`, `11_pedestal_v1.scad`, `12_lamina_v1.scad`) — ✅ MEDIDO EM 10/12/2026 (DEC-052)
 
-| Cota | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
+| Cota | Valor nominal anterior | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
-| Altura total interna do cesto | `~500` | — | | Anúncio citava 33 cm (verificar!) |
-| Espessura da parede de PP | `3,0` | parede em `item4` | | |
-| **Ø interno junto ao fundo** | `234,0` (`R 117`) | `R_cesto` | | **CRÍTICO para checar conicidade!** |
-| **Ø interno na altura da saída (`~180 mm`)** | `234,0` (`R 117`) | `R_cesto`, `cesto_r` | | Se for cônico, usar o Ø nesta altura para o disco e para `u_cesto` |
-| **Ø interno perto da boca** | `234,0` | — | | Calcula o ângulo de conicidade da parede |
-| Ø externo na altura da saída (`~180 mm`) | `240,0` (`r 120`) | `cesto_r` | | Define curvatura das costas do `u_cesto` e suportes da caixa |
+| Altura total interna do cesto | `~500` | — | **`555,0`** | `55,5 cm` internos; sobram `~30,1 cm` úteis acima do disco (`~210 bolas`) na Opção A |
+| Espessura da parede de PP | `3,0` | `cesto_par` | **`2,1`** | Mais flexível (~34% de rigidez vs 3 mm) → reforçado pela aba MDF integrada em `contra_chapa_inf` + 3 suportes de parede |
+| Ressaltos internos ("dentes") | *Inexistente* | `n_dentes`, `dente_*` | **4× (`1,5 × 3,5 mm`, `h = 0..225 mm`)** | Alinhados em `45°/135°/225°/315°` (frente `0°` e suportes `90/180/270°` em parede 100% lisa!); piso falso subido p/ `H = 231 mm` (face inf. MDF em `225 mm` apoiada sobre os dentes) |
+| **Ø interno útil junto ao fundo (`h = 0`)** | `234,0` | — | **`~219,0`** *(entre dentes)* / `~223,0` *(liso)* | Compatível com conicidade `0,66°` |
+| **Circunferência ext. / Ø na altura dos dentes (`h = 225 mm`)** | `240,0` | — | **`C = 730,0` → `Ø ext 232,4` / `Ø int liso 228,2`** | Disco máximo confirmado no cesto físico: **`Ø ≤ 225 mm`** → adotado **`Ø 224,0 mm` (`R_disco = 112,0`)** |
+| **Ø interno liso na altura da saída (`h = 256 mm`)** | `234,0` (`R 117`) | `R_cesto` | **`228,8` (`R 114,4`)** | Usado em `10`/`11`/`12`/`13` (`xc = 92,5`, `r_dome = 67`, `r_rol = 60`) |
+| **Ø externo na altura da saída (`h = 256 mm`)** | `240,0` (`r 120`) | `cesto_r_ext` | **`233,0` (`r 116,5`)** | Define curvatura de `u_cesto`, `contra_chapas`, `painel` e suportes da caixa |
+| **Ø externo / interno na boca (`h = 555 mm`)** | `240,0 / 234,0` | `cesto_cone_deg` | **`240,0` ext / `235,8` int** | Conicidade real fechada em **`cesto_cone_deg = 0,66°`** |
 
 ## 4. Motorredutor `JGB37-520`, Flange `6 mm` e MDF (`SCAD/pedestal_v1.scad`, `SCAD/disco_v1.scad`)
 

@@ -1,10 +1,10 @@
 # Alimentador e Disco Dosador — Fase 2
 
-Versão 1.4 — 04/12/2026 · Consolida o projeto do alimentador atualizado para **Kit c/ 2 tabuleiros MDF 6 mm × 25 cm**, **tabuleiro inferior inteiro em `H = 155 mm` sobre 3 pedestais em T no MDF do fundo (zero furo na parede lateral)**, **3× `608ZZ` em `r = 63 mm` direto na lâmina do MDF (sem pista PETG)** e **adaptador excêntrico `7,0 mm` do `JGB37-520`** (**DEC-029 / DEC-034 / DEC-044 / DEC-049**).
+Versão 1.5 — 10/12/2026 · Consolida o projeto do alimentador atualizado para o **cesto real medido (Opção A — DEC-052)**: **Kit c/ 2 tabuleiros MDF 6 mm × 25 cm recortados para `Ø 224 mm`**, **piso falso em `H = 231 mm`** (face inferior em `225 mm` apoiada sobre os 4 ressaltos internos em `45°/135°/225°/315°`, saída Ø 50 em `256 mm`), **3 suportes curvos compactos de parede (`90°/180°/270°`, `2 × M3` flangeados radiais) + apoio frontal integrado em `contra_chapa_inf` (`0°`)** (economia de ~75% de PETG vs torres de 219 mm e reforço direto da parede de `2,1 mm`), **3× `608ZZ` em `r = 60 mm` direto na lâmina do MDF** e **adaptador excêntrico `7,0 mm` do `JGB37-520`** (**DEC-029 / DEC-044 / DEC-049 / DEC-052**).
 
-Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.scad), [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) e [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad). Desenhos técnicos e moldes 1:1 dos dois tabuleiros (superior e inferior) em [`revisao/gabaritos/`](../revisao/gabaritos/). Histórico descartado (`saida_v1.scad`, `coletor_v1.scad`) arquivado em `SCAD/arquivo/`.
+Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.scad), [`11_pedestal_v1.scad`](../revisao/11_pedestal_v1.scad), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) e [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad). Desenhos técnicos e moldes 1:1 atualizados (`Ø 224 mm`) em [`revisao/gabaritos/`](../revisao/gabaritos/). Histórico descartado (`saida_v1.scad`, `coletor_v1.scad`) arquivado em `SCAD/arquivo/`.
 
-> **Atenção:** o diâmetro do cesto (`R_cesto = 117 mm` → discos `Ø 230 mm`) ainda é nominal. Conferir o diâmetro interno real do cesto a `180 mm` de altura em [`docs/medicoes-reais.md`](medicoes-reais.md) **antes de cortar o perímetro externo do MDF**.
+> **Medidas reais do cesto conferidas (10/12/2026 — [`docs/medicoes-reais.md`](medicoes-reais.md)):** `H_int = 555 mm`, parede PP `2,1 mm`, conicidade `0,66°`, 4 ressaltos internos (`1,5 × 3,5 mm` até `225 mm`), `Ø int liso = 228,8 mm` na saída (`R_cesto = 114,4`) → discos **`Ø 224,0 mm`** (`≤ 225 mm` máx. real).
 
 ---
 
@@ -17,25 +17,27 @@ Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.s
   - **Defletor de alimentação** (lado oposto, 180°, opcional nos testes): leva bolas soltas sobre a cúpula para a faixa da cavidade.
 - **Sentido de giro assumido:** **anti-horário visto de cima** (`+ângulo`). Se o motor girar ao contrário, espelhar cavidades, estrias, lâmina e defletor.
 
-## 2. Material — Kit c/ 2 tabuleiros MDF 6 mm × 25 cm (DEC-029 / DEC-044 / DEC-049)
+## 2. Material — Kit c/ 2 tabuleiros MDF 6 mm × 25 cm (DEC-029 / DEC-044 / DEC-052)
 
-- **Tabuleiro inferior fixo (1º tabuleiro — INTEIRO, só 17 furos redondos!):**
-  - Recortado externamente de `Ø 250` para `Ø 230 mm` (sem abrir anel interno com tico-tico!), mantendo rigidez máxima e vedando o piso das bolas acima do caixão morto.
-  - Furos redondos segundo o molde 1:1 [`revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf): `1 × Ø 28 mm` central (passagem da flange `Ø 22`), `3 × Ø 24 mm` em `r = 63 mm` (`60°/180°/300°`, passagem da base dos `608ZZ`), `4 × M3` escareados em `r = 31 mm` (`0°/90°/180°/270°`, adaptador do motor), `6 × M3` (`±18 mm` tangenciais dos 3 mancais `608ZZ`) e `3 × M3` escareados em `r = 103 mm` (pedestais do fundo).
+- **Tabuleiro inferior fixo (1º tabuleiro — INTEIRO, só 19 furos redondos!):**
+  - Recortado externamente de `Ø 250` para **`Ø 224,0 mm`** (`R_disco = 112,0 mm`), mantendo rigidez máxima e vedando o piso das bolas acima do caixão morto.
+  - Furos redondos segundo o molde 1:1 [`revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_inferior_mdf6mm_molde_1_1.pdf): `1 × Ø 28 mm` central (passagem da flange `Ø 22`), `3 × Ø 24 mm` em `r = 60 mm` (`60°/180°/300°`, passagem da base dos `608ZZ`), `4 × M3` escareados em `r = 31 mm` (`0°/90°/180°/270°`, adaptador do motor), `6 × M3` (`±18 mm` tangenciais dos 3 mancais `608ZZ`), `3 × M3` escareados em `r = 102 mm` (`90°/180°/270°`, suportes de parede) e `2 × M3` escareados em `(+102; ±22 mm)` (aba frontal integrada em `contra_chapa_inf`).
 - **Disco giratório superior (2º tabuleiro — versão mista MDF 6 mm laminado + cúpula PETG):**
-  - **MDF 6 mm (`Ø 230 mm`):** recorte 2D das 2 cavidades em espiral (serra copo Ø 44 mm em `r = 95` + tico-tico + lima usando [`revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf), ou laser via `.dxf`/`.svg`). Ponta da cunha com ~3 mm de largura, endurecida com cola branca ou cianoacrilato.
-  - **PETG (A1 — única peça do arquivo `10`):** **cúpula raiada `cupula_imp`** (`r ≤ 70`, altura 9 mm + mini-cone central `+2,5 mm`, borda `1,2 mm`, platô `r 26`, 12 estrias curvas a 20° começando em `r = 26` deslocadas `+15°`, base plana `z = 0` e **zero suporte**) por cima + **`cubo_imp`** (`11_pedestal_v1.scad`) por baixo, unidos em sanduíche por **3 × `M3 × 20–22 mm` escareados** (`r = 20 mm`, `30° / 150° / 270°`) com porcas M3 capturadas no cubo.
+  - **MDF 6 mm (`Ø 224,0 mm`):** recorte 2D das 2 cavidades em espiral (serra copo Ø 44 mm em `r = 92,5` + tico-tico + lima usando [`revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf`](../revisao/gabaritos/disco_superior_mdf6mm_molde_1_1.pdf), ou laser via `.dxf`/`.svg`). Ponta da cunha com ~3 mm de largura, endurecida com cola branca ou cianoacrilato.
+  - **PETG (A1 — única peça do arquivo `10`):** **cúpula raiada `cupula_imp`** (`r ≤ 67`, altura 9 mm + mini-cone central `+2,5 mm`, borda `1,2 mm`, platô `r 26`, 12 estrias curvas a 20° começando em `r = 26` deslocadas `+15°`, base plana `z = 0` e **zero suporte**) por cima + **`cubo_imp`** (`11_pedestal_v1.scad`) por baixo, unidos em sanduíche por **3 × `M3 × 20–22 mm` escareados** (`r = 20 mm`, `30° / 150° / 270°`) com porcas M3 capturadas no cubo.
 - **Acabamento obrigatório no MDF:** conferir planicidade antes de cortar e **selar todas as bordas cortadas e furos** com seladora/verniz antes da montagem (preservando a face laminada lisa onde os `608ZZ` rolam).
 
-## 3. Altura da saída (`H = 155 mm`), Caixão Morto e Apoio em 3× `608ZZ` (DEC-034 / DEC-049)
+## 3. Altura da saída (`H = 231 mm`), Caixão Morto e Apoio na Parede (DEC-052)
 
 - **Cota de referência (`z = 0` = face superior do tabuleiro inferior):**
-  - **`H = 155 mm`** até o fundo interno do cesto → **centro do furo de saída Ø 50 em `z = +25 mm` (`180 mm` do fundo)** → libera inclinação `-30°` no Modo Mesa e cria um **caixão morto central de `Ø 186 × 143 mm` totalmente aberto** para o motor, encoder Hall, chicotes e painel frontal (`XT60 + 2×RJ45`).
-  - Capacidade útil restante acima do disco num cesto de 50 cm: ~32 cm → **~210 bolas**.
-- **3 pedestais verticais em T apoiados em MDF no fundo (`pedestal_fundo_imp`, `60°/180°/300°`, ZERO furo lateral no cesto!):**
-  - Um pedaço de MDF (`mdf_fundo = 6 mm`, parametrizável) é fixado no fundo interno do cesto; os 3 pedestais (altura automática `H - mdf - mdf_fundo = 143 mm`, costas planas em `r = 113 mm` = `4 mm` livres da parede, imprimem deitados sem suporte) são parafusados nessa madeira (`2 × Ø 4,2` cada) e travam o tabuleiro inferior por cima (`3 × M3` escareados em insertos M3 em `r = 103 mm`), com rasgos **DEC-040** para abraçadeiras de cabos.
-- **3 mancais com rolamento `608ZZ` (`mancal_608_imp` + `bucha_608_imp`, `r = 63 mm` / `Ø 126 mm`, tripé 120°, zero suporte):**
-  - Aparafusados sobre o tabuleiro inferior em `60°/180°/300°` sobre os 3 furos `Ø 24 mm`, rolando **direto sobre a face laminada do disco superior** (**sem pista PETG!**) → eixo em **`z_eixo = +6,0 mm`** (fundo do rolamento em `z = -5,0 mm`, nem vaza abaixo do MDF 6 mm!) usando **`M3 × 20–25` + porca capturada + bucha PETG (`Ø 7,9 × Ø 3,3`)**.
+  - **`H = 231 mm`** até o fundo interno do cesto (face inferior do MDF em `225 mm`, apoiando diretamente no topo dos 4 ressaltos internos em `45°/135°/225°/315°`) → **centro do furo de saída Ø 50 em `z = +25 mm` (`256 mm` do fundo)** → zona das bolas 100% lisa, libera folga extra no Modo Mesa, encurta a coluna PVC em `7,6 cm` no Modo Chão e cria um **caixão morto de `Ø 190 × 225 mm` totalmente livre** (comporta a caixa elétrica `19,6 cm` na vertical abaixo do piso falso!).
+  - Capacidade útil restante acima do disco no cesto real de `55,5 cm`: `~30,1 cm` → **~210 bolas**.
+- **3 suportes curvos compactos de parede (`suporte_parede_imp`, `90°/180°/270°`) + apoio frontal integrado em `contra_chapa_inf` (`0°`):**
+  - Alinhar a frente (`0°`, `u_cesto` + `painel_cesto`) **exatamente no meio entre 2 ressaltos** → os 4 ressaltos ficam em `45°/135°/225°/315°` e todos os suportes assentam em parede 100% lisa!
+  - Cada `suporte_parede_imp` (`h = 36 mm`, costas cônicas `0,66°`, imprime de cabeça para baixo sobre o topo plano `z = -6 mm` com **zero suporte**, ~25 g PETG total nos 3 — economia de ~75% vs torres de `219 mm` e zero MDF extra no fundo!) prende por fora com **2 × parafusos `M3 × 10–12` flangeados** radiais (`h = 203 mm`, 2 insertos M3) + **1 × `M3 × 14` escareado** descendo do MDF (`r = 102 mm`) + rasgo **DEC-040** na mão-francesa.
+  - Na frente (`0°`), [`contra_chapa_inf()`](../revisao/09_item4_interface.scad) integra prateleira horizontal em `y = -31 mm` com **2 × insertos M3** (`x = ±22, r = 102 mm`), travando o tabuleiro MDF 6 mm logo abaixo de `u_cesto` sem nenhum furo extra na frente e enrijecendo a parede fina de `2,1 mm`.
+- **3 mancais com rolamento `608ZZ` (`mancal_608_imp` + `bucha_608_imp`, `r = 60 mm` / `Ø 120 mm`, tripé 120°, zero suporte):**
+  - Aparafusados sobre o tabuleiro inferior em `60°/180°/300°` sobre os 3 furos `Ø 24 mm`, rolando **direto sobre a face laminada do disco superior** (**sem pista PETG!**) → eixo em **`z_eixo = +6,0 mm`** (fundo do rolamento em `z = -5,0 mm`) usando **`M3 × 20–25` + porca capturada + bucha PETG (`Ø 7,9 × Ø 3,3`)**.
 
 ## 4. Fixação excêntrica do `JGB37-520` e acoplamento com folga vertical (DEC-027 / DEC-049)
 

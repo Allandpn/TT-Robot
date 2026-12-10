@@ -1,12 +1,13 @@
 // =====================================================================
-// Robo de tenis de mesa - DISCO DOSADOR v2 (MDF 6 mm 25 cm + Cupula PETG) - 04/12/2026
-// Dois tabuleiros de MDF 6 mm x 25 cm (Kit c/ 2 — DEC-029):
-//   - BASE FIXA embaixo (anel de piso r 65-115 + circulo interno do motor)
-//   - DISCO SUPERIOR giratorio em MDF 6 mm recortado (meia altura da bola:
-//     z = 17..23 mm) com 2 cavidades em espiral logaritmica (30 graus) +
+// Robo de tenis de mesa - DISCO DOSADOR v3 (Cesto Real Opcao A: Ø 224 mm + Cupula PETG) - 10/12/2026
+// Dois tabuleiros de MDF 6 mm x 25 cm (Kit c/ 2 — DEC-029 / DEC-044 / DEC-052):
+//   - BASE FIXA embaixo em H = 231 mm (face inferior em 225 mm, logo acima dos 4 ressaltos
+//     internos do cesto real: parede 2,1 mm, conicidade 0,66°, Ø int liso 228,8 mm na saida)
+//   - DISCO SUPERIOR giratorio em MDF 6 mm recortado (Ø 224 mm <= 225 mm max real, meia
+//     altura da bola z = 17..23 mm) com 2 cavidades em espiral logaritmica (30 graus) +
 //     CUPULA RAIADA impressa em PETG em cima (unica peca a imprimir neste arquivo;
-//     cubo inferior e pista de rolamento ficam em 11_pedestal_v1.scad).
-// Unidades: mm. z = 0 e a face de cima da base fixa.
+//     cubo inferior e suportes de parede ficam em 11_pedestal_v1.scad).
+// Unidades: mm. z = 0 e a face de cima da base fixa (h = 231 mm do fundo interno do cesto).
 // Giro assumido: anti-horario visto de cima (+angulo). Furo de saida em 0 grau.
 //
 // peca: "montagem"    (base fixa MDF + disco MDF + cupula PETG + parede + bola)
@@ -19,16 +20,18 @@
 // =====================================================================
 peca = "montagem";
 
-/* [Bola e cesto — CONFERIR diametro real do cesto antes de cortar o MDF!] */
-bola_d    = 40;
-R_cesto   = 117;     // metade do diametro interno (~234 mm nominal — conferir em medicoes-reais.md)
-R_disco   = 115;     // folga de 2 mm para a parede (Ø 230 mm, recortado do tabuleiro de Ø 250 mm)
+/* [Bola e cesto REAL medido em 10/12/2026 — Opcao A: piso em H = 231 mm, acima dos 4 ressaltos de 225 mm!] */
+bola_d         = 40;
+cesto_par      = 2.1;     // espessura real da parede PP do cesto
+cesto_cone_deg = 0.66;    // conicidade real (225 mm: Ø ext 232,4 -> 555 mm: Ø ext 240,0 mm)
+R_cesto        = 114.4;   // raio interno liso real na altura da saida/disco (h = 251-256 mm -> Ø int 228,8 mm)
+R_disco        = 112.0;   // Ø 224,0 mm (<= 225 mm max real nos dentes; folga 2,1 mm em 225 mm e 2,4 mm no disco sup.)
 
-/* [Disco superior — MDF 6 mm (Kit c/ 2 tabuleiros 25 cm) + Cupula raiada PETG (DEC-029)] */
+/* [Disco superior — MDF 6 mm (Kit c/ 2 tabuleiros 25 cm) + Cupula raiada PETG (DEC-029 / DEC-052)] */
 t            = 6;       // espessura real da chapa MDF 6 mm -> face de baixo em gap = 17,0 mm (topo 23,0 mm)
 dome_h       = 9;       // altura da cupula acima da chapa MDF
 dome_borda   = 1.2;     // degrau minimo na borda externa (evita fio-faca de 0 mm na impressao PETG)
-r_dome       = 70;      // raio externo da cupula (fica 3 mm aquem do fundo da cavidade em r = 73)
+r_dome       = 67.0;    // raio externo da cupula (3,5 mm aquem do fundo da cavidade em r = 70,5 mm)
 r_topo       = 26;      // raio do plato plano da cupula (acomoda 100% os 3 escareados M3 em r = 20)
 r_pico_base  = 13;      // base do mini-cone central anti-estagnacao (impede bola parada no centro)
 r_pico_topo  = 2;       // topo plano pequeno do mini-cone central
@@ -43,15 +46,15 @@ ang_fix_sand = [30, 150, 270]; // alinhado com cubo_disco() em 11_pedestal_v1.sc
 r_centro_ref = 4;       // furo central Ø 8 mm no MDF (referencia de compasso/centro; livra cubo Ø 7)
 
 /* [Cavidade (2x a 180 graus)] */
-xc        = 95;      // centro do arco do fundo (raio; serra copo Ø 44 mm centrada em r = 95)
-r_arco    = 22;      // fundo R 22 -> largura 44 mm (inner tangent em r = 73 mm)
+xc        = 92.5;    // centro do arco do fundo (serra copo Ø 44 mm centrada em r = 92,5 -> tangente interna r = 70,5)
+r_arco    = 22;      // fundo R 22 -> largura 44 mm
 a_face    = 30;      // inclinacao da face de empurrao em relacao ao giro (graus)
 ponta_r   = 1.5;     // ponta da cunha ~3 mm de largura (MDF 6 mm endurecido com cola branca/CA)
 canto_r   = 2;       // raio dos cantos internos
 
 /* [Saida] */
 furo_d    = 50;
-furo_z    = 25;      // centro do furo acima da base fixa
+furo_z    = 25;      // centro do furo acima da base fixa (h = 256 mm do fundo interno)
 
 // ---------------- derivados ----------------
 gap   = bola_d/2 - t/2;                 // face de baixo do disco superior (17,0 mm p/ t = 6)
@@ -61,18 +64,18 @@ P0    = [xc + r_arco*cos(alfa0), r_arco*sin(alfa0)];
 r0    = norm(P0);
 ph0   = atan2(P0[1], P0[0]);
 function ph(r) = ph0 - k*ln(r/r0)*180/PI;   // angulo (graus) da face no raio r
-r_fim = 128;
+r_fim = 125;
 n_f   = 24;
 face  = [for (i=[0:n_f]) let(r = r0 + (r_fim-r0)*i/n_f, a = ph(r)) [r*cos(a), r*sin(a)]];
 ph_f  = ph(r_fim);
-ph_L  = atan2(r_arco, 140);
-fora  = [for (a=[ph_f : (ph_L-ph_f)/12 : ph_L+0.001]) [140*cos(a), 140*sin(a)]];
+ph_L  = atan2(r_arco, 138);
+fora  = [for (a=[ph_f : (ph_L-ph_f)/12 : ph_L+0.001]) [138*cos(a), 138*sin(a)]];
 arco  = [for (a=[90 : (alfa0-90)/16 : alfa0+0.001]) [xc + r_arco*cos(a), r_arco*sin(a)]];
-cav   = concat(face, fora, [[140, r_arco]], arco);
+cav   = concat(face, fora, [[138, r_arco]], arco);
 
 // angulo da ponta (borda) e fim do curso da bola, no referencial do disco
 ph_tip = ph(R_disco);
-echo(str("MDF t = ", t, " mm | gap = ", gap, " mm | topo disco = ", gap + t, " mm"));
+echo(str("MDF t = ", t, " mm | Ø disco = ", 2*R_disco, " mm | gap = ", gap, " mm | topo disco = ", gap + t, " mm"));
 echo(str("ponta da cunha no angulo ", ph_tip, " graus; recuo angular ~", ph0 - ph_tip, " graus"));
 
 module cavidade2d() { polygon(cav); }
@@ -170,7 +173,7 @@ module base_fixa() {
 
 module parede_cesto() {
     color("Gainsboro", 0.55) rotate([0, 0, -80]) difference() {
-        rotate_extrude(angle = 160, $fn = 240) translate([R_cesto, 0]) square([3, 70]);
+        rotate_extrude(angle = 160, $fn = 240) translate([R_cesto, 0]) square([cesto_par, 70]);
         rotate([0, 0, 80]) translate([R_cesto - 5, 0, furo_z]) rotate([0, 90, 0]) cylinder(d = furo_d, h = 12, $fn = 64);
     }
 }
