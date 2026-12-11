@@ -844,7 +844,8 @@ module suporte_u() { u_cesto_def(); }
 // =====================================================================
 // 8. ORIENTACOES DE IMPRESSAO (CENTRALIZADAS EM (0,0,0), ZERO SUPORTE)
 // =====================================================================
-module u_cesto_imp()             { translate([0,  53, y_u1]) rotate([-90, 0, 0]) u_cesto_def(); }
+// u_cesto imprime EM PE (y = y_cesto_bot em Z = 0): canal em cunha 100% aberto/limpo sem suporte interno; apenas suporte externo 12,5 mm na placa!
+module u_cesto_imp()             { translate([0, -53, -y_cesto_bot]) rotate([90, 0, 0]) u_cesto_def(); }
 module contra_chapas_imp() {
     translate([-38, -68, -31])          rotate([90, 0, 0]) contra_chapa_sup();
     // contra_chapa_inf imprime DE PONTA-CABECA sobre a prateleira plana y = y_mdf_inf (-31 mm) -> ZERO suporte!
