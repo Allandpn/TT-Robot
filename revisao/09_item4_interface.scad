@@ -71,6 +71,7 @@
 //               | "t_colar_u_cesto" | "t_colar_u_cano" | "t_colar_painel"
 //               | "t_cabeca_mesa" | "t_caboF_u_cesto" | "t_lamina_contra"
 //               | "t_u_cano_pecas" | "t_trava_painel" | "t_dentes_contra"
+//               | "t_contra_painel_cesto"
 // =====================================================================
 
 include <07_mira_b125r.scad>
@@ -716,11 +717,9 @@ module trava_xt60() {
     }
 }
 
-// 6C. Contra-chapa interna do painel (porcas M3 capturadas planas + 2 alcas DEC-040 p/ cabos internos!)
+// 6C. Contra-chapa interna do painel (porcas M3 capturadas planas, 100% rente a parede interna conica do cesto!)
 module contra_chapa_painel() {
     cc_t = 3.8;
-    alca_len_y = abr_w + 2*abr_p;
-    z_alca   = z_in_parede(painel_w/2, y_pm) - cc_t;
     color("SteelBlue") difference() {
         union() {
             intersection() {
@@ -738,13 +737,6 @@ module contra_chapa_painel() {
                     translate([p[0], p[1], z_in]) cylinder(d=10.0, h=14.0, $fn=24);
                 }
             }
-            // 2 alcas DEC-040 internas (esquerda e direita) p/ prender cabos internos longe do motor/disco!
-            for (s = [-1, 1]) {
-                translate([s > 0 ? painel_w/2 - 1.5 : -painel_w/2 - (abr_h + abr_p) + 1.5,
-                           y_pm - alca_len_y/2,
-                           z_alca])
-                    cube([abr_h + abr_p + 1.5, alca_len_y, cc_t]);
-            }
         }
         // Janela central (79 x 28 mm) — mesmo recorte a fazer na parede PP do cesto!
         translate([-39.5, y_pm - 14.0, z_u0 - 45]) cube([79.0, 28.0, 50.0]);
@@ -753,13 +745,6 @@ module contra_chapa_painel() {
             z_in = z_in_parede(p[0], p[1]) - cc_t - 1.5;
             translate([p[0], p[1], z_in - 2]) cylinder(d=m3_d, h=25, $fn=16);
             translate([p[0], p[1], z_in - 0.1]) cylinder(d=m3_porca_d, h=m3_porca_h + 0.1, $fn=6);
-        }
-        // Rasgos das 2 alcas DEC-040 internas
-        for (s = [-1, 1]) {
-            translate([s > 0 ? painel_w/2 : -painel_w/2 - (abr_h + abr_p),
-                       y_pm - alca_len_y/2,
-                       z_alca])
-                alca_dec040_corte(h_z=cc_t, side=s);
         }
     }
 }
@@ -1026,3 +1011,8 @@ if (peca == "t_u_cano_pecas")   intersection() { translate([0, 0, 0.05]) u_cano_
 if (peca == "t_trava_painel")   intersection() { painel_cesto(); translate([0, 0, -0.05]) trava_xt60(); }
 // 14) Contra-chapa inferior + contra-chapa painel contra os 4 ressaltos internos em 45/135/225/315° (DEC-052)
 if (peca == "t_dentes_contra")  intersection() { union() { contra_chapa_inf(); contra_chapa_painel(); } ref_ressaltos_cesto(); }
+// 15) Todas as contra-chapas internas contra a parede do cesto (garante ZERO ressalto/orelha invadindo o PP!)
+if (peca == "t_contra_painel_cesto") intersection() {
+    union() { contra_chapa_sup(); contra_chapa_inf(); contra_chapa_painel(); }
+    difference() { cesto_solido(dr=5); cesto_solido(dr=-cesto_par + 0.02); }
+}

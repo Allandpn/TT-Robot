@@ -61,27 +61,31 @@ module braco() {
     r_ab0 = r_cesto_z(ab_z0);
     r_ab1 = r_cesto_z(ab_z1);
     r_b   = r_cesto_z(b_z0);
-    color("Coral") {
-        hull() {
-            translate(concat(lp(r_b - ab_t, a_w2), [b_z0])) cylinder(d = b_w, h = b_z1 - b_z0, $fn = 24);
-            translate(concat(s_p, [b_z0])) cylinder(d = b_w + 2, h = b_z1 - b_z0, $fn = 24);
+    color("Coral") difference() {
+        intersection() {
+            union() {
+                hull() {
+                    translate(concat(lp(r_b - ab_t, a_w2), [b_z0])) cylinder(d = b_w, h = b_z1 - b_z0, $fn = 24);
+                    translate(concat(s_p, [b_z0])) cylinder(d = b_w + 2, h = b_z1 - b_z0, $fn = 24);
+                }
+                // mao-francesa embaixo do braco, junto a parede
+                hull() {
+                    translate(concat(lp(r_ab0 - ab_t - 1, a_w2), [ab_z0 + 2])) cylinder(d = 4, h = b_z1 - ab_z0 - 2, $fn = 12);
+                    translate(concat(lp(r_b - 25, a_w2), [b_z0])) cylinder(d = 4, h = 1, $fn = 12);
+                }
+                // aba curva conica na parede
+                rotate(a_w2 - ab_da) rotate_extrude(angle = 2 * ab_da, $fn = 120)
+                    polygon([
+                        [r_ab0 - ab_t, ab_z0],
+                        [r_ab0,        ab_z0],
+                        [r_ab1,        ab_z1],
+                        [r_ab1 - ab_t, ab_z1]
+                    ]);
+            }
+            cesto_int_cone(dr = 0, z0 = ab_z0 - 1, z1 = ab_z1 + 1, fn = 180);
         }
-        // mao-francesa embaixo do braco, junto a parede
-        hull() {
-            translate(concat(lp(r_ab0 - ab_t - 1, a_w2), [ab_z0 + 2])) cylinder(d = 4, h = b_z1 - ab_z0 - 2, $fn = 12);
-            translate(concat(lp(r_b - 25, a_w2), [b_z0])) cylinder(d = 4, h = 1, $fn = 12);
-        }
-        difference() {   // aba curva conica na parede, 3 furos M3 flangeados
-            rotate(a_w2 - ab_da) rotate_extrude(angle = 2 * ab_da, $fn = 120)
-                polygon([
-                    [r_ab0 - ab_t, ab_z0],
-                    [r_ab0,        ab_z0],
-                    [r_ab1,        ab_z1],
-                    [r_ab1 - ab_t, ab_z1]
-                ]);
-            for (f = [[-8, 70], [8, 70], [0, 93]]) translate(concat(lp(r_cesto_z(f[1]) - 8, a_w2 + f[0]), [f[1]]))
-                rotate([0, 90, a_w2 + f[0]]) cylinder(d = 3.4, h = 14, $fn = 16);
-        }
+        for (f = [[-8, 70], [8, 70], [0, 93]]) translate(concat(lp(r_cesto_z(f[1]) - 8, a_w2 + f[0]), [f[1]]))
+            rotate([0, 90, a_w2 + f[0]]) cylinder(d = 3.4, h = 14, $fn = 16);
     }
 }
 // parafuso M3 do braco na haste

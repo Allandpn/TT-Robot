@@ -1,6 +1,6 @@
 # Robô Lançador de Bolas de Tênis de Mesa (TT-Robot DIY)
 
-Ponto de partida único do projeto. **Atualizado em 10/12/2026.**
+Ponto de partida único do projeto. **Atualizado em 11/12/2026.**
 
 ## Padrão de trabalho (governança)
 
@@ -9,6 +9,7 @@ Ponto de partida único do projeto. **Atualizado em 10/12/2026.**
 - **Fluxo por fases:** avançamos sem pular etapas; decisões que surgirem fora de hora entram como **pendentes** com o gatilho exato de quando decidir.
 - **Parametrização total no CAD:** todas as medidas de peças compradas ficam como parâmetros nos `.scad` e mapeadas em [`docs/medicoes-reais.md`](docs/medicoes-reais.md) para ajuste fino após conferência com paquímetro.
 - **Fluxo de peças 3D (`DEC-036`):** a revisão acontece nos arquivos **`.scad`** em [`revisao/`](revisao/) (com prévias em `revisao/renders/`); só depois de aprovado o `.scad`, geramos o **`.stl`** final em [`Para impressao/`](Para%20impressao/) e promovemos o `.scad` para [`SCAD/`](SCAD/).
+- **Auditoria obrigatória pré-exportação e pré-mesa (regra de 11/12/2026):** **antes** de exportar qualquer `.stl` para `Para impressao/` ou montar qualquer placa de impressão, é obrigatório conferir 4 pontos em **cada peça**: (1) **colisão CGAL = VAZIO** contra a parede real do cesto (`cesto_solido`/`cesto_int_cone`), contra peças vizinhas e no curso móvel (garantindo zero ressalto/orelha fora da curva ou invadindo a face de montagem); (2) **inspeção visual da peça isolada (frente, costas e corte)**; (3) **imprimibilidade real** (base `Z = 0`, área de apoio, overhangs e suporte/brim); (4) **ferragens reais** de [`docs/medicoes-reais.md`](docs/medicoes-reais.md).
 - **Padrão global de passagem de cabos (`DEC-040`, referência [`08_bracadeira_mesa.scad`](revisao/08_bracadeira_mesa.scad)):** todos os pontos de roteamento de cabos do projeto devem usar **calha meia-cana** (`Ø 14 mm` chicote externo, `Ø 11 mm` feixe principal, `Ø 6 mm` fios finos) com **2 orifícios colineares (`5,2 × 2,6 mm`, parede externa ≥ `2,4 mm`, zero suporte)** atravessando as bochechas para a abraçadeira de nylon entrar reta por trás do cabo.
 - **Listagem obrigatória de todas as views/seletores (`peca = ...`) nos `.scad`:** ao criar ou editar qualquer `.scad`, **todas** as views e seletores de impressão/teste do parâmetro `peca` (montagens, `*_imp` e testes de colisão) devem estar listados no cabeçalho do próprio arquivo `.scad`, em [`revisao/LEIA-ME.md`](revisao/LEIA-ME.md) e na resposta da sessão.
 - **Commit e `git push` obrigatórios após cada alteração:** sempre que uma alteração em arquivos `.scad` ou na documentação for concluída e validada, a sessão deve fazer **`git commit` e `git push`** para `origin/main` imediatamente, permitindo que o Allan dê `git pull` e abra tudo direto no OpenSCAD local.

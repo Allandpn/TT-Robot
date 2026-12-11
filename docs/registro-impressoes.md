@@ -60,6 +60,19 @@ Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PE
   - `u_cesto_imp` / `u_cano_trilho_imp` (`09_item4_interface.scad`): ✅ **100% compatíveis** — orelhas e flange `Ø 53 mm` ficam livres das abas frontais do U (`±31,35 mm`).
 - **Ação pendente:** reimprimir [`Para impressao/b_nariz_imp.stl`](../Para%20impressao/b_nariz_imp.stl) (Perfil A, `0,20 mm`, `Arachne`, `4` paredes, `25%` giroide, **zero suporte**, brim externo 5 mm opcional) e realizar o teste físico de passagem da bola com `b_tubo_orelhas_imp` (**PEND-04**).
 
+### 3.2 Divergências detectadas na Placa 5 (11/12/2026) — **Ajuste manual simples, SEM necessidade de reimprimir**
+
+Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL de parede antes da exportação da Placa 5 (`fe69e68`):
+1. **`lamina_40_imp.stl` (`revisao/12_lamina_v1.scad`):** o reforço superior `lab = 3 mm` da espiral saía **`+3,00 mm`** para trás da face curva de encosto na parede do cesto (`z = 52 mm`).
+   - **Solução na peça já impressa:** desbastar/limar os `~3 mm` salientes rente à curva traseira da aba — a peça segue 100% estrutural e utilizável.
+   - **Correção no CAD (11/12):** `lamina()` passou a ser recortada dentro de `cesto_int_cone(dr = 0)` + criado teste CGAL `t_lamina_parede` (= **VAZIO**); STL atualizado em `Para impressao/lamina_40_imp.stl` *(e `braco()` em `13_defletor_v1.scad` também recebeu o mesmo recorte preventivo)*.
+2. **`contra_chapa_painel_imp.stl` (`revisao/09_item4_interface.scad`):** as 2 orelhas laterais (alças internas DEC-040 para abraçadeira) foram modeladas planas em `±X` sem acompanhar o raio do cesto, invadindo **`+2,64 mm`** para dentro da parede PP.
+   - **Solução na peça já impressa:** cortar as 2 orelhas rente às laterais (`x = ±50 mm`) com alicate/estilete — não fazem falta porque os cabos já correm livres dentro do caixão morto (`h = 70..110 mm`), bem abaixo do disco (`225 mm`). Os 4 nichos M3 e a janela `79 × 28 mm` estão 100% intactos.
+   - **Correção no CAD (11/12):** removidas as 2 orelhas salientes de `contra_chapa_painel()` + criado teste CGAL `t_contra_painel_cesto` (= **VAZIO**); STL atualizado em `Para impressao/contra_chapa_painel_imp.stl`.
+3. **Demais peças da Placa 5 verificadas no CGAL contra a parede do cesto:** `suporte_parede_imp` (`3×`), `contra_chapa_sup` e `contra_chapa_inf` retornaram **VAZIO (0,00 mm de colisão)**.
+
+> **Regra obrigatória instituída em 11/12/2026:** nenhuma peça pode ser exportada para `Para impressao/` nem adicionada a uma placa sem passar pelo **checklist de 4 pontos** (CGAL = VAZIO contra cesto e vizinhos + inspeção visual frente/costas + imprimibilidade `Z = 0`/overhangs + ferragens reais).
+
 ---
 
 ## 4. Lista Completa de Todas as Peças a Imprimir
