@@ -67,7 +67,7 @@ ins_p      = 6.7;
 m3_d       = 3.4;      // passagem M3
 m3_cab     = 6.2;      // rebaixo cabeca M3
 m8_d       = 8.4;      // passagem parafuso M8
-m8_ch      = 13.3;     // chave M8 (DIN 933/934 = 13,0 + 0,3 folga)
+m8_ch      = 12.9;     // chave M8 real medida 12,7 mm + 0,20 folga justa (encaixe sob pressao em b_garfo_imp; tubo ja impresso em 13,0 segue compativel)
 m8_hex_d   = m8_ch / cos(30);  // ~15,36 mm
 m8_porca_h = 6.8;
 m8_cab_h   = 5.6;

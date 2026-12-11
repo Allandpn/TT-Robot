@@ -44,7 +44,7 @@ manipulo_d   = 38;      // diametro estimado da cabeca/volante do manipulo (conf
 manipulo_h   = 22;      // altura visual do volante
 m6_x_off     = 46;      // meia-distancia lateral entre os 2 manipulos (92 mm entre centros)
 m6_y_pos     = -10;     // posicao Y dos manipulos (10 mm atras da borda da mesa y = 0)
-porca_m6_ch  = 10.4;    // chave 10 mm + folga p/ porca sextavada M6 (DIN 934)
+porca_m6_ch  = 10.15;   // chave M6 real medida 9,6 mm (fenda/nicho horizontal contrai ~0,4 mm -> imprime ~9,75 mm justo!)
 porca_m6_h   = 5.6;     // altura da fenda p/ porca M6 (5,0 mm + 0,6 mm folga)
 porca_z_topo = 10.0;    // parede macica acima da porca M6 na peca de baixo (suporta a tracao)
 
