@@ -1,0 +1,12 @@
+# Cache temporario da auditoria OpenSCAD -> Blender (DEC-036)
+revisao/.cache_stl/
+revisao/.cache_audit/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Sistema operacional (Windows / macOS)
+Thumbs.db
+desktop.ini
+.DS_Store
