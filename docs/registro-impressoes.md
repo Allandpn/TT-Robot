@@ -1,6 +1,6 @@
 # Registro de Impressões 3D — Controle de Peças, Reimpressões e Impacto de Ajustes
 
-Versão 1.0 — 10/12/2026 · **Fonte única de controle** de todas as peças 3D do TT-Robot: já impressas, prontas para imprimir, pendentes de medição/modelagem, reimpressões (com causa-raiz) e matriz de peças afetadas por ajustes.
+Versão 1.1 — 22/12/2026 · **Fonte única de controle** de todas as peças 3D do TT-Robot: já impressas, prontas para imprimir, pendentes de medição/modelagem, reimpressões (com causa-raiz) e matriz de peças afetadas por ajustes.
 
 > **Referências vinculadas:**
 > - Regras de bico `0,4 mm`, perfis **A–E (DEC-050)** e calibração PETG A1: [`Para impressao/LEIA-ME.md`](../Para%20impressao/LEIA-ME.md)
@@ -10,16 +10,16 @@ Versão 1.0 — 10/12/2026 · **Fonte única de controle** de todas as peças 3D
 
 ---
 
-## 1. Resumo Executivo (10/12/2026)
+## 1. Resumo Executivo (22/12/2026)
 
 | Categoria | Quantidade | Observação |
 |---|---|---|
-| ✅ **Já impressas e aprovadas (Placas 1–5)** | **13 arquivos** *(18 sólidos)* | Placa 1 (`cupom`, `b_tubo`, `b_placa_cunha`), Placa 2 (`b_nariz` rev. 3, `bracadeira_cima/baixo`), Placa 3 (`u_cano_trilho`), Placa 4 (`cupula`, `3× bucha_608`), Placa 5 (`3× suporte_parede`, `contra_chapas` ×2, `lamina_40`, `contra_chapa_painel`) |
-| 📦 **STL pronto em `Para impressao/` (Placa 6)** | **5 arquivos** *(5 sólidos)* | `u_cesto_imp.stl` (exportado em pé 11/12, auditado 4 pontos) + 4× `gabarito_d*.stl` (opcionais nesta placa) |
-| ⏳ **Modeladas em `revisao/`, aguardando medições físicas** | **22** *(37 sólidos)* | Cabeça (`04`/`05`), Mira B (`06`/`07`), PVC/painel (`09`), motor/mancais/cubo (`11`), excluindo opcionais |
-| ⏭️ **Opcionais / condicionais (já modeladas)** | **3** | `03_gabarito_camara_teste`, `10_disco_v1` (`gabarito` PLA), `13_defletor_v1` |
+| ✅ **Já impressas e aprovadas (Placas 1–6)** | **14 arquivos** *(19 sólidos)* | Placa 1 (`cupom`, `b_tubo`, `b_placa_cunha`), Placa 2 (`b_nariz` rev. 3, `bracadeira_cima/baixo`), Placa 3 (`u_cano_trilho`), Placa 4 (`cupula`, `3× bucha_608`), Placa 5 (`3× suporte_parede`, `contra_chapas` ×2, `lamina_40`, `contra_chapa_painel`), Placa 6 (`u_cesto_imp`) |
+| 🔎 **Revisadas/Auditadas em `revisao/` (aguardando aprovação p/ STL)** | **2 arquivos** *(2 sólidos)* | `u_cano_luva_imp` e `adaptador_pvc_imp` v3.2 (luva externa `3,5 mm` p/ PVC DN 50 real `DE 50,6 / DI 46,45 mm` — auditadas `APROVADO` em 22/12) |
+| ⏳ **Modeladas em `revisao/`, aguardando medições físicas** | **20** *(35 sólidos)* | Cabeça (`04`/`05`), Mira B (`06`/`07`), painel (`09`), motor/mancais/cubo (`11`), excluindo opcionais |
+| ⏭️ **Opcionais / dispensadas pelo Allan** | **7** | **4× `gabarito_d*.stl` dispensados pelo Allan (22/12)** + 3 opcionais (`03_gabarito_camara_teste`, `10_disco_v1` `gabarito` PLA, `13_defletor_v1`) |
 | 📝 **Ainda a modelar em `.scad`** | **2** *(+1 opcional)* | Suportes curvos da caixa elétrica, tampa isolante 220 V (+ passa-fios TPU opcional) |
-| 🔁 **Substituídas / NÃO imprimir** | **6** | `02_camara_beta`, `04` (`corpo`/`capa_*`), pista PETG, `came_incl`, `pedestal_fundo_imp` (substituído por `suporte_parede_imp` na DEC-052) |
+| 🔁 **Substituídas / NÃO imprimir** | **7** | `02_camara_beta`, `04` (`corpo`/`capa_*`), pista PETG, `came_incl`, `pedestal_fundo_imp` (DEC-052), `u_cano_espiga_imp` v3.1 (substituída por `u_cano_luva_imp` v3.2) |
 
 ---
 
@@ -43,6 +43,8 @@ Calibração ativa na **Bambu Lab A1** (`bico 0,4 mm`, mesa PEI texturizada, `PE
 | 12 | [`contra_chapas_imp.stl`](../Para%20impressao/contra_chapas_imp.stl) (**2×**) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) (`contra_chapas_imp`) | 10–11/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, brim na `sup`) | Placa 5 — `contra_chapa_sup` + `contra_chapa_inf` c/ prateleira MDF (CGAL parede = VAZIO) | ✅ Impressas (Placa 5) |
 | 13 | [`lamina_40_imp.stl`](../Para%20impressao/lamina_40_imp.stl) | [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) (`peca`, `alfa=40`) | 10–11/12/2026 | **B — Carenagem** (`0,20 mm`, 3 paredes, 15%, brim externo) | Placa 5 — **Ajuste manual:** desbastar `+3 mm` nas costas da aba (ver Seção 3.2; CAD/STL corrigido `3c32f78`) | ✅ Impressa *(c/ desbaste manual)* |
 | 14 | [`contra_chapa_painel_imp.stl`](../Para%20impressao/contra_chapa_painel_imp.stl) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) (`contra_chapa_painel_imp`) | 10–11/12/2026 | **B — Carenagem** (`0,20 mm`, 4 paredes, 15%, suporte só placa) | Placa 5 — **Ajuste manual:** cortar 2 orelhas laterais fora da curva (ver Seção 3.2; CAD/STL corrigido `3c32f78`) | ✅ Impressa *(c/ corte das orelhas)* |
+| 15 | [`u_cesto_imp.stl`](../Para%20impressao/u_cesto_imp.stl) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) (`u_cesto_imp`) | 22/12/2026 | **A — Estrutural** (`0,20 mm`, 4 paredes, 25% giroide, suporte normal só placa, brim 5 mm) | Placa 6 — Impressa em pé (canal 100% limpo, `d_cesto_pass = 47,5 mm`); 100% compatível com `adaptador_pvc_imp` v3.2 *(os 4 `gabarito_d*.stl` foram dispensados pelo Allan)* | ✅ Impressa (Placa 6, 22/12) |
+| 16 | `u_cano_espiga_imp` + `adaptador_pvc_imp` *(v3.1 — espiga interna)* | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) (`v3.1`) | 22/12/2026 | **A — Estrutural** | Espiga interna c/ parede `2,1 mm` considerada fina demais e folga na ponta lisa real da curva PVC DN 50 (`DI 46,4–46,5 mm`) — ver Seção 3.3 | ❌ Descartadas (migradas p/ luva externa v3.2) |
 
 ---
 
@@ -75,6 +77,20 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
    - **Correção no CAD (11/12):** removidas as 2 orelhas salientes de `contra_chapa_painel()` + criado teste CGAL `t_contra_painel_cesto` (= **VAZIO**); STL atualizado em `Para impressao/contra_chapa_painel_imp.stl`.
 3. **Demais peças da Placa 5 verificadas no CGAL contra a parede do cesto:** `suporte_parede_imp` (`3×`), `contra_chapa_sup` e `contra_chapa_inf` retornaram **VAZIO (0,00 mm de colisão)**.
 
+### 3.3 `u_cano_espiga_imp` e `adaptador_pvc_imp` v3.1 → Migração para Luva Externa `3,5 mm` (`u_cano_luva_imp` e `adaptador_pvc_imp` v3.2, 22/12/2026)
+
+- **Versões descartadas:** impressões anteriores da espiga interna (`u_cano_espiga_imp` e `adaptador_pvc_imp` v3.1 em `revisao/09_item4_interface.scad`).
+- **Por que foram descartadas:**
+  1. **Parede estrutural fina (`2,1 mm`):** na prática, a parede da espiga interna foi considerada fina demais para sustentar o conjunto da coluna/cabeça lançadora com segurança mecânica.
+  2. **Folga dimensional na curva PVC real:** medição real com paquímetro pelo Allan em 22/12/2026 confirmou ponta lisa da curva 90° PVC DN 50 com **`DE = 50,6 mm`** e **`DI = 46,4–46,5 mm`** (`di_cano = 46,45 mm`), diferente do nominal anterior (`47,5 mm`), inviabilizando o encaixe interno firme da espiga v3.1.
+- **Correção aplicada no CAD (`revisao/09_item4_interface.scad` v3.2, 22/12/2026):**
+  - Substituída a espiga interna pela **luva externa grossa** abraçando a ponta lisa por fora (`parede = 3,5 mm`, `luva_di = 50,85 mm`, `luva_de = 57,85 mm`, `curva_ponta_prof = 22 mm`, `luva_flange_t = 8,0 mm`), com ressaltos radiais p/ insertos M3 (`3×` em `u_cano_luva`, `2×` em `adaptador_pvc`), rampas `< 45°` (zero suporte) e funil interno contínuo a `45°` sem degrau nem teto `90°`.
+  - Seletor `u_cano_espiga` / `u_cano_espiga_imp` renomeado para **`u_cano_luva` / `u_cano_luva_imp`**.
+- **Peças vizinhas preservadas (100% compatíveis — SEM reimpressão):**
+  - `u_cesto_imp.stl` (Placa 6, `d_cesto_pass = 47,5 mm`): ✅ **100% compatível** — funil interno de `adaptador_pvc_imp` casa suavemente `Ø 47,5 → 46,45 mm` e a luva externa fica livre das abas frontais do U.
+  - `u_cano_trilho_imp.stl` (Placa 3, `d_trilho_pass = 43,0 mm`): ✅ **100% compatível** — espiga cônica `45°` e funil interno no flange de `u_cano_luva_imp` casam exatamente `Ø 46,45 → 43,0 mm`.
+- **Auditoria e status atual (22/12/2026):** ambas auditadas **`APROVADO`** (`cad-auditor`: 8/8 testes CGAL `PASS_VAZIO` incluindo `t_colar_u_cano` em `giro = 0 / +30 / -30`; `min_Z = 0,0`, `manifold = True`, `flut = 0`, overhangs `< 1%`; `u_cano_luva_imp` `89,0 × 94,0 × 30,0 mm`, PETG `33,3–48,2 g`; `adaptador_pvc_imp` `80,0 × 103,0 × 34,0 mm`, PETG `36,6–52,9 g`) — **aguardando aprovação final do Allan no OpenSCAD local para exportar STLs em `Para impressao/` (DEC-036)**.
+
 > **Regra obrigatória instituída em 11/12/2026:** nenhuma peça pode ser exportada para `Para impressao/` nem adicionada a uma placa sem passar pelo **checklist de 4 pontos** (CGAL = VAZIO contra cesto e vizinhos + inspeção visual frente/costas + imprimibilidade `Z = 0`/overhangs + ferragens reais).
 
 ---
@@ -82,14 +98,14 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 ## 4. Lista Completa de Todas as Peças a Imprimir
 
 > **Legenda de Status:**
-> `✅ Impressa` · `🔄 Reimprimir` · `📦 STL pronto` · `⏳ Aguardando medição/revisão` · `📝 A modelar` · `⏭️ Opcional`
+> `✅ Impressa` · `🔎 Revisada/Auditada` · `🔄 Reimprimir` · `📦 STL pronto` · `⏳ Aguardando medição/revisão` · `📝 A modelar` · `⏭️ Opcional / Dispensada`
 
 ### 4.1 Testes e Gabaritos
 
 | Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
 |---|---|---:|---|---|---|---|
 | `cupom_teste.stl` (`tudo`) | [`01_cupom_teste.scad`](../revisao/01_cupom_teste.scad) | 1 | **E — Teste** | PETG | ✅ Impressa (09/12) | Reimprimir apenas se trocar marca/tipo de filamento para recalibrar encolhimento/folgas |
-| `gabarito_d38_5` / `d37_5` / `d36_5` / `d35_5.stl` (`δ = 0,75–2,25`) | [`04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | 4 | **E — Teste** (`0,20`, 3 paredes, 15% giroide) | PLA ou PETG barato | 📦 **STLs prontos (Lote 3B, 10/12)** | Base ajustada p/ `Z=0` e texto gravado `0,4 mm` na base (`Ø 41,5 mm` guia p/ `tubo_di = 42`) |
+| `gabarito_d38_5` / `d37_5` / `d36_5` / `d35_5.stl` (`δ = 0,75–2,25`) | [`04_cabeca_v2.scad`](../revisao/04_cabeca_v2.scad) | 4 | **E — Teste** (`0,20`, 3 paredes, 15% giroide) | PLA ou PETG barato | ⏭️ **Dispensados pelo Allan (22/12)** | STLs permanecem em `Para impressao/` caso queira testar futuramente |
 | `gab_imp` (berço angular 25°/30°/0°) | [`03_gabarito_camara_teste.scad`](../revisao/03_gabarito_camara_teste.scad) | 0–1 | **E — Teste** | PLA / PETG barato | ⏭️ Opcional | Pode testar `b_nariz_imp` + `b_tubo_orelhas_imp` na mão sobre risco no papel |
 | `gabarito` (molde 2 mm do disco MDF) | [`10_disco_v1.scad`](../revisao/10_disco_v1.scad) | 0 | **E — Teste** | PLA | ⏭️ Opcional | Substituído pelo molde em papel 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/) (**DEC-044**) |
 
@@ -127,11 +143,11 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 |---|---|---:|---|---|---|---|
 | `bracadeira_cima.stl` (`cima`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 🖨️ **Em impressão (Lote 2, 10/12)** | Conferir encaixe no PVC DN 50 real (`cano_de = 50,8` p/ NBR 5688 `50,7 mm`) quando chegar |
 | `bracadeira_baixo.stl` (`baixo`) | [`08_bracadeira_mesa.scad`](../revisao/08_bracadeira_mesa.scad) | 1 | **A — Estrutural** (sem brim) | PETG | 🖨️ **Em impressão (Lote 2, 10/12)** | Conferir deslizamento no PVC DN 50 real (`Ø 51,4 mm`) e encaixe das 2 porcas M6 |
-| `u_cesto_imp.stl` (trilho U fixado no cesto) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** (`0,20`, 4 paredes, 25%, **Suporte Normal só placa**, **brim 5 mm**) | PETG | 📦 **STL pronto (Placa 6, 11/12 — DEC-052)** | Em pé (`y = -65` em `Z=0`, canal 100% limpo sem suporte interno); 6/6 CGAL = VAZIO + inspeção visual frente/costas OK |
+| `u_cesto_imp.stl` (trilho U fixado no cesto) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** (`0,20`, 4 paredes, 25%, **Suporte Normal só placa**, **brim 5 mm**) | PETG | ✅ **Impressa (Placa 6, 22/12)** | Impressa em pé (`y = -65` em `Z=0`, canal 100% limpo, `d_cesto_pass = 47,5 mm`); 100% compatível com `adaptador_pvc_imp` v3.2 |
 | `contra_chapas_imp.stl` (par sup. + inf. c/ prateleira MDF) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 par (2 un.) | **A — Estrutural** (`0,20`, 4 paredes, 25% giroide, zero suporte) | PETG | ✅ **Impressas (Placa 5, 10–11/12)** | Atualizada p/ cesto real (`2,1 mm`, cone `0,66°`) + prateleira MDF `2× M3` reforçando `u_cesto` |
-| `u_cano_trilho_imp.stl` (trilho U do topo da coluna) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** (sem brim, zero suporte) | PETG | ✅ **Aprovada (Placa 3, 10/12)** | Encaixe na `b_placa_cunha_imp.stl` validado perfeito em 11/12 (`fol_x = 0,05 mm`) |
-| `u_cano_espiga_imp` (espiga interna curva 90° sup.) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | **CRÍTICO (DEC-051):** medir `di_cano` real (nominal `47,5 → espiga_de 47,2`) e `espiga_comp` (`22 mm`) da ponta lisa da curva 90° DN 50 |
-| `adaptador_pvc_imp` (cunha + espiga curva 90° inf.) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** | PETG | ⏳ Aguardando medição | **CRÍTICO (DEC-051):** medir `di_cano` real e `espiga_comp` da ponta da curva 90° DN 50 |
+| `u_cano_trilho_imp.stl` (trilho U do topo da coluna) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** (sem brim, zero suporte) | PETG | ✅ **Aprovada (Placa 3, 10/12)** | Encaixe na `b_placa_cunha_imp.stl` validado perfeito em 11/12 (`fol_x = 0,05 mm`); 100% compatível com `u_cano_luva_imp` v3.2 |
+| `u_cano_luva_imp` (luva externa `3,5 mm` curva 90° sup.) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** (zero suporte) | PETG (`33,3–48,2 g`) | 🔎 **Revisada/Auditada (aguardando aprovação p/ STL)** | v3.2 (22/12): `DE 50,6 / DI 46,45 mm` medidos, luva `DI 50,85 / DE 57,85 × 22 mm`, `3× M3` radiais; 8/8 CGAL `PASS_VAZIO`; confirmar `curva_ponta_prof = 22 mm` |
+| `adaptador_pvc_imp` (cunha + luva externa `3,5 mm` curva 90° inf.) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **A — Estrutural** (zero suporte) | PETG (`36,6–52,9 g`) | 🔎 **Revisada/Auditada (aguardando aprovação p/ STL)** | v3.2 (22/12): `DE 50,6 / DI 46,45 mm` medidos, luva `DI 50,85 / DE 57,85 × 22 mm`, `2× M3` radiais; 8/8 CGAL `PASS_VAZIO`; confirmar `curva_ponta_prof = 22 mm` |
 | `painel_imp` (painel `XT60H` + `2× RJ45`) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **D — Detalhes** (`0,16`, `Arachne`, face na PEI) | PETG | ⏳ Aguardando medição | `cesto_r_ext`, `cesto_cone_deg` (DEC-052 OK); faltam dimensões reais dos **keystones RJ45** e do **`XT60H`** |
 | `trava_xt60_imp` (trava traseira do `XT60H`) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`) | PETG | ⏳ Aguardando medição | Dimensões reais do corpo do `XT60H` |
 | `contra_chapa_painel_imp.stl` (contra-chapa painel) | [`09_item4_interface.scad`](../revisao/09_item4_interface.scad) | 1 | **B — Carenagem** (`0,20`, 3 paredes, 15%, **suporte só na placa**) | PETG | 📦 **STL pronto (Placa 5, 10/12 — DEC-052)** | Atualizada p/ cesto real (`cone 0,66°`); independente dos rasgos keystone/XT60H; suporte sob janela `79 mm` |
@@ -171,11 +187,12 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 | **DEC-052 (10/12) — Cesto real medido (Opção A: `H = 231 mm`, `Ø disco 224 mm`, `cone 0,66°`)** | Piso subido acima dos 4 ressaltos (`225 mm`), parede `2,1 mm`, `R_cesto = 114,4`, `cesto_r_ext = 116,5`; `pedestal_fundo_imp` substituído por `3× suporte_parede_imp`; `contra_chapa_inf` ganhou prateleira MDF `2× M3`; `cupula_imp` reduzida p/ `Ø 134 mm` (`r = 67`) | `cupula_imp.stl` *(se `Ø 140` já foi p/ Placa 4, ainda cabe c/ `0,5 mm`)*; `suporte_parede_imp` (`3×`), `contra_chapas_imp`, `contra_chapa_painel_imp`, `u_cesto_imp`, `painel_imp`, `lamina`, `defletor` | ✅ **Cesto concluído (`PEND-01` parcial)!** Libera **Placa 5** (`suporte_parede_imp` ×3 + `contra_chapas_imp`) e **Placa 6** (gabaritos + `lamina` 40° + `contra_chapa_painel_imp`); `u_cesto_imp` liberada após testar cunha na Placa 3 |
 | **Revisão do nariz (`4299423` → `8d8c596` → `292d4ae`, 10/12)** | Removida espiga `1,4 mm`; base plana `Z = 0` com flange anelar oco `Ø 53 mm` (`h = 2,7 + chanfro até 4,2 mm`); canal `Ø 47,5→42,0` 100% vazado; alívio `Ø 6,2 mm` para cabeças M3 | `b_nariz_imp` *(reimpressa na Placa 2)*; `b_placa_cunha_imp` *(rebaixo `1,5 mm` mantido → compatível)*; `b_tubo_orelhas_imp` *(compatível)*; `u_cesto_imp` / `u_cano_trilho_imp` *(livres)* | ✅ **Não** reimprimir `b_placa_cunha_imp` nem `b_tubo_orelhas_imp` |
 | **Calibração PETG no `cupom_teste.stl` (09/12)** | `Shrinkage = 99,6%`, `Compensação de furo X-Y = +0,20 mm`, `Pé de elefante = 0,15 mm` no Bambu Studio | **Todas as peças em PETG** (mantém `.scad` no nominal) | Ao trocar para o rolo final de PETG (branco/grafite/preto fosco), conferir novamente no cupom antes de imprimir sedes `608ZZ`/`683ZZ` e cunha 1:20 |
-| **DEC-051 (08/12) — Espiga interna curva 90° PVC DN 50 (NBR 5688)** | Luva externa substituída por espiga interna `DE 47,2 / DI 43,0 × 22 mm`; `de_cano = 50,7` / `cano_de = 50,8` | `u_cano_espiga_imp` (substituiu `u_cano_luva`), `adaptador_pvc_imp`, `u_cesto_imp`, `bracadeira_cima.stl`, `bracadeira_baixo.stl` | Já atualizado em `08` e `09`; conferir `DE` e `DI` reais do PVC DN 50 antes de imprimir espigas |
+| **Revisão `09_item4_interface.scad` v3.2 (22/12) — Luva externa grossa `3,5 mm` p/ curva 90° PVC DN 50 real (`DE 50,6 / DI 46,45 mm`)** | Descartada espiga interna `2,1 mm` (v3.1); migrado para luva externa `DI 50,85 / DE 57,85 × 22 mm`, `flange 8,0 mm`, insertos M3 radiais e funil `45°` contínuo | `u_cano_luva_imp` (substituiu `u_cano_espiga_imp`), `adaptador_pvc_imp`; `u_cesto_imp.stl` e `u_cano_trilho_imp.stl` *(100% compatíveis)* | 🔎 Auditadas `APROVADO` em 22/12 (aguardando aprovação final do Allan p/ exportar STLs); **NÃO** reimprimir `u_cesto_imp` nem `u_cano_trilho_imp` |
+| **DEC-051 (08/12) — Espiga interna curva 90° PVC DN 50 (NBR 5688)** *(superada p/ luva externa v3.2 em 22/12)* | Espiga interna `DE 47,2 / DI 43,0 × 22 mm` (v3.1) substituída pela luva externa grossa `3,5 mm` (v3.2) após medição real `DE 50,6 / DI 46,45 mm` | `u_cano_espiga_imp` *(substituída)*, `adaptador_pvc_imp`, `bracadeira_cima.stl`, `bracadeira_baixo.stl` | Braçadeiras (`cano_de = 50,8`) compatíveis com `DE = 50,6 mm`; peças de `09` atualizadas na v3.2 |
 | **DEC-049 (04/12) — Alimentador v3** | 3× `608ZZ` direto na lâmina MDF (sem pista PETG); atualizado p/ `r = 60` + `suporte_parede_imp` na **DEC-052** | `suporte_parede_imp`, `mancal_608_imp`, `bucha_608_imp`, `suporte_motor_imp`, `cubo_imp` | Já atualizado em `11_pedestal_v1.scad`; eliminou pista PETG e `pedestal_fundo_imp` |
 | **DEC-048 (04/12) — Mira B v3 (100% PETG, zero cola/TPU)** | Acionamento positivo `2× M3` na inclinação, sulco em arco no garfo + pino M3 na ponte, batentes integrados chanfrados, viga reforçada `30 × 22` | Todas as 10 peças de `06_mira_b.scad` + `b_tampa_rente_imp` (`07_mira_b125r.scad`, `ponte_topo_y = 72`) | Já atualizado em `06` e `07`; eliminou `came_incl` e batentes TPU |
 | **DEC-047 + DEC-042 (04/12) — Simetria 90° + Híbrido B v2** | Rotação interna `ang_sim = -24,67°`, colar limpo `Ø 218` + cone turbina `15 mm` | `placa` (`04`), todas as 5 peças de `05_capa_frontal_v2.scad`, `x_colar_imp` e `b_tampa_rente_imp` (`07`) | Já sincronizado entre `04`, `05`, `06` e `07` |
-| **DEC-024 + Substituições de legado** | Flange `Ø 71 mm` + unificação de arquivos imprimíveis | **NÃO imprimir:** `02_camara_beta` (`nariz_imp`/`tubo_imp`), `04_cabeca_v2` (`corpo`/`capa_lateral`/`capa_frente`), `pedestal_fundo_imp`, nem qualquer arquivo em `revisao/92–94` ou `SCAD/arquivo/` | Sempre exportar a câmara pelo `06`, corpo/capa/disco pelo `05` e suportes de parede pelo `11` |
+| **DEC-024 + Substituições de legado** | Flange `Ø 71 mm` + unificação de arquivos imprimíveis | **NÃO imprimir:** `02_camara_beta` (`nariz_imp`/`tubo_imp`), `04_cabeca_v2` (`corpo`/`capa_lateral`/`capa_frente`), `pedestal_fundo_imp`, `u_cano_espiga_imp` (v3.1), nem qualquer arquivo em `revisao/92–94` ou `SCAD/arquivo/` | Sempre exportar a câmara pelo `06`, corpo/capa/disco pelo `05`, suportes de parede pelo `11` e luva PVC v3.2 pelo `09` |
 
 ### 5.2 Ajustes pendentes (medições físicas e testes) → Peças afetadas
 
@@ -183,9 +200,9 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 
 | Origem do ajuste pendente | Parâmetros `.scad` controlados | Peças afetadas (se houver desvio) | Criticidade |
 |---|---|---|---|
-| **Cano PVC DN 50 + curvas 90° Ponta × Bolsa** (`PEND-01` / `DEC-051`) | `cano_de` (`08`), `de_cano`, `di_cano` → `espiga_de`, `espiga_comp` (`09`) | `bracadeira_cima.stl`, `bracadeira_baixo.stl` *(já impressas na Placa 2)*, `u_cano_espiga_imp`, `adaptador_pvc_imp` | 🔴 **Alta** — espiga interna precisa folga exata (`~0,3 mm`) na ponta da curva |
+| **Cano PVC DN 50 + curvas 90° Ponta × Bolsa** (`PEND-01` parcial — `DE 50,6 / DI 46,45` medidos em 22/12) | `curva_ponta_prof` (`22 mm`) em `09_item4_interface.scad` v3.2 | `u_cano_luva_imp`, `adaptador_pvc_imp` *(já atualizadas e auditadas `APROVADO` p/ `DE 50,6 / DI 46,45`; falta só conferir comprimento reto `22 mm` + aprovação final p/ STL)* | 🟡 **Baixa** — conferência rápida antes de exportar STLs |
 | **Teste físico da bola na câmara** (`PEND-04`) | Perfil do funil/chanfro `45°` ou limite de inclinação | `b_nariz_imp.stl`, `b_tubo_orelhas_imp.stl` *(plano B: `camara_piso.scad`)* | 🔴 **Alta** — validar assim que sair `b_nariz_imp.stl` da Placa 2 |
-| **Teste físico da cunha 1:20 (`u_cano_trilho_imp` × `b_placa_cunha_imp`)** | `fol_x`, `fol_z_frent` (`09`) | `u_cesto_imp` *(esperar Placa 3 validar encaixe antes de exportar/imprimir!)* | 🟠 **Média** — evita retrabalho no `u_cesto_imp` |
+| **Teste físico da cunha 1:20 (`u_cano_trilho_imp` × `b_placa_cunha_imp`)** | `fol_x`, `fol_z_frent` (`09`) | `u_cesto_imp.stl` *(já impressa na Placa 6 em 22/12 após validação da cunha na Placa 3!)* | ✅ **Concluído** — cunha validada em 11/12 |
 | **Servos `DS3218 PRO` + braço 25T (`alav`) + `XL4015`** (`PEND-01`) | `sv_*`, `alav` (`22/25 mm`), mesa/furação `XL4015` | `b_ponte_imp`, `b_garfo_imp`, `b_suporte_incl_imp`, `b_alavanca_incl_imp`, `b_biela_giro_imp`, `b_haste_incl_imp`, `b_buchas_imp`, `x_colar_imp`, `b_tampa_rente_imp` | 🔴 **Alta** — bloqueia todo o restante da Mira B |
 | **Motor `A2212 1000KV` + adaptador hélice + rodas `Kyosho`** (`PEND-01`, `PEND-02`, `PEND-06`, `PEND-07`) | `roda_d`, `roda_l`, `motor_d`, `motor_l`, `cruz_a`, `cruz_b`, `folga_adaptador`, `delta_gabarito` | `placa` (3× — *também sujeita a troca de material se aquecer*), `corpo_v4_imp`, `capa_imp` | 🔴 **Alta** — bloqueia toda a cabeça lançadora |
 | **ESCs `LittleBee 30A-S` + Anel LED `WS2812B` + Cap. `1000 µF` + IR `5 mm`** (`PEND-01`) | Berços ESC, `anel_de`, `anel_di`, `anel_esp`, `ir_d`, clipe capacitor | `corpo_v4_imp`, `capa_imp`, `disco_imp`, `difusor_imp`, `tampa_tras_imp` | 🟠 **Média** — afeta encaixe eletrônico da cabeça |
