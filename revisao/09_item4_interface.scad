@@ -1,6 +1,6 @@
 // =====================================================================
 // Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha v3)
-// Versao 3.3 — 22/12/2026 (Luva Externa Conica Lisa p/ cola rapida CA + Customizer select)
+// Versao 3.4 — 22/12/2026 (Luva Conica Lisa Press-Fit 50,7->50,1 mm p/ cola CA + Customizer select)
 //
 // Implementa as decisoes fechadas:
 //   - DEC-023: encaixe nos trilhos em U por CUNHA 1:20 (sem lingueta,
@@ -10,14 +10,14 @@
 //   - DEC-032 + DEC-019: trava opcional M3 no topo do trilho direito
 //              (inserto M3 no trilho + parafuso M3 x 12 escareado rente
 //              cuja ponta entra no furo Ø 4,2 da placa_cunha — sem M4!).
-//   - DEC-033 (revisao v3.3 — LUVA EXTERNA CONICA LISA p/ cola rapida CA):
+//   - DEC-033 (revisao v3.4 — LUVA CONICA LISA PRESS-FIT p/ cola rapida CA):
 //              adaptador_u_pvc50() e u_cano_luva() abracam POR FORA a ponta
 //              lisa real da curva 90° PVC esgoto DN 50 (medida no paquimetro:
 //              DE 50,6 / DI 46,45 mm) com parede externa cilindrica lisa
-//              DE 58,0 mm (parede 3,48 mm na boca -> 3,68 mm no fundo, prof.
+//              DE 58,0 mm (parede 3,65 mm na boca -> 3,95 mm no fundo, prof.
 //              22 mm + chanfro interno largo 2,0 mm na boca) e furo interno
-//              conico progressivo (DI 51,05 mm na boca -> 50,65 mm no batente)
-//              que entra facil e aperta firme no final p/ colagem rapida CA
+//              conico com interferencia progressiva intencional (DI 50,70 mm
+//              na boca -> 50,10 mm no batente) p/ aperto firme c/ cola CA
 //              (sem ressaltos nem parafusos radiais na luva!).
 //              Mantem 100% de compatibilidade com u_cesto_imp (d_cesto_pass = 47,5)
 //              e u_cano_trilho_imp (d_trilho_pass = 43,0) JA IMPRESSOS.
@@ -42,11 +42,11 @@
 //          4x nichos sextavados M5 planos perpendiculares a Z.
 //       3. u_cano modular em 2 pecas (u_cano_trilho + u_cano_luva) com
 //          4x M3 + insertos + espiga conica 45° de centragem + luva
-//          externa conica lisa 22 mm (DE 58,0, DI 51,05->50,65, colar 45°)
+//          externa conica lisa 22 mm (DE 58,0, DI 50,70->50,10, colar 45°)
 //          e perfil conico continuo <= 44,9° no flange (Ø 46,45->43,0 mm)
 //          casando com u_cano_trilho_imp ja impresso -> 0 mm² overhang!
 //       4. adaptador_u_pvc50: luva externa conica lisa 22 mm (DE 58,0,
-//          DI 51,05->50,65, batente em z_placa+4,0, colar 45°, 2 nervuras
+//          DI 50,70->50,10, batente em z_placa+4,0, colar 45°, 2 nervuras
 //          verticais compactas) + funil conico suave na placa + batente
 //          (Ø 47,5->46,45 mm) casando com u_cesto_imp ja impresso!
 //       5. painel_cesto: imprime de frente na PEI (zero suporte), texto
@@ -88,17 +88,17 @@ de_cano          = 50.6;      // Ø externo REAL da ponta lisa / cano PVC DN 50 
 di_cano          = 46.45;     // Ø interno REAL medio (46,4-46,5 mm) da ponta lisa PVC DN 50 (paquimetro 22/12/2026)
 d_cesto_pass     = 47.5;      // Ø da passagem de saida JA impressa em u_cesto_imp.stl (NAO alterar!)
 d_trilho_pass    = 43.0;      // Ø da passagem JA impressa em u_cano_trilho_imp.stl (NAO alterar!)
-luva_folga_boca  = 0.45;      // folga diametral na boca da luva (entrada facil da ponta lisa 50,6 mm)
-luva_folga_fundo = 0.05;      // folga diametral no fundo/batente (aperto firme p/ cola rapida CA, VAZIO no CGAL!)
-luva_de          = 58.0;      // Ø externo cilindrico liso da luva (parede 3,48 mm boca -> 3,68 mm fundo; r=29,0!)
+luva_folga_boca  = 0.10;      // folga diametral justa na boca da luva (DI 50,70 p/ ponta lisa 50,6 mm)
+luva_folga_fundo = -0.50;     // interferencia intencional no fundo (DI 50,10 -> press-fit progressivo p/ cola CA!)
+luva_de          = 58.0;      // Ø externo cilindrico liso da luva (parede 3,65 mm boca -> 3,95 mm fundo; r=29,0!)
 curva_ponta_prof = 22.0;      // profundidade util da luva externa (+ chanfro interno 2,0 mm na boca)
 luva_flange_t    = 8.0;       // espessura do flange da u_cano_luva (comporta inserto M3 6,7 mm + cone 45° zero suporte)
 curva_r_centro   = 70.0;      // raio medio visual da curva 90° PVC DN 50 (~60 curta / ~90 longa)
 curva_bolsa_de   = 56.5;      // Ø externo visual da bolsa (onde entra o cano vertical DN 50)
 curva_bolsa_h    = 38.0;      // profundidade visual da bolsa da curva 90°
 
-luva_di_boca     = de_cano + luva_folga_boca;  // 51,05 mm (entra facil na boca)
-luva_di_fundo    = de_cano + luva_folga_fundo; // 50,65 mm (aperta firme no batente p/ cola rapida CA)
+luva_di_boca     = de_cano + luva_folga_boca;  // 50,70 mm (entrada justa na boca)
+luva_di_fundo    = de_cano + luva_folga_fundo; // 50,10 mm (aperto progressivo por interferencia p/ cola CA)
 
 cesto_r_ext    = 116.5;       // raio externo REAL do cesto na altura da saida (h = 256 mm -> Ø ext 233,0 mm — DEC-052)
 cesto_par      = 2.1;         // espessura REAL da parede de PP do cesto
@@ -179,13 +179,13 @@ function r_ext_y(y) = cesto_r_ext + y * tan(cesto_cone_deg);
 function z_in_parede(x, y) = (z_u0 - cesto_r_ext) + sqrt(pow(r_ext_y(y) - cesto_par, 2) - x*x);
 
 // Conferencia automatica no console OpenSCAD
-echo(str("ITEM 4 v3.3 (Luva Conica Lisa CA) | boca U em y=0: +-", meia_w(0) - lip_u,
+echo(str("ITEM 4 v3.4 (Luva Conica Press-Fit CA) | boca U em y=0: +-", meia_w(0) - lip_u,
          " mm | luva DE=", luva_de, " (r=", luva_de/2,
          " -> folga ", (meia_w(0) - lip_u) - luva_de/2,
          " mm/lado) | DI ", luva_di_boca, "->", luva_di_fundo, " | PVC DE=", de_cano, " / DI=", di_cano));
-echo(str("ITEM 4 v3.3 (DEC-052) | cesto real R_ext=", cesto_r_ext, " / par=", cesto_par,
+echo(str("ITEM 4 v3.4 (DEC-052) | cesto real R_ext=", cesto_r_ext, " / par=", cesto_par,
          " / cone=", cesto_cone_deg, "° / H_piso=", H_piso, " (saida ", H_piso+25, " mm)"));
-echo(str("ITEM 4 v3.3 (DEC-052) | furos sup u_cesto x=+-20 -> angulo ",
+echo(str("ITEM 4 v3.4 (DEC-052) | furos sup u_cesto x=+-20 -> angulo ",
          round(asin(20/(cesto_r_ext - cesto_par))*10)/10,
          " deg (contra-chapa +-25 mm = ",
          round(asin(25/(cesto_r_ext - cesto_par))*10)/10,
@@ -498,7 +498,7 @@ module u_cano_trilho() {
     }
 }
 
-// 4B. Flange + LUVA EXTERNA CONICA LISA (DE 58,0 / DI 51,05->50,65 / prof. 22 mm) p/ cola rapida CA na curva 90° PVC DN 50
+// 4B. Flange + LUVA EXTERNA CONICA LISA (DE 58,0 / DI 50,70->50,10 / prof. 22 mm) p/ cola rapida CA na curva 90° PVC DN 50
 // Imprime apoiado no flange (z = z_u0 em Z = 0) -> luva redonda lisa, cone interno <= 44,9° e calhas 100% ZERO suporte!
 module u_cano_luva() {
     z_fl0 = z_u0 - luva_flange_t;            // -67,0 mm (face traseira plana = batente da ponta do PVC!)
@@ -511,7 +511,7 @@ module u_cano_luva() {
                 offset(r=6) offset(r=-6) square([76, 94], center=true);
             // Colar de reforco 45° na raiz da luva (rigidez p/ 1,3 kg da cabeca, zero suporte!)
             translate([0, 0, z_fl0 - 3.5]) cylinder(d1=luva_de, d2=luva_de + 7.0, h=3.55, $fn=96);
-            // Luva externa cilindrica lisa (DE 58,0 mm / parede 3,48 mm boca -> 3,68 mm fundo / prof. 22 mm)
+            // Luva externa cilindrica lisa (DE 58,0 mm / parede 3,65 mm boca -> 3,95 mm fundo / prof. 22 mm)
             translate([0, 0, z_lv0]) cylinder(d=luva_de, h=curva_ponta_prof + 0.5, $fn=96);
             // 2 calhas meia-cana Ø 14 mm (padrao 08 / DEC-040) nas laterais do flange (-x e +x) p/ chicote Modo Chao!
             // Face frontal em z_u0 -> apoia 100% plana na PEI em u_cano_luva_imp (ZERO suporte, parede 2,4 mm)!
@@ -522,8 +522,8 @@ module u_cano_luva() {
         // 4 insertos M3 entrando pela face frontal (z = z_u0)
         for (p = furos_u_cano)
             translate([p[0], p[1], z_u0 - ins_p]) cylinder(d=ins_d, h=ins_p + 1, $fn=20);
-        // Alojamento conico suave da ponta lisa PVC DN 50 (DI 51,05 boca -> 50,65 batente em z_fl0) + chanfro 2,0 mm!
-        // Em u_cano_luva_imp: fundo Z=8 (50,65) -> boca Z=30 (51,05), abre levemente p/ cima -> ZERO overhang!
+        // Alojamento conico press-fit da ponta lisa PVC DN 50 (DI 50,70 boca -> 50,10 batente em z_fl0) + chanfro 2,0 mm!
+        // Em u_cano_luva_imp: fundo Z=8 (50,10) -> boca Z=30 (50,70), abre levemente p/ cima -> ZERO overhang!
         translate([0, 0, z_lv0 - 1.0])
             cylinder(d1=luva_di_boca + dd_ext * 1.0, d2=luva_di_fundo, h=curva_ponta_prof + 1.0, $fn=96);
         translate([0, 0, z_lv0 - 0.1])
@@ -556,7 +556,7 @@ module u_cano_def() {
 }
 
 // =====================================================================
-// 5. ADAPTADOR U -> CURVA 90° PVC 50 (MODO CHAO, LUVA CONICA LISA CA — DEC-033)
+// 5. ADAPTADOR U -> CURVA 90° PVC 50 (MODO CHAO, LUVA CONICA PRESS-FIT CA — DEC-033)
 // =====================================================================
 // Desliza no u_cesto_imp ja impresso com luva externa lisa DE 58,0 (r=29,0 -> +2,35 mm/lado livre na boca +-31,35)!
 module adaptador_u_pvc50() {
@@ -588,8 +588,8 @@ module adaptador_u_pvc50() {
                 translate([-2.5, r_ext - 1.0, z_placa + 12.0]) cube([5.0, 1.5, 0.01]);
             }
         }
-        // Alojamento conico suave da ponta lisa PVC DN 50 (DI 50,65 no batente -> 51,05 na boca) + chanfro 2,0 mm!
-        // Em adaptador_pvc_imp: fundo Z=12 (50,65) -> boca Z=34 (51,05), abre levemente p/ cima -> ZERO overhang!
+        // Alojamento conico press-fit da ponta lisa PVC DN 50 (DI 50,10 no batente -> 50,70 na boca) + chanfro 2,0 mm!
+        // Em adaptador_pvc_imp: fundo Z=12 (50,10) -> boca Z=34 (50,70), abre levemente p/ cima -> ZERO overhang!
         translate([0, 0, z_pvc_stop])
             cylinder(d1=luva_di_fundo, d2=luva_di_boca + dd_ext * 1.0, h=curva_ponta_prof + 1.0, $fn=96);
         translate([0, 0, z_pvc_stop + curva_ponta_prof - 2.0])
@@ -784,13 +784,15 @@ module ref_cesto_e_mesa(opaco=false) {
 // Local: ponta lisa (DE 50,6 / DI 46,45) encosta no batente da luva em z = 0, entra em z = 0..curva_ponta_prof (+z),
 // curva 90° vira para +y e termina na BOLSA femea que recebe o cano vertical DN 50!
 // Para a curva superior em u_cano (ponta em -z, vira p/ -y), basta aplicar rotate([180, 0, 0]).
-module ref_curva_pvc90(cano_vert_h=110) {
+// d_ponta permite isolar a interferencia intencional (press-fit 50,7->50,1 mm) apenas no trecho reto dentro da luva
+// nos testes CGAL, mantendo o trecho curvo 90° e a bolsa no DE real (de_cano = 50,6 mm)!
+module ref_curva_pvc90(cano_vert_h=110, d_ponta=de_cano) {
     R = curva_r_centro;
     p = curva_ponta_prof;
-    // 1) Ponta reta (DE 50,6 / DI 46,45) + trecho curvo 90°
+    // 1) Ponta reta (d_ponta / DI 46,45) + trecho curvo 90° (DE real 50,6 / DI 46,45)
     color("WhiteSmoke", 0.80) {
         difference() {
-            cylinder(d=de_cano, h=p + 0.2, $fn=64);
+            cylinder(d=d_ponta, h=p + 0.2, $fn=64);
             translate([0, 0, -1]) cylinder(d=di_cano, h=p + 2.2, $fn=64);
         }
         translate([0, R, p]) rotate([0, -90, 0]) rotate([0, 0, -90])
@@ -980,10 +982,13 @@ if (peca == "t_placa_u")        intersection() { u_cesto_def(); placa_cunha(); }
 if (peca == "t_adaptador_u")    intersection() { u_cesto_def(); union() { adaptador_u_pvc50(); translate([0, 25, 0]) adaptador_u_pvc50(); translate([0, 50, 0]) adaptador_u_pvc50(); } }
 // 3) Curva 90° PVC DN 50 (DE 50,6) encaixada no adaptador contra u_cesto_def (nominal e deslizando em +y)
 if (peca == "t_curva_u_cesto")  intersection() { u_cesto_def(); union() { translate([0, 0, z_placa + 4.0]) ref_curva_pvc90(cano_vert_h=80); translate([0, 25, z_placa + 4.0]) ref_curva_pvc90(cano_vert_h=80); translate([0, 50, z_placa + 4.0]) ref_curva_pvc90(cano_vert_h=80); } }
-// 4) Encaixe da ponta lisa da curva 90° PVC dentro da luva externa de adaptador_u_pvc50 (afasta 0,05 mm batente z_placa+4,0)
-if (peca == "t_curva_adaptador") intersection() { adaptador_u_pvc50(); translate([0, 0, z_placa + 4.0 + 0.05]) ref_curva_pvc90(cano_vert_h=0); }
-// 5) Encaixe da ponta lisa da curva 90° PVC dentro da luva externa de u_cano_luva (afasta 0,05 mm batente z_fl0)
-if (peca == "t_curva_u_cano")    intersection() { u_cano_def(); translate([0, 0, z_u0 - luva_flange_t - 0.05]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=0); }
+// 4) Encaixe da curva 90° PVC na luva de adaptador_u_pvc50 (afasta 0,05 mm batente z_placa+4,0):
+//    aperto 50,7->50,1 mm nos 22 mm da luva e interferencia intencional (press-fit p/ cola CA), por isso
+//    d_ponta = luva_di_fundo - 0,05 (50,05 mm) testa o cilindro inserido enquanto trecho curvo/bolsa seguem em DE 50,6 real!
+if (peca == "t_curva_adaptador") intersection() { adaptador_u_pvc50(); translate([0, 0, z_placa + 4.0 + 0.05]) ref_curva_pvc90(cano_vert_h=0, d_ponta=luva_di_fundo - 0.05); }
+// 5) Encaixe da curva 90° PVC na luva de u_cano_luva (afasta 0,05 mm batente z_fl0):
+//    mesma regra: interferencia intencional (press-fit 50,7->50,1 mm) isolada em d_ponta; curva/bolsa em DE 50,6 real!
+if (peca == "t_curva_u_cano")    intersection() { u_cano_def(); translate([0, 0, z_u0 - luva_flange_t - 0.05]) rotate([180, 0, 0]) ref_curva_pvc90(cano_vert_h=0, d_ponta=luva_di_fundo - 0.05); }
 // 6) Colar Hibrido B (giro +-30) contra u_cesto_def (incluindo aba inferior + alca DEC-040)
 if (peca == "t_colar_u_cesto")  intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cesto_def(); }
 // 7) Colar Hibrido B (giro +-30) contra u_cano_def (trilho + luva + alcas DEC-040)
