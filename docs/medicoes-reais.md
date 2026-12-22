@@ -46,15 +46,15 @@ Versão 1.0 — 02/12/2026 · Preencher quando as peças físicas forem medidas 
 | **Ø externo na altura da saída (`h = 256 mm`)** | `240,0` (`r 120`) | `cesto_r_ext` | **`233,0` (`r 116,5`)** | Define curvatura de `u_cesto`, `contra_chapas`, `painel` e suportes da caixa |
 | **Ø externo / interno na boca (`h = 555 mm`)** | `240,0 / 234,0` | `cesto_cone_deg` | **`240,0` ext / `235,8` int** | Conicidade real fechada em **`cesto_cone_deg = 0,66°`** |
 
-## 4. Motorredutor `JGB37-520`, Flange `6 mm` e MDF (`SCAD/pedestal_v1.scad`, `SCAD/disco_v1.scad`)
+## 4. Motorredutor `JGB37-520`, Flange `6 mm` e MDF (`revisao/11_pedestal_v1.scad`, `10_disco_v1.scad`) — 🔄 QUASE COMPLETA (22/12/2026 — só confirmar `mot_pcd = Ø 31 mm`)
 
 | Componente / Cota | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
-| `JGB37-520`: Ø corpo + comprimento total (com encoder) | Ø 37 × ~68 | `mot_d`, `mot_l` | | Confirmar cabo PH2.0 6P e posição do conector no fundo |
-| Face do redutor: círculo `6× M3`, ressalto e **excentricidade** | `Ø 31` / `Ø 12 × 5,5` / **`ecc = 7,0`** | `mot_pcd`, `mot_boss_*`, `ecc_mot` | | **CRÍTICO:** confirmar no paquímetro se a excentricidade real é `6,8` ou `7,0 mm`! |
-| Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `Ø 6,0` / `21,0` total (`15,5` livre) | `mot_eixo_l` | | |
-| Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | `Ø 22` / `h = 12` (`10+2`) / `Ø 16` | `fl_*`, `pino_r` | | Confirmar se os 4 furos M3 em `Ø 16` são roscados ou passantes (`2 × M3 × 12`) |
-| Kit c/ 2 tabuleiros MDF 25 cm: espessura real e Ø real | `6,0` / `250` | `t`, `mdf` | | Conferir planicidade e espessura real (paquímetro) antes de cortar |
+| `JGB37-520`: Ø corpo + comprimento total (com encoder) | Ø 37 × ~68 | `mot_d`, `mot_l` | **`Ø 36,4 × ~62,7`** | Aplicado em `11_pedestal_v1.scad` v4.1 (`mot_d = 36,4`, `mot_l = 62,7`) |
+| Face do redutor: círculo `6× M3`, ressalto e **excentricidade** | `Ø 31` / `Ø 12 × 5,5` / **`ecc = 7,0`** | `mot_pcd`, `mot_boss_*`, `ecc_mot` | **`mot_pcd`: confirmar `Ø 31,0` / ressalto `Ø 11,8 × 5,5` / `ecc = 7,0` confirmado!** | **PENDÊNCIA RÁPIDA:** `mot_pcd` veio preenchido `Ø 36,4` (Ø externo da caixa repetido) — mantido `Ø 31,0 mm` nominal no CAD aguardando confirmação física do Allan antes do STL de `suporte_motor_imp` |
+| Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `Ø 6,0` / `21,0` total (`15,5` livre) | `mot_eixo_l` | **`Ø 5,9` / `21,0` total (`14,5` livre)** | Aplicado em `11_pedestal_v1.scad` v4.1 |
+| Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | `Ø 22` / `h = 12` (`10+2`) / `Ø 16` | `fl_*`, `pino_r` | **`Ø 21,8` / `h = 11,9` (`9,8 + 2,1`) / `Ø 16,0` (`pino_r = 8,0`)** | **4 furos M3 passantes** (travados com 2 porcas M3 por cima da aba da flange — alívio modelado em `cubo_imp` v4.1) |
+| Kit c/ 2 tabuleiros MDF 25 cm: espessura real e Ø real | `6,0` / `250` | `t`, `mdf` | **`6,3` / `250`** | Aplicado em `10_disco_v1.scad` v3.1 e `11_pedestal_v1.scad` v4.1 (`t = 6,3`, `mdf = 6,3`, `H = 231,3` mantendo face inferior em `h = 225,0 mm` sobre os 4 ressaltos) |
 
 ## 5. Outros conferíveis na bancada
 

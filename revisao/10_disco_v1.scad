@@ -1,34 +1,39 @@
 // =====================================================================
-// Robo de tenis de mesa - DISCO DOSADOR v3 (Cesto Real Opcao A: Ø 224 mm + Cupula PETG) - 10/12/2026
-// Dois tabuleiros de MDF 6 mm x 25 cm (Kit c/ 2 — DEC-029 / DEC-044 / DEC-052):
-//   - BASE FIXA embaixo em H = 231 mm (face inferior em 225 mm, logo acima dos 4 ressaltos
+// Robo de tenis de mesa - DISCO DOSADOR v3.1 (Cesto Real Opcao A + MDF 6,3 mm real) - 22/12/2026
+// Dois tabuleiros de MDF 6,3 mm real x 25 cm (Kit c/ 2 — DEC-029 / DEC-044 / DEC-052):
+//   - BASE FIXA embaixo em H = 231,3 mm (face inferior em 225 mm, logo acima dos 4 ressaltos
 //     internos do cesto real: parede 2,1 mm, conicidade 0,66°, Ø int liso 228,8 mm na saida)
-//   - DISCO SUPERIOR giratorio em MDF 6 mm recortado (Ø 224 mm <= 225 mm max real, meia
-//     altura da bola z = 17..23 mm) com 2 cavidades em espiral logaritmica (30 graus) +
+//   - DISCO SUPERIOR giratorio em MDF 6,3 mm recortado (Ø 224 mm <= 225 mm max real, meia
+//     altura da bola z = 16,85..23,15 mm) com 2 cavidades em espiral logaritmica (30 graus) +
 //     CUPULA RAIADA impressa em PETG em cima (unica peca a imprimir neste arquivo;
-//     cubo inferior e suportes de parede ficam em 11_pedestal_v1.scad).
-// Unidades: mm. z = 0 e a face de cima da base fixa (h = 231 mm do fundo interno do cesto).
+//     cupula_imp.stl JA IMPRESSA na Placa 4 — geometria preservada 100% identica!
+//     Cubo inferior e suportes de parede ficam em 11_pedestal_v1.scad).
+// Unidades: mm. z = 0 e a face de cima da base fixa (h = 231,3 mm do fundo interno do cesto).
 // Giro assumido: anti-horario visto de cima (+angulo). Furo de saida em 0 grau.
 //
-// peca: "montagem"    (base fixa MDF + disco MDF + cupula PETG + parede + bola)
-//     | "cupula_imp"  (PECA UNICA A IMPRIMIR AQUI — cupula raiada PETG, base plana z=0, zero suporte)
-//     | "cupula"      (alias de cupula_imp)
-//     | "dxf2d"       (perfil 2D 1:1 do disco superior MDF 6 mm p/ corte / DXF / SVG)
-//     | "gabarito"    (gabarito fino opcional 2 mm em PLA, se nao usar o molde em papel 1:1)
-//     | "disco"       (disco superior montado: chapa MDF 6 mm + cupula PETG)
-//     | "teste_cupula"(colisao/verificacao: deve sair VAZIO — checa estrias abaixo de z=0)
+// Seletores completos (peca = ...):
+//   Montagens:  "montagem"     (base fixa MDF + disco MDF + cupula PETG + parede + bola)
+//               | "disco"      (disco superior montado: chapa MDF 6,3 mm + cupula PETG)
+//   Impressao:  "cupula_imp"   (PECA UNICA A IMPRIMIR AQUI — cupula raiada PETG, base plana z=0, zero suporte)
+//               | "gabarito"   (gabarito fino opcional 2 mm em PLA, se nao usar o molde em papel 1:1)
+//               | "dxf2d"      (perfil 2D 1:1 do disco superior MDF 6,3 mm p/ corte / DXF / SVG)
+//   Referencia: "cupula"       (alias de cupula_imp)
+//   Teste CGAL: "teste_cupula" (colisao/verificacao: deve sair VAZIO — checa estrias abaixo de z=0)
 // =====================================================================
-peca = "montagem";
 
-/* [Bola e cesto REAL medido em 10/12/2026 — Opcao A: piso em H = 231 mm, acima dos 4 ressaltos de 225 mm!] */
+/* [Visualizacao / Peca] */
+// Selecione a visualizacao, peca imprimivel, 2D ou teste CGAL
+peca = "montagem"; // [montagem, disco, cupula_imp, gabarito, dxf2d, cupula, teste_cupula]
+
+/* [Bola e cesto REAL medido em 10/12/2026 — Opcao A: piso em H = 231,3 mm, acima dos 4 ressaltos de 225 mm!] */
 bola_d         = 40;
 cesto_par      = 2.1;     // espessura real da parede PP do cesto
 cesto_cone_deg = 0.66;    // conicidade real (225 mm: Ø ext 232,4 -> 555 mm: Ø ext 240,0 mm)
 R_cesto        = 114.4;   // raio interno liso real na altura da saida/disco (h = 251-256 mm -> Ø int 228,8 mm)
 R_disco        = 112.0;   // Ø 224,0 mm (<= 225 mm max real nos dentes; folga 2,1 mm em 225 mm e 2,4 mm no disco sup.)
 
-/* [Disco superior — MDF 6 mm (Kit c/ 2 tabuleiros 25 cm) + Cupula raiada PETG (DEC-029 / DEC-052)] */
-t            = 6;       // espessura real da chapa MDF 6 mm -> face de baixo em gap = 17,0 mm (topo 23,0 mm)
+/* [Disco superior — MDF 6,3 mm real (paquimetro 22/12/2026) + Cupula raiada PETG (DEC-029 / DEC-052)] */
+t            = 6.3;     // espessura REAL da chapa MDF 25 cm (medida 22/12/2026 -> gap = 16,85 mm, topo = 23,15 mm)
 dome_h       = 9;       // altura da cupula acima da chapa MDF
 dome_borda   = 1.2;     // degrau minimo na borda externa (evita fio-faca de 0 mm na impressao PETG)
 r_dome       = 67.0;    // raio externo da cupula (3,5 mm aquem do fundo da cavidade em r = 70,5 mm)
@@ -41,7 +46,7 @@ curva        = 20;      // angulo da estria com o raio (graus): 0 = radial; 20 =
 estria_w     = 3;       // largura da estria
 estria_h     = 2.5;     // altura da estria acima do cone da cupula
 estria_r0    = 26;      // raio onde as estrias comecam (= r_topo: deixa o anel dos 3 M3 100% livre!)
-r_fix_sand   = 20;      // raio dos 3 parafusos M3 escareados do sanduiche cupula / MDF 6 mm / cubo
+r_fix_sand   = 20;      // raio dos 3 parafusos M3 escareados do sanduiche cupula / MDF 6,3 mm / cubo
 ang_fix_sand = [30, 150, 270]; // alinhado com cubo_disco() em 11_pedestal_v1.scad (fora dos pinos em 0/180)
 r_centro_ref = 4;       // furo central Ø 8 mm no MDF (referencia de compasso/centro; livra cubo Ø 7)
 
@@ -49,15 +54,15 @@ r_centro_ref = 4;       // furo central Ø 8 mm no MDF (referencia de compasso/c
 xc        = 92.5;    // centro do arco do fundo (serra copo Ø 44 mm centrada em r = 92,5 -> tangente interna r = 70,5)
 r_arco    = 22;      // fundo R 22 -> largura 44 mm
 a_face    = 30;      // inclinacao da face de empurrao em relacao ao giro (graus)
-ponta_r   = 1.5;     // ponta da cunha ~3 mm de largura (MDF 6 mm endurecido com cola branca/CA)
+ponta_r   = 1.5;     // ponta da cunha ~3 mm de largura (MDF 6,3 mm endurecido com cola branca/CA)
 canto_r   = 2;       // raio dos cantos internos
 
 /* [Saida] */
 furo_d    = 50;
-furo_z    = 25;      // centro do furo acima da base fixa (h = 256 mm do fundo interno)
+furo_z    = 25;      // centro do furo acima da base fixa (h = 256,3 mm do fundo interno)
 
 // ---------------- derivados ----------------
-gap   = bola_d/2 - t/2;                 // face de baixo do disco superior (17,0 mm p/ t = 6)
+gap   = bola_d/2 - t/2;                 // face de baixo do disco superior (16,85 mm p/ t = 6,3)
 k     = tan(90 - a_face);               // espiral logaritmica: angulo constante com a tangente
 alfa0 = 175.6;                          // onde a face encontra o arco do fundo
 P0    = [xc + r_arco*cos(alfa0), r_arco*sin(alfa0)];
