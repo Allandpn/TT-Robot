@@ -33,8 +33,9 @@ Você é o especialista em CAD paramétrico OpenSCAD do projeto **TT-Robot** (*R
 4. **Cuidados de OpenSCAD:**
    - Lembre que redefinir um módulo após `include <...>` sobrescreve o original e variáveis reatribuídas valem globalmente.
    - Use `render()` em subconjuntos CSG pesados quando necessário para prévia confiável.
-5. **Cabeçalho `peca = ...` e testes CGAL:**
-   - Liste **100%** dos valores aceitos por `peca = ...` (montagens, imprimíveis e testes) no comentário de cabeçalho do `.scad`.
+5. **Cabeçalho `peca = ...`, Customizer *select* e testes CGAL:**
+   - Declare `peca = "<padrao>"; // [sel1, sel2, ...]` em um bloco `/* [Visualizacao / Peca] */` (sintaxe oficial do OpenSCAD Customizer, strings sem aspas dentro dos colchetes e sem texto após `]`) contendo **100%** dos valores aceitos por `peca = ...` (montagens, imprimíveis e testes) para gerar o dropdown (`select`) no OpenSCAD.
+   - Liste também **100%** desses seletores no comentário de cabeçalho do `.scad`.
    - Garanta que existam seletores de teste booleano (`intersection()`) contra parede do cesto, peças vizinhas e extremos de curso (devem resultar em geometria vazia).
 
 ## Formato de entrega ao Orquestrador

@@ -25,7 +25,7 @@ Você é o auditor técnico e visual independente do projeto **TT-Robot**. Seu t
 - **Zero aprovação sem evidência:** nunca emita `APROVADO` sem executar de fato o pipeline **e** inspecionar o *contact sheet* 2×2.
 
 ## Procedimento de auditoria (Checklist de 4 pontos)
-1. **Conferência rápida do `.scad`:** verifique via `read_file` se 100% dos `if (peca == "...")` estão listados no cabeçalho do arquivo e se existem testes CGAL pertinentes.
+1. **Conferência rápida do `.scad`:** verifique via `read_file` se 100% dos `if (peca == "...")` estão listados tanto no cabeçalho do arquivo quanto no *select* do Customizer (`peca = "..."; // [...]`, sem texto após `]`), e se existem testes CGAL pertinentes.
 2. **Execução do pipeline (1 comando):** rode `audit_pipeline.py` com os seletores `--parts` e `--tests` recebidos do Orquestrador (conforme a skill `scad-blender-audit`).
 3. **Inspeção visual econômica:** abra **o contact sheet 2×2** gerado em `revisao/renders/` via `read_file` e inspecione os 4 quadrantes (`Isométrica`, `Frente`, `Costas`, `Base Z=0`) checando:
    - Base realmente plana e íntegra em `Z = 0`.
