@@ -1,68 +1,134 @@
 # Ficha de Medições Reais (Recebimento com Paquímetro)
 
-Versão 1.0 — 02/12/2026 · Preencher quando as peças físicas forem medidas no retorno da viagem (~09/12/2026). Cada cota está ligada diretamente ao arquivo e parâmetro OpenSCAD que ela controla.
+Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)** para destravar a revisão e exportação dos próximos STLs em [`Para impressao/`](../Para%20impressao/). Cada cota está ligada diretamente ao arquivo e parâmetro OpenSCAD que ela controla.
 
-> **Como usar:** preencher a coluna **Medido (mm)** e anotar qualquer desvio relevante na coluna **Obs.**. Depois atualizamos os parâmetros de uma só vez e rodamos a bateria de colisão antes de exportar os STLs finais.
+> **Como medir sem erro:**
+> - **Entre centros (furos / PCD):** meça da **borda esquerda de um furo até a borda esquerda do outro furo** (ou da borda interna + diâmetro de 1 furo). Nunca confunda o diâmetro externo do corpo com o círculo dos furos!
+> - **Entre faces (porcas sextavadas):** apoie os bicos do paquímetro em **2 faces planas paralelas opostas** (não nos cantos/vértices).
+> - **Envelope externo:** informe sempre na ordem **Comprimento × Largura × Altura** (incluindo dissipadores, indutores, termorretrátil ou abas quando pedido).
+> - Preencha apenas a coluna **Medido (mm)** e anote observações se houver desvio. Assim que enviar um bloco preenchido, atualizamos o `.scad`, auditamos no Blender/CGAL e liberamos os STLs da placa!
 
 ---
 
-## 1. Rodas `Kyosho 36237-42B` e Motor `A2212 1000KV` (`SCAD/cabeca_v2.scad`)
+## Resumo do Status (`23/12/2026`)
 
-| Componente / Cota | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
+| Bloco | O que destrava | Status |
+|---|---|---|
+| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` *(fecha 100% do `09_item4_interface.scad`!)* | ⏳ **Pendente** *(mais rápido p/ destravar)* |
+| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`b_ponte`, `b_garfo`, `b_suporte_incl`, `b_alavanca`, `b_biela`, `b_haste`, `b_buchas`, `x_colar`, `b_tampa_rente`) | ⏳ **Pendente** |
+| **Seção 3 — Cabeça Lançadora (`04` / `05`)** | **6 arquivos / 8 sólidos** (`3× placa`, `corpo_v4`, `capa`, `disco_led`, `difusor`, `tampa_tras`) + **compra Lote 2** (sextavados 12 mm) | ⏳ **Pendente** |
+| **Seção 4 — Caixa Elétrica + Fonte Colmeia** | Modelagem dos **2 últimos `.scad`**: suportes curvos no cesto + tampa isolante 220 V | ⏳ **Pendente** |
+| **Seção 5 — Cesto Plástico (DEC-052) + PVC DN 50 + Porcas M6/M8** | `u_cesto`, `contra_chapas`, `suporte_parede`, `lamina`, `u_cano_luva`, `adaptador_pvc`, `bracadeira` | ✅ **100% Medido e Impresso** *(Placas 2, 5, 6 e 7A)* |
+| **Seção 6 — `JGB37-520`, Flange `6 mm` e MDF `6,3 mm`** | `cupula`, `bucha_608`, `suporte_motor`, `cubo`, `3× mancal_608` (`SCAD/10` e `SCAD/11`) | ✅ **100% Medido e Impresso** *(Placas 4, 7A e 7C)* |
+
+---
+
+## 1. Painel Frontal do Cesto (`revisao/09_item4_interface.scad`) — ⏳ PENDENTE
+
+> Destrava **`painel_imp`** e **`trava_xt60_imp`** e conclui **100%** das peças de `09_item4_interface.scad` (pronto para promover para `SCAD/`).
+
+| Componente / Cota | Como medir | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
+|---|---|---|---|---|---|
+| **`XT60H`** — largura externa do corpo | Largura total da carcaça amarela na seção que entra no rasgo | `~15,8` *(rasgo CAD `16,1`)* | `xt60_w` | | |
+| **`XT60H`** — altura externa do corpo | Altura total da carcaça amarela na seção que entra no rasgo | `~8,1` *(rasgo CAD `8,4`)* | `xt60_h` | | |
+| **`XT60H`** — chanfro do lado `+` | Medida do chanfro em 45° nos 2 cantos do lado positivo | `2,4` | `xt60_ch` | | |
+| **`XT60H`** — comprimento total com capa traseira | Da face frontal de encaixe até o final da capa protetora traseira | — | `trava_xt60` | | Define profundidade da trava traseira (`2× M3`) |
+| **`RJ45 Keystone`** — quantidade fêmea-fêmea | Contar quantos acopladores têm entrada RJ45 dos **dois lados** | `≥ 4 un.` | — | | 3 antigos + 3 novos (precisamos de 2 no painel + 2 na caixa) |
+| **`RJ45 Keystone`** — rasgo frontal de encaixe (L × A) | Largura × Altura do **pescoço frontal** que clica na chapa (entre a trava superior e a base) | `14,8 × 19,4` *(em parede `1,8`)* | `ks_w`, `ks_h`, `ks_par` | | Conferir também se a aba de trava clica firme em espessura `1,8 mm` |
+| **`RJ45 Keystone`** — corpo traseiro (L × A × Prof.) | Envelope máximo atrás da trava frontal (Largura × Altura × Profundidade) | Bolso CAD `19,0 × 25,0` | `ks_bolso_w`, `ks_bolso_h` | | Garante que o corpo não pegue no bolso traseiro nem na contra-chapa |
+| **Porca sextavada `M3`** | Medida **entre 2 faces paralelas** da porca | `~5,5` | nichos M3 | | *(M6 = `9,6 mm` e M8 = `12,7 mm` já medidos na Seção 5)* |
+| **Porca sextavada `M5`** | Medida **entre 2 faces paralelas** da porca | `~8,0` | nichos M5 | | Conferir nas `contra_chapas` já impressas |
+
+---
+
+## 2. Mira B e Colar Traseiro (`revisao/06_mira_b.scad`, `07_mira_b125r.scad`) — ⏳ PENDENTE
+
+> Destrava **9 arquivos / 20 sólidos**: `b_ponte_imp`, `b_garfo_imp`, `b_suporte_incl_imp`, `b_alavanca_incl_imp`, `b_biela_giro_imp`, `b_haste_incl_imp`, `b_buchas_imp` (12 un.), `x_colar_imp` e `b_tampa_rente_imp`.
+
+| Componente / Cota | Como medir | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
+|---|---|---|---|---|---|
+| **`DS3218 PRO`** — corpo (C × L × A) | Somente o bloco retangular do servo (**sem eixo e sem as abas laterais**) | `40,5 × 20,0 × 40,0` | `sv_l`, `sv_w`, `sv_h` | | |
+| **`DS3218 PRO`** — posição do eixo 25T | Distância do **centro do eixo estriado** até a face externa mais próxima do corpo | `10,0` | `sv_eixo` | | Meça: *(borda da face até borda do eixo) + (Ø do eixo / 2)* |
+| **`DS3218 PRO`** — altura do eixo/ressalto | Quanto o ressalto + eixo estriado sobe **acima da tampa superior** do corpo | — | — | | Confirma folga do braço 25T contra a ponte e o garfo |
+| **`DS3218 PRO`** — comprimento total com abas | Ponta-a-ponta incluindo as 2 abas laterais de fixação | `54,5` | `sv_orelha_l` | | |
+| **`DS3218 PRO`** — espessura das abas | Espessura da aba plástica onde passam os 4 parafusos | `2,5` | `sv_orelha_t` | | |
+| **`DS3218 PRO`** — altura das abas desde o fundo | Da **base inferior do servo** até a **face inferior** (e face superior) das abas | `28,0` *(base→inf.)* | `sv_orelha_h` | | Indicar os 2 números se possível (`base→inf.` / `base→sup.`) |
+| **`DS3218 PRO`** — furos das abas (entre centros) | Distância **entre centros** dos 4 furos (comprimento × largura) + **Ø do furo** | `49,5 × 10,0` | mesa dos servos | | Conferir também distância do **centro do eixo** até o par próximo (`~14,5`) e distante (`~35,0`) |
+| **Braço alumínio `25T` — distâncias dos furos (CRÍTICO!)** | Do **centro do eixo 25T** até o **centro de cada furo** disponível no braço | `22,0` *(aceita `20/22/24/25`)* | `alav` | | Listar TODOS os furos do braço (ex: `16 / 20 / 24 mm`)! |
+| **Braço alumínio `25T`** — rosca/Ø dos furos, espessura e cubo | Confirmar se os furos são **roscados `M3`** ou passantes, espessura da haste e altura do cubo no eixo | `M3` | `alav_*` | | Define comprimento dos parafusos da biela e da haste |
+| **Buck `XL4015 CC/CV`** — envelope máximo (C × L × A) | Comprimento × Largura × Altura total **incluindo dissipador, indutor e trimpot** | `51,0 × 26,0 × 15,0` | `xl_l`, `xl_w`, `xl_h` | | Preso no berço da ponte com 2 abraçadeiras de nylon (DEC-040) |
+
+---
+
+## 3. Cabeça Lançadora (`revisao/04_cabeca_v2.scad`, `05_capa_frontal_v2.scad`) — ⏳ PENDENTE
+
+> Destrava **6 arquivos / 8 sólidos**: `placa` (3×), `corpo_v4_imp`, `capa_imp`, `disco_imp`, `difusor_imp`, `tampa_tras_imp` — e **define a compra dos sextavados `12 mm` (Lote 2)**.
+
+| Componente / Cota | Como medir | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
+|---|---|---|---|---|---|
+| **Rodas `Kyosho 36237-42B`** — quantidade recebida | Conferir se chegaram 4 rodas (2 pares) | `4 un.` | — | | |
+| **Rodas `Kyosho`** — Ø externo (todas as 4 rodas) | Medir o Ø externo em 2 direções (90°) de **cada uma das 4 rodas** | `64,0` | `roda_d` | | Escolheremos as 3 mais parecidas (diferença `< 0,3 mm`) |
+| **Rodas `Kyosho`** — largura total | Largura do pneu/aro de face a face | `26,0` | `roda_l` | | |
+| **Rodas `Kyosho`** — sextavado interno `12 mm` e furo | Medida entre faces do sextavado, **profundidade até o batente** e **Ø do furo central** | `12,0` | `folga_adaptador` | | |
+| **Motor `A2212 1000KV`** — Ø externo e comprimento | Ø externo da carcaça + comprimento do corpo **sem contar o eixo** | `Ø 27,5 × 30,0` | `motor_d`, `motor_l` | | |
+| **Motor `A2212`** — furação da base M3 (entre centros) | Distância **entre centros** dos 2 pares opostos de furos roscados M3 na base/cruzeta | `16,0 × 19,0` | `cruz_a`, `cruz_b` | | Conferir também profundidade máx. segura do parafuso M3 sem tocar bobina |
+| **Motor `A2212`** — ressalto/eixo traseiro | Ø do ressalto ou ponta traseira do eixo + quanto projeta para trás da base | Furo CAD `Ø 12,0` | `furo_centro` | | |
+| **Adaptador de hélice `A2212` (CRÍTICO — Lote 2!)** | Comprimento da **face frontal do motor até o batente da hélice** + **Ø da rosca** (`M5`/`M6`?) + **Ø e comprimento da parte cilíndrica lisa** (se existir!) | `folga = 4,0` / `M5` ou `M6` | `folga_adaptador` | | **Obrigatório antes de comprar os sextavados `12 mm`!** |
+| **ESC `LittleBee 30A-S`** — envelope com termorretrátil (C × L × E) | Comprimento × Largura × Espessura já com o termorretrátil | `36,0 × 18,0 × 6,0` | `esc_l`, `esc_w`, `esc_h` | | Anotar por qual lado saem os fios de força/motor/sinal |
+| **Anel LED `WS2812B` (24 LEDs)** — Ø ext / Ø int / espessura | Ø externo da placa, Ø interno da placa e **espessura total (PCB + LEDs SMD)** | `72,0 / 54,0 / 3,6` *(CAD `72,4 / 53,6`)* | `anel_de`, `anel_di`, `anel_esp` | | Anotar em qual face ficam os pads de solda (frente ou verso) |
+| **Capacitor `1000 µF / 25 V`** — Ø × comprimento | Ø externo do cilindro × altura do corpo metálico (sem pernas) | `~10,0 × 17,0` *(CAD `10,6 × 17,5`)* | `cap_d`, `cap_l` | | Encaixe no clipe interno da capa frontal |
+| **Receptor IR `5 mm`** — Ø bulbo, aba e tipo | Ø do bulbo (`5,0`), Ø da aba da base (se houver) e testar no multímetro (fotodiodo vs fototransistor) | `5,0` *(CAD `ir_d = 5,2`)* | `ir_d` | | |
+
+---
+
+## 4. Caixa Elétrica, Fonte Colmeia e Ferragens — ⏳ PENDENTE
+
+> Destrava a modelagem dos **2 últimos `.scad`** do projeto: **suportes curvos da caixa elétrica no cesto** + **tampa isolante protetora 220 V** nos bornes da fonte.
+
+| Componente / Cota | Como medir | Valor nominal / esperado | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
-| Quantidade de rodas recebidas | 4 un. | — | | Confirmar se vieram 4 (2 pares) |
-| Diâmetro externo de cada roda (4 rodas) | `64,0` | `roda_d` | | Diferença entre as 3 escolhidas deve ser `< 0,3 mm` |
-| Largura da roda | `26,0` | `roda_l` | | |
-| Profundidade e encaixe do sextavado 12 mm | — | `folga_adaptador` | | Conferir profundidade até o batente |
-| Diâmetro externo do motor `A2212` | `27,5` | `motor_d` | | |
-| Comprimento do corpo do motor (sem eixo) | `30,0` | `motor_l` | | |
-| Furação da base do motor (cruzeta M3) | `16,0 × 19,0` | `cruz_a`, `cruz_b` | | Conferir rosca M3 e comprimento máx. do parafuso sem tocar bobina |
-| Comprimento total com adaptador de hélice | — | `folga_adaptador` | | |
-| **Perfil do adaptador de hélice (CRÍTICO p/ Lote 2)** | M5 ou M6 | — | | Medir Ø da rosca, Ø e comprimento da parte lisa (se existir!) antes de comprar os sextavados 12 mm |
+| **Caixa elétrica termoplástica** — dimensões externas (C × L × A) | Envelope externo total da caixa fechada com tampa | `~250 × 196 × 100` | | Define o posicionamento nos suportes curvos do cesto (`cesto_r_ext = 116,5`, cone `0,66°`) |
+| **Caixa elétrica** — dimensões internas úteis (C × L × A) | Espaço interno livre (descontando nervuras/torres da tampa) + espessura da parede/fundo | `~240 × 190 × 90` | | Confirmar espaço p/ fonte colmeia deitada + placa ESP32 + tomada IEC C14 |
+| **Caixa elétrica** — abas/furos de fixação externos | Se houver abas ou furos no fundo, medir distância **entre centros** e Ø dos furos | — | | |
+| **Fonte colmeia `12 V / 10 A`** — envelope externo (C × L × A) | Dimensões externas totais da carcaça metálica | — | | |
+| **Fonte colmeia** — régua de bornes `220 V` | Largura × Altura da régua de bornes + recuo da borda/topo da carcaça | — | | **Modelagem da tampa isolante 220 V** (proteção contra choque acidental) |
+| **Fonte colmeia** — furos de fixação (base e laterais) | Distância **entre centros** dos furos roscados na base e laterais + confirmar rosca (`M3` ou `M4`?) | — | | |
+| **Tomada `IEC C14`** (c/ interruptor e porta-fusível) | Largura × Altura do **rasgo retangular de encaixe** no painel + profundidade interna atrás da flange | — | | |
+| **Insertos `M3` (`4,6 × 5,7`) + pontas `900M`** | Confirmar encaixe do adaptador 900M no ferro de solda e testar inserção em furo `Ø 4,0 × 6,7` no `cupom_teste.stl` | `Ø 4,6 × 5,7` | | Confirma força de extração antes da montagem definitiva |
 
-## 2. Servos `DS3218 PRO` e Eletrônica da Cabeça (`SCAD/mira_b.scad`, `SCAD/estetica.scad`)
+---
 
-| Componente / Cota | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
-|---|---|---|---|---|
-| Corpo do `DS3218 PRO` (C × L × A) | `40 × 20 × 40,5` | `sv_*` em `mira_b.scad` | | Medir corpo abaixo e acima das abas |
-| Distância entre furos das abas do servo | `49,5 × 10,0` | mesa dos servos | | Conferir Ø dos furos nas abas |
-| Braço de alumínio 25T: furos e distância ao eixo | `25,0` (alvo) | `alav` | | **CRÍTICO:** confirmar se existe furo em `25 mm` e qual a rosca/Ø do furo (M3?) |
-| ESC `LittleBee 30A-S` (C × L × E) | `~35 × 17 × 5` | suporte ESC (Etapa B) | | Medir com termorretrátil e saída de fios |
-| Buck `XL4015 CC/CV` (C × L × A + furos) | `~51 × 26 × 15` | suporte XL4015 (Etapa B) | | Medir altura do dissipador e distância entre furos de fixação |
-| Anel de LED `WS2812B` 24 LEDs (Ø ext / Ø int / esp.) | `72,0 / 54,0` | `anel_de`, `anel_di` | | Conferir lado da solda dos fios e espessura total com LEDs |
-| Capacitor `1000 µF / 25 V` (Ø × A) | `~10 × 17` | berço frontal | | Conferir para o espaço atrás do disco Ø 84 |
-| Receptor IR 5 mm | 2 pinos / Ø 5 | `ir_d` (`5,2`) | | Confirmar se é fototransistor ou fotodiodo (testar com multímetro) |
+## 5. Histórico Medido ✅ — Cesto Plástico (DEC-052), PVC DN 50 e Porcas M6/M8
 
-## 3. Cesto Plástico (`revisao/09_item4_interface.scad`, `10_disco_v1.scad`, `11_pedestal_v1.scad`, `12_lamina_v1.scad`) — ✅ MEDIDO EM 10/12/2026 (DEC-052)
+### 5.1 Cesto Plástico (`revisao/09_item4_interface.scad`, `SCAD/10_disco_v1.scad`, `SCAD/11_pedestal_v1.scad`, `revisao/12_lamina_v1.scad`) — ✅ MEDIDO EM 10/12/2026 (DEC-052)
 
 | Cota | Valor nominal anterior | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
 | Altura total interna do cesto | `~500` | — | **`555,0`** | `55,5 cm` internos; sobram `~30,1 cm` úteis acima do disco (`~210 bolas`) na Opção A |
 | Espessura da parede de PP | `3,0` | `cesto_par` | **`2,1`** | Mais flexível (~34% de rigidez vs 3 mm) → reforçado pela aba MDF integrada em `contra_chapa_inf` + 3 suportes de parede |
-| Ressaltos internos ("dentes") | *Inexistente* | `n_dentes`, `dente_*` | **4× (`1,5 × 3,5 mm`, `h = 0..225 mm`)** | Alinhados em `45°/135°/225°/315°` (frente `0°` e suportes `90/180/270°` em parede 100% lisa!); piso falso subido p/ `H = 231 mm` (face inf. MDF em `225 mm` apoiada sobre os dentes) |
+| Ressaltos internos ("dentes") | *Inexistente* | `n_dentes`, `dente_*` | **4× (`1,5 × 3,5 mm`, `h = 0..225 mm`)** | Alinhados em `45°/135°/225°/315°` (frente `0°` e suportes `90/180/270°` em parede 100% lisa!); piso falso em `H = 231,3 mm` (face inf. MDF `6,3 mm` em `225,0 mm` apoiada sobre os dentes) |
 | **Ø interno útil junto ao fundo (`h = 0`)** | `234,0` | — | **`~219,0`** *(entre dentes)* / `~223,0` *(liso)* | Compatível com conicidade `0,66°` |
 | **Circunferência ext. / Ø na altura dos dentes (`h = 225 mm`)** | `240,0` | — | **`C = 730,0` → `Ø ext 232,4` / `Ø int liso 228,2`** | Disco máximo confirmado no cesto físico: **`Ø ≤ 225 mm`** → adotado **`Ø 224,0 mm` (`R_disco = 112,0`)** |
 | **Ø interno liso na altura da saída (`h = 256 mm`)** | `234,0` (`R 117`) | `R_cesto` | **`228,8` (`R 114,4`)** | Usado em `10`/`11`/`12`/`13` (`xc = 92,5`, `r_dome = 67`, `r_rol = 60`) |
 | **Ø externo na altura da saída (`h = 256 mm`)** | `240,0` (`r 120`) | `cesto_r_ext` | **`233,0` (`r 116,5`)** | Define curvatura de `u_cesto`, `contra_chapas`, `painel` e suportes da caixa |
 | **Ø externo / interno na boca (`h = 555 mm`)** | `240,0 / 234,0` | `cesto_cone_deg` | **`240,0` ext / `235,8` int** | Conicidade real fechada em **`cesto_cone_deg = 0,66°`** |
 
-## 4. Motorredutor `JGB37-520`, Flange `6 mm` e MDF (`SCAD/11_pedestal_v1.scad`, `SCAD/10_disco_v1.scad`) — ✅ MEDIDO EM 22/12/2026 (100% COMPLETO)
+### 5.2 Curvas PVC DN 50 e Porcas M6/M8 — ✅ MEDIDO (10/12 e 22/12/2026)
 
-| Componente / Cota | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
+| Componente | Medido (mm) | Parâmetro SCAD | Situação / Resultado |
+|---|---|---|---|
+| **Curva 90° PVC esgoto `DN 50` (Ponta × Bolsa, NBR 5688)** | **`DE = 50,6`** / **`DI ponta lisa = 46,4–46,5`** (`di_cano = 46,45`), Ponta × Bolsa confirmada *(22/12/2026)* | `de_cano = 50,6`, `di_cano = 46,45`, `luva_di = 50,70 → 50,10`, `luva_de = 58,0` (`09_item4_interface.scad` v3.4) | ✅ **`u_cano_luva_imp.stl` e `adaptador_pvc_imp.stl` v3.4 impressas e aprovadas na Placa 7A (23/12)!** |
+| **Porca sextavada `M6`** *(entre faces)* | **`9,6`** *(10/12/2026)* | `porca_m6_ch = 10,15` (`08_bracadeira_mesa.scad`) | ✅ Validada (`bracadeira_cima/baixo` impressas na Placa 2) |
+| **Porca sextavada `M8`** *(entre faces)* | **`12,7`** *(10/12/2026)* | `m8_ch = 12,9` (`06_mira_b.scad`) | ✅ Validada (`b_tubo_orelhas_imp` impressa na Placa 1) |
+
+---
+
+## 6. Histórico Medido ✅ — Motorredutor `JGB37-520`, Flange `6 mm` e MDF `6,3 mm` (`SCAD/10_disco_v1.scad`, `SCAD/11_pedestal_v1.scad`) — ✅ 100% COMPLETO EM 22/12/2026
+
+| Componente / Cota | Valor nominal anterior | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
-| `JGB37-520`: Ø corpo + comprimento total (com encoder) | Ø 37 × ~68 | `mot_d`, `mot_l` | **`Ø 36,4 × ~62,7`** | Aplicado em `11_pedestal_v1.scad` v4.1 (`mot_d = 36,4`, `mot_l = 62,7`) |
-| Face do redutor: círculo `6× M3`, ressalto e **excentricidade** | `Ø 31` / `Ø 12 × 5,5` / **`ecc = 7,0`** | `mot_pcd`, `mot_boss_*`, `ecc_mot` | **`mot_pcd = Ø 31,0` / ressalto `Ø 11,8 × 5,5` / `ecc = 7,0`** | ✅ **100% confirmado pelo Allan em 22/12/2026** — `suporte_motor_imp.stl` liberado e exportado! |
-| Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `Ø 6,0` / `21,0` total (`15,5` livre) | `mot_eixo_l` | **`Ø 5,9` / `21,0` total (`14,5` livre)** | Aplicado em `11_pedestal_v1.scad` v4.1 |
-| Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | `Ø 22` / `h = 12` (`10+2`) / `Ø 16` | `fl_*`, `pino_r` | **`Ø 21,8` / `h = 11,9` (`9,8 + 2,1`) / `Ø 16,0` (`pino_r = 8,0`)** | **4 furos M3 passantes** (travados com 2 porcas M3 por cima da aba da flange — alívio modelado em `cubo_imp` v4.1) |
-| Kit c/ 2 tabuleiros MDF 25 cm: espessura real e Ø real | `6,0` / `250` | `t`, `mdf` | **`6,3` / `250`** | Aplicado em `10_disco_v1.scad` v3.1 e `11_pedestal_v1.scad` v4.1 (`t = 6,3`, `mdf = 6,3`, `H = 231,3` mantendo face inferior em `h = 225,0 mm` sobre os 4 ressaltos) |
-
-## 5. Outros conferíveis na bancada
-
-| Item | O que conferir | Situação |
-|---|---|---|
-| Caixa elétrica termoplástica | Dimensões internas reais (`240 × 190 × 90 mm`) + espaço com fonte colmeia deitada + IEC C14 | [ ] |
-| Fonte colmeia `12 V / 10 A` | Dimensões externas, posição dos bornes 220 V (para modelar a tampa isolante) e furos de fixação | [ ] |
-| Emendas RJ45 keystone (3 antigas + 3 novas) | Confirmar dimensões do rasgo de painel (`painel()`) e que ao menos 4 são acopladores fêmea-fêmea | [ ] |
-| Insertos M3 (`4,6 × 5,7`) + pontas 900M | Confirmar se o adaptador 900M encaixa no ferro do Allan; testar aperto no `cupom_teste.scad` | [ ] |
-| Cano PVC esgoto `DN 50` + 2 curvas 90° (ponta × bolsa, NBR 5688) | **Medido 22/12/2026:** **Ø externo real da ponta lisa = `50,6 mm`** (`de_cano = 50,6`), **Ø interno real da ponta lisa = `46,4–46,5 mm`** (`di_cano = 46,45`), curva confirmada **Ponta × Bolsa** (bolsa p/ cano vertical de prolongamento) → aplicado em `09_item4_interface.scad` v3.2 (luva externa grossa `3,5 mm`, `luva_di = 50,85 / luva_de = 57,85 mm`). **Pendente conferência rápida:** comprimento reto útil da ponta antes da dobra (`curva_ponta_prof = 22 mm`) | [~] |
-| Porcas sextavadas reais (entre faces paralelas) | **M6 = `9,6 mm`** (medido 10/12 → `porca_m6_ch = 10,15` em `08`); **M8 = `12,7 mm`** (medido 10/12 → `m8_ch = 12,9` em `06` p/ `b_garfo_imp`); M3 (`~5,5`) e M5 (`~8,0`) pendentes | [~] |
+| `JGB37-520`: Ø corpo + comprimento total (com encoder) | `Ø 37 × ~68` | `mot_d`, `mot_l` | **`Ø 36,4 × ~62,7`** | Aplicado em `SCAD/11_pedestal_v1.scad` v4.1 |
+| Face do redutor: círculo `6× M3`, ressalto e **excentricidade** | `Ø 31` / `Ø 12 × 5,5` / `ecc = 7,0` | `mot_pcd`, `mot_boss_*`, `ecc_mot` | **`mot_pcd = Ø 31,0` / ressalto `Ø 11,8 × 5,5` / `ecc = 7,0`** | ✅ 100% confirmado em 22/12/2026 → `suporte_motor_imp.stl` **impresso e aprovado na Placa 7A (23/12)** |
+| Eixo do motorredutor: Ø, comprimento livre e chanfro em D | `Ø 6,0` / `21,0` (`15,5` livre) | `mot_eixo_l` | **`Ø 5,9` / `21,0` total (`14,5` livre)** | Aplicado em `SCAD/11_pedestal_v1.scad` v4.1 |
+| Flange rígida `6 mm`: Ø base, altura total, círculo dos furos e rosca | `Ø 22` / `h = 12` / `Ø 16` | `fl_*`, `pino_r` | **`Ø 21,8` / `h = 11,9` (`9,8 + 2,1`) / `Ø 16,0` (`pino_r = 8,0`)** | **4 furos M3 passantes** (travados com 2 porcas M3 por cima da aba da flange) → `cubo_imp.stl` **impresso e aprovado na Placa 7A (23/12)** |
+| Kit c/ 2 tabuleiros MDF 25 cm: espessura real e Ø real | `6,0` / `250` | `t`, `mdf`, `H` | **`6,3` / `250`** | Aplicado em `SCAD/10` v3.1 e `SCAD/11` v4.1 (`H = 231,3`, face inf. em `225,0 mm`) → `3× mancal_608_imp.stl` **impressos e aprovados na Placa 7C (23/12)** |
