@@ -14,7 +14,7 @@ Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)
 
 | Bloco | O que destrava | Status |
 |---|---|---|
-| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` *(fecha 100% do `09_item4_interface.scad`!)* | ⏳ **Pendente** *(mais rápido p/ destravar)* |
+| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` *(fecha 100% do `09_item4_interface.scad`!)* | ✅ **Medido 23/12 (v3.5 auditada `APROVADO`, aguardando aprovação p/ STL)** |
 | **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`b_ponte`, `b_garfo`, `b_suporte_incl`, `b_alavanca`, `b_biela`, `b_haste`, `b_buchas`, `x_colar`, `b_tampa_rente`) | ⏳ **Pendente** |
 | **Seção 3 — Cabeça Lançadora (`04` / `05`)** | **6 arquivos / 8 sólidos** (`3× placa`, `corpo_v4`, `capa`, `disco_led`, `difusor`, `tampa_tras`) + **compra Lote 2** (sextavados 12 mm) | ⏳ **Pendente** |
 | **Seção 4 — Caixa Elétrica + Fonte Colmeia** | Modelagem dos **2 últimos `.scad`**: suportes curvos no cesto + tampa isolante 220 V | ⏳ **Pendente** |
@@ -23,21 +23,21 @@ Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)
 
 ---
 
-## 1. Painel Frontal do Cesto (`revisao/09_item4_interface.scad`) — ⏳ PENDENTE
+## 1. Painel Frontal do Cesto (`revisao/09_item4_interface.scad`) — ✅ MEDIDO EM 23/12/2026 (100% COMPLETO)
 
-> Destrava **`painel_imp`** e **`trava_xt60_imp`** e conclui **100%** das peças de `09_item4_interface.scad` (pronto para promover para `SCAD/`).
+> Destrava **`painel_imp`** e **`trava_xt60_imp`** e conclui **100%** das peças de `09_item4_interface.scad` (v3.5 auditada **`APROVADO`** em 23/12, aguardando aprovação do Allan para exportar STLs).
 
 | Componente / Cota | Como medir | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|---|
-| **`XT60H`** — largura externa do corpo | Largura total da carcaça amarela na seção que entra no rasgo | `~15,8` *(rasgo CAD `16,1`)* | `xt60_w` | | |
-| **`XT60H`** — altura externa do corpo | Altura total da carcaça amarela na seção que entra no rasgo | `~8,1` *(rasgo CAD `8,4`)* | `xt60_h` | | |
-| **`XT60H`** — chanfro do lado `+` | Medida do chanfro em 45° nos 2 cantos do lado positivo | `2,4` | `xt60_ch` | | |
-| **`XT60H`** — comprimento total com capa traseira | Da face frontal de encaixe até o final da capa protetora traseira | — | `trava_xt60` | | Define profundidade da trava traseira (`2× M3`) |
-| **`RJ45 Keystone`** — quantidade fêmea-fêmea | Contar quantos acopladores têm entrada RJ45 dos **dois lados** | `≥ 4 un.` | — | | 3 antigos + 3 novos (precisamos de 2 no painel + 2 na caixa) |
-| **`RJ45 Keystone`** — rasgo frontal de encaixe (L × A) | Largura × Altura do **pescoço frontal** que clica na chapa (entre a trava superior e a base) | `14,8 × 19,4` *(em parede `1,8`)* | `ks_w`, `ks_h`, `ks_par` | | Conferir também se a aba de trava clica firme em espessura `1,8 mm` |
-| **`RJ45 Keystone`** — corpo traseiro (L × A × Prof.) | Envelope máximo atrás da trava frontal (Largura × Altura × Profundidade) | Bolso CAD `19,0 × 25,0` | `ks_bolso_w`, `ks_bolso_h` | | Garante que o corpo não pegue no bolso traseiro nem na contra-chapa |
-| **Porca sextavada `M3`** | Medida **entre 2 faces paralelas** da porca | `~5,5` | nichos M3 | | *(M6 = `9,6 mm` e M8 = `12,7 mm` já medidos na Seção 5)* |
-| **Porca sextavada `M5`** | Medida **entre 2 faces paralelas** da porca | `~8,0` | nichos M5 | | Conferir nas `contra_chapas` já impressas |
+| **`XT60H-F` (fêmea)** — bico frontal (L × A × Prof.) | Seção do bico frontal amarelo que entra no rasgo do painel | `~15,8 × ~8,1` *(antigo)* | `xt60_w = 14,1`, `xt60_h = 6,6`, `z_xt_back = z_p_frente - 8,2` | **`13,8 × 6,3 × 8,3`** | Aplicado em `09_item4_interface.scad` v3.5 |
+| **`XT60H-F`** — anel central (batente atrás do painel) | Degrau central logo atrás do bico frontal | — | cavidade `trava_xt60`: `15,8 × 8,1` | **`15,4 × 7,7 × 3,8`** | Assenta direto na cavidade da `trava_xt60_imp` |
+| **`XT60H-F`** — chanfro do lado `+` | Chanfro em 45° nos 2 cantos do lado positivo | `2,4` *(antigo)* | `xt60_ch = 2,0` | **`2,0`** | Aplicado em `09_item4_interface.scad` v3.5 |
+| **`XT60H-F`** — comprimento total com capinha traseira | Da face frontal de encaixe até o final da capinha traseira encaixada | — | cavidade `15,65` + fundo `3,0` (`trava_xt60`) | **`23,7`** | Trava traseira (`2× M3`, abas planas em `Z = 0`, teto `44°` zero overhang) |
+| **`RJ45 Keystone` (fêmea-fêmea branco)** — quantidade | Contar quantos acopladores têm entrada RJ45 dos **dois lados** | `≥ 4 un.` | — | **Conferir 4º un. p/ caixa** | 2 necessários no painel do cesto + 2 na caixa elétrica *(confirmar se tem o 4º fêmea-fêmea p/ a caixa)* |
+| **`RJ45 Keystone`** — bloco frontal (L × A) e chapa da trava | Bloco frontal sem trava + espessura de chapa onde a trava clica | `14,8 × 19,4` em `1,8` *(antigo)* | `ks_w = 14,5`, `ks_h = 16,5`, `ks_par = 1,2` | **`14,2 × 16,2`** / chapa **`1,2`** | Aplicado em `09_item4_interface.scad` v3.5 |
+| **`RJ45 Keystone`** — corpo traseiro (altura c/ gancho × comp. total) | Altura total incluindo gancho elástico + comprimento total do acoplador | Bolso CAD `18,0 × 24,5` | `ks_bolso_w = 18,0`, `ks_bolso_h = 24,5` | **Alt. c/ gancho `22,1`** / **Comp. `32,3`** | Livre no bolso traseiro e na contra-chapa (6/6 CGAL `PASS_VAZIO`) |
+| **Porca sextavada `M3`** | Medida **entre 2 faces paralelas** da porca | `~5,5` | `m3_porca_ch = 5,55` | **`5,3`** | *(M6 = `9,6 mm` e M8 = `12,7 mm` já medidos na Seção 5)* |
+| **Porca sextavada `M5`** | Medida **entre 2 faces paralelas** da porca | `~8,0` | `m5_porca_ch = 7,95` | **`7,7`** | Aplicado em `09_item4_interface.scad` v3.5 (`contra_chapas` já impressas seguem compatíveis) |
 
 ---
 

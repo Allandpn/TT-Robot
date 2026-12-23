@@ -1,6 +1,6 @@
 // =====================================================================
 // Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha v3)
-// Versao 3.4 — 22/12/2026 (Luva Conica Lisa Press-Fit 50,7->50,1 mm p/ cola CA + Customizer select)
+// Versao 3.5 — 23/12/2026 (Painel + Trava XT60H-F / RJ45 Keystone reais medidos + porcas M3/M5)
 //
 // Implementa as decisoes fechadas:
 //   - DEC-023: encaixe nos trilhos em U por CUNHA 1:20 (sem lingueta,
@@ -23,8 +23,8 @@
 //              e u_cano_trilho_imp (d_trilho_pass = 43,0) JA IMPRESSOS.
 //   - DEC-034: H = 155 mm -> centro do furo de saida a 180 mm do fundo
 //              do cesto -> cabeca livre a tilt = +32° (para baixo) no
-//              Modo Mesa; painel frontal (XT60H + 2x RJ45 keystone) em
-//              y = -152..-112 (28..68 mm da mesa, abaixo do colar Hibrido B).
+//              Modo Mesa; painel frontal (XT60H-F + 2x RJ45 keystone reais) em
+//              y = -186..-146 (abaixo do colar Hibrido B, dentro da janela 79x28).
 //   - DEC-040 (padrao 08): calhas meia-cana com orificios colineares
 //              (5,2 x 2,6 mm, parede >= 2,4 mm, zero suporte) em
 //              u_cano_luva (Ø 14 mm p/ chicote externo) e painel_cesto
@@ -49,10 +49,13 @@
 //          DI 50,70->50,10, batente em z_placa+4,0, colar 45°, 2 nervuras
 //          verticais compactas) + funil conico suave na placa + batente
 //          (Ø 47,5->46,45 mm) casando com u_cesto_imp ja impresso!
-//       5. painel_cesto: imprime de frente na PEI (zero suporte), texto
-//          gravado (12V / SINAL / LED), rasgos RJ45 keystone reais
-//          (14,8 x 19,4 em aba 1,8 mm + bolso traseiro), XT60H com
-//          trava_xt60 traseira (2x M3) + contra_chapa_painel c/ porcas M3.
+//       5. painel_cesto + trava_xt60 (v3.5 — medicoes reais 23/12/2026):
+//          imprime de frente na PEI (zero suporte), texto gravado
+//          (12V / SINAL / LED), 2x RJ45 keystone reais (14,5 x 16,5 em
+//          aba 1,2 mm + bolso 18,0 x 24,5), XT60H-F real (bico 14,1 x 6,6
+//          em parede 8,2 mm; anel 15,8 x 8,1 travado atras por trava_xt60
+//          com 2x insertos M3 em +-Y p/ acesso livre a cabeca M3, base plana
+//          em z_xt_back e rampa interna 44° zero overhang!).
 //       6. Parametro cesto_cone_deg = 0,66° (DEC-052) e referencia visual
 //          real da curva 90° PVC DN 50 (DE 50,6 / DI 46,45, ponta x bolsa).
 //
@@ -127,17 +130,17 @@ pino_y      = 38.0;           // = pino_y_m
 pino_z      = z_placa - pf_t/2; // -49,0 mm (= pino_z_m)
 pino_d_cego = 4.2;            // = pino_d_m (alojamento cego no adaptador -> +-0,6 mm tolerancia p/ cunha!)
 
-/* [Ferragens M5 (u_cesto) e M3 (painel / u_cano / travas)] */
+/* [Ferragens M5 (u_cesto) e M3 (painel / u_cano / travas) — medidas reais 23/12/2026] */
 m5_d        = 5.4;            // passagem M5
 m5_cab_d    = 10.4;           // escareado DIN 7991 M5 (cabeca Ø 10,0 + folga)
 m5_cab_h    = 2.8;            // profundidade do escareado M5
-m5_porca_ch = 8.4;            // chave 8,0 mm + folga p/ porca sextavada M5 (DIN 934)
-m5_porca_d  = m5_porca_ch / cos(30); // ~9,70 mm
+m5_porca_ch = 7.95;           // chave REAL M5 = 7,7 mm + 0,25 folga (paquimetro 23/12/2026)
+m5_porca_d  = m5_porca_ch / cos(30); // ~9,18 mm
 m5_porca_h  = 4.4;            // altura do nicho da porca M5
 
 m3_cab_esc  = 6.4;            // escareado DIN 7991 M3
-m3_porca_ch = 5.9;            // chave 5,5 mm + folga p/ porca sextavada M3
-m3_porca_d  = m3_porca_ch / cos(30); // ~6,81 mm
+m3_porca_ch = 5.55;           // chave REAL M3 = 5,3 mm + 0,25 folga (paquimetro 23/12/2026)
+m3_porca_d  = m3_porca_ch / cos(30); // ~6,41 mm
 m3_porca_h  = 2.8;
 
 /* [Fixacao u_cesto (4x M5) e u_cano (4x M3)] */
@@ -145,27 +148,32 @@ m3_porca_h  = 2.8;
 furos_u_cesto = [[-31, -58], [31, -58], [-20, 38], [20, 38]];
 furos_u_cano  = [[-20, -36], [20, -36], [-20, 36], [20, 36]];
 
-/* [Painel frontal: XT60H + 2x RJ45 Keystone (DEC-034 / DEC-040 / DEC-052)] */
+/* [Painel frontal: XT60H-F + 2x RJ45 Keystone REAIS (paquimetro 23/12/2026 — DEC-034/040/052)] */
 y_p0       = -186.0;          // 70 mm acima do fundo interno do cesto (folga +40 mm sob o colar Hibrido B!)
 y_p1       = -146.0;          // 110 mm acima do fundo (cabos livres da mesa, 100% entre os ressaltos +-45°!)
 y_pm       = (y_p0 + y_p1) / 2; // -166,0 mm
 painel_w   = 100.0;           // x = -50..+50 (+-26° -> 19° livres dos ressaltos em +-45°!)
 z_p_frente = z_u0 + 5.0;      // -54,0 mm (face frontal plana do painel acompanhando conicidade 0,66° em y=-166!)
 
-// XT60H (inline c/ capa traseira — comprado em compras-e-recebimento.md)
-xt60_x     = -23.5;
-xt60_w     = 16.1;            // largura do corpo XT60H (+ folga 0,3)
-xt60_h     = 8.4;             // altura do corpo XT60H (+ folga 0,3)
-xt60_ch    = 2.4;             // chanfro do lado positivo (+) do XT60H
-xt60_ins_x = [xt60_x - 11.0, xt60_x + 11.0]; // 2x insertos M3 para trava_xt60 traseira
+// XT60H-F real (23/12/2026: bico 13,8x6,3x8,3 mm; anel central 15,4x7,7x3,8 mm; comp. total c/ capa 23,7 mm)
+xt60_x       = -23.5;
+xt60_w       = 14.1;          // largura do rasgo frontal p/ bico XT60H-F (13,8 + 0,3 folga)
+xt60_h       = 6.6;           // altura do rasgo frontal p/ bico XT60H-F (6,3 + 0,3 folga)
+xt60_ch      = 2.0;           // chanfro do lado positivo (+) do bico XT60H-F
+xt60_anel_w  = 15.8;          // largura da cavidade na trava p/ anel central (15,4 + 0,4 folga)
+xt60_anel_h  = 8.1;           // altura da cavidade na trava p/ anel central (7,7 + 0,4 folga)
+xt60_anel_ch = 2.2;           // chanfro (+) do anel central na cavidade da trava
+xt60_ins_y   = [y_pm - 9.8, y_pm + 9.8]; // 2x insertos M3 em +-Y (acesso livre cabeca M3, dentro janela 28 mm!)
+z_xt_back    = z_p_frente - 8.2;  // -62,2 mm (bico 8,3 rente na frente; anel trava atras; 1,5 mm parede frente insertos!)
+z_tr_fundo   = z_xt_back - 18.7;  // -80,9 mm (cavidade 15,7 mm p/ 15,5 mm anel+capinha + fundo 3,0 mm)
 
-// 2x RJ45 Keystone Cat6 (padrao keystone: rasgo 14,8 x 19,4 em parede frontal de 1,8 mm + bolso traseiro!)
-ks_xs      = [3.5, 26.5];     // centro SINAL (+3,5) e LED (+26,5) -> passo 23 mm (4 mm parede entre bolsos)
-ks_w       = 14.8;            // largura do rasgo frontal do keystone (conferir em medicoes-reais.md)
-ks_h       = 19.4;            // altura do rasgo frontal do keystone (eixo das travas elasticas)
-ks_par     = 1.8;             // espessura da aba frontal onde o keystone clica (1,6-2,0 mm padrao!)
-ks_bolso_w = 19.0;            // largura do bolso traseiro aliviado p/ corpo do acoplador
-ks_bolso_h = 25.0;            // altura do bolso traseiro aliviado p/ trava elastica abrir por tras!
+// 2x RJ45 Keystone Cat6 reais (23/12/2026: bloco 14,2x16,2 mm; gancho 22,1 mm; clique chapa 1,2 mm; comp. 32,3 mm)
+ks_xs      = [3.5, 26.5];     // centro SINAL (+3,5) e LED (+26,5) -> passo 23 mm (5,0 mm parede entre bolsos!)
+ks_w       = 14.5;            // largura do rasgo frontal do keystone (14,2 + 0,3 folga)
+ks_h       = 16.5;            // altura do rasgo frontal do keystone (16,2 + 0,3 folga)
+ks_par     = 1.2;             // espessura REAL da aba frontal onde o gancho do keystone clica (1,2 mm!)
+ks_bolso_w = 18.0;            // largura do bolso traseiro aliviado p/ corpo do acoplador
+ks_bolso_h = 24.5;            // altura do bolso traseiro aliviado (folga p/ gancho 22,1 mm, dentro janela 28 mm!)
 
 painel_furos = [[-44.5, y_p0 + 7], [44.5, y_p0 + 7], [-44.5, y_p1 - 7], [44.5, y_p1 - 7]];
 
@@ -179,13 +187,13 @@ function r_ext_y(y) = cesto_r_ext + y * tan(cesto_cone_deg);
 function z_in_parede(x, y) = (z_u0 - cesto_r_ext) + sqrt(pow(r_ext_y(y) - cesto_par, 2) - x*x);
 
 // Conferencia automatica no console OpenSCAD
-echo(str("ITEM 4 v3.4 (Luva Conica Press-Fit CA) | boca U em y=0: +-", meia_w(0) - lip_u,
+echo(str("ITEM 4 v3.5 (Painel XT60H-F/Keystone reais + Luva Press-Fit CA) | boca U em y=0: +-", meia_w(0) - lip_u,
          " mm | luva DE=", luva_de, " (r=", luva_de/2,
          " -> folga ", (meia_w(0) - lip_u) - luva_de/2,
          " mm/lado) | DI ", luva_di_boca, "->", luva_di_fundo, " | PVC DE=", de_cano, " / DI=", di_cano));
-echo(str("ITEM 4 v3.4 (DEC-052) | cesto real R_ext=", cesto_r_ext, " / par=", cesto_par,
+echo(str("ITEM 4 v3.5 (DEC-052) | cesto real R_ext=", cesto_r_ext, " / par=", cesto_par,
          " / cone=", cesto_cone_deg, "° / H_piso=", H_piso, " (saida ", H_piso+25, " mm)"));
-echo(str("ITEM 4 v3.4 (DEC-052) | furos sup u_cesto x=+-20 -> angulo ",
+echo(str("ITEM 4 v3.5 (DEC-052) | furos sup u_cesto x=+-20 -> angulo ",
          round(asin(20/(cesto_r_ext - cesto_par))*10)/10,
          " deg (contra-chapa +-25 mm = ",
          round(asin(25/(cesto_r_ext - cesto_par))*10)/10,
@@ -614,9 +622,7 @@ module painel_rotulo(txt, x, y, tam=3.6) {
         text(txt, size=tam, font="Liberation Sans:style=Bold", halign="center", valign="center", $fn=8);
 }
 
-// 6A. Corpo do painel (imprime DE FRENTE na mesa PEI -> zero suporte, aba keystone 1,8 mm exata!)
-z_xt_back = z_p_frente - 8.5; // -61,0 mm: plano traseiro plano do XT60H (encaixa na janela PP do cesto!)
-
+// 6A. Corpo do painel (imprime DE FRENTE na mesa PEI -> zero suporte, aba keystone 1,2 mm e parede XT60H-F 8,2 mm!)
 module painel_cesto() {
     alca_len_y = abr_w + 2*abr_p; // 9,6 mm
     color("#333") difference() {
@@ -630,36 +636,36 @@ module painel_cesto() {
                 }
                 cesto_solido(dr=0);
             }
-            // Assento traseiro plano (8,5 mm a partir da frente) p/ os 2 insertos M3 e trava_xt60!
-            // Entra na janela PP 79 x 28 mm -> ambos os insertos M3 ficam 100% coplanares em z_xt_back!
-            translate([xt60_x - 15.5, y_pm - 9.0, z_xt_back])
-                cube([31.0, 18.0, z_p_frente - z_xt_back]);
+            // Assento traseiro plano (24,0 x 27,6 mm, 8,2 mm da frente) p/ anel XT60H-F, 2x insertos M3 (+-Y) e trava_xt60!
+            // 100% dentro da janela PP / contra_chapa_painel (79 x 28 mm: x=-35,5..-11,5; y=y_pm+-13,8 < +-14,0)!
+            translate([xt60_x - 12.0, y_pm - 13.8, z_xt_back])
+                cube([24.0, 27.6, z_p_frente - z_xt_back]);
             // Calha meia-cana Ø 11 mm (padrao 08 / DEC-040) no flanco esquerdo (-x) p/ subida do feixe ate a cabeca!
             // Face frontal exatamente em z_p_frente -> imprime 100% plana na PEI em painel_imp (ZERO suporte!)
             translate([-painel_w/2, y_pm, z_p_frente - 8.7])
                 meia_cana_y_bloco(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2);
         }
 
-        // Recorta excesso traseiro na regiao do XT60H abaixo de z_xt_back (garante face 100% plana!)
-        translate([xt60_x - 16.0, y_pm - 10.0, z_u0 - 30])
-            cube([32.0, 20.0, z_xt_back - (z_u0 - 30)]);
+        // Recorta excesso traseiro na regiao do XT60H-F atras de z_xt_back (garante assento 100% plano sob abas +-13,6!)
+        translate([xt60_x - 12.05, y_pm - 13.85, z_u0 - 30])
+            cube([24.1, 27.7, z_xt_back - (z_u0 - 30)]);
 
         // Corte da calha meia-cana Ø 11 mm + orificios colineares 5,2 x 2,6 mm (DEC-040)
         translate([-painel_w/2, y_pm, z_p_frente - 8.7])
             meia_cana_y_corte(d_cabo=11.0, h_y=18.0, proj=6.5, bochecha=3.2);
 
-        // --- Porta 1: XT60H (perfil chanfrado + 2 insertos M3 atras p/ trava_xt60) ---
+        // --- Porta 1: XT60H-F (rasgo reto do bico 14,1 x 6,6 x 8,2 mm + 2 insertos M3 em +-Y p/ trava_xt60!) ---
         translate([xt60_x, y_pm, z_u0 - 25]) linear_extrude(40) xt60_2d();
-        // 2 insertos M3 entrando por tras (-z) a partir do plano z_xt_back (-61,0)
-        for (xi = xt60_ins_x)
-            translate([xi, y_pm, z_xt_back - 0.5]) cylinder(d=ins_d, h=ins_p + 0.5, $fn=20);
+        // 2 insertos M3 entrando por tras (-z) a partir do plano z_xt_back (-62,2; parede frontal 1,5 mm!)
+        for (yi = xt60_ins_y)
+            translate([xt60_x, yi, z_xt_back - 0.5]) cylinder(d=ins_d, h=ins_p + 0.5, $fn=20);
 
-        // --- Portas 2 e 3: 2x RJ45 Keystone (rasgo 14,8 x 19,4 em aba 1,8 mm + bolso traseiro!) ---
+        // --- Portas 2 e 3: 2x RJ45 Keystone (rasgo 14,5 x 16,5 em aba 1,2 mm + bolso traseiro 18,0 x 24,5!) ---
         for (xk = ks_xs) {
             // Rasgo frontal exato onde o keystone clica
             translate([xk - ks_w/2, y_pm - ks_h/2, z_p_frente - ks_par - 1])
                 cube([ks_w, ks_h, ks_par + 2]);
-            // Bolso traseiro aliviado (19,0 x 25,0) deixando exatos ks_par = 1,8 mm na frente!
+            // Bolso traseiro aliviado (18,0 x 24,5) deixando exatos ks_par = 1,2 mm na frente (zero overhang!)
             translate([xk - ks_bolso_w/2, y_pm - ks_bolso_h/2, z_u0 - 30])
                 cube([ks_bolso_w, ks_bolso_h, (z_p_frente - ks_par) - (z_u0 - 30)]);
         }
@@ -680,32 +686,46 @@ module painel_cesto() {
     }
 }
 
-// 6B. Trava traseira do XT60H (2x M3 nos insertos do painel — impede o XT60H de empurrar ou sair!)
-// Apoia 100% rente em z_xt_back (-61,0) atras da capa traseira do XT60H com abertura p/ fios 16 AWG.
+// 6B. Trava traseira do XT60H-F (2x M3 em +-Y nos insertos do painel — acesso livre p/ cabeca M3 e chave!)
+// Apoia 100% rente em z_xt_back (-62,2 mm) prendendo anel central + capinha (15,5 mm) dentro da janela 79 x 28 mm.
+// Em trava_xt60_imp(): imprime com z_xt_back em Z = 0 -> abas M3 planas na PEI + rampa interna 44° ZERO suporte!
 module trava_xt60() {
-    z_tr_frente = z_xt_back;         // -61,0 mm (coplanar com o assento traseiro do painel!)
-    z_tr_fundo  = z_p_frente - 25.0; // -77,5 mm (trava atras da capa traseira do XT60H, comp ~24,5 mm!)
+    z_tr_frente = z_xt_back;          // -62,2 mm (coplanar com o assento traseiro do painel!)
+    aba_d       = 7.6;                // raio 3,8 -> chega a y_pm +-13,6 mm (< 14,0 mm da janela contra_chapa_painel!)
+    aba_t       = 4.5;                // espessura das 2 abas M3 apoiadas na PEI em trava_xt60_imp
+    ponte_w     = 20.8;               // parede lateral 2,5 mm em cada lado (15,8 + 2*2,5)
+    ponte_h     = 12.5;               // parede sup/inf 2,2 mm (8,1 + 2*2,2 -> 3,55 mm livres ate centro M3 em +-9,8!)
     color("DarkOrange") difference() {
         union() {
-            // 2 abas laterais M3
-            for (xi = xt60_ins_x)
-                translate([xi, y_pm, z_tr_frente - 4.0]) cylinder(d=8.4, h=4.0, $fn=24);
-            // Ponte em U abracando o corpo/capa do XT60H
-            translate([xt60_x - 12.0, y_pm - 6.8, z_tr_fundo]) cube([24.0, 13.6, z_tr_frente - z_tr_fundo]);
-            // Base das orelhas unida a ponte
-            translate([xt60_ins_x[0], y_pm - 4.2, z_tr_frente - 4.0])
-                cube([xt60_ins_x[1] - xt60_ins_x[0], 8.4, 4.0]);
+            // 2 abas M3 em +-Y (y_pm +- 9,8 mm, acesso 100% livre p/ cabeca M3 Ø 6,0 mm!)
+            for (yi = xt60_ins_y)
+                translate([xt60_x, yi, z_tr_frente - aba_t]) cylinder(d=aba_d, h=aba_t, $fn=28);
+            // Faixa de ligacao das 2 abas ao corpo da ponte em U
+            translate([xt60_x - aba_d/2, xt60_ins_y[0], z_tr_frente - aba_t])
+                cube([aba_d, xt60_ins_y[1] - xt60_ins_y[0], aba_t]);
+            // Ponte em U abracando o anel central + capinha do XT60H-F (20,8 x 12,5 x 18,7 mm)
+            translate([xt60_x - ponte_w/2, y_pm - ponte_h/2, z_tr_fundo])
+                cube([ponte_w, ponte_h, z_tr_frente - z_tr_fundo]);
         }
-        // Cavidade interna onde entra o corpo/capa do XT60H (parede de fundo de 3,0 mm segura o empurrao!)
-        translate([xt60_x, y_pm, z_tr_fundo + 3.0])
-            linear_extrude(z_tr_frente - z_tr_fundo) xt60_2d(w=xt60_w + 0.2, h=xt60_h + 0.2, c=xt60_ch);
-        // Saida dos 2 fios 16 AWG no fundo da trava (Ø 4,5 mm cada -> rasgo 10 x 5,5 mm)
-        translate([xt60_x - 5.0, y_pm - 2.75, z_tr_fundo - 1]) cube([10.0, 5.5, 5.0]);
-        // Rasgo de abracadeira DEC-040 lateral (opcional p/ amarrar os fios 16 AWG contra a trava!)
-        translate([xt60_x - 13.0, y_pm - 2.6, z_tr_fundo + 4.0]) cube([26.0, 5.2, 2.6]);
-        // 2 furos passantes M3 nas orelhas
-        for (xi = xt60_ins_x)
-            translate([xi, y_pm, z_tr_fundo - 2]) cylinder(d=m3_d, h=25, $fn=16);
+        // Cavidade interna p/ anel central + capinha (15,8 x 8,1 mm, prof. util 15,6 mm de z_tr_frente ate z_tr_fundo + 3,1)
+        translate([xt60_x, y_pm, z_tr_fundo + 3.05])
+            linear_extrude(z_tr_frente - (z_tr_fundo + 3.05) + 0.5)
+                xt60_2d(w=xt60_anel_w, h=xt60_anel_h, c=xt60_anel_ch);
+        // Transicao interna 44° (<= 45° em X e 23° em Y) da cavidade 15,8x8,1 ate o rasgo 10x5,5 -> ZERO overhang no topo!
+        hull() {
+            translate([xt60_x, y_pm, z_tr_fundo + 3.05])
+                linear_extrude(0.1) xt60_2d(w=xt60_anel_w, h=xt60_anel_h, c=xt60_anel_ch);
+            translate([xt60_x - 5.0, y_pm - 2.75, z_tr_fundo + 0.05])
+                cube([10.0, 5.5, 0.1]);
+        }
+        // Saida dos 2 fios 16 AWG no fundo da trava (10,0 x 5,5 mm)
+        translate([xt60_x - 5.0, y_pm - 2.75, z_tr_fundo - 1.0]) cube([10.0, 5.5, 1.5]);
+        // Rasgo lateral DEC-040 (5,2 x 2,6 mm nas paredes +-x p/ amarrar fios 16 AWG c/ abracadeira)
+        translate([xt60_x - ponte_w/2 - 1.0, y_pm - abr_w/2, z_tr_fundo + 4.0])
+            cube([ponte_w + 2.0, abr_w, abr_h]);
+        // 2 furos passantes M3 nas abas +-Y
+        for (yi = xt60_ins_y)
+            translate([xt60_x, yi, z_tr_frente - aba_t - 1.0]) cylinder(d=m3_d, h=aba_t + 2.0, $fn=20);
     }
 }
 
@@ -847,7 +867,8 @@ module u_cano_trilho_imp()       { translate([0, -51, -y_u0]) rotate([90, 0, 0])
 module u_cano_luva_imp()         { translate([0, -2.5, z_u0]) rotate([180, 0, 0]) u_cano_luva(); }
 module adaptador_pvc_imp()       { translate([0, -6.5, -(z_placa - pf_t)]) adaptador_u_pvc50(); }
 module painel_imp()              { translate([0, y_pm, z_p_frente]) rotate([180, 0, 0]) painel_cesto(); }
-module trava_xt60_imp()          { translate([-xt60_x, -y_pm, -(z_p_frente - 25.0)]) trava_xt60(); }
+// trava_xt60_imp apoia z_xt_back plano em Z = 0 -> 2 abas M3 planas na PEI + rampa interna 44° ZERO suporte!
+module trava_xt60_imp()          { translate([-xt60_x, y_pm, z_xt_back]) rotate([180, 0, 0]) trava_xt60(); }
 module contra_chapa_painel_imp() { translate([0, -70, -y_p0]) rotate([90, 0, 0]) contra_chapa_painel(); }
 
 // =====================================================================
@@ -1003,8 +1024,8 @@ if (peca == "t_caboF_u_cesto")  intersection() { no_pivo() trilha(cabo_F); no_pi
 if (peca == "t_lamina_contra")  intersection() { contra_chapa_sup(); ref_aba_lamina_env(); }
 // 12) Encaixe entre as 2 pecas de u_cano (afasta 0,05 mm apenas face coplanar nominal em z_u0)
 if (peca == "t_u_cano_pecas")   intersection() { translate([0, 0, 0.05]) u_cano_trilho(); u_cano_luva(); }
-// 13) Encaixe trava_xt60 atras de painel_cesto (afasta 0,05 mm face coplanar em z_xt_back)
-if (peca == "t_trava_painel")   intersection() { painel_cesto(); translate([0, 0, -0.05]) trava_xt60(); }
+// 13) Encaixe trava_xt60 atras de painel_cesto (afasta 0,05 mm em z_xt_back) + livre dentro da janela 79x28 de contra_chapa_painel!
+if (peca == "t_trava_painel")   intersection() { union() { painel_cesto(); contra_chapa_painel(); } translate([0, 0, -0.05]) trava_xt60(); }
 // 14) Contra-chapa inferior + contra-chapa painel contra os 4 ressaltos internos em 45/135/225/315° (DEC-052)
 if (peca == "t_dentes_contra")  intersection() { union() { contra_chapa_inf(); contra_chapa_painel(); } ref_ressaltos_cesto(); }
 // 15) Todas as contra-chapas internas contra a parede do cesto (garante ZERO ressalto/orelha invadindo o PP!)
