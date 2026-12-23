@@ -24,8 +24,9 @@ Você é o especialista em CAD paramétrico OpenSCAD do projeto **TT-Robot** (*R
 
 ## Regras técnicas obrigatórias ao editar `.scad`
 1. **Parametrização e medidas reais:** respeite os parâmetros medidos em `docs/medicoes-reais.md` (ex.: cesto real **DEC-052**: `cesto_par = 2.1`, `cesto_cone_deg = 0.66`, `R_cesto = 114.4`, `R_disco = 112.0`, 4 ressaltos em `45°/135°/225°/315°`) e as decisões aplicáveis em `docs/decisoes.md`.
-2. **Imprimibilidade na Bambu Lab A1 (DEC-050):**
-   - Cada seletor imprimível deve apoiar com **base plana em `Z = 0`**, sem ilhas soltas flutuando, dentro de `max_peca = 240 mm`, projetado para bico `0,4 mm` e **zero suportes** (chanfros `≥ 45°`, pontes curtas).
+2. **Imprimibilidade na Bambu Lab A1 (DEC-050) — Zero-Suporte por Projeto:**
+   - Cada seletor imprimível deve apoiar com **base plana em `Z = 0`**, sem ilhas soltas flutuando, dentro de `max_peca = 240 mm`, projetado para bico `0,4 mm` e **zero suportes**.
+   - **Verificação ativa de ângulo de impressão:** ao modelar qualquer braço, aba, ressalto ou balanço, calcule o ângulo real na orientação de impressão (`*_imp`) e substitua qualquer necessidade de suporte por **mão-francesa/rampa `≤ 42–45°`**, cone contínuo, chanfro ou reorientação antes de entregar ao auditor.
 3. **Ferragens reais e padrão de cabos (DEC-040):**
    - Furo de inserto M3 no CAD: `Ø 4,0 × 6,7 mm` (inserto físico `4,6 × 5,7 mm`).
    - Porcas reais: `M6 = 9,6 mm`, `M8 = 12,7 mm` entre faces; garantir alívio real para cabeça de parafuso e chave.

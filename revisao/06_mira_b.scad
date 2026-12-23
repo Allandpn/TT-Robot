@@ -1,12 +1,12 @@
 // =====================================================================
-// Robo de tenis de mesa - MIRA B (revisao 3.1 — 23/12/2026, Secao 2 REAL + Customizer select)
+// Robo de tenis de mesa - MIRA B (revisao 3.2 — 23/12/2026, Secao 2 REAL + mao-francesa <=39° garfo)
 // Servos DS3218 PRO ligados por bielas em paralelogramo 1:1 com 683ZZ
 // (angulo de transmissao mu = 60..90 deg em todo o curso, ZERO ponto morto!).
 //
 // Coordenadas no PIVO (no_pivo): x lateral (+x direita), y para cima,
 // z para a frente (eixo da bola). tilt > 0 = para baixo; tilt < 0 = para cima.
 //
-// Atualizacoes v3.1 (medicoes reais no paquimetro em 23/12/2026 — Secao 2):
+// Atualizacoes v3.1/v3.2 (medicoes reais Secao 2 + correcao overhang b_garfo_imp — 23/12/2026):
 //   - DS3218 PRO real: 40,0 x 20,4 x 40,5 mm, abas t=3,0 em h=27,6 mm, furos 48,8 x 9,6 mm,
 //     eixo h=5,1 mm e 2 ressaltos centrais (1,4 x 6,2 x 2,5 mm) na face superior (+z) das abas
 //     -> 2 rasgos de alivio em ponte_giro() garantindo assentamento 100% plano!
@@ -14,6 +14,8 @@
 //     e 3,8 mm no meio -> buchas pino B de giro (1,5 mm) e incl (2,2 mm) recalibradas!
 //   - Buck XL4015 CC/CV real: 51,5 x 27,0 x 13,6 mm (xl_x0 = -30,1, parede interna preservada).
 //   - Cesto real DEC-052: cesto_r = 116,5 mm.
+//   - v3.2 garfo_corpo(): mao-francesa de fix_col[3] estendida ate y = -54 mm (overhang 36..43°,
+//     ZERO suporte / ZERO azul no Bambu Studio) + furo do inserto M3 cortado apos a uniao!
 //   - Pecas JA IMPRESSAS (Placas 1-2) preservadas 100% intactas: placa_cunha(),
 //     nariz_encaixe() e tubo_com_orelhas_local()!
 //
@@ -582,12 +584,12 @@ module garfo_corpo() {
                 translate([-braco_x0 - 0.5, yc + 5.5, -6.0]) cube([0.6,  5.5, 12.0]);
             }
 
-            // 3 bracos radiais do colar integrados ao garfo (+x cima, -x cima, -x baixo c/ mao-francesa 45 deg!)
+            // 3 bracos radiais do colar integrados ao garfo (+x cima, -x cima, -x baixo c/ mao-francesa <=39 deg!)
             for (idx = [0, 1, 3]) braco_colar_unico(fix_col[idx]);
-            // Mao-francesa 45 deg sob o braco inferior -x do colar (fix_col[3] em y=-76) -> b_garfo_imp 100% SEM SUPORTE!
+            // Mao-francesa real <= 39 deg sob fix_col[3] (ancorada de y=-76 ate y=-54 -> overhang 36..43°, ZERO azul na A1!)
             hull() {
-                translate([-braco_x1, -76, -5]) cube([2.0, 12.0, 10.0]);
-                rotate([0, 0, col_ang(-1, -76)]) translate([col_ri - col_ref_t - 9.0, -5, -5]) cube([8.5, 10, 10]);
+                translate([-braco_x1, -76, -5]) cube([3.0, 22.0, 10.0]);
+                rotate([0, 0, col_ang(-1, -76)]) translate([col_ri - col_ref_t - 0.1 - 8.5, -5, -5]) cube([8.5, 10, 10]);
             }
             // 2 batentes de inclinacao integrados no braco -x, no angulo exato (-26/+33 deg) e chanfrados sem suporte!
             batentes_incl_garfo();
@@ -595,6 +597,11 @@ module garfo_corpo() {
 
         // Garante face superior 100% plana em y = garfo_y1 (43,0 -> Z = 0,00 exato na mesa da A1!)
         translate([-120, garfo_y1, -30]) cube([240, 10, 60]);
+
+        // Garante furo do inserto M3 de fix_col[3] 100% desobstruido apos a uniao da mao-francesa!
+        let(f3 = fix_col[3], r_alvo3 = col_ri - col_ref_t - 0.1, zc3 = (f3[2] + f3[3]) / 2)
+            rotate([0, 0, col_ang(f3[0], f3[1])]) translate([r_alvo3 - ins_p, 0, zc3]) rotate([0, 90, 0])
+                cylinder(d=ins_d, h=ins_p + 2, $fn=16);
 
         // Furo passante M8 + sextavado 4,0 mm da porca M8 (sobram 3,5 mm de PETG solido acima da porca!)
         translate([0, garfo_y0 - 2.5, 0]) rotate([-90,0,0]) cylinder(d=m8_d, h=15, $fn=24);

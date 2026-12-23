@@ -15,8 +15,9 @@ Estas regras aplicam-se a todos os agentes em qualquer tarefa envolvendo CAD, re
 Nenhum `.scad` pode receber parecer `APROVADO` sem evidência real de execução dos 4 itens:
 1. **Colisão CGAL = VAZIO:** todos os testes booleanos (`intersection()`) contra parede do cesto (`cesto_par = 2,1 mm`, `cesto_cone_deg = 0,66°`, `R_cesto = 114,4 mm`, 4 ressaltos em `45°/135°/225°/315°` — **DEC-052**), peças vizinhas e extremos de curso devem retornar geometria vazia.
 2. **Inspeção visual frente e costas:** validar renders padronizados gerados pelo Blender (isométrica, frente, costas, base `Z = 0` e cortes quando aplicável).
-3. **Imprimibilidade na Bambu Lab A1 (DEC-050):**
-   - Base plana apoiada em `Z = 0` (`|min_Z| ≤ 0,05 mm` e área real de apoio), zero suportes (ou justificativa explícita), dentro de `max_peca = 240 mm`, bico único `0,4 mm`.
+3. **Imprimibilidade na Bambu Lab A1 (DEC-050) — Regra Zero-Suporte por Projeto:**
+   - Base plana apoiada em `Z = 0` (`|min_Z| ≤ 0,05 mm` e área real de apoio), dentro de `max_peca = 240 mm`, bico único `0,4 mm`.
+   - **Substituir suporte por geometria sempre que possível:** antes de aceitar qualquer suporte, tanto o `cad-modeler` quanto o `cad-auditor` devem verificar se todo overhang/balanço `> 45°` (especialmente cantilevers abertos no ar) pode ser eliminado com uma **inclinação/mão-francesa `≤ 42–45°`**, chanfro, cone contínuo ou ajuste de orientação/geometria. Suporte só é aceito em último caso quando geometricamente inevitável e com justificativa explícita.
    - Malha *watertight/manifold*, sem normais invertidas e sem ilhas desconexas flutuando.
    - Material padrão: PETG estrutural (PETG translúcido apenas no difusor LED; PLA apenas em gabaritos).
 4. **Ferragens reais e passagens de cabos (DEC-040):**

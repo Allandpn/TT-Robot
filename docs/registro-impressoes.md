@@ -109,6 +109,17 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
   - `mancal_608_imp.stl` (3× já impressos na Placa 7C): ✅ **100% utilizáveis — NÃO precisa reimprimir os 3 mancais!**
 - **Auditoria e promoção final (23/12/2026):** `11_pedestal_v1.scad` v4.3 auditado **`APROVADO`** (`cad-auditor`: **17/17 testes CGAL `PASS_VAZIO`**, `8,10 × 8,10 × 6,75 mm`, `min_Z = 0,0`, `manifold = True`, `flut = 0`, `0,0%` overhang, `0,4 g` sólido), aprovado pelo Allan, promovido para `SCAD/11_pedestal_v1.scad` e **`bucha_608_imp.stl` v4.3 exportado em `Para impressao/` (pronto p/ 3× no Perfil C)**.
 
+### 3.5 `b_garfo_imp.stl` — Cancelamento Preventivo em 16% (v3.1 → v3.2, 23/12/2026) e Regra Global Zero-Suporte
+
+- **Versão cancelada:** `b_garfo_imp.stl` v3.1 (Placa 9A, cancelada preventivamente pelo Allan em **16%** de impressão).
+- **Causa-raiz:**
+  1. **Mão-francesa inclinada em `62,4°`:** o ressalto de apoio em `fix_col[3]` formava balanço excessivo no ar (marcado em azul/overhang crítico no Bambu Studio), pedindo suporte desnecessário.
+  2. **Obstrução do furo de inserto M3 em `fix_col[3]`:** a geometria da rampa antiga invadia parcialmente o acesso do inserto M3.
+- **Correção aplicada no CAD (`revisao/06_mira_b.scad` v3.2, 23/12/2026):**
+  - Mão-francesa de `fix_col[3]` redesenhada com ângulo máximo **`38,86°`** (**`0,00 mm²`** de overhang `> 50°`, zero azul no fatiador — 100% imprimível sem suporte) e furo de inserto M3 100% desobstruído.
+  - **Regra global instituída (23/12/2026 — Regra Zero-Suporte por Projeto):** `AGENTS.md`, `.agents/rules/cad-invariants.md`, `cad-modeler.md` e `cad-auditor.md` atualizados para exigir eliminação de qualquer overhang `> 45°` via inclinação/mão-francesa `≤ 42–45°` ou ajuste geométrico antes de aceitar suporte.
+- **Auditoria e promoção final (23/12/2026):** auditado **`APROVADO`** (`cad-auditor`: **14/14 testes CGAL `PASS_VAZIO`** — 11 em `06_mira_b` + 3 em `07_mira_b125r`) e **`b_garfo_imp.stl` v3.2 reexportado em `Para impressao/` (pronto para reimprimir sem suporte)**.
+
 > **Regra obrigatória instituída em 11/12/2026:** nenhuma peça pode ser exportada para `Para impressao/` nem adicionada a uma placa sem passar pelo **checklist de 4 pontos** (CGAL = VAZIO contra cesto e vizinhos + inspeção visual frente/costas + imprimibilidade `Z = 0`/overhangs + ferragens reais).
 
 ---
@@ -146,7 +157,7 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 | `b_placa_cunha_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** | PETG | ✅ Impressa (10/12) | Mantida 100% compatível após ajuste do nariz (`8d8c596`) |
 | `b_nariz_imp.stl` | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A/D** (`0,20`, `Arachne`, 4 paredes, brim opcional) | PETG | 🖨️ **Em impressão (rev. 3 `292d4ae`, 10/12)** | Corrigida base plana + flange vazado + alívio cabeça M3; testar passagem da bola (`PEND-04`) |
 | `b_ponte_imp.stl` (ponte giro + berço XL4015) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** (`0,20`, `Arachne`, 4 paredes, `25–30%`, sem brim, zero suporte) | PETG (preto fosco) | 📦 **STL pronto (Placa 9A, 23/12)** | v3.1: `DS3218 PRO` real (`48,8 × 9,6` + 2 rasgos p/ ressaltos nas abas), `XL4015` (`51,5 × 27,0 × 13,6`), `cesto_r = 116,5` |
-| `b_garfo_imp.stl` (garfo + sulco giro + batentes incl.) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** (`0,20`, `Arachne`, 4 paredes, `25–30%`, sem brim, zero suporte) | PETG (preto fosco) | 📦 **STL pronto (Placa 9A, 23/12)** | v3.1: `DS3218 PRO` real, `alav = 20,0 mm`, `m8_ch = 12,9`, `608ZZ` sedes `7,0 mm` |
+| `b_garfo_imp.stl` (garfo + sulco giro + batentes incl.) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** (`0,20`, `Arachne`, 4 paredes, `25–30%`, sem brim, zero suporte) | PETG (preto fosco) | 📦 **STL pronto — zero suporte (v3.2, Placa 9A, 23/12)** | v3.2: rampa `38,86°` em `fix_col[3]` (`0,00 mm²` overhang `> 50°`, inserto M3 livre; ver Seção 3.5), `DS3218 PRO`, `alav = 20,0 mm`, `m8_ch = 12,9` |
 | `b_suporte_incl_imp.stl` (suporte servo inclinação) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** (`0,20`, `Arachne`, 4 paredes, `25–30%`, sem brim, zero suporte) | PETG (preto fosco) | 📦 **STL pronto (Placa 9A, 23/12)** | v3.1: `DS3218 PRO` real (`sv_incl_x = 62,9`, `fix_col[2]` em `y = -78`, `0,0%` overhang) |
 | `b_alavanca_incl_imp.stl` (alavanca c/ ponte `2× M3`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **A — Estrutural** (`0,20`, `Arachne`, 4 paredes, `25–30%`, sem brim, zero suporte) | PETG (preto fosco) | 📦 **STL pronto (Placa 9A, 23/12)** | v3.1: calibrada p/ braço `25T` real `alav = 20,0 mm` (`fl_x = 50,0 mm` preservado) |
 | `b_biela_giro_imp.stl` (biela giro `2× 683ZZ`) | [`06_mira_b.scad`](../revisao/06_mira_b.scad) | 1 | **C — Precisão** (`0,12–0,16`, `Arachne`, 4 paredes, `40–60 mm/s`, sem brim, zero suporte) | PETG (preto fosco) | 📦 **STL pronto (Placa 9C, 23/12)** | v3.1: calibrada p/ `alav = 20,0 mm` e `DS3218 PRO` real |
