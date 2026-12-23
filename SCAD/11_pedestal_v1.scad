@@ -1,6 +1,6 @@
 // =====================================================================
-// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.1 - 22/12/2026
-// Arquitetura atualizada p/ cesto REAL (DEC-052) e Bloco 4 REAL medido no paquimetro (22/12/2026):
+// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.2 - 23/12/2026
+// Arquitetura atualizada p/ cesto REAL (DEC-052), Bloco 4 REAL (22/12) e 608ZZ REAL (23/12/2026):
 //   - CESTO REAL: altura interna 555 mm, parede PP 2,1 mm, conicidade 0,66°,
 //     4 ressaltos internos (1,5 x 3,5 mm de 0 ate 225 mm, alinhados em 45°/135°/225°/315°).
 //   - PISO FALSO EM H = 231,3 mm (face inferior do MDF 6,3 mm real em h = 225 mm, logo acima dos
@@ -10,9 +10,11 @@
 //     dos 4 ressaltos, h = 36 mm — JA IMPRESSOS na Placa 5, 100% compativeis com h = 225 mm!):
 //     cada suporte prende na parede com 2x M3 flangeados radiais (insertos M3) + 1x M3 escareado
 //     no MDF + rasgo DEC-040. Apoio frontal 0° integrado na contra_chapa_inf (09_item4_interface.scad).
-//   - APOIO DO DISCO SUPERIOR: 3 rolamentos 608ZZ (8x22x7 mm) a 120° (60°/180°/300°) em
-//     r = 60 mm (Ø 120 mm; 7,0 mm antes das cavidades em r = 70,5 mm), rolando DIRETO NA LAMINA
-//     DO MDF 6,3 mm (SEM pista PETG -> z_eixo = +5,85 mm, fundo em -5,15 mm).
+//   - APOIO DO DISCO SUPERIOR: 3 rolamentos 608ZZ (furo real Ø 7,8 x Ø 22 x 7 mm) a 120°
+//     (60°/180°/300°) em r = 60 mm (Ø 120 mm; 7,0 mm antes das cavidades em r = 70,5 mm), rolando
+//     DIRETO NA LAMINA DO MDF 6,3 mm (z_eixo = +5,85 mm, fundo -5,15 mm), com bucha PETG corrigida
+//     Ø 7,65 x 6,75 mm (100% embutida no anel interno, compativel c/ mancais ja impressos!) e
+//     folga axial 0,15 mm/lado nos ressaltos de mancal_608 (vao 7,30 mm p/ futuras impressoes).
 //   - MOTOR JGB37-520 REAL (Ø 36,4 x 62,7 mm, ressalto Ø 11,8 x 5,5, eixo excentrico 7,0 mm,
 //     6x M3 em Ø 31): fixado sob o tabuleiro inferior por suporte_motor PETG (rebaixos M3 c/ cone 44°
 //     zero overhang!) + flange rigida 6 mm REAL (Ø 21,8, aba 2,1, cubo 9,8, 4x furos M3 PASSANTES em
@@ -29,7 +31,7 @@
 //               | "explodido"        (vista explodida vertical do conjunto central)
 //   Impressao:  "suporte_parede_imp" (IMPRIMIR 3x em PETG — suporte curvo de parede 90/180/270°, plano no topo, zero suporte)
 //               | "mancal_608_imp"   (IMPRIMIR 3x em PETG — mancal do 608ZZ em r = 60 mm, plano z=0, zero suporte)
-//               | "bucha_608_imp"    (IMPRIMIR 3x em PETG — bucha Ø 7,9 x Ø 3,3 p/ eixo M3 no 608ZZ)
+//               | "bucha_608_imp"    (IMPRIMIR 3x em PETG — bucha Ø 7,65 x 6,75 x Ø 3,3 p/ eixo M3 no 608ZZ real Ø 7,8)
 //               | "suporte_motor_imp"(IMPRIMIR 1x em PETG — adaptador excentrico 7 mm JGB37-520, zero suporte)
 //               | "cubo_imp"         (IMPRIMIR 1x em PETG — cubo deslizante c/ 3 porcas M3 e alivio porcas flange, zero suporte)
 //               | "bandeja_imp"      (TODAS as 11 pecas imprimiveis juntas numa bandeja compacta da A1, zero suporte)
@@ -72,18 +74,20 @@ ang_dente0 = 45;
 dente_t    = 1.5;
 dente_proj = 3.5;
 
-/* [Rolamento 608ZZ (8 x 22 x 7 mm) direto na lamina do MDF — SEM pista PETG] */
-rol_d      = 22;                 // diametro externo do 608ZZ
-rol_id     = 8;                  // furo interno do 608ZZ
-rol_l      = 7;                  // largura do 608ZZ
-r_rol      = 60;                 // raio de apoio (Ø 120 mm; rolamento em 56,5..63,5 -> 7,0 mm antes da cavidade r=70,5!)
-pista_t    = 0;                  // 0 mm: rola direto sobre a lamina dura do tabuleiro MDF (DEC-049)
-furo_608_d = 24;                 // furo Ø 24 mm no MDF inferior (passa base do 608ZZ em z = -5,15 mm c/ folga)
-manc_y_fix = 18;                 // parafusos M3 do mancal em +-18 mm tangencial (6 mm de MDF ate o furo Ø 24)
-manc_folga = 0.8;                // folga lateral entre 608ZZ e bochecha (ressalto toca so o anel interno)
-manc_boch  = 4.2;                // espessura de cada bochecha do mancal
-bucha_od   = 7.90;               // diametro externo da bucha PETG (encaixe justo no furo Ø 8 do 608ZZ)
-bucha_id   = 3.30;               // furo interno p/ parafuso M3 x 20-25 mm
+/* [Rolamento 608ZZ REAL (furo Ø 7,8 x Ø 22 x 7 mm — medido 23/12/2026) direto no MDF] */
+rol_d         = 22;              // diametro externo do 608ZZ
+rol_id        = 7.8;             // furo interno REAL medido do 608ZZ (paquimetro 23/12/2026)
+rol_l         = 7;               // largura do 608ZZ
+r_rol         = 60;              // raio de apoio (Ø 120 mm; rolamento em 56,5..63,5 -> 7,0 mm antes da cavidade r=70,5!)
+pista_t       = 0;               // 0 mm: rola direto sobre a lamina dura do tabuleiro MDF (DEC-049)
+furo_608_d    = 24;              // furo Ø 24 mm no MDF inferior (passa base do 608ZZ em z = -5,15 mm c/ folga)
+manc_y_fix    = 18;              // parafusos M3 do mancal em +-18 mm tangencial (6 mm de MDF ate o furo Ø 24)
+manc_folga    = 0.8;             // folga lateral entre 608ZZ e bochecha (ressalto toca so o anel interno)
+manc_folga_ax = 0.15;            // folga axial por lado nos ressaltos Ø 11,5 (vao nominal 7,30 mm p/ 608ZZ 7,0 mm!)
+manc_boch     = 4.2;             // espessura de cada bochecha do mancal
+bucha_od      = 7.65;            // Ø externo da bucha PETG (folga 0,15 mm no furo real Ø 7,8 mm do 608ZZ!)
+bucha_h       = 6.75;            // altura da bucha (< 6,9 mm dos mancais ja impressos e < 7,0 mm do 608ZZ!)
+bucha_id      = 3.30;            // furo interno p/ parafuso M3 x 20-25 mm
 
 /* [Insertos M3 (padrao do projeto: Ø 4,0 x 6,7 mm)] */
 ins_d = 4.0;
@@ -191,16 +195,17 @@ module mancal_608() {
                         translate([bx, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 12.5, h = manc_boch, $fn = 36);
                     }
                 }
-                // Ressaltos internos Ø 11,5 mm (encostam SOMENTE no anel interno do 608ZZ!)
-                translate([x_in1 - 0.01, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 11.5, h = manc_folga + 0.01, $fn = 32);
-                translate([x_out0 - manc_folga, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 11.5, h = manc_folga + 0.01, $fn = 32);
+                // Ressaltos internos Ø 11,5 mm (tocam SOMENTE o anel interno do 608ZZ; folga axial 0,15 mm/lado -> vao 7,30 mm!)
+                ress_h = manc_folga - manc_folga_ax;  // 0,65 mm por lado
+                translate([x_in1 - 0.01, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 11.5, h = ress_h + 0.01, $fn = 32);
+                translate([x_out0 - ress_h, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 11.5, h = ress_h + 0.01, $fn = 32);
             }
             // Garante base 100% plana em z = 0
             translate([x_in0 - 2, -y_ext - 2, 0]) cube([w_rad + 4, 2 * y_ext + 4, 30]);
         }
         // Furo do eixo M3 (passa pelas 2 bochechas e pela bucha PETG dentro do 608ZZ)
         translate([x_in0 - 1, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 3.4, h = w_rad + 2, $fn = 24);
-        // Nicho sextavado de porca M3 capturada na bochecha interna (chave 5,5 -> d = 6,55 mm; fundo z = +3,25!)
+        // Nicho sextavado de porca M3 capturada na bochecha interna (chave 5,5 -> d = 6,55 mm; fundo z = +3,01!)
         translate([x_in0 - 0.5, 0, z_eixo]) rotate([0, 90, 0]) rotate([0, 0, 30])
             cylinder(d = 6.55, h = 2.6, $fn = 6);
         // 2 furos M3 de fixacao no tabuleiro inferior MDF (y = +-18 mm)
@@ -209,19 +214,22 @@ module mancal_608() {
     }
 }
 
-module bucha_608() {   // bucha PETG que adapta parafuso M3 (Ø 3) ao furo central Ø 8 mm do 608ZZ
+module bucha_608() {   // bucha PETG Ø 7,65 x 6,75 mm (base 100% plana z=0, chanfro 0,3 mm so no topo, 100% dentro do 608ZZ!)
     difference() {
-        cylinder(d = bucha_od, h = rol_l + 2 * manc_folga - 0.2, $fn = 40);  // 8,4 mm
-        translate([0, 0, -1]) cylinder(d = bucha_id, h = 12, $fn = 24);
+        union() {
+            cylinder(d = bucha_od, h = bucha_h - 0.3, $fn = 40);
+            translate([0, 0, bucha_h - 0.31]) cylinder(d1 = bucha_od, d2 = bucha_od - 0.6, h = 0.31, $fn = 40);
+        }
+        translate([0, 0, -1]) cylinder(d = bucha_id, h = bucha_h + 2, $fn = 24);
     }
 }
 
 module rolamento() {
     color("Silver") translate([r_rol - rol_l/2, 0, z_eixo]) rotate([0, 90, 0]) difference() {
         cylinder(d = rol_d, h = rol_l, $fn = 48);
-        translate([0, 0, -1]) cylinder(d = rol_id, h = rol_l + 2, $fn = 32);
+        translate([0, 0, -1]) cylinder(d = rol_id, h = rol_l + 2, $fn = 48);
     }
-    color("SteelBlue") translate([r_rol - (rol_l + 2 * manc_folga - 0.2)/2, 0, z_eixo])
+    color("SteelBlue") translate([r_rol - bucha_h/2, 0, z_eixo])
         rotate([0, 90, 0]) bucha_608();
     color("DimGray") translate([r_rol - 10.5, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = 3, h = 22, $fn = 16);
 }
@@ -561,10 +569,10 @@ module bandeja_imp() {   // TODAS as 11 pecas juntas numa bandeja compacta (~180
 // 9. BATERIA DE VERIFICACAO CGAL: TODOS OS PARES DEVEM SAIR VAZIO!
 // =====================================================================
 module teste_colisoes() {
-    // 1. Mancal 608ZZ x rolamento 608ZZ (folga 0,8 mm nas faces laterais; ressalto toca so o anel interno)
+    // 1. Mancal 608ZZ x rolamento 608ZZ de largura completa (rol_l = 7,0 mm -> folga axial 0,15 mm/lado nos ressaltos!)
     intersection() {
         mancal_608();
-        translate([r_rol - rol_l/2 + 0.05, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = rol_d, h = rol_l - 0.1, $fn = 48);
+        translate([r_rol - rol_l/2, 0, z_eixo]) rotate([0, 90, 0]) cylinder(d = rol_d, h = rol_l, $fn = 48);
     }
     // 2. Mancal 608ZZ x disco superior MDF (4,75 mm livre abaixo de z = 17!)
     intersection() {
@@ -663,6 +671,17 @@ module teste_colisoes() {
         union() {
             cubo_disco();
             translate([0, 0, gap]) linear_extrude(height = t) disco2d();
+        }
+    }
+    // 17. Bucha PETG (Ø 7,65 x 6,75 mm) x mancal_608() + anel interno real Ø 7,8 mm do 608ZZ (impede regressao!)
+    intersection() {
+        translate([r_rol - bucha_h/2, 0, z_eixo]) rotate([0, 90, 0]) bucha_608();
+        union() {
+            mancal_608();
+            translate([r_rol - rol_l/2, 0, z_eixo]) rotate([0, 90, 0]) difference() {
+                cylinder(d = rol_d, h = rol_l, $fn = 48);
+                translate([0, 0, -1]) cylinder(d = rol_id, h = rol_l + 2, $fn = 48);
+            }
         }
     }
 }
