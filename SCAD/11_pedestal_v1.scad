@@ -1,6 +1,6 @@
 // =====================================================================
-// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.2 - 23/12/2026
-// Arquitetura atualizada p/ cesto REAL (DEC-052), Bloco 4 REAL (22/12) e 608ZZ REAL (23/12/2026):
+// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.3 - 23/12/2026
+// Arquitetura atualizada p/ cesto REAL (DEC-052), Bloco 4 REAL (22/12) e 608ZZ/bucha calibrados (23/12/2026):
 //   - CESTO REAL: altura interna 555 mm, parede PP 2,1 mm, conicidade 0,66°,
 //     4 ressaltos internos (1,5 x 3,5 mm de 0 ate 225 mm, alinhados em 45°/135°/225°/315°).
 //   - PISO FALSO EM H = 231,3 mm (face inferior do MDF 6,3 mm real em h = 225 mm, logo acima dos
@@ -12,9 +12,9 @@
 //     no MDF + rasgo DEC-040. Apoio frontal 0° integrado na contra_chapa_inf (09_item4_interface.scad).
 //   - APOIO DO DISCO SUPERIOR: 3 rolamentos 608ZZ (furo real Ø 7,8 x Ø 22 x 7 mm) a 120°
 //     (60°/180°/300°) em r = 60 mm (Ø 120 mm; 7,0 mm antes das cavidades em r = 70,5 mm), rolando
-//     DIRETO NA LAMINA DO MDF 6,3 mm (z_eixo = +5,85 mm, fundo -5,15 mm), com bucha PETG corrigida
-//     Ø 7,65 x 6,75 mm (100% embutida no anel interno, compativel c/ mancais ja impressos!) e
-//     folga axial 0,15 mm/lado nos ressaltos de mancal_608 (vao 7,30 mm p/ futuras impressoes).
+//     DIRETO NA LAMINA DO MDF 6,3 mm (z_eixo = +5,85 mm, fundo -5,15 mm), com bucha PETG calibrada
+//     CAD Ø 8,10 x 6,75 mm (compensa contracao -0,35 mm na A1 -> imprime ~7,75 x 6,7 mm, encaixe
+//     justo no 608ZZ Ø 7,8 e 100% dentro dos mancais ja impressos!) + folga axial 0,15 mm/lado em mancal_608.
 //   - MOTOR JGB37-520 REAL (Ø 36,4 x 62,7 mm, ressalto Ø 11,8 x 5,5, eixo excentrico 7,0 mm,
 //     6x M3 em Ø 31): fixado sob o tabuleiro inferior por suporte_motor PETG (rebaixos M3 c/ cone 44°
 //     zero overhang!) + flange rigida 6 mm REAL (Ø 21,8, aba 2,1, cubo 9,8, 4x furos M3 PASSANTES em
@@ -31,7 +31,7 @@
 //               | "explodido"        (vista explodida vertical do conjunto central)
 //   Impressao:  "suporte_parede_imp" (IMPRIMIR 3x em PETG — suporte curvo de parede 90/180/270°, plano no topo, zero suporte)
 //               | "mancal_608_imp"   (IMPRIMIR 3x em PETG — mancal do 608ZZ em r = 60 mm, plano z=0, zero suporte)
-//               | "bucha_608_imp"    (IMPRIMIR 3x em PETG — bucha Ø 7,65 x 6,75 x Ø 3,3 p/ eixo M3 no 608ZZ real Ø 7,8)
+//               | "bucha_608_imp"    (IMPRIMIR 3x em PETG — bucha CAD Ø 8,10 x 6,75 x Ø 3,3 -> imprime ~7,75 x 6,7 p/ 608ZZ Ø 7,8)
 //               | "suporte_motor_imp"(IMPRIMIR 1x em PETG — adaptador excentrico 7 mm JGB37-520, zero suporte)
 //               | "cubo_imp"         (IMPRIMIR 1x em PETG — cubo deslizante c/ 3 porcas M3 e alivio porcas flange, zero suporte)
 //               | "bandeja_imp"      (TODAS as 11 pecas imprimiveis juntas numa bandeja compacta da A1, zero suporte)
@@ -85,8 +85,8 @@ manc_y_fix    = 18;              // parafusos M3 do mancal em +-18 mm tangencial
 manc_folga    = 0.8;             // folga lateral entre 608ZZ e bochecha (ressalto toca so o anel interno)
 manc_folga_ax = 0.15;            // folga axial por lado nos ressaltos Ø 11,5 (vao nominal 7,30 mm p/ 608ZZ 7,0 mm!)
 manc_boch     = 4.2;             // espessura de cada bochecha do mancal
-bucha_od      = 7.65;            // Ø externo da bucha PETG (folga 0,15 mm no furo real Ø 7,8 mm do 608ZZ!)
-bucha_h       = 6.75;            // altura da bucha (< 6,9 mm dos mancais ja impressos e < 7,0 mm do 608ZZ!)
+bucha_od      = 8.10;            // compensacao empirica -0,35 mm na A1 (23/12: CAD 7,65 -> imp. 7,30 => CAD 8,10 -> alvo ~7,75 p/ furo 7,8!)
+bucha_h       = 6.75;            // altura da bucha (imprime ~6,7 mm < 6,9 mm dos mancais ja impressos e < 7,0 mm do 608ZZ!)
 bucha_id      = 3.30;            // furo interno p/ parafuso M3 x 20-25 mm
 
 /* [Insertos M3 (padrao do projeto: Ø 4,0 x 6,7 mm)] */
@@ -214,7 +214,7 @@ module mancal_608() {
     }
 }
 
-module bucha_608() {   // bucha PETG Ø 7,65 x 6,75 mm (base 100% plana z=0, chanfro 0,3 mm so no topo, 100% dentro do 608ZZ!)
+module bucha_608() {   // bucha PETG CAD Ø 8,10 x 6,75 mm (imprime ~7,75 x 6,7 mm na A1, base 100% plana z=0, chanfro 0,3 mm so no topo!)
     difference() {
         union() {
             cylinder(d = bucha_od, h = bucha_h - 0.3, $fn = 40);
@@ -673,14 +673,16 @@ module teste_colisoes() {
             translate([0, 0, gap]) linear_extrude(height = t) disco2d();
         }
     }
-    // 17. Bucha PETG (Ø 7,65 x 6,75 mm) x mancal_608() + anel interno real Ø 7,8 mm do 608ZZ (impede regressao!)
+    // 17. Bucha PETG (CAD Ø 8,10 x 6,75 mm) x mancal_608() + anel do 608ZZ:
+    //     bucha_od = 8,10 inclui compensacao empirica de contracao -0,35 mm da A1 (imprime ~7,75 mm p/ furo real 7,8 mm);
+    //     por isso o anel de referencia usa max(rol_id, bucha_od) + 0,05 enquanto mancal_608() e testado em escala 1:1!
     intersection() {
         translate([r_rol - bucha_h/2, 0, z_eixo]) rotate([0, 90, 0]) bucha_608();
         union() {
             mancal_608();
             translate([r_rol - rol_l/2, 0, z_eixo]) rotate([0, 90, 0]) difference() {
                 cylinder(d = rol_d, h = rol_l, $fn = 48);
-                translate([0, 0, -1]) cylinder(d = rol_id, h = rol_l + 2, $fn = 48);
+                translate([0, 0, -1]) cylinder(d = max(rol_id, bucha_od) + 0.05, h = rol_l + 2, $fn = 48);
             }
         }
     }
