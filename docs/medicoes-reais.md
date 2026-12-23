@@ -15,7 +15,7 @@ Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)
 | Bloco | O que destrava | Status |
 |---|---|---|
 | **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` *(fecha 100% do `09_item4_interface.scad`!)* | ✅ **Medido 23/12 (v3.5 auditada `APROVADO`, aguardando aprovação p/ STL)** |
-| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`b_ponte`, `b_garfo`, `b_suporte_incl`, `b_alavanca`, `b_biela`, `b_haste`, `b_buchas`, `x_colar`, `b_tampa_rente`) | ⏳ **Pendente** |
+| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`b_ponte`, `b_garfo`, `b_suporte_incl`, `b_alavanca`, `b_biela`, `b_haste`, `b_buchas`, `x_colar`, `b_tampa_rente`) | ✅ **Medido 23/12 (v3.1/v2.1 auditadas `APROVADO`, 54/54 CGAL `PASS_VAZIO`)** |
 | **Seção 3 — Cabeça Lançadora (`04` / `05`)** | **6 arquivos / 8 sólidos** (`3× placa`, `corpo_v4`, `capa`, `disco_led`, `difusor`, `tampa_tras`) + **compra Lote 2** (sextavados 12 mm) | ⏳ **Pendente** |
 | **Seção 4 — Caixa Elétrica + Fonte Colmeia** | Modelagem dos **2 últimos `.scad`**: suportes curvos no cesto + tampa isolante 220 V | ⏳ **Pendente** |
 | **Seção 5 — Cesto Plástico (DEC-052) + PVC DN 50 + Porcas M6/M8** | `u_cesto`, `contra_chapas`, `suporte_parede`, `lamina`, `u_cano_luva`, `adaptador_pvc`, `bracadeira` | ✅ **100% Medido e Impresso** *(Placas 2, 5, 6 e 7A)* |
@@ -41,22 +41,22 @@ Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)
 
 ---
 
-## 2. Mira B e Colar Traseiro (`revisao/06_mira_b.scad`, `07_mira_b125r.scad`) — ⏳ PENDENTE
+## 2. Mira B e Colar Traseiro (`revisao/06_mira_b.scad`, `07_mira_b125r.scad`) — ✅ MEDIDO EM 23/12/2026 (100% COMPLETO)
 
-> Destrava **9 arquivos / 20 sólidos**: `b_ponte_imp`, `b_garfo_imp`, `b_suporte_incl_imp`, `b_alavanca_incl_imp`, `b_biela_giro_imp`, `b_haste_incl_imp`, `b_buchas_imp` (12 un.), `x_colar_imp` e `b_tampa_rente_imp`.
+> Destrava **9 arquivos / 20 sólidos**: `b_ponte_imp`, `b_garfo_imp`, `b_suporte_incl_imp`, `b_alavanca_incl_imp`, `b_biela_giro_imp`, `b_haste_incl_imp`, `b_buchas_imp` (12 un.), `x_colar_imp` e `b_tampa_rente_imp` (**v3.1/v2.1 auditadas `APROVADO` em 23/12 — 54/54 CGAL `PASS_VAZIO`**, aguardando aprovação p/ STLs).
 
 | Componente / Cota | Como medir | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|---|
-| **`DS3218 PRO`** — corpo (C × L × A) | Somente o bloco retangular do servo (**sem eixo e sem as abas laterais**) | `40,5 × 20,0 × 40,0` | `sv_l`, `sv_w`, `sv_h` | | |
-| **`DS3218 PRO`** — posição do eixo 25T | Distância do **centro do eixo estriado** até a face externa mais próxima do corpo | `10,0` | `sv_eixo` | | Meça: *(borda da face até borda do eixo) + (Ø do eixo / 2)* |
-| **`DS3218 PRO`** — altura do eixo/ressalto | Quanto o ressalto + eixo estriado sobe **acima da tampa superior** do corpo | — | — | | Confirma folga do braço 25T contra a ponte e o garfo |
-| **`DS3218 PRO`** — comprimento total com abas | Ponta-a-ponta incluindo as 2 abas laterais de fixação | `54,5` | `sv_orelha_l` | | |
-| **`DS3218 PRO`** — espessura das abas | Espessura da aba plástica onde passam os 4 parafusos | `2,5` | `sv_orelha_t` | | |
-| **`DS3218 PRO`** — altura das abas desde o fundo | Da **base inferior do servo** até a **face inferior** (e face superior) das abas | `28,0` *(base→inf.)* | `sv_orelha_h` | | Indicar os 2 números se possível (`base→inf.` / `base→sup.`) |
-| **`DS3218 PRO`** — furos das abas (entre centros) | Distância **entre centros** dos 4 furos (comprimento × largura) + **Ø do furo** | `49,5 × 10,0` | mesa dos servos | | Conferir também distância do **centro do eixo** até o par próximo (`~14,5`) e distante (`~35,0`) |
-| **Braço alumínio `25T` — distâncias dos furos (CRÍTICO!)** | Do **centro do eixo 25T** até o **centro de cada furo** disponível no braço | `22,0` *(aceita `20/22/24/25`)* | `alav` | | Listar TODOS os furos do braço (ex: `16 / 20 / 24 mm`)! |
-| **Braço alumínio `25T`** — rosca/Ø dos furos, espessura e cubo | Confirmar se os furos são **roscados `M3`** ou passantes, espessura da haste e altura do cubo no eixo | `M3` | `alav_*` | | Define comprimento dos parafusos da biela e da haste |
-| **Buck `XL4015 CC/CV`** — envelope máximo (C × L × A) | Comprimento × Largura × Altura total **incluindo dissipador, indutor e trimpot** | `51,0 × 26,0 × 15,0` | `xl_l`, `xl_w`, `xl_h` | | Preso no berço da ponte com 2 abraçadeiras de nylon (DEC-040) |
+| **`DS3218 PRO`** — corpo (C × L × A) | Somente o bloco retangular do servo (**sem eixo e sem as abas laterais**) | `40,5 × 20,0 × 40,0` *(antigo)* | `sv_l = 40,0`, `sv_w = 20,4`, `sv_h = 40,5` | **`40,0 × 20,4 × 40,5`** | Aplicado em `06_mira_b.scad` v3.1 |
+| **`DS3218 PRO`** — posição do eixo 25T | Distância do **centro do eixo estriado** até a face externa mais próxima do corpo | `10,0` | `sv_eixo = 10,0` | **`10,0`** | Confirmado igual ao nominal |
+| **`DS3218 PRO`** — altura do eixo/ressalto | Quanto o ressalto + eixo estriado sobe **acima da tampa superior** do corpo | — | `sv_eixo_h = 5,1` | **`5,1`** | Aplicado em `06_mira_b.scad` v3.1 |
+| **`DS3218 PRO`** — comprimento total com abas | Ponta-a-ponta incluindo as 2 abas laterais de fixação | `54,5` | `sv_orelha_l = 54,5` | **`54,5`** | Confirmado igual ao nominal |
+| **`DS3218 PRO`** — espessura das abas | Espessura da aba plástica onde passam os 4 parafusos | `2,5` *(antigo)* | `sv_orelha_t = 3,0` | **`3,0`** | Aplicado em `06_mira_b.scad` v3.1 |
+| **`DS3218 PRO`** — altura das abas desde o fundo | Da **base inferior do servo** até a **face inferior** (e face superior) das abas | `28,0` *(antigo)* | `sv_orelha_h = 27,6` | **`27,6`** *(base→inf.)* / **`~31,0`** *(base→sup.)* | **Ressalto central `1,4 × 6,2 × 2,5 mm`** na face superior de cada aba → 2 rasgos de alívio dedicados abertos em `ponte_giro()`! |
+| **`DS3218 PRO`** — furos das abas (entre centros) | Distância **entre centros** dos 4 furos (comprimento × largura) | `49,5 × 10,0` *(antigo)* | `furos_servo = [-14,4, 34,4]`, `furos_servo_w = 4,8` | **`48,8 × 9,6`** | Aplicado em `ponte_giro()` e `suporte_servo_incl()` |
+| **Braço alumínio `25T` — distâncias dos furos (CRÍTICO!)** | Do **centro do eixo 25T** até o **centro de cada furo** disponível no braço | `22,0` *(antigo)* | `alav = 20,0` | **`20,0` e `24,0`** *(apenas 2 furos)* | Adotado **`alav = 20,0 mm`** em toda a cinemática 1:1 |
+| **Braço alumínio `25T`** — rosca/Ø dos furos, espessura e cubo | Confirmar rosca `M3`, espessura da haste e altura do cubo no eixo | `M3` | `arm_t = 5,9`, `arm_ext = 6,9`, `sv_incl_x = 62,9` | **`M3` roscado** / **`5,9`** *(extremos e cubo)* / **`3,8`** *(meio)* | Buchas pino B recalculadas (`1,5 mm` giro / `2,2 mm` incl.); preservado `fl_x = 50,0 mm` |
+| **Buck `XL4015 CC/CV`** — envelope máximo (C × L × A) | Comprimento × Largura × Altura total **incluindo dissipador, indutor e trimpot** | `51,0 × 26,0 × 15,0` *(antigo)* | `xl_l = 51,5`, `xl_w = 27,0`, `xl_h = 13,6`, `xl_x0 = -30,1` | **`51,5 × 27,0 × 13,6`** | Berço na ponte atualizado com 2 abraçadeiras DEC-040 |
 
 ---
 

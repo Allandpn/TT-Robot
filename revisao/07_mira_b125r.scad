@@ -1,14 +1,15 @@
 // =====================================================================
-// Robo de tenis de mesa - CARENAGEM TRASEIRA DA MIRA B (Hibrido B — 04/12/2026)
+// Robo de tenis de mesa - CARENAGEM TRASEIRA DA MIRA B (Hibrido B v2.1 — 23/12/2026)
 // Colar redondo recuado com boca frontal chanfrada 45° limpa (ZERO dentes de
 // varre_capa/varre_incl!) + Tampa rente continua acompanhando o chanfro.
-// Depende apenas de 06_mira_b.scad (sem cadeia legada 92/93/94).
+// Depende apenas de 06_mira_b.scad v3.1 (Secao 2 REAL: DS3218 PRO 40x20,4x40,5,
+// braco 25T alav=20/arm_t=5,9, XL4015 51,5x27x13,6 e cesto DEC-052 r=116,5).
 //
 // Geometria Hibrido B (validada em todo o curso giro +-30, tilt -27..+32):
-//   - Fundo plano com borda arredondada R 10 (z = -30..-20, r = 104 / 105,8)
-//   - Corpo cilindrico (z = -20..+20,2, r = 104 / 105,8) cobrindo os 4 bracos radiais e servo giro
-//   - Boca frontal chanfrada 45° limpa (z = +20,2..+21,7, r = 104->102,5 / 105,8->104,3),
-//     aberta em circulo simetrico Ø 205 mm — folga >= 1,0 mm em TODOS os extremos!
+//   - Fundo plano com borda arredondada R 12 (z = -30..-18, r = 104 / 105,8)
+//   - Corpo cilindrico (z = -18..+21,2, r = 104 / 105,8) cobrindo os 4 bracos radiais e servo giro
+//   - Boca frontal chanfrada 45° limpa (z = +21,2..+21,7, r = 104->103,5 / 105,8->105,3),
+//     aberta em circulo simetrico Ø 207 mm — folga livre em TODOS os extremos (incl. tilt +32°)!
 //   - 4 reforcos internos locais (parede 3,5 mm) p/ parafusos M3 escareados radiais
 //   - tampa_rente() lisa acompanhando o corpo + chanfro 45°, parafusada por cima
 //     com 2x M3 x 14 na ponte (y = 72, [-8,-24] e [+8,-24]).
@@ -16,7 +17,8 @@
 // Seletores completos (peca = ...):
 //   Montagens:  "b_montagem" | "b_cabos_colar" | "b_explodido_completo"
 //               | "b_bandeja_tudo" (+ herda todos os seletores de 06_mira_b!)
-//   Impressao:  "x_colar_imp" | "b_tampa_rente_imp" | "x_colar" | "b_tampa_rente"
+//   Impressao:  "x_colar_imp" | "b_tampa_rente_imp"
+//   Pecas ref:  "x_colar" | "b_tampa_rente"
 //   Testes:     "b_t_colar_cabeca" | "b_t_colar_garfo" | "b_t_colar_fixo"
 //               | "b_t_colar_mov" | "b_t_biela_colar" | "b_t_tampa_colar"
 //               | "b_t_tampa_cabeca" | "b_t_tampa_garfo" | "b_t_tampa_fixo"
@@ -25,19 +27,21 @@
 
 include <06_mira_b.scad>
 
-peca       = "b_montagem";
+/* [Visualizacao / Peca] */
+// Selecione a montagem, carenagem imprimivel ou teste CGAL
+peca       = "b_montagem"; // [b_montagem, b_cabos_colar, b_explodido_completo, b_bandeja_tudo, x_colar_imp, b_tampa_rente_imp, x_colar, b_tampa_rente, b_t_colar_cabeca, b_t_colar_garfo, b_t_colar_fixo, b_t_colar_mov, b_t_biela_colar, b_t_tampa_colar, b_t_tampa_cabeca, b_t_tampa_garfo, b_t_tampa_fixo, b_t_domo_garfo, b_t_incl_fora]
 usar_stl_b = false;   // true apenas se gerar cache local em ../STL/mira/
 colar_stl  = "../STL/mira/colar_125r.stl";
 tampa_stl  = "../STL/mira/tampa_rente.stl";
 
 /* [Perfil Hibrido B v2 — boca frontal usinada 45° + curva traseira R 12] */
-colar_ombro_z = 20.2;   // fim do trecho cilindrico interno (folga +1,12 mm p/ servo_giro e +1,05 mm p/ haste_incl)
+colar_ombro_z = 21.2;   // fim do trecho cilindrico interno (chanfro interno 45° exato de 104,0->103,5 ate 21,7!)
 colar_boca_z  = 21.7;   // ponta da boca frontal chanfrada 45° limpa (livra capa + cone turbina em -27..+32 e giro +-30!)
-colar_boca_ri = 102.5;  // raio interno da boca circular limpa (Ø 205 mm -> livra haste_incl em todo o curso!)
-colar_r_tras  = 12.0;   // raio traseiro suavizado (antes 10 mm; folga +0,84 mm no servo_giro)
+colar_boca_ri = 103.5;  // raio interno da boca circular limpa (Ø 207 mm -> +0,83 mm livre p/ haste_incl em tilt +32°!)
+colar_r_tras  = 12.0;   // raio traseiro suavizado (antes 10 mm; folga livre no servo_giro)
 bezel_dr      = 3.2;    // engrossamento externo da moldura frontal (r_out = 105,8 -> 109,0; Ø 218 mm, 1 peca na A1!)
 bezel_z0      = 10.0;   // inicio da rampa 45° do anel usinado frontal
-bezel_z1      = 17.0;   // inicio do chanfro frontal 45° largo (4,7 mm ate r = 104,3 em z = 21,7!)
+bezel_z1      = 17.0;   // inicio do chanfro frontal 34° largo (ate r = 105,3 em z = 22,45 -> zero overhang!)
 fn_colar      = $preview ? 72 : 120;
 varre_passo   = $preview ? 10 : 6;
 

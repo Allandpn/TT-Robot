@@ -1,41 +1,31 @@
 // =====================================================================
-// Robo de tenis de mesa - MIRA B (revisao 3 — 04/12/2026, DEC-048)
+// Robo de tenis de mesa - MIRA B (revisao 3.1 — 23/12/2026, Secao 2 REAL + Customizer select)
 // Servos DS3218 PRO ligados por bielas em paralelogramo 1:1 com 683ZZ
 // (angulo de transmissao mu = 60..90 deg em todo o curso, ZERO ponto morto!).
 //
 // Coordenadas no PIVO (no_pivo): x lateral (+x direita), y para cima,
 // z para a frente (eixo da bola). tilt > 0 = para baixo; tilt < 0 = para cima.
 //
-// Melhorias desta revisao v3 (auditoria mecanica completa):
-//   1. Transmissao POSITIVA de torque na inclinacao (ZERO torque na rosca M8!):
-//      - alavanca_incl aparafusada direto na orelha +x do tubo (2x M3 x 16) por
-//        uma ponte frontal (z = +27..+40, livre do garfo em todo -28..+33 deg)
-//        + furo liso Ø 8,4 no eixo M8 -> parafuso M8 vira eixo puro (nunca desaperta!).
-//      - Came separado (came_incl) ELIMINADO: dedo batente integrado na orelha -x
-//        do tubo (c/ rampa 45 deg p/ impressao sem suporte) -> ZERO torque no M8 -x!
-//   2. Batentes 100% mecanicos (ZERO cola rapida CA, ZERO TPU obrigatorio!):
-//      - Giro: sulco em arco curvo (oblongo) embutido no topo do garfo (y=39,0..43,0,
-//        r=16,97 mm, +-32,7 deg, largura 6,5 mm = +0,5 mm folga/lado) + 1 pino vertical M3 x 16 com bucha
-//        travante (Ø 5,5 mm) rosqueado por baixo na ponte (-12, -12 -> 100% plano na A1!).
-//      - Inclinacao: 2 batentes INTEGRADOS direto no braco -x do garfo, com face
-//        de apoio EXATAMENTE no angulo do dedo da orelha em -26 deg e +33 deg e
-//        chanfrados a 45 deg para imprimir 100% SEM SUPORTE (zero cola / zero quina!).
-//   3. Tubo com orelhas reforcado e 100% sem suporte (b_tubo_orelhas_imp):
-//      - Orelhas engrossadas p/ 11,5 mm (parede solida 4,7 mm sob a porca M8; era 2,7 mm)
-//        com rampa 47 deg integrada a parede do tubo (eliminou degrau horizontal no ar!).
-//   4. Suporte do servo da inclinacao invertido p/ o lado -x das abas (x = 43..50):
-//      - Servo entra por FORA (+x) e todos os 4x M3 do servo + 2x M3 do garfo entram
-//        por +x com acesso livre de chave Allen; chapa 100% plana na mesa da A1!
-//   5. Garfo e Ponte 100% planos na mesa da A1 + sedes 608ZZ exatas (7,0 mm):
-//      - Bracos do garfo em 9,5 mm (2,5 mm parede + 7,0 mm exato do 608ZZ, sem folga).
-//      - Garfo apoia 100% plano em y = 43 (bucha_giro_inf separada + reforco 45 deg no
-//        braco inferior -x do colar); ponte apoia 100% plana em y = 50 (pilares ate mesa).
-//      - Folga real de 2,0 mm entre alavanca e haste + bordas 683ZZ de 0,8-1,0 mm +
-//        jogo completo de 12 buchas de anel interno / pino giro (b_buchas_imp).
+// Atualizacoes v3.1 (medicoes reais no paquimetro em 23/12/2026 — Secao 2):
+//   - DS3218 PRO real: 40,0 x 20,4 x 40,5 mm, abas t=3,0 em h=27,6 mm, furos 48,8 x 9,6 mm,
+//     eixo h=5,1 mm e 2 ressaltos centrais (1,4 x 6,2 x 2,5 mm) na face superior (+z) das abas
+//     -> 2 rasgos de alivio em ponte_giro() garantindo assentamento 100% plano!
+//   - Braco aluminio 25T real: alav = 20,0 mm (furo roscado M3), espessura 5,9 mm nos extremos
+//     e 3,8 mm no meio -> buchas pino B de giro (1,5 mm) e incl (2,2 mm) recalibradas!
+//   - Buck XL4015 CC/CV real: 51,5 x 27,0 x 13,6 mm (xl_x0 = -30,1, parede interna preservada).
+//   - Cesto real DEC-052: cesto_r = 116,5 mm.
+//   - Pecas JA IMPRESSAS (Placas 1-2) preservadas 100% intactas: placa_cunha(),
+//     nariz_encaixe() e tubo_com_orelhas_local()!
+//
+// Melhorias estruturais herdadas da v3 (DEC-048):
+//   1. Transmissao POSITIVA de torque na inclinacao (2x M3 na orelha +x, ZERO torque no M8!).
+//   2. Batentes 100% mecanicos (sulco em arco no garfo +-32,7 deg + pino M3; incl -26/+33 deg).
+//   3. Tubo com orelhas reforcado e 100% sem suporte (b_tubo_orelhas_imp).
+//   4. Suporte do servo da inclinacao em x = 43..50 (acesso livre por +x, base plana A1).
+//   5. Garfo e Ponte 100% planos na mesa A1 + sedes 608ZZ exatas (7,0 mm) + 12 buchas.
 //
 // Seletores completos (peca = ...):
-//   Montagens:  "b_montagem" | "b_zoom" | "b_explodido" | "b_explodido_pecas"
-//               | "b_cabos"
+//   Montagens:  "b_montagem" | "b_zoom" | "b_cabos" | "b_explodido" | "b_explodido_pecas"
 //   Impressao:  "b_placa_cunha_imp" | "b_nariz_imp" | "b_ponte_imp"
 //               | "b_garfo_imp" | "b_suporte_incl_imp" | "b_tubo_orelhas_imp"
 //               | "b_biela_giro_imp" | "b_haste_incl_imp"
@@ -50,7 +40,9 @@
 
 include <02_camara_beta.scad>
 
-peca          = "b_montagem";
+/* [Visualizacao / Peca] */
+// Selecione a montagem, peca imprimivel ou teste CGAL
+peca          = "b_montagem"; // [b_montagem, b_zoom, b_cabos, b_explodido, b_explodido_pecas, b_placa_cunha_imp, b_nariz_imp, b_ponte_imp, b_garfo_imp, b_suporte_incl_imp, b_tubo_orelhas_imp, b_biela_giro_imp, b_haste_incl_imp, b_alavanca_incl_imp, b_buchas_imp, b_t_sgiro_ponte, b_t_xl_ponte, b_t_sincl_suporte, b_t_sgiro_garfo, b_t_sgiro_cabeca, b_t_biela, b_t_sincl_cabeca, b_t_alav_garfo, b_t_sincl_fixo, b_t_haste, b_t_haste_fixo, b_t_garfo_cabeca, b_t_fixob_cabeca, b_t_garfo_fixo, bt_giro, bt_incl, b_t_caboF, b_t_caboG, b_t_caboH, b_t_caboH_fixo]
 tilt          = 0;
 giro          = 0;
 explo         = 0;
@@ -68,7 +60,7 @@ m3_d       = 3.4;      // passagem M3
 m3_cab     = 6.2;      // rebaixo cabeca M3
 m8_d       = 8.4;      // passagem parafuso M8
 m8_ch      = 12.9;     // chave M8 real medida 12,7 mm + 0,20 folga justa (encaixe sob pressao em b_garfo_imp; tubo ja impresso em 13,0 segue compativel)
-m8_hex_d   = m8_ch / cos(30);  // ~15,36 mm
+m8_hex_d   = m8_ch / cos(30);  // ~14,90 mm
 m8_porca_h = 6.8;
 m8_cab_h   = 5.6;
 
@@ -82,16 +74,26 @@ r683_d     = 7.0;      // 683ZZ nominal
 r683_furo  = 7.15;     // sede impressa 683ZZ (ajustar no cupom)
 r683_b     = 3.0;
 
-/* [Servo DS3218 PRO (conferir em docs/medicoes-reais.md)] */
-sv_l        = 40.5;
-sv_w        = 20.0;
-sv_h        = 40.0;
-sv_eixo     = 10.0;    // centro do eixo a 10 mm de uma ponta do corpo
-sv_orelha_l = 54.5;
-sv_orelha_t = 2.5;
-sv_orelha_h = 28.0;    // altura das abas desde a base do corpo
-furos_servo = [-14.5, 35.0];   // 49,5 mm entre pares; +-5 mm na largura
-alav        = 22.0;    // raio efetivo do braco 25T (parametrizavel: 20/22/24/25)
+/* [Servo DS3218 PRO + Braco 25T REAIS (paquimetro 23/12/2026)] */
+sv_l          = 40.0;  // comprimento REAL do corpo (23/12/2026)
+sv_w          = 20.4;  // largura REAL do corpo (23/12/2026)
+sv_h          = 40.5;  // altura REAL do corpo (23/12/2026)
+sv_eixo       = 10.0;  // centro do eixo a 10,0 mm da ponta (confirmado!)
+sv_eixo_h     = 5.1;   // altura REAL do ressalto + eixo 25T acima da tampa superior
+sv_orelha_l   = 54.5;  // comprimento total REAL das abas (confirmado!)
+sv_orelha_t   = 3.0;   // espessura REAL das abas (23/12/2026)
+sv_orelha_h   = 27.6;  // fundo do servo -> face inferior REAL das abas (face sup. em 30,6 mm)
+sv_rib_w      = 1.4;   // largura do ressalto central na face superior (+z) de cada aba
+sv_rib_l      = 6.2;   // comprimento do ressalto central na aba
+sv_rib_h      = 2.5;   // altura do ressalto central na face superior (+z) da aba
+furos_servo   = [-14.4, 34.4]; // 48,8 mm entre pares (paquimetro 23/12/2026)
+furos_servo_w = 4.8;           // +-4,8 = 9,6 mm na largura (paquimetro 23/12/2026)
+
+alav          = 20.0;  // raio REAL adotado do braco aluminio 25T (furos roscados M3 em 20,0 e 24,0 mm)
+arm_t         = 5.9;   // espessura REAL do braco 25T no cubo e nos furos M3
+arm_mid_t     = 3.8;   // espessura REAL no meio da haste do braco 25T
+arm_z0        = 1.0;   // folga do cubo 25T acima da tampa superior do servo
+arm_ext       = arm_z0 + arm_t; // 6,9 mm (face externa do braco alem da tampa do servo!)
 
 /* [Encaixe padrao U em cunha 1:20 (alinhado com 09_item4_interface.scad — DEC-045)] */
 pf_t       = 8.0;
@@ -124,7 +126,7 @@ braco_x0  = 50.0;
 braco_x1  = 59.5;      // 2,5 mm parede interna + 7,0 mm sede exata do 608ZZ (ZERO folga!)
 braco_z   = 12.0;
 
-/* [Colar redondo e tampa rente (fonte unica p/ 06 e 07 — DEC-022/037/038)] */
+/* [Colar redondo e tampa rente (fonte unica p/ 06 e 07 — DEC-022/037/038/052)] */
 c3_r     = 104.0;
 c2_t     = 1.8;
 c2_r     = 10.0;
@@ -134,38 +136,38 @@ folga_m  = 2.5;
 ch_r     = 41.5;       // furo superior do colar: r = 41,5 + 1,8 + 2,5 = 45,8 mm
 ch_y0    = ponte_topo_y + 1.0;   // 73,0 mm (+1,0 mm livre sobre a viga reforcada da ponte!)
 ch_y1    = 114.0;
-cesto_r  = 120.0;
+cesto_r  = 116.5;      // raio externo REAL do cesto na altura da saida (DEC-052)
 z_parede = z_placa - pf_t - u_base_t;
 
 /* [Cinematica das bielas 1:1 (Opcao A — mu = 60..90 deg)] */
 // GIRO: servo em (27, 56, +10), corpo virado para tras (-z), alavanca para tras (-z)
 gb_x  = 27.0;
 gb_z  = 10.0;
-gb_y  = 56.0;          // face do eixo; corpo y = 56..96 (livre do teto em y = 97,2)
-fl_y  = gb_y + sv_h - sv_orelha_h;   // topo das abas (68,0); base das abas em fl_y - sv_orelha_t = 65,5
-bi_y0 = 43.8;          // biela y = 43,8..47,6 (0,8 mm livre do garfo; 2,4 mm livre da ponte!)
+gb_y  = 56.0;          // face do eixo; corpo y = 56..96,5 (livre do teto da tampa rente!)
+fl_y  = gb_y + sv_h - sv_orelha_h;   // topo das abas (68,9); base das abas em fl_y - sv_orelha_t = 65,9
+bi_y0 = 43.8;          // biela y = 43,8..47,6 (0,8 mm livre do garfo; 1,5 mm livre do braco 25T em 49,1!)
 bi_t  = 3.8;           // 0,8 mm borda retentora + 3,0 mm 683ZZ
 phi_g = atan2(gb_z, gb_x) - 90;      // ~-69,7 deg (perpendicular ao vetor servo -> pivo)
 
-// INCLINACAO: servo c/ eixo em (+62, -57, +7), corpo virado p/ +z; entra por FORA (+x) sobre chapa em x=43..50!
-sv_incl_x = 62.0;      // face do eixo (mantem braco 25T em 66,5 e haste em 71,0!)
+// INCLINACAO: servo c/ eixo em (+62,9, -57, +7), corpo virado p/ +z; entra por FORA (+x) sobre chapa em x=43..50!
+sv_incl_x = braco_x0 + sv_h - sv_orelha_h;   // 62,9 mm -> mantem fl_x = 50,0 mm EXATO rente ao braco +x!
 ib_y      = -57.0;
 ib_z      = 7.0;
-fl_x      = sv_incl_x - sv_h + sv_orelha_h;  // base das abas x = 50,0..52,5 -> chapa do suporte em x = 43,0..50,0!
+fl_x      = sv_incl_x - sv_h + sv_orelha_h;  // base das abas x = 50,0..53,0 -> chapa do suporte em x = 43,0..50,0!
 phi_i     = atan2(ib_z, ib_y) - 90 - 2.5;    // ~80,5 deg (mu = 62,5..90 deg em -25..+30)
-hi_x0     = 71.0;                            // haste_incl x = 71,0..75,5 (folga 2,0 mm da alavanca x=69!)
+hi_x0     = 71.0;                            // haste_incl x = 71,0..75,5 (+1,2 mm livre do braco 25T em 69,8!)
 hi_t      = 4.5;                             // 1,0 mm borda retentora (5 camadas!) + 3,0 mm 683ZZ + 0,5 mm
 
 // Fixacao positiva da alavanca_incl direto na orelha +x do tubo (2x M3 x 16, ZERO torque no M8!)
 alav_fix_pts = [[-6.0, 33.5], [6.0, 33.5]];  // [y_local, z_local] na face x = +48 da orelha +x
 
-/* [XL4015 (51 x 26 x 15 mm) — HORIZONTAL no lado -x da ponte (DEC-037)] */
-xl_l  = 51.0;          // eixo z
-xl_w  = 26.0;          // eixo y
-xl_h  = 15.0;          // eixo x
-xl_x0 = -31.5;         // x: -31,5..-16,5 (parede interna em -16,5..-13,5 -> folga 1 mm p/ coluna da tampa!)
-xl_y0 = 52.0;          // y: 52..78 (piso 2,0 mm solido sobre ponte_y0 = 50!)
-xl_z0 = -28.0;         // z: -28..+23
+/* [XL4015 REAL (51,5 x 27,0 x 13,6 mm — paquimetro 23/12/2026) — HORIZONTAL no lado -x da ponte (DEC-037)] */
+xl_l  = 51.5;          // eixo z (real)
+xl_w  = 27.0;          // eixo y (real)
+xl_h  = 13.6;          // eixo x (real)
+xl_x0 = -16.5 - xl_h;  // -30,1 -> x: -30,1..-16,5 (parede interna em -16,5..-13,5 -> folga 1 mm p/ coluna da tampa!)
+xl_y0 = 52.0;          // y: 52..79 (piso 2,0 mm solido sobre ponte_y0 = 50!)
+xl_z0 = -28.0;         // z: -28..+23,5
 
 /* [Batentes 100% mecanicos: sulco em arco no garfo +-32,5 deg + pino M3 na ponte; incl -26/+33 deg] */
 giro_pino_x     = -12.0;  // pino fixo na viga da ponte (-12, -12, r=16,97 mm -> +3,9 mm do 608ZZ, +3,3 mm da biela!)
@@ -187,7 +189,7 @@ col_ri    = c3_r;
 fix_col = [ // [lado x, y, z0, z1]
     [ 1,  40,   0, 12],
     [-1,  40,   0, 12],
-    [ 1, -76, -10, 22],   // 10 mm ABAIXO do corpo do servo (y=-67..-47) -> zero colisao!
+    [ 1, -78, -10, 22],   // 10,8 mm ABAIXO do corpo real do servo (y=-67,2..-46,8) -> +1,44 mm folga no braco!
     [-1, -76,  -6,  6]
 ];
 function col_ang(s, y) = atan2(y, s * sqrt(col_ri*col_ri - y*y));
@@ -224,16 +226,26 @@ module porca_m8() {
         translate([0,0,-1]) cylinder(d=8.0, h=9, $fn=24);
     }
 }
-module servo_sb() {   // eixo na origem saindo em +z; corpo em -z; comprimento em +x (-10..+30,5)
+module servo_sb() {   // eixo na origem saindo em +z; corpo em -z; comprimento em +x (-10..+30,0)
+    z_ab_sup = -sv_h + sv_orelha_h + sv_orelha_t;
     color("#222222") translate([-sv_eixo, -sv_w/2, -sv_h]) cube([sv_l, sv_w, sv_h]);
-    color("#333333") translate([-sv_eixo - (sv_orelha_l - sv_l)/2, -sv_w/2, -sv_h + sv_orelha_h]) cube([sv_orelha_l, sv_w, sv_orelha_t]);
-    color("Silver") cylinder(d=6, h=4, $fn=20);
+    color("#333333") {
+        translate([-sv_eixo - (sv_orelha_l - sv_l)/2, -sv_w/2, -sv_h + sv_orelha_h]) cube([sv_orelha_l, sv_w, sv_orelha_t]);
+        // 2 ressaltos centrais na face superior (+z) das abas (1,4 x 6,2 x 2,5 mm — paquimetro 23/12/2026)
+        translate([-sv_eixo - sv_rib_l, -sv_rib_w/2, z_ab_sup - 0.01]) cube([sv_rib_l, sv_rib_w, sv_rib_h + 0.01]);
+        translate([-sv_eixo + sv_l,     -sv_rib_w/2, z_ab_sup - 0.01]) cube([sv_rib_l, sv_rib_w, sv_rib_h + 0.01]);
+    }
+    color("Silver") cylinder(d=6, h=sv_eixo_h, $fn=20);
 }
 module braco_25t(p0, p1, ax="y") {
     r = ax == "y" ? [-90,0,0] : [0,90,0];
-    color("Silver") hull() {
-        translate(p0) rotate(r) cylinder(d=10, h=2.5, center=true, $fn=20);
-        translate(p1) rotate(r) cylinder(d=6,  h=2.5, center=true, $fn=16);
+    color("Silver") {
+        translate(p0) rotate(r) cylinder(d=10, h=arm_t, center=true, $fn=24);
+        translate(p1) rotate(r) cylinder(d=7,  h=arm_t, center=true, $fn=20);
+        hull() {
+            translate(p0) rotate(r) cylinder(d=9.0, h=arm_mid_t, center=true, $fn=20);
+            translate(p1) rotate(r) cylinder(d=6.5, h=arm_mid_t, center=true, $fn=16);
+        }
     }
 }
 module xl4015_ref() {
@@ -343,8 +355,9 @@ module servo_giro() {
 function giro_pin_a(g) = [alav * cos(phi_g - g), 0, alav * sin(phi_g - g)];
 function giro_pin_b(g) = [gb_x + alav * cos(phi_g - g), 0, gb_z + alav * sin(phi_g - g)];
 module braco_giro(g=giro) {
-    p0 = [gb_x, gb_y - 4.5, gb_z];
-    p1 = [gb_x + alav*cos(phi_g - g), gb_y - 4.5, gb_z + alav*sin(phi_g - g)];
+    y_arm = gb_y - (arm_z0 + arm_t/2);   // 52,05 mm (face voltada p/ biela em gb_y - arm_ext = 49,1 mm!)
+    p0 = [gb_x, y_arm, gb_z];
+    p1 = [gb_x + alav*cos(phi_g - g), y_arm, gb_z + alav*sin(phi_g - g)];
     braco_25t(p0, p1, "y");
 }
 
@@ -352,7 +365,7 @@ module braco_giro(g=giro) {
 // Imprime 100% PLANA em y = ponte_y0 (50) -> furos dos 608ZZ 100% VERTICAIS e ZERO mesa flutuando!
 // Recomendado fatiar b_ponte_imp e b_garfo_imp com 4 paredes + 25-30% gyroid e rol_furo prensado (cupom 01).
 module ponte_giro() {
-    mesa_y0 = fl_y - sv_orelha_t - 4.0;   // 61,5..65,5 (apoia por baixo das abas 65,5..68,0!)
+    mesa_y0 = fl_y - sv_orelha_t - 4.0;   // 61,9..65,9 (apoia por baixo das abas 65,9..68,9!)
     color("Gainsboro") difference() {
         union() {
             // Viga principal em largura total (30 x 22 mm, y = 50..72) ligando placa_cunha (z=-45) a z=-18:
@@ -372,18 +385,18 @@ module ponte_giro() {
             translate([0, ponte_y0, 0]) rotate([-90,0,0]) cylinder(r=caixa_r, h=ponte_y1 - ponte_y0, $fn=48);
 
             // --- Mesa do servo do giro (lado +x, corpo virado p/ -z) ---
-            // Chapa superior sob as abas (y = 61,5..65,5) + pilares dianteiro/traseiro descendo ate y = 50 (100% plano na mesa!)
+            // Chapa superior sob as abas (y = 61,9..65,9) + pilares dianteiro/traseiro descendo ate y = 50 (100% plano na mesa!)
             hull() {
                 translate([0, mesa_y0, 0]) rotate([-90,0,0]) cylinder(r=caixa_r, h=4.0, $fn=48);
-                translate([gb_x - sv_w/2 - 3.5, mesa_y0, gb_z - 37.5]) cube([sv_w + 6.5, 4.0, sv_orelha_l + 1.0]);
+                translate([gb_x - sv_w/2 - 3.5, mesa_y0, gb_z - 37.5]) cube([sv_w + 6.5, 4.0, sv_orelha_l + 1.6]);
             }
-            // Parede interna (-x do servo) ate y = 50 + pilares dianteiro (z=+20,5..+28,5) e traseiro (z=-28..-21) ate y = 50!
-            // (Lado +x da janela fica aberto em y=50..61,5 para braco_giro girar livre ate -33 deg!)
+            // Parede interna (-x do servo) ate y = 50 + pilares dianteiro (z=+20,6..+28,6) e traseiro (z=-27,5..-20,5) ate y = 50!
+            // (Lado +x da janela fica aberto em y=50..61,9 para braco_giro girar livre ate -33 deg!)
             translate([caixa_r - 2, ponte_y0, -18]) cube([gb_x - sv_w/2 - 0.5 - caixa_r + 2, mesa_y0 - ponte_y0 + 4.0, 38]);
             translate([gb_x - sv_w/2 - 3.5, ponte_y0, gb_z + 10.6]) cube([sv_w + 6.5, mesa_y0 - ponte_y0 + 4.0, 18.0]);
             translate([gb_x - sv_w/2 - 3.5, ponte_y0, gb_z - 37.5]) cube([sv_w + 6.5, mesa_y0 - ponte_y0 + 4.0, 16.5]);
 
-            // --- Suporte HORIZONTAL do XL4015 (lado -x, x=-31,5..-16,5, y=52..78, z=-28..+23) ---
+            // --- Suporte HORIZONTAL do XL4015 REAL (lado -x, x=-30,1..-16,5, y=52..79, z=-28..+23,5) ---
             translate([xl_x0 + xl_h, xl_y0 - 2.0, xl_z0 - 1.0]) cube([3.0, xl_w + 2.0, xl_l - 4.0]);
             // Piso solido de 2,0 mm nivelado em y = ponte_y0 (50..52) -> ZERO suporte!
             translate([xl_x0 - 2.0, ponte_y0, xl_z0 - 1.0]) cube([xl_h + 5.0, xl_y0 - ponte_y0, xl_l - 2.0]);
@@ -408,11 +421,16 @@ module ponte_giro() {
         translate([giro_pino_x, ponte_y0 - 0.5, giro_pino_z]) rotate([-90,0,0])
             cylinder(d=ins_d, h=ins_p + 0.5, $fn=16);
 
-        // Janela do corpo do servo do giro (y = 50..72, x = 16,5..37,5, z = -21..+20,5)
+        // Janela do corpo do servo do giro (y = 50..72, x = 16,3..37,7, z = -20,5..+20,5)
         translate([gb_x - sv_w/2 - 0.5, ponte_y0 - 1, gb_z - (sv_l - sv_eixo) - 0.5])
             cube([sv_w + 1.0, 22, sv_l + 1.0]);
-        // 4 furos de insertos M3 das abas do servo do giro (entram por cima em y = 65,5)
-        for (f = furos_servo, s = [-5, 5])
+        // 2 rasgos de alivio na face de apoio y = fl_y - sv_orelha_t (65,9) p/ os 2 ressaltos centrais das abas do DS3218 PRO!
+        // Em servo_giro(), +x local vira -z: ressaltos ficam em z = +20,0..+26,2 e -26,2..-20,0 (larg 2,6 x comp 8,0 x prof 3,2 -> ZERO overhang!)
+        for (zc_rib = [gb_z - (-sv_eixo - 3.6), gb_z - (-sv_eixo + sv_l + 3.6)])
+            translate([gb_x - 1.3, fl_y - sv_orelha_t - 3.2, zc_rib - 4.0])
+                cube([2.6, 3.7, 8.0]);
+        // 4 furos de insertos M3 das abas do servo do giro (48,8 x 9,6 mm; entram por cima em y = 65,9)
+        for (f = furos_servo, s = [-furos_servo_w, furos_servo_w])
             translate([gb_x + s, fl_y - sv_orelha_t - ins_p, gb_z - f])
                 rotate([-90,0,0]) cylinder(d=ins_d, h=ins_p + 1, $fn=16);
 
@@ -471,14 +489,14 @@ module biela(g=giro) {
     a = giro_pin_a(g);
     b = giro_pin_b(g);
     biela_giro_corpo(g);
-    // Bucha pino A (garfo y=43 -> 683ZZ y=44,6) e bucha pino B (683ZZ y=47,6 -> braco_giro y=50,25)
+    // Bucha pino A (garfo y=43 -> 683ZZ y=44,6) e bucha pino B (683ZZ y=47,6 -> braco_giro y=49,1, h=1,5 mm!)
     color("Gold") {
         translate(a + [0, garfo_y1 + 0.05, 0]) rotate([-90,0,0]) difference() {
             cylinder(d=4.8, h=(bi_y0 + 0.8) - garfo_y1 - 0.1, $fn=24);
             translate([0,0,-0.5]) cylinder(d=3.2, h=6, $fn=16);
         }
         translate(b + [0, bi_y0 + 0.8 + r683_b + 0.05, 0]) rotate([-90,0,0]) difference() {
-            cylinder(d=4.8, h=(gb_y - 4.5 - 1.25) - (bi_y0 + 0.8 + r683_b) - 0.1, $fn=24);
+            cylinder(d=4.8, h=(gb_y - arm_ext) - (bi_y0 + 0.8 + r683_b) - 0.1, $fn=24);
             translate([0,0,-0.5]) cylinder(d=3.2, h=6, $fn=16);
         }
     }
@@ -491,15 +509,16 @@ module biela(g=giro) {
 // =====================================================================
 sup_incl_fix_pts = [[braco_x0, -27, 0], [braco_x0, -40, 0]];  // 2x M3 entrando por +x (acesso livre!)
 
-// 3A. Servo da inclinacao (eixo em [sv_incl_x=62, ib_y, ib_z] apontando +x, entra por FORA +x!)
+// 3A. Servo da inclinacao (eixo em [sv_incl_x=62,9, ib_y, ib_z] apontando +x, entra por FORA +x!)
 module servo_incl2() {
     translate([sv_incl_x, ib_y, ib_z]) rotate([0, 90, 0]) rotate([0, 0, 180]) servo_sb();
 }
 function incl_pin_a(t) = [0, alav * cos(t + phi_i), alav * sin(t + phi_i)];
 function incl_pin_b(t) = [0, ib_y + alav * cos(t + phi_i), ib_z + alav * sin(t + phi_i)];
 module braco_incl(t=tilt) {
-    p0 = [sv_incl_x + 4.5, ib_y, ib_z];
-    p1 = [sv_incl_x + 4.5, ib_y + alav*cos(t + phi_i), ib_z + alav*sin(t + phi_i)];
+    x_arm = sv_incl_x + (arm_z0 + arm_t/2);   // 66,85 mm (face voltada p/ haste em sv_incl_x + arm_ext = 69,8 mm!)
+    p0 = [x_arm, ib_y, ib_z];
+    p1 = [x_arm, ib_y + alav*cos(t + phi_i), ib_z + alav*sin(t + phi_i)];
     braco_25t(p0, p1, "x");
 }
 
@@ -630,24 +649,24 @@ module braco_colar_unico(f) {
 }
 
 // 3C. Suporte do servo da inclinacao — INVERTIDO p/ x = 43..50 (face traseira 100% plana na mesa da A1!)
-// Servo entra por FORA (+x), abas encostam em x = 50 e TODOS os 4x M3 do servo + 2x M3 do garfo entram por +x!
+// Servo entra por FORA (+x), face inferior lisa das abas encosta em x = 50 (ressaltos apontam p/ +x, livres!)
 module suporte_servo_incl() {
     sup_t  = 7.0;              // x = 43,0..50,0 (comporta inserto M3 6,7 mm 100% embutido!)
     sup_x0 = fl_x - sup_t;     // 43,0
     color("MediumOrchid") difference() {
         union() {
             // Chapa principal 100% continua e plana em x = 43..50 (aba superior + quadro servo + aba inferior colar)
-            translate([sup_x0, -69, ib_z - 18.0]) cube([sup_t, 25.0, sv_orelha_l + 2.0]);
-            translate([sup_x0, -81, -10.0])       cube([sup_t, 14.0, 34.0]);
-            translate([sup_x0, -44, -8.0])        cube([sup_t, 22.0, 16.0]);  // encosta na face interna x=50 do braco +x!
+            translate([sup_x0, -69.5, ib_z - 18.0]) cube([sup_t, 25.5, sv_orelha_l + 2.0]);
+            translate([sup_x0, -84.0, -10.0])       cube([sup_t, 16.0, 34.0]);
+            translate([sup_x0, -44.0, -8.0])        cube([sup_t, 22.0, 16.0]);  // encosta na face interna x=50 do braco +x!
             // Braco inferior +x do colar (fix_col[2] em y = -76 -> cresce reto p/ +x na impressao, ZERO suporte!)
             braco_colar_unico(fix_col[2]);
         }
-        // Janela do corpo do servo da inclinacao (y = -67,5..-46,5, z = -3,5..+38,0)
+        // Janela do corpo do servo da inclinacao (y = -67,7..-46,3, z = -3,5..+37,5)
         translate([sup_x0 - 1.0, ib_y - sv_w/2 - 0.5, ib_z - sv_eixo - 0.5])
             cube([sup_t + 2.0, sv_w + 1.0, sv_l + 1.0]);
-        // 4 furos de insertos M3 do servo (inserto entra por -x; parafuso M3 entra por FORA +x puxando o inserto!)
-        for (f = furos_servo, s = [-5, 5])
+        // 4 furos de insertos M3 do servo (48,8 x 9,6 mm; inserto entra por -x; parafuso M3 entra por +x!)
+        for (f = furos_servo, s = [-furos_servo_w, furos_servo_w])
             translate([sup_x0 - 0.5, ib_y + s, ib_z + f]) rotate([0, 90, 0])
                 cylinder(d=ins_d, h=sup_t + 1.0, $fn=16);
         // 2 furos de insertos M3 na aba superior (inserto entra por -x; parafuso M3 entra por +x pelo garfo!)
@@ -712,7 +731,7 @@ module buchas_incl() {
         }
     }
 }
-// 2 buchas de anel interno dos 683ZZ da haste_incl (pino A h=3,0 mm e pino B h=4,25 mm)
+// 2 buchas de anel interno dos 683ZZ da haste_incl (pino A h=3,0 mm e pino B h=2,2 mm!)
 module buchas_pinos_incl(t=tilt) {
     pa = incl_pin_a(t);
     pb = incl_pin_b(t);
@@ -721,8 +740,8 @@ module buchas_pinos_incl(t=tilt) {
             cylinder(d=4.8, h=(hi_x0 + 1.0) - 69.1, $fn=24);
             translate([0,0,-0.5]) cylinder(d=3.2, h=8, $fn=16);
         }
-        translate([sv_incl_x + 5.8, pb[1], pb[2]]) rotate([0, 90, 0]) difference() {
-            cylinder(d=4.8, h=(hi_x0 + 1.0) - (sv_incl_x + 5.85), $fn=24);
+        translate([sv_incl_x + arm_ext + 0.05, pb[1], pb[2]]) rotate([0, 90, 0]) difference() {
+            cylinder(d=4.8, h=(hi_x0 + 1.0) - (sv_incl_x + arm_ext) - 0.1, $fn=24);
             translate([0,0,-0.5]) cylinder(d=3.2, h=8, $fn=16);
         }
     }
@@ -974,8 +993,8 @@ module jogo_buchas_imp() {
             cylinder(d=12.0, h=b_m8[i], $fn=32);
             translate([0,0,-1]) cylinder(d=m8_d, h=b_m8[i] + 2, $fn=24);
         }
-        // Fila 2 (M3/683ZZ — Ø 4,8): giro A (1,6), giro B (2,65), incl A (3,0), incl B (4,25) + bucha travante pino giro (Ø 5,5 x 6,8)
-        b_m3 = [(bi_y0 + 0.8) - garfo_y1, (gb_y - 4.5 - 1.25) - (bi_y0 + 0.8 + r683_b), (hi_x0 + 1.0) - 69.0, (hi_x0 + 1.0) - (sv_incl_x + 5.75)];
+        // Fila 2 (M3/683ZZ — Ø 4,8): giro A (1,6), giro B (1,5), incl A (3,0), incl B (2,2) + bucha travante pino giro (Ø 5,5 x 6,8)
+        b_m3 = [(bi_y0 + 0.8) - garfo_y1, (gb_y - arm_ext) - (bi_y0 + 0.8 + r683_b), (hi_x0 + 1.0) - 69.0, (hi_x0 + 1.0) - (sv_incl_x + arm_ext)];
         for (i = [0:len(b_m3)-1]) translate([i*12, 16, 0]) difference() {
             cylinder(d=4.8, h=b_m3[i], $fn=24);
             translate([0,0,-1]) cylinder(d=3.2, h=b_m3[i] + 2, $fn=16);
