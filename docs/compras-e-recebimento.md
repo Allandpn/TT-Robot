@@ -1,6 +1,6 @@
 # Compras, Recebimento e Impressões 3D
 
-Versão 1.0 — 02/12/2026 · Consolida `compras-pendentes.md` (22/11) e os itens vigentes de `compras-fase-2.md` (removendo itens obsoletos de NEMA17/M4/manípulo de trava da cabeça).
+Versão 1.1 — 24/12/2026 · Consolida `compras-pendentes.md` (22/11), itens vigentes de `compras-fase-2.md` e especificações fechadas após medição física da Seção 3 (24/12/2026).
 
 > Conferência dimensional no recebimento: registrar todas as medidas em [`docs/medicoes-reais.md`](medicoes-reais.md) ao retornar de viagem.
 
@@ -45,20 +45,21 @@ Versão 1.0 — 02/12/2026 · Consolida `compras-pendentes.md` (22/11) e os iten
 - [ ] **Cabo de força C13** (`≥ 3 × 0,75 mm²`, plugue NBR 14136 10 A) — confirmar se fechou o carrinho da Amazon.
 - [ ] **2 patch cords de 1 m** (ou 1,5 m — confirmar no CAD do modo chão), cores diferentes, Cat5e/Cat6 redondo **cobre puro (evitar CCA)**.
 - [ ] **Fusíveis de vidro `5 × 20 mm`, `2 A` retardado (`T2A`), 250 V** — 5 un. (substitui o de 10 A da tomada IEC).
-- [ ] **Capacitor cerâmico `100 nF`** — 2+ un. (desacoplamento do `74AHCT125`, compra local ou online).
+- [x] **Capacitor cerâmico `100 nF`** — recebido ✅ (confirmado na foto `104`, `Ø 5,6 mm`, p/ desacoplamento do `74AHCT125`).
 - [ ] **Cabo micro-USB de dados (~1 m)** — só se não tiver.
 
-## 3. Lote 2 — Comprar somente após medir o motor `A2212` real
+## 3. Lote 2 — Especificado após medição do `A2212` + pinça `M5` (24/12/2026 — Opção B)
 
-- [ ] **Sextavados 12 mm com aperto (kit 4)** — furo `5 mm` ou `6 mm` conforme medição do adaptador de hélice do `A2212` (**atenção:** conferir antes se há ressalto cilíndrico liso para evitar vibração em cima da rosca!).
-- [ ] **Porcas `M5` autotravantes com flange + trava-rosca azul** (~R\$ 15).
+- [ ] **Sextavados `12 mm` alumínio com aperto, furo `5 mm`, espessura `5 mm` ou `6 mm` (kit 4)** — Opção B confirmada para a pinça cônica `M5` real (`folga_adaptador = 12,0 mm`; requer alargar o furo central da roda Kyosho para `Ø 5,2 mm`).
+- [ ] **Porcas `M5` autotravantes** (com inserto de nylon / flange + trava-rosca azul, ~R\$ 15).
+- [ ] **Capacitores eletrolíticos radiais `1000 µF / 25 V` corpo `Ø 10 mm` (`~3–5 un.`)** — não localizados no pacote da Shopee (clipe interno da `capa_imp` modelado p/ padrão comercial `Ø 10 × 17–20 mm`).
 
 ## 4. Compras locais
 
 ### Bancada / Fase 1
 - [ ] **Fio flexível de cobre (trechos fixos na caixa):** `2,5 mm²` (2 m vermelho + 2 m preto) e `1,0–1,5 mm²` (1 m vermelho + 1 m preto).
 - [ ] **Termorretrátil sortido** (2–10 mm) e **estanho** (~50 g, 0,8–1,0 mm, com fluxo) se faltar.
-- [ ] **Kit de parafusos M3** (6–30 mm) + porcas + arruelas + chave Allen `2,5 mm` (cabeça é toda M3: 8 × `M3 × 8` servos, 4 × `M3 × 12–16` bielas, 2 porcas M3 braços servos, 2 × `M3 × 12` tampa, 3 × `M3 × 12` tubo móvel, ~9 M3 placas de motor, 6 × `M3 × 10–12` escareados capa frontal pelo fundo, 3 × `M3 × 8–10` escareados ocultos no canal do disco LED, 4 M3 escareados colar).
+- [ ] **Kit de parafusos M3** (6–30 mm) + porcas + arruelas + chave Allen `2,5 mm` (cabeça é toda M3: **12 × `M3 × 6 mm`** prendendo os 3 motores `A2212` na `placa` — respeitar prof. máx. segura `4,0 mm` da bobina!, **6 × `M3 × 10–12 mm` escareados** capa frontal pelo fundo, **3 × `M3 × 20–22 mm` escareados** prendendo o `disco_led` nas orelhas `42,7°` da capa, **3 × `M3 × 12–14 mm`** na `tampa_tras_escs` `h = 11 mm`, 8 × `M3 × 8` servos, 4 × `M3 × 12–16` bielas, 2 porcas M3 braços servos, 2 × `M3 × 14` tampa rente, 3 × `M3 × 12` tubo móvel, 4 M3 escareados colar).
 - [ ] **Plaquinha perfurada pequena** (para montar o `SN74AHCT125N` + capacitor `100 nF` + divisores resistivos na caixa elétrica).
 
 ### Fases 2 e 3

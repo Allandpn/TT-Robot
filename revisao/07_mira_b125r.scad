@@ -209,24 +209,35 @@ if (peca == "b_bandeja_tudo") {
 // =====================================================================
 // 5. TESTES DE COLISAO DA CARENAGEM (VAZIO = ok)
 // =====================================================================
-// Inclui envelope exato do cone turbina 15 mm dos ESCs (r=74->52 + 3 pods ESC + 3 torres M3) no teste de colisao!
+// Inclui envelope exato de tampa_tras_escs() v2.2 (h=11 mm, r1=52->r0=62,5 + 3 pods R3,5 em r=57,5 + feixe 270° + 3 torres M3)
 module tampa_tras_env() {
+    t_h = 11.0; t_r1 = 52.0; t_r0 = 62.5; t_pod_z = z_base - 6.2; t_sh = 4.5; t_pr = 3.5;
     union() {
-        translate([0, 0, z_base - 15.0]) cylinder(r1=52.0, r2=74.0, h=15.0, $fn=60);
-        for (a = [30 + ang_sim, 150 + ang_sim, 245 + ang_sim]) rotate([0, 0, a]) hull() {
-            translate([0, 0, z_base - 11.7]) linear_extrude(0.05) translate([56.0, 0]) square([12.0, 22.0], center=true);
-            translate([0, 0, z_base - 8.2]) linear_extrude(0.05) hull() {
-                translate([62.1, 0]) square([22.6, 30.4], center=true);
-                translate([71.0, 0]) square([9.2, 10.4], center=true);
+        translate([0, 0, z_base - t_h]) cylinder(r1=t_r1, r2=t_r0, h=t_h, $fn=60);
+        for (a = [30 + ang_sim, 154 + ang_sim, 245 + ang_sim]) rotate([0, 0, a]) {
+            hull() {
+                translate([0, 0, z_base - t_h]) linear_extrude(0.05)
+                    translate([57.5, 0]) offset(r=t_pr, $fn=20) square([22.8 - 2*t_pr - 2*t_sh, 44.8 - 2*t_pr - 2*t_sh], center=true);
+                translate([0, 0, t_pod_z]) linear_extrude(0.05)
+                    translate([57.5, 0]) offset(r=t_pr, $fn=20) square([22.8 - 2*t_pr, 44.8 - 2*t_pr], center=true);
             }
-            translate([0, 0, z_base - 6.6]) linear_extrude(6.6) hull() {
-                translate([62.1, 0]) square([25.8, 33.6], center=true);
-                translate([71.0, 0]) square([12.4, 13.6], center=true);
+            translate([0, 0, t_pod_z]) linear_extrude(6.2)
+                translate([57.5, 0]) offset(r=t_pr, $fn=20) square([22.8 - 2*t_pr, 44.8 - 2*t_pr], center=true);
+        }
+        rotate([0, 0, 270]) {
+            hull() {
+                translate([0, 0, z_base - t_h]) linear_extrude(0.05)
+                    translate([50.0, 0]) offset(r=2.0, $fn=16) square([14.0 - 2*t_sh, 18.0 - 2*t_sh], center=true);
+                translate([0, 0, t_pod_z]) linear_extrude(0.05)
+                    translate([50.0, 0]) offset(r=2.0, $fn=16) square([14.0, 18.0], center=true);
             }
+            translate([0, 0, t_pod_z]) linear_extrude(6.2)
+                translate([50.0, 0]) offset(r=2.0, $fn=16) square([14.0, 18.0], center=true);
         }
         for (a = [60 + ang_sim, 180 + ang_sim, 300 + ang_sim]) rotate([0, 0, a]) hull() {
-            translate([73.0, 0, z_base - 8.2])  cylinder(d=8.8, h=8.2, $fn=20);
-            translate([66.8, 0, z_base - 15.0]) cylinder(d=6.0, h=15.0, $fn=16);
+            translate([73.0, 0, z_base - 6.0]) cylinder(d=9.6, h=6.0, $fn=20);
+            translate([68.3, 0, z_base - t_h]) cylinder(d=8.0, h=t_h, $fn=20);
+            translate([61.5, 0, z_base - t_h]) cylinder(d=6.5, h=t_h, $fn=20);
         }
     }
 }

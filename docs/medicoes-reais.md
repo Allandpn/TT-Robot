@@ -1,6 +1,6 @@
 # Ficha de Medições Reais (Recebimento com Paquímetro)
 
-Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)** para destravar a revisão e exportação dos próximos STLs em [`Para impressao/`](../Para%20impressao/). Cada cota está ligada diretamente ao arquivo e parâmetro OpenSCAD que ela controla.
+Versão 2.1 — 24/12/2026 · **Fonte única de conferência física (`PEND-01`)** para destravar a revisão e exportação dos próximos STLs em [`Para impressao/`](../Para%20impressao/). Cada cota está ligada diretamente ao arquivo e parâmetro OpenSCAD que ela controla.
 
 > **Como medir sem erro:**
 > - **Entre centros (furos / PCD):** meça da **borda esquerda de um furo até a borda esquerda do outro furo** (ou da borda interna + diâmetro de 1 furo). Nunca confunda o diâmetro externo do corpo com o círculo dos furos!
@@ -10,14 +10,14 @@ Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)
 
 ---
 
-## Resumo do Status (`23/12/2026`)
+## Resumo do Status (`24/12/2026`)
 
 | Bloco | O que destrava | Status |
 |---|---|---|
-| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` *(fecha 100% do `09_item4_interface.scad`!)* | ✅ **Medido 23/12 (v3.5 auditada `APROVADO`, aguardando aprovação p/ STL)** |
-| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`b_ponte`, `b_garfo`, `b_suporte_incl`, `b_alavanca`, `b_biela`, `b_haste`, `b_buchas`, `x_colar`, `b_tampa_rente`) | ✅ **Medido 23/12 (v3.1/v2.1 auditadas `APROVADO`, 54/54 CGAL `PASS_VAZIO`)** |
-| **Seção 3 — Cabeça Lançadora (`04` / `05`)** | **6 arquivos / 8 sólidos** (`3× placa`, `corpo_v4`, `capa`, `disco_led`, `difusor`, `tampa_tras`) + **compra Lote 2** (sextavados 12 mm) | ⏳ **Pendente** |
-| **Seção 4 — Caixa Elétrica + Fonte Colmeia** | Modelagem dos **2 últimos `.scad`**: suportes curvos no cesto + tampa isolante 220 V | ⏳ **Pendente** |
+| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` *(fecha 100% do `09_item4_interface.scad`!)* | ✅ **100% Medido e STLs Exportados** *(Placa 8 — 23/12)* |
+| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`b_ponte`, `b_garfo`, `b_suporte_incl`, `b_alavanca`, `b_biela`, `b_haste`, `b_buchas`, `x_colar`, `b_tampa_rente`) | ✅ **100% Medido e STLs Exportados** *(Placas 9A/9C/10B — `b_buchas` impressas 24/12)* |
+| **Seção 3 — Cabeça Lançadora (`04` / `05`)** | **6 arquivos / 8 sólidos** (`3× placa`, `corpo_v4`, `capa`, `disco_led`, `difusor`, `tampa_tras`) + **compra Lote 2** (sextavados 12 mm + cap. 1000 µF) | ✅ **Medido 24/12 (v2.3 auditada `APROVADO`, 33/33 CGAL `PASS_VAZIO` — aguardando aprovação DEC-036)** |
+| **Seção 4 — Caixa Elétrica + Fonte Colmeia** | Modelagem dos **2 últimos `.scad`**: suportes curvos no cesto + tampa isolante 220 V | ⏳ **Único bloco pendente!** |
 | **Seção 5 — Cesto Plástico (DEC-052) + PVC DN 50 + Porcas M6/M8** | `u_cesto`, `contra_chapas`, `suporte_parede`, `lamina`, `u_cano_luva`, `adaptador_pvc`, `bracadeira` | ✅ **100% Medido e Impresso** *(Placas 2, 5, 6 e 7A)* |
 | **Seção 6 — `JGB37-520`, Flange `6 mm` e MDF `6,3 mm`** | `cupula`, `bucha_608`, `suporte_motor`, `cubo`, `3× mancal_608` (`SCAD/10` e `SCAD/11`) | ✅ **100% Medido e Impresso** *(Placas 4, 7A e 7C)* |
 
@@ -60,24 +60,24 @@ Versão 2.0 — 23/12/2026 · **Fonte única de conferência física (`PEND-01`)
 
 ---
 
-## 3. Cabeça Lançadora (`revisao/04_cabeca_v2.scad`, `05_capa_frontal_v2.scad`) — ⏳ PENDENTE
+## 3. Cabeça Lançadora (`revisao/04_cabeca_v2.scad`, `05_capa_frontal_v2.scad`) — ✅ MEDIDO EM 24/12/2026 (v2.3 auditada — aguardando aprovação DEC-036)
 
-> Destrava **6 arquivos / 8 sólidos**: `placa` (3×), `corpo_v4_imp`, `capa_imp`, `disco_imp`, `difusor_imp`, `tampa_tras_imp` — e **define a compra dos sextavados `12 mm` (Lote 2)**.
+> Destrava **6 arquivos / 8 sólidos**: `placa` (3×), `corpo_v4_imp`, `capa_imp`, `disco_imp`, `difusor_imp`, `tampa_tras_imp` (**v2.3 auditada `APROVADO`, 33/33 CGAL `PASS_VAZIO`, 100% Zero-Suporte**) — e **definiu o Lote 2** (Opção B: sextavados `12 mm` furo `5 mm` esp. `5–6 mm` + porcas M5 autotravantes + capacitores `1000 µF / 25 V` `Ø 10 mm`).
 
 | Componente / Cota | Como medir | Valor nominal no CAD | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|---|
-| **Rodas `Kyosho 36237-42B`** — quantidade recebida | Conferir se chegaram 4 rodas (2 pares) | `4 un.` | — | | |
-| **Rodas `Kyosho`** — Ø externo (todas as 4 rodas) | Medir o Ø externo em 2 direções (90°) de **cada uma das 4 rodas** | `64,0` | `roda_d` | | Escolheremos as 3 mais parecidas (diferença `< 0,3 mm`) |
-| **Rodas `Kyosho`** — largura total | Largura do pneu/aro de face a face | `26,0` | `roda_l` | | |
-| **Rodas `Kyosho`** — sextavado interno `12 mm` e furo | Medida entre faces do sextavado, **profundidade até o batente** e **Ø do furo central** | `12,0` | `folga_adaptador` | | |
-| **Motor `A2212 1000KV`** — Ø externo e comprimento | Ø externo da carcaça + comprimento do corpo **sem contar o eixo** | `Ø 27,5 × 30,0` | `motor_d`, `motor_l` | | |
-| **Motor `A2212`** — furação da base M3 (entre centros) | Distância **entre centros** dos 2 pares opostos de furos roscados M3 na base/cruzeta | `16,0 × 19,0` | `cruz_a`, `cruz_b` | | Conferir também profundidade máx. segura do parafuso M3 sem tocar bobina |
-| **Motor `A2212`** — ressalto/eixo traseiro | Ø do ressalto ou ponta traseira do eixo + quanto projeta para trás da base | Furo CAD `Ø 12,0` | `furo_centro` | | |
-| **Adaptador de hélice `A2212` (CRÍTICO — Lote 2!)** | Comprimento da **face frontal do motor até o batente da hélice** + **Ø da rosca** (`M5`/`M6`?) + **Ø e comprimento da parte cilíndrica lisa** (se existir!) | `folga = 4,0` / `M5` ou `M6` | `folga_adaptador` | | **Obrigatório antes de comprar os sextavados `12 mm`!** |
-| **ESC `LittleBee 30A-S`** — envelope com termorretrátil (C × L × E) | Comprimento × Largura × Espessura já com o termorretrátil | `36,0 × 18,0 × 6,0` | `esc_l`, `esc_w`, `esc_h` | | Anotar por qual lado saem os fios de força/motor/sinal |
-| **Anel LED `WS2812B` (24 LEDs)** — Ø ext / Ø int / espessura | Ø externo da placa, Ø interno da placa e **espessura total (PCB + LEDs SMD)** | `72,0 / 54,0 / 3,6` *(CAD `72,4 / 53,6`)* | `anel_de`, `anel_di`, `anel_esp` | | Anotar em qual face ficam os pads de solda (frente ou verso) |
-| **Capacitor `1000 µF / 25 V`** — Ø × comprimento | Ø externo do cilindro × altura do corpo metálico (sem pernas) | `~10,0 × 17,0` *(CAD `10,6 × 17,5`)* | `cap_d`, `cap_l` | | Encaixe no clipe interno da capa frontal |
-| **Receptor IR `5 mm`** — Ø bulbo, aba e tipo | Ø do bulbo (`5,0`), Ø da aba da base (se houver) e testar no multímetro (fotodiodo vs fototransistor) | `5,0` *(CAD `ir_d = 5,2`)* | `ir_d` | | |
+| **Rodas `Kyosho 36237-42B`** — quantidade recebida | Conferir se chegaram 4 rodas (2 pares) | `4 un.` | — | **`4 un.`** | 2 pares recebidos |
+| **Rodas `Kyosho`** — Ø externo (todas as 4 rodas) | Ø externo de cada uma das 4 rodas | `64,0` *(antigo)* | `roda_d = 64,5` | **2× (`64,5` e `64,3`) + 2× (`64,6` e `64,9`)** | Adotadas as 3 mais próximas (`64,3 / 64,5 / 64,6`, variação `0,3 mm`, **`roda_d = 64,5`**; `64,9` de reserva) |
+| **Rodas `Kyosho`** — largura total | Largura do pneu/aro de face a face | `26,0` | `roda_l = 26,0` | **`26,0`** | Confirmado igual ao nominal (`u_flange = 84,0` e `lobo_c` 100% preservados!) |
+| **Rodas `Kyosho`** — sextavado interno `12 mm` e furo | Entre faces do sextavado, profundidade até o batente e Ø do furo central | `12,0` | `folga_adaptador = 12,0` | **Hex `11,5` / prof. `4,5` / furo `Ø 4,0`** | Na Opção B (pinça M5), **alargar o furo central da roda para `Ø 5,2 mm`** |
+| **Motor `A2212 1000KV`** — Ø externo e comprimento | Ø externo da carcaça + comprimento do corpo sem eixo | `Ø 27,5 × 30,0` *(antigo)* | `motor_d = 27,6`, `motor_l = 27,6` | **`Ø 27,6 × 27,6`** | `−2,4 mm` mais curto que o nominal; eixo frontal nu `Ø 3,0–3,17 × 10,8 mm` |
+| **Motor `A2212`** — furação da base M3 (entre centros) | Entre centros dos 2 pares opostos M3 + prof. máx. segura | `16,0 × 19,0` | `cruz_a = 16`, `cruz_b = 19` *(mini-rasgo `16..19`)* | **`16,0`** / prof. máx. segura **`4,0`** | Mini-rasgo `16..19 mm` na `placa`; **usar parafusos `M3 × 6 mm`** p/ não tocar a bobina! |
+| **Motor `A2212`** — ressalto/eixo traseiro | Ø do eixo traseiro + anel trava + projeção atrás da base | `Ø 12,0` *(antigo)* | `furo_centro = 9,0` | **Eixo `Ø 3,0` + trava `Ø 6,0` (`~2 mm`)** | `furo_centro = 9,0 mm` (`1,5 mm` radial livre e parede `1,8 mm` nos M3) |
+| **Adaptador de hélice `A2212` (Opção B — Lote 2!)** | Pinça cônica `M5`: tampa dourada→face serrilhada + sobra acima (liso + rosca) | `folga = 4,0` *(antigo)* | `folga_adaptador = 12,0` | **Base→serrilhada `11,0` / sobra `13,5` (`2,5` liso + `11,0` rosca `M5 Ø ~5,0`)** | **Opção B escolhida pelo Allan:** sextavado `12 mm` furo `5 mm` esp. `5–6 mm` − rebaixo `4,5 mm` da roda → ponto médio **`folga_adaptador = 12,0 mm`** |
+| **ESC `LittleBee-Spring 30A`** — envelope com termorretrátil | Comprimento × Largura × Espessura + saída dos fios | `36,0 × 18,0 × 6,0` *(antigo)* | `esc_l = 38,0`, `esc_w = 18,0`, `esc_h = 5,5` | **`38,0 × 18,0 × 5,5`** | `+2,0 mm` mais longo; fios 16 AWG + sinal de um lado, 3 pads motor do outro → pods alargados em `tampa_tras_escs()` |
+| **Anel LED `WS2812B` (24 LEDs)** — Ø ext / Ø int / espessura | Ø ext, Ø int e espessura total (incluindo soldas) | `72,0 / 54,0 / 3,6` *(antigo)* | `anel_de = 73,2`, `anel_di = 52,3`, `anel_esp = 3,0` | **`72,7 / 52,8 / 3,0`** | Rabichos pré-soldados no verso (manter `DI`, remover `DO`); bocal `46,6→48,6` (`bocal_de = 51,5`), rasgo `264°..276°` |
+| **Capacitor `1000 µF / 25 V`** — Ø × comprimento | Ø externo × altura do corpo | `~10,0 × 17,0` | `cap_d = 10,6`, `cap_l = 17,5` | **Pendente compra (Lote 2)** | Não localizado no pacote Shopee (amarelo `104` `Ø 5,6 mm` é o cerâmico `100 nF` do `74AHCT125` ✅); clipe mantido p/ padrão comercial **`Ø 10 × 17–20 mm`** |
+| **Receptor IR `5 mm`** — Ø bulbo e aba | Ø do bulbo e Ø da aba da base | `5,0` *(CAD `5,2`)* | `ir_d = 5,1` | **Bulbo `4,8` / aba `5,6`** | Aplicado `ir_d = 5,1 mm` em `corpo_v4()` (aba `5,6 mm` atua como batente) |
 
 ---
 

@@ -1,62 +1,70 @@
 // =====================================================================
-// Robo de tenis de mesa - CABECA v2 (item 1.4, parte 1) - APROVADA
+// Robo de tenis de mesa - CABECA v2.1 (item 1.4, parte 1) — Secao 3 REAL (24/12/2026)
 // Corpo da cabeca + PLACA DE MOTOR SEPARADA com PARAFUSO DE REGULAGEM
 // + gabarito de aperto + previa de montagem.
-// Unidades: mm. Base: claude/geometria-cabeca.md (v1.4)
+// Unidades: mm. Base: claude/geometria-cabeca.md (v1.4) + medicoes-reais.md (Secao 3)
 //
-// Diferenca para a v1: o motor nao prende mais direto na aba.
-//   - Motor preso na PLACA por furos fixos (cruzeta 16/19).
-//   - PLACA presa na ABA por 2 parafusos M3 que passam em rasgos da aba
-//     e roscam em insertos na placa (curso +/- 3 mm).
-//   - BATENTE na ponta de fora da aba, com 1 parafuso M3 de regulagem
-//     (inserto no batente) cuja ponta encosta na borda da placa.
-//     Cada volta = 0,5 mm. A forca do aperto da bola empurra a roda
-//     para fora, contra a ponta do parafuso -> o parafuso e o batente.
-//   - 22/11/2026: tudo M3 (antes M4 na fixacao/ajuste) - usa os insertos M3
-//     ja comprados (O 4,6 x 5,7 -> furo O 4,0 x 6,7).
+// Atualizacoes v2.1 (paquimetro 24/12/2026 — Opcao B Pinca M5 + Sextavado 12 mm):
+//   - Rodas Kyosho 36237-42B reais: roda_d = 64,5 (3 melhores: 64,3/64,5/64,6),
+//     roda_l = 26,0; folga_roda_base = 3,75 -> z_base_topo = -36,0 e z_base = -41,0
+//     (u_flange = 84,0 mm 100% preservado p/ b_tubo_orelhas_imp.stl JA IMPRESSO!).
+//   - Contorno lobo_c = [52,25, 24] preservado -> triangulo(0), tri_d e ang_sim
+//     100% compativeis com x_colar_imp.stl e 06_mira_b.scad / 07_mira_b125r.scad!
+//   - Motor A2212 1000KV real: Ø 27,6 x 27,6 mm; folga_adaptador = 12,0 mm (pinca M5
+//     11,0 + hex 12 mm esp. 5-6 - rebaixo roda 4,5); furo_centro = 9,0 mm (eixo Ø 3
+//     + trava Ø 6 -> 1,5 mm radial livre e parede 1,8 mm p/ furos M3 em +-8,0).
+//   - Furacao da base do motor em placa() a prova de erro (16x16 OU 16x19):
+//     par X exato em +-8,0 + par Z em mini-rasgos +-8,0..+-9,5 (usar M3 x 6 mm p/
+//     respeitar profundidade maxima segura 4,0 mm da bobina!).
+//   - Sensor IR 5 mm real: ir_d = 5,1 (bulbo 4,8 mm, aba 5,6 mm como batente).
+//   - placa impressa em Z=0 com face do motor na mesa (rebaixos/insertos p/ cima, ZERO suporte).
 //
 // Sistema de coordenadas: z = eixo da bola (sai para +z); z = 0 e o
 // plano das rodas. Rodas a 65,33°, 185,33° e 305,33° (ang_sim = -24,67°
 // -> pontas da capa em 90°, 210° e 330°, DEC-047). Pivo em z = -L.
 //
-// peca: "montagem" | "explodido" | "ajuste" | "corpo" | "placa" | "gabarito"
-//       | "colisao" | "capa_montagem" | "capa_explodido" | "capa_lateral"
-//       | "capa_frente" | "colisao_capa" | "teste_contorno" | "teste_corte"
-//       | "corpo_contorno"
+// Seletores completos (peca = ...):
+//   Montagens:  "montagem" | "explodido" | "ajuste" | "trilho" | "capa"
+//               | "capa_explodida" | "corpo_contorno"
+//   Impressao:  "corpo" | "placa" | "gabarito" | "capa_lateral" | "capa_frente"
+//   Testes:     "colisao" | "colisao_capa" | "teste_contorno" | "teste_corte"
 // =====================================================================
 
-peca = "montagem";
+/* [Visualizacao / Peca] */
+// Selecione a montagem, peca imprimivel ou teste CGAL
+peca = "montagem"; // [montagem, explodido, ajuste, corpo, placa, gabarito, colisao, trilho, capa, capa_explodida, capa_lateral, capa_frente, colisao_capa, teste_contorno, teste_corte, corpo_contorno]
 
 /* [Bola] */
 bola_d = 40.0;
 
-/* [Rodas - Kyosho 36237 (conferir)] */
-roda_d = 64;
-roda_l = 26;
+/* [Rodas - Kyosho 36237-42B REAIS (paquimetro 24/12/2026)] */
+roda_d = 64.5;         // 3 melhores rodas: 64,3 / 64,5 / 64,6 mm
+roda_l = 26.0;
 delta  = 1.25;
-R = bola_d/2 + roda_d/2 - delta;   // 50.75
+R = bola_d/2 + roda_d/2 - delta;   // 51.00
 // Alinhamento simetrico da capa triangular (DEC-047): gira as 3 rodas em -24,67° para que
 // 1 ponta da capa fique EXATAMENTE no topo (90°) e a base inferior fique 100% horizontal (270°)!
-lobo_c   = [R + 1.5, 24];          // centro do lobulo (moldura local da roda): cobre roda, motor e aba
-ang_sim  = -atan2(lobo_c[1], lobo_c[0]);   // ~-24,671°
+// lobo_c preservado em [52.25, 24] para manter triangulo(0) e tri_d 100% compativeis com x_colar_imp!
+lobo_c   = [52.25, 24];            // centro do lobulo (preserva tri_d = 60,498 e ang_sim = -24,671°)
+ang_sim  = -atan2(lobo_c[1], lobo_c[0]);   // -24,671°
 roda_ang = [90 + ang_sim, 210 + ang_sim, 330 + ang_sim];   // [65,33°, 185,33°, 305,33°] -> pontas em [90°, 210°, 330°]
 
-/* [Motor A2212 (conferir)] */
-motor_d   = 27.5;
-motor_l   = 30;
-folga_adaptador = 4;
-cruz_a    = 16;        // par de furos no eixo radial
-cruz_b    = 19;        // par de furos no eixo z
+/* [Motor A2212 1000KV REAL + Pinca M5 / Hex 12 mm (Opcao B — 24/12/2026)] */
+motor_d   = 27.6;
+motor_l   = 27.6;
+folga_adaptador = 12.0; // pinca M5 (11,0) + hex 12 mm esp. 5-6 - rebaixo 4,5 da roda Kyosho -> 11,5-12,5 (centro 12,0)
+cruz_a    = 16;         // par de furos exato no eixo radial (+-8,0)
+cruz_b    = 19;         // par de mini-rasgos no eixo z (+-8,0..+-9,5 -> cobre 16x16 e 16x19!)
 furo_m3   = 3.4;
-cabeca_m3 = 6.2;       // rebaixo para cabeca de parafuso M3
-furo_centro = 12;
+cabeca_m3 = 6.2;        // rebaixo para cabeca de parafuso M3 (usar M3 x 6 mm -> <= 2,2 mm na base do motor!)
+furo_centro = 9.0;      // eixo traseiro real Ø 3 + trava Ø 6 (1,5 mm radial livre + reforca parede M3!)
 
 /* [Placa do motor] */
 placa_t     = 7;       // cabe o inserto M3 (5,7 mm)
 placa_x0    = -20;     // borda de dentro (relativa ao eixo do motor)
 placa_x1    = 14;      // borda de fora (onde o parafuso de regulagem encosta)
 placa_z     = 21;      // meia altura
-fix_pos     = [[-13, 15], [-13, -15]];   // parafusos de fixacao [x, z]
+fix_pos     = [[-13, 13.0], [-13, -13.0]];   // parafusos de fixacao [x, z] (deixa 1,6 mm de parede ate o chanfro 45° do trilho!)
 inserto_d   = 4.0;     // furo para inserto M3 (O 4,6 x 5,7) - capa
 inserto_p   = 6.2;
 // Fixacao e ajuste da placa: M3 (22/11/2026, aprovado pelo Allan; antes M4)
@@ -74,7 +82,7 @@ aba_x0     = -24;      // aba, relativa ao eixo do motor
 batente_l  = 9;        // espessura do batente (direcao radial)
 batente_folga = 1;     // folga entre placa (no curso maximo p/ fora) e batente
 aba_topo   = 27;      // acima do trilho de cima
-folga_roda_base = 4;
+folga_roda_base = 3.75; // preserva z_base_topo = -36,0 e z_base = -41,0 com roda_d = 64,5 (u_flange = 84,0!)
 base_t     = 5;
 nervura_t  = 4;
 L          = 60;
@@ -82,7 +90,7 @@ L          = 60;
 /* [Trilho da placa] */
 trilho_w     = 4;      // largura de cada guia (direcao z)
 trilho_folga = 0.25;   // folga placa x guia (de cada lado)
-trilho_h     = placa_t - 1.5;  // quanto a guia sobe da aba (direcao do motor)
+trilho_h     = 4.0;    // engate do trilho na placa de 7 mm (rabo-de-andorinha 44° no trilho superior -> ZERO cantilever!)
 
 /* [Previsao: capa com LED (fase futura)] */
 capa_inserto = true;   // 2 insertos M3 no topo de cada aba para fixar a capa
@@ -97,8 +105,8 @@ led_ang      = [30, 150, 270];
 furo_cabo_led = 7;     // passagem de cabo na base (LED / sensores da capa)
 furo_feixe    = 11;    // passagem do feixe principal (embaixo, 270 graus) - 22/11
 
-/* [Sensor IR] */
-ir_d   = 5.2;
+/* [Sensor IR 5 mm REAL (bulbo 4,8 mm, aba 5,6 mm como batente)] */
+ir_d   = 5.1;
 ir_z   = -30;
 ir_ang = ang_sim;      // acompanha rotacao das rodas (-24,67° -> livra 30° de cada roda!)
 
@@ -158,14 +166,23 @@ module parafuso_m3(l) { color("Silver") { cylinder(d=3, h=l); translate([0,0,-3]
 module placa() {
     difference() {
         translate([placa_x0, 0, -placa_z]) cube([placa_x1 - placa_x0, placa_t, 2*placa_z]);
-        // furos da cruzeta: passam a placa, cabeca rebaixada do lado da aba
-        for (p = [[ cruz_a/2,0],[-cruz_a/2,0],[0, cruz_b/2],[0,-cruz_b/2]]) translate([p[0],0,p[1]]) {
+        // Par de furos exato em X (cruz_a = 16 -> +-8,0): usar M3 x 6 mm (3,8 mm PETG -> <= 2,2 mm no motor, < 4,0 mm bobina)
+        for (sx = [-1, 1]) translate([sx * cruz_a/2, 0, 0]) {
             furo_y(furo_m3);
-            translate([0, placa_t - 3.2, 0]) rotate([-90,0,0]) cylinder(d=cabeca_m3, h=4);
+            translate([0, placa_t - 3.2, 0]) rotate([-90, 0, 0]) cylinder(d=cabeca_m3, h=4);
+        }
+        // Par de mini-rasgos em Z (cobre 16x16 e 16x19 sem folga lateral: z = +-8,0 .. +-9,5)
+        for (sz = [-1, 1]) {
+            hull() for (rz = [cruz_a/2, cruz_b/2]) translate([0, 0, sz * rz]) furo_y(furo_m3);
+            hull() for (rz = [cruz_a/2, cruz_b/2]) translate([0, placa_t - 3.2, sz * rz]) rotate([-90, 0, 0]) cylinder(d=cabeca_m3, h=4);
         }
         furo_y(furo_centro);
         // insertos M3 dos 2 parafusos de fixacao (entram pelo lado da aba)
         for (p = fix_pos) translate([p[0], placa_t - ins_fix_p, p[1]]) rotate([-90,0,0]) cylinder(d=ins_fix_d, h=ins_fix_p + 1);
+        // chanfro 45° na aresta superior-traseira (encaixa no rabo-de-andorinha 44° do trilho superior -> ZERO suporte em corpo e placa!)
+        translate([placa_x0 - 1, placa_t, placa_z])
+            rotate([0, 90, 0]) linear_extrude(placa_x1 - placa_x0 + 2)
+            polygon([[-0.01, 0.01], [-0.01, -4.4], [4.4, 0.01]]);
         // marca de referencia na borda de fora (onde o parafuso encosta)
         translate([placa_x1 - 0.6, -1, -0.5]) cube([1, placa_t + 2, 1]);
     }
@@ -180,9 +197,18 @@ module aba() {
             // batente: sobe da aba em direcao ao motor, cobrindo a espessura da placa
             translate([R + x_batente0, y_placa - 2, -10]) cube([batente_l, placa_t + 2 + 0.01, 20]);
             translate([R + x_batente0, y_placa - 2, z_base]) cube([batente_l, placa_t + 2 + 0.01, 10 - z_base - 20]);
-            // trilho: 2 guias (em cima e embaixo) onde a placa corre ao longo do raio
-            for (sz=[-1,1]) translate([R + aba_x0, y_aba - trilho_h, sz > 0 ? placa_z + trilho_folga : -placa_z - trilho_folga - trilho_w])
+            // trilho inferior: guia plana + mao-francesa 42° continua por baixo (ZERO overhang!)
+            translate([R + aba_x0, y_aba - trilho_h, -placa_z - trilho_folga - trilho_w])
                 cube([x_batente0 - aba_x0 + 0.01, trilho_h + 0.01, trilho_w]);
+            let(z_tr_inf = -placa_z - trilho_folga - trilho_w, h_mf = trilho_h / tan(42))
+            translate([R + aba_x0, y_aba, z_tr_inf + 0.01])
+                rotate([0, 90, 0]) linear_extrude(x_batente0 - aba_x0 + 0.01)
+                polygon([[0, 0], [0, -trilho_h], [h_mf, 0]]);
+            // trilho superior: rabo-de-andorinha 44° (encosta na aba em z=17,11 -> sobe a 44° ate z=21,25: ZERO cantilever 90°!)
+            let(z_tr_sup = placa_z + trilho_folga, h_sup = trilho_h / tan(44))
+            translate([R + aba_x0, y_aba, z_tr_sup])
+                rotate([0, 90, 0]) linear_extrude(x_batente0 - aba_x0 + 0.01)
+                polygon([[-trilho_w, 0.01], [-trilho_w, -trilho_h], [0, -trilho_h], [h_sup, 0.01]]);
             // nervuras atras
             // nervura de fora junto ao batente; a borda segue o lado do triangulo
             for (x = [aba_x0 + nervura_t/2, x_batente0 - nervura_t/2]) translate([R + x, y_aba + aba_t, z_base])
@@ -192,8 +218,14 @@ module aba() {
         translate([R, y_aba, 0]) {
             // rasgos dos 2 parafusos de fixacao (M3)
             for (p = fix_pos) translate([p[0], 0, p[1]]) furo_y(furo_fix, 2*curso);
-            // janela central: acesso as cabecas da cruzeta e eixo traseiro
-            translate([0,0,0]) furo_y(furo_centro + 10, 2*curso);
+            // janela central com teto em gota 42° (acesso as cabecas da cruzeta 16x19, ZERO overhang no topo!)
+            let(r_jan = max(22, furo_centro + 10) / 2, ag = 42)
+            union() {
+                furo_y(2*r_jan, 2*curso);
+                hull() for (sx = [-1, 1]) translate([sx*curso, 0, 0])
+                    rotate([-90, 0, 0]) linear_extrude(60, center=true)
+                    polygon([[0, -r_jan/sin(ag)], [-r_jan*cos(ag), -r_jan*sin(ag)], [r_jan*cos(ag), -r_jan*sin(ag)]]);
+            }
         }
         // previsao da capa: 2 insertos M3 no topo da aba
         if (capa_inserto) for (x=[aba_x0 + 8, x_aba1 - 8]) translate([R + x, y_aba + aba_t/2, aba_topo - inserto_p]) cylinder(d=inserto_d, h=inserto_p + 1);
@@ -220,7 +252,7 @@ module corpo_bruto() {
         translate([0,0,z_base - 1]) cylinder(d=tubo_di, h=200);
         translate([0,0,z_tubo_fim - 2]) cylinder(d1=tubo_di, d2=tubo_di + 4, h=2.01);
         translate([0,0,ir_z]) rotate([0,0,ir_ang]) rotate([0,90,0]) cylinder(d=ir_d, h=tubo_de + 2, center=true);
-        for (a=[30,150,270]) rotate([0,0,a]) translate([tubo_de/2 + 5, 0, z_base - 1]) cylinder(d=4.0, h=7.5);
+        for (a=[30,150,270]) rotate([0,0,a]) translate([30.5, 0, z_base - 1]) cylinder(d=4.0, h=7.5); // DEC-024: alinhado a r_furo_flange = 30,5 mm em 91_camara_v1
         // previsao: passagem do cabo da capa/LED
         rotate([0,0,30]) translate([tubo_de/2 + 18, 0, z_base - 1]) cylinder(d=furo_cabo_led, h=base_t + 2);
         // 22/11: passagem do feixe principal (12 V + cabos de rede), embaixo, vindo pela parte de baixo do tubo movel
@@ -267,7 +299,7 @@ if (peca == "explodido" || peca == "ajuste") {   // uma roda (a de 330 graus) vi
     }
 }
 if (peca == "corpo")    translate([0,0,-z_base]) corpo();
-if (peca == "placa")    rotate([-90,0,0]) placa();
+if (peca == "placa")    rotate([90,0,0]) placa();   // face do motor plana em Z=0; rebaixos e insertos p/ cima (ZERO suporte!)
 if (peca == "gabarito") translate([0,0,4]) gabarito();
 if (peca == "colisao") {
     for (dx = [-curso, curso]) {
@@ -299,12 +331,17 @@ capa_borda_r = 10;     // arredondamento da borda da frente
 disco_d      = 84;     // furo da frente para o disco central
 pos_parafusos_capa = [ for (a = roda_ang) for (x = [aba_x0 + 8, x_aba1 - 8])
     let(p = [R + x, y_aba + aba_t/2]) [p[0]*cos(a) - p[1]*sin(a), p[0]*sin(a) + p[1]*cos(a)] ];
-module capa_solida(o) {   // triangulo extrudado com a borda da frente arredondada (convexo -> hull)
-    zf = capa_z1 - capa_parede + o;    // frente (o = capa_parede -> face externa)
+module capa_solida(o) {   // triangulo extrudado com borda frontal R10 + chanfro tangente C1 44° (ZERO overhang > 45° em capa_imp!)
+    zf   = capa_z1 - capa_parede + o;             // frente (o = capa_parede -> face externa z = 45,0)
+    angc = 44;                                    // angulo maximo na borda frontal (<= 44° -> ZERO suporte / ZERO azul!)
+    z_c  = capa_borda_r * (1 - sin(angc));        // altura do trecho chanfrado 44° (~3,05 mm junto a mesa)
+    dr_c = capa_borda_r * (1 - cos(angc));        // recuo radial no ponto tangente (~2,81 mm)
+    dr_f = dr_c + z_c * tan(angc);                // recuo radial total na face frontal zf (~5,76 mm)
     hull() {
-        translate([0,0,z_base - 1]) linear_extrude(0.01) triangulo(capa_folga + o);
-        for (t = [0:15:90]) translate([0,0,zf - capa_borda_r + capa_borda_r*sin(t)])
+        translate([0, 0, z_base - 1]) linear_extrude(0.01) triangulo(capa_folga + o);
+        for (t = [0:4:angc]) translate([0, 0, zf - capa_borda_r + capa_borda_r*sin(t)])
             linear_extrude(0.01) triangulo(capa_folga + o - capa_borda_r + capa_borda_r*cos(t));
+        translate([0, 0, zf - 0.01]) linear_extrude(0.01) triangulo(capa_folga + o - dr_f);
     }
 }
 module capa_inteira() {
