@@ -1,10 +1,10 @@
 // =====================================================================
-// Robo de tenis de mesa - CABECA v2.1 (item 1.4, parte 1) — Secao 3 REAL (24/12/2026)
+// Robo de tenis de mesa - CABECA v2.4 (item 1.4, parte 1) — Secao 3 REAL (24/12/2026)
 // Corpo da cabeca + PLACA DE MOTOR SEPARADA com PARAFUSO DE REGULAGEM
 // + gabarito de aperto + previa de montagem.
 // Unidades: mm. Base: claude/geometria-cabeca.md (v1.4) + medicoes-reais.md (Secao 3)
 //
-// Atualizacoes v2.1 (paquimetro 24/12/2026 — Opcao B Pinca M5 + Sextavado 12 mm):
+// Atualizacoes v2.1..v2.4 (paquimetro 24/12/2026 — Opcao B Pinca M5 + Sextavado 12 mm):
 //   - Rodas Kyosho 36237-42B reais: roda_d = 64,5 (3 melhores: 64,3/64,5/64,6),
 //     roda_l = 26,0; folga_roda_base = 3,75 -> z_base_topo = -36,0 e z_base = -41,0
 //     (u_flange = 84,0 mm 100% preservado p/ b_tubo_orelhas_imp.stl JA IMPRESSO!).
@@ -18,6 +18,9 @@
 //     respeitar profundidade maxima segura 4,0 mm da bobina!).
 //   - Sensor IR 5 mm real: ir_d = 5,1 (bulbo 4,8 mm, aba 5,6 mm como batente).
 //   - placa impressa em Z=0 com face do motor na mesa (rebaixos/insertos p/ cima, ZERO suporte).
+//   - v2.2/v2.3: borda frontal R10 + chanfro C1 44°; furos flange DEC-024 (r=30,5);
+//     trilho inferior c/ mao-francesa 42° e trilho superior rabo-de-andorinha 44° (ZERO suporte).
+//   - v2.4 (24/12/2026): janela central das abas fechada p/ maior rigidez e acabamento liso.
 //
 // Sistema de coordenadas: z = eixo da bola (sai para +z); z = 0 e o
 // plano das rodas. Rodas a 65,33°, 185,33° e 305,33° (ang_sim = -24,67°
@@ -216,16 +219,8 @@ module aba() {
                 linear_extrude(nervura_t) polygon([[0,0],[aba_topo - z_base - 6,0],[0,14]]);
         }
         translate([R, y_aba, 0]) {
-            // rasgos dos 2 parafusos de fixacao (M3)
+            // rasgos dos 2 parafusos de fixacao (M3); chapa central fechada (v2.4) p/ rigidez contra vibracao
             for (p = fix_pos) translate([p[0], 0, p[1]]) furo_y(furo_fix, 2*curso);
-            // janela central com teto em gota 42° (acesso as cabecas da cruzeta 16x19, ZERO overhang no topo!)
-            let(r_jan = max(22, furo_centro + 10) / 2, ag = 42)
-            union() {
-                furo_y(2*r_jan, 2*curso);
-                hull() for (sx = [-1, 1]) translate([sx*curso, 0, 0])
-                    rotate([-90, 0, 0]) linear_extrude(60, center=true)
-                    polygon([[0, -r_jan/sin(ag)], [-r_jan*cos(ag), -r_jan*sin(ag)], [r_jan*cos(ag), -r_jan*sin(ag)]]);
-            }
         }
         // previsao da capa: 2 insertos M3 no topo da aba
         if (capa_inserto) for (x=[aba_x0 + 8, x_aba1 - 8]) translate([R + x, y_aba + aba_t/2, aba_topo - inserto_p]) cylinder(d=inserto_d, h=inserto_p + 1);

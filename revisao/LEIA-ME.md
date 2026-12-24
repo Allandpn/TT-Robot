@@ -24,7 +24,7 @@ Atualizado em **24/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ### Etapa 2 — Cabeça lançadora (placas de motor, gabaritos de aperto, corpo e capa frontal)
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
-| 04 | [`04_cabeca_v2.scad`](04_cabeca_v2.scad) | **✅ Aprovado v2.3 (24/12 — promovido p/ `SCAD/` + `placa_motor_imp.stl` Placa 11A):** `Kyosho` `roda_d = 64,5`, `A2212` `27,6 × 27,6`, `folga_adaptador = 12,0` (Opção B pinça M5), `furo_centro = 9,0`, mini-rasgos `16..19 mm` (**`M3 × 6 mm`**), `ir_d = 5,1`, `u_flange = 84,0` e `lobo_c` 100% preservados + **Customizer *select* c/ 16 seletores** | `"montagem"` \| `"explodido"` \| `"ajuste"` \| `"corpo"` \| `"placa"` \| `"gabarito"` \| `"colisao"` \| `"trilho"` \| `"capa"` \| `"capa_explodida"` \| `"capa_lateral"` \| `"capa_frente"` \| `"colisao_capa"` \| `"teste_contorno"` \| `"teste_corte"` \| `"corpo_contorno"` |
+| 04 | [`04_cabeca_v2.scad`](04_cabeca_v2.scad) | **✅ Aprovado v2.4 (24/12 — promovido p/ `SCAD/` + `placa_motor_imp.stl` / `corpo_v4_imp.stl` v2.4 Placa 11A):** `Kyosho` `roda_d = 64,5`, `A2212` `27,6 × 27,6`, `folga_adaptador = 12,0` (Opção B pinça M5), `furo_centro = 9,0`, mini-rasgos `16..19 mm` (**`M3 × 6 mm`**), `ir_d = 5,1`, **3 abas sólidas/fechadas (zero janela central)**, `u_flange = 84,0` e `lobo_c` 100% preservados + **Customizer *select* c/ 16 seletores** | `"montagem"` \| `"explodido"` \| `"ajuste"` \| `"corpo"` \| `"placa"` \| `"gabarito"` \| `"colisao"` \| `"trilho"` \| `"capa"` \| `"capa_explodida"` \| `"capa_lateral"` \| `"capa_frente"` \| `"colisao_capa"` \| `"teste_contorno"` \| `"teste_corte"` \| `"corpo_contorno"` |
 | 05 | [`05_capa_frontal_v2.scad`](05_capa_frontal_v2.scad) | **✅ Aprovado v2.3 (24/12 — promovido p/ `SCAD/` + 5 STLs Placas 11A/12B/13E, 100% Zero-Suporte):** `corpo_v4_imp.stl`, `capa_imp.stl` (90° DEC-047, `C1 44°`, torres/orelhas `42,7°`), `disco_imp.stl` (`WS2812B` `73,2/52,3`, `3× M3 × 20–22 mm`), `difusor_imp.stl` (`1,6 mm` translúcido) e `tampa_tras_imp.stl` (`11 mm` `43,7°`, `LittleBee 38×18×5,5`, `3× M3 × 12–14 mm`) + **Customizer *select* c/ 12 seletores** (**33/33 CGAL `PASS_VAZIO`**) | `"montagem"` \| `"explodido"` \| `"corte_capa"` \| `"capa_imp"` \| `"disco_imp"` \| `"difusor_imp"` \| `"tampa_tras_imp"` \| `"corpo_v4_imp"` \| `"t_colisao_capa"` \| `"t_colisao_disco"` \| `"t_colisao_escs"` \| `"t_colisao_tampa_tras"` |
 
 ### Etapa 3 — Mira B e colar traseiro
@@ -58,15 +58,15 @@ Atualizado em **24/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 
 ---
 
-## Boletim de Auditoria — Cabeça Lançadora v2.3 (`24/12/2026` — `APROVADO`, `33/33` CGAL `PASS_VAZIO`, Zero-Suporte)
+## Boletim de Auditoria — Cabeça Lançadora v2.3 / v2.4 (`24/12/2026` — `APROVADO`, CGAL `PASS_VAZIO`, Zero-Suporte)
 
 | Peça (`peca = ...`) | Arquivo | Dimensões (mm) | Overhang > 50° | Massa PETG prática (100%) | Contact sheet 2×2 |
 |---|---|---|---:|---|---|
 | `placa` *(3×)* | `04_cabeca_v2.scad` | `34,0 × 42,0 × 7,0` | `0,0%` | `4,8–7,0 g`/un. (`10,7 g`) | [`04_cabeca_v2__placa_audit_2x2.png`](renders/04_cabeca_v2__placa_audit_2x2.png) |
-| `corpo_v4_imp` | `05_capa_frontal_v2.scad` | `200,8 × 186,8 × 68,0` | `1,8%` | `119,7–172,8 g` (`265,9 g`) | [`05_capa_frontal_v2__corpo_v4_imp_audit_2x2.png`](renders/05_capa_frontal_v2__corpo_v4_imp_audit_2x2.png) |
+| `corpo_v4_imp` *(v2.4 — abas sólidas)* | `05_capa_frontal_v2.scad` | `200,8 × 186,8 × 68,0` | `1,62%` | `126,6–182,8 g` (`281,2 g`) | [`05_capa_frontal_v2__corpo_v4_imp_audit_2x2.png`](renders/05_capa_frontal_v2__corpo_v4_imp_audit_2x2.png) |
 | `capa_imp` | `05_capa_frontal_v2.scad` | `207,6 × 193,6 × 86,5` | `0,1%` | `114,1–164,8 g` (`253,6 g`) | [`05_capa_frontal_v2__capa_imp_audit_2x2.png`](renders/05_capa_frontal_v2__capa_imp_audit_2x2.png) |
 | `disco_imp` | `05_capa_frontal_v2.scad` | `84,0 × 84,0 × 17,5` | `0,01%` | `14,0–20,3 g` (`31,2 g`) | [`05_capa_frontal_v2__disco_imp_audit_2x2.png`](renders/05_capa_frontal_v2__disco_imp_audit_2x2.png) |
 | `difusor_imp` | `05_capa_frontal_v2.scad` | `74,5 × 74,5 × 1,6` | `0,0%` | `2,1–3,0 g` (`4,6 g` sólido) | [`05_capa_frontal_v2__difusor_imp_audit_2x2.png`](renders/05_capa_frontal_v2__difusor_imp_audit_2x2.png) |
 | `tampa_tras_imp` | `05_capa_frontal_v2.scad` | `141,5 × 143,5 × 11,0` | `0,1%` | `12,6–18,3 g` (`28,1 g`) | [`05_capa_frontal_v2__tampa_tras_imp_audit_2x2.png`](renders/05_capa_frontal_v2__tampa_tras_imp_audit_2x2.png) |
 
-*Todas as 6 peças: `min_Z = 0,0 mm`, `manifold = True`, `floating_islands = 0`, envelope `≤ 207,6 mm < 240 mm`, 100% Zero-Suporte; regressão CGAL `07_mira_b125r.scad` = `PASS_VAZIO`. Total prático (c/ 3× `placa`): **`~276,9–400,2 g`** (`615,5 g` 100%).*
+*Todas as 6 peças: `min_Z = 0,0 mm`, `manifold = True`, `floating_islands = 0`, envelope `≤ 207,6 mm < 240 mm`, 100% Zero-Suporte; 6/6 CGAL v2.4 + regressão `07_mira_b125r.scad` = `PASS_VAZIO`. Total prático (c/ 3× `placa` + `corpo_v4_imp` v2.4): **`~283,8–410,2 g`** (`630,8 g` 100%).*
