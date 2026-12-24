@@ -1,6 +1,6 @@
 // =====================================================================
-// Robo de tenis de mesa - CAPA FRONTAL v2.2 + DISCO LED + SUPORTE ESCs
-// Versao 2.2 — 24/12/2026 (Secao 3 REAL + 100% Zero-Suporte + 100% Manifold)
+// Robo de tenis de mesa - CAPA FRONTAL v2.4 + DISCO LED + SUPORTE ESCs
+// Versao 2.4 — 24/12/2026 (rasgo de cabos de disco_led ampliado p/ ~28 mm x 8,4 mm em 266°..302°)
 // Consolidacao imprimivel na Bambu Lab A1 (peca inteira < 240 mm):
 //   - capa_frontal_inteira(): triangulo de pontas arredondadas (R 48) com
 //     borda frontal R10 + chanfro tangente C1 44° (ZERO overhang na mesa!),
@@ -16,8 +16,9 @@
 //     bocal curto conico (Ø 46,6 -> 48,6 mm, parede >= 1,45 mm na ponta,
 //     folga radial >= 4,3 mm p/ bola Ø 40), canal fundo de 12,2 mm para
 //     anel WS2812B real (Ø 72,7 / 52,8 / esp. 3,0 mm -> canal 73,2 / 52,3),
-//     rasgo angular 264°..276° p/ 3 soldas traseiras do rabicho DI direto ao
-//     capacitor, 3 furos M3 escareados ocultos no piso e 6 micro-ressaltos.
+//     rasgo curvo continuo 266°..302° (~28 mm x 8,4 mm) p/ soldas/conector
+//     traseiro do anel LED (alinhado ao capacitor 270° e calha 286°), 3 furos
+//     M3 escareados ocultos no piso e 6 micro-ressaltos.
 //     Traseira plana (z = 34,0 -> 1,75 mm livre das rodas 64,5) imprime ZERO suporte.
 //   - difusor_led(): anel separado em PETG branco/natural translucido
 //     (1,6 mm) de encaixe frontal (rebaixo 74,8 / 51,5; degrau 0,8 ext / 0,4 int).
@@ -268,9 +269,11 @@ module disco_led() {
             translate([0, 0, z_berco - 1.5]) cylinder(d1=3.4, d2=6.4, h=1.55, $fn=24);
         }
 
-        // Rasgo angular de saida dos 3 fios pre-soldados no verso do anel LED (264°..276° -> sai direto p/ o capacitor em 270°!)
-        hull() for (a = [264, 276]) rotate([0, 0, a]) translate([disco_fix_r, 0, disco_z_tras - 1.0])
-            cylinder(d=6.5, h=disco_piso_t + 2.0, $fn=20);
+        // Rasgo curvo continuo de saida dos cabos/soldas/conector traseiro do anel LED (266°..302°, ~28,1 mm x 8,4 mm)
+        for (a = [266 : 4 : 298]) hull() {
+            rotate([0, 0, a])     translate([disco_fix_r, 0, disco_z_tras - 1.0]) cylinder(d=8.4, h=disco_piso_t + 2.0, $fn=24);
+            rotate([0, 0, a + 4]) translate([disco_fix_r, 0, disco_z_tras - 1.0]) cylinder(d=8.4, h=disco_piso_t + 2.0, $fn=24);
+        }
     }
 
     // 6 micro-ressaltos de encaixe (snap-fit leve de 0,25 mm) na parede externa do rebaixo do difusor
