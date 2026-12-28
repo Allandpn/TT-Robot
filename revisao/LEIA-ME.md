@@ -1,6 +1,6 @@
 # Pasta `revisao` — Arquivos `.scad` em Revisão (Numerados na Ordem de Revisão/Impressão)
 
-Atualizado em **24/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
+Atualizado em **28/12/2026** · Conforme **DEC-036**, a revisão acontece diretamente nos arquivos **`.scad`** desta pasta (acompanhados das imagens de prévia em [`renders/`](renders/)).
 
 > **Fluxo:** abra o `.scad` no OpenSCAD seguindo a ordem `01 → 13` → peça ajustes de forma/medidas → assim que você aprovar a peça, geramos o `.stl` definitivo diretamente em [`Para impressao/`](../Para%20impressao/) e promovemos o `.scad` aprovado para [`SCAD/`](../SCAD/).
 >
@@ -47,6 +47,12 @@ Atualizado em **24/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 | 12 | [`12_lamina_v1.scad`](12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°, `R_cesto = 114,4`, `r_ponta = 75,5`, aba cônica `0,66°` recortada rente em `cesto_int_cone(dr=0)` — **DEC-052**) | `"lamina"` \| `"peca"` \| `"pecas"` \| `"topo"` \| `"t_lamina_parede"` |
 | 13 | [`13_defletor_v1.scad`](13_defletor_v1.scad) | Defletor de alimentação em 180° *(opcional — `d_r1 = 67`, aba cônica `0,66°` — **DEC-052**)* | `"montagem"` \| `"defletor"` \| `"pecas_defletor"` \| `"vista_topo"` \| `"teste"` |
 
+### Etapa 6 — Eletrônica no Fundo do Cesto e Porta Traseira (**DEC-053**)
+| # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
+|---|---|---|---|
+| 14 | [`14_eletronica_fundo_v1.scad`](14_eletronica_fundo_v1.scad) | **Revisado v1.1 (28/12 — DEC-053 — 100% Zero-Suporte):** berço no fundo do cesto (`berco_fonte_imp`, `2× M3 × 6 mm` escareados + VHB/4 orelhas) + capa isolante `220 V / 12 V` (`tampa_220v_imp`, gravação `"220V"`, divisória física `2,0 mm`, `2× M3 × 6 mm` laterais, 2 calhas meia-cana **DEC-040**) p/ fonte colmeia `12 V / 10 A` real (`110,0 × 78,5 × 36,0 mm`) + **Customizer *select* c/ 5 seletores** (auditado **`APROVADO`**, `PASS_VAZIO` — aguardando aprovação DEC-036) | `"montagem"` \| `"explodido"` \| `"tampa_220v_imp"` \| `"berco_fonte_imp"` \| `"t_colisao_eletronica"` |
+| 15 | [`15_porta_traseira_cesto_v1.scad`](15_porta_traseira_cesto_v1.scad) | **Revisado v1.1 (28/12 — DEC-053 — 100% Zero-Suporte):** porta traseira removível em `180°` c/ tomada `IEC C14` (`39,8 × 29,8 mm` em `2,2 mm`) + `contra_moldura_imp` (6 porcas M3 capturadas) + `porta_traseira_imp` (4 insertos M3) + `2× grade_vent_imp` (`90°/270°`, **23 fendas abertas = `41,95 cm²`** em chaminé cruzada p/ `Q ≈ 20–25 W`, `ΔT ≤ 15 °C` sem ventoinha) + **Customizer *select* c/ 8 seletores** (auditado **`APROVADO`**, `PASS_VAZIO` — aguardando aprovação DEC-036) | `"montagem"` \| `"explodido"` \| `"corte"` \| `"moldura_traseira_imp"` \| `"contra_moldura_imp"` \| `"porta_traseira_imp"` \| `"grade_vent_imp"` \| `"t_colisao_porta_cesto"` |
+
 ---
 
 ## Visualização geral e dependências internas (`90–94`, não imprimem diretamente)
@@ -70,3 +76,20 @@ Atualizado em **24/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 | `tampa_tras_imp` | `05_capa_frontal_v2.scad` | `141,5 × 143,5 × 11,0` | `0,1%` | `12,6–18,3 g` (`28,1 g`) | [`05_capa_frontal_v2__tampa_tras_imp_audit_2x2.png`](renders/05_capa_frontal_v2__tampa_tras_imp_audit_2x2.png) |
 
 *Todas as 6 peças: `min_Z = 0,0 mm`, `manifold = True`, `floating_islands = 0`, envelope `≤ 207,6 mm < 240 mm`, 100% Zero-Suporte; CGAL v2.4 + regressão `07_mira_b125r.scad` = `PASS_VAZIO`. Total prático (c/ 3× `placa` + `corpo_v4_imp` v2.4 + `disco_imp` v2.4): **`~283,7–409,9 g`** (`630,4 g` 100%).*
+
+---
+
+## Boletim de Auditoria — Eletrônica no Fundo & Porta Traseira v1.1 (`28/12/2026` — `APROVADO`, `2/2` CGAL `PASS_VAZIO`, Zero-Suporte — **DEC-053**)
+
+| Peça (`peca = ...`) | Arquivo | Dimensões (mm) | Overhang > 50° | Massa PETG prática (100%) | Contact sheet 2×2 |
+|---|---|---|---:|---|---|
+| `tampa_220v_imp` | `14_eletronica_fundo_v1.scad` | `104,9 × 38,8 × 39,4` | `0,41%` | `16,5–23,8 g` (`36,6 g`) | [`14_eletronica_fundo_v1__tampa_220v_imp_audit_2x2.png`](renders/14_eletronica_fundo_v1__tampa_220v_imp_audit_2x2.png) |
+| `berco_fonte_imp` | `14_eletronica_fundo_v1.scad` | `105,5 × 114,0 × 14,0` | `0,0%` | `18,0–26,1 g` (`40,1 g`) | [`14_eletronica_fundo_v1__berco_fonte_imp_audit_2x2.png`](renders/14_eletronica_fundo_v1__berco_fonte_imp_audit_2x2.png) |
+| `moldura_traseira_imp` | `15_porta_traseira_cesto_v1.scad` | `152,0 × 116,0 × 20,0` | `0,01%` | `53,3–77,0 g` (`118,4 g`) | [`15_porta_traseira_cesto_v1__moldura_traseira_imp_audit_2x2.png`](renders/15_porta_traseira_cesto_v1__moldura_traseira_imp_audit_2x2.png) |
+| `contra_moldura_imp` | `15_porta_traseira_cesto_v1.scad` | `152,0 × 116,0 × 21,3` | `0,0%` | `34,2–49,3 g` (`75,9 g`) | [`15_porta_traseira_cesto_v1__contra_moldura_imp_audit_2x2.png`](renders/15_porta_traseira_cesto_v1__contra_moldura_imp_audit_2x2.png) |
+| `porta_traseira_imp` | `15_porta_traseira_cesto_v1.scad` | `88,0 × 96,0 × 5,2` | `0,0%` | `12,0–17,3 g` (`26,6 g`) | [`15_porta_traseira_cesto_v1__porta_traseira_imp_audit_2x2.png`](renders/15_porta_traseira_cesto_v1__porta_traseira_imp_audit_2x2.png) |
+| `grade_vent_imp` *(2×)* | `15_porta_traseira_cesto_v1.scad` | `54,0 × 68,0 × 8,2` | `0,0%` | `8,1–11,8 g`/un. (`18,1 g`) | [`15_porta_traseira_cesto_v1__grade_vent_imp_audit_2x2.png`](renders/15_porta_traseira_cesto_v1__grade_vent_imp_audit_2x2.png) |
+
+*Todas as 6 peças (7 sólidos com 2× `grade_vent_imp`): `min_Z = 0,0 mm`, `manifold = True`, `floating_islands = 0`, 100% Zero-Suporte; 23 fendas abertas somando `41,95 cm²` reais, gravação `"220V"` legível, divisória `220V/12V` íntegra. Total prático: **`~150,2–217,1 g`** (`333,8 g` 100%).*
+- **Recortes no cesto PP:** traseiro `180°` = **`96 × 128 mm`** (`h = 30..158 mm`, `R 4`); 2× laterais `90°/270°` = **`52 × 38 mm`** (`h = 116..154 mm`, `R 4`).
+- **Ferragens:** `4× M3 × 6 mm` na fonte (`2×` tampa + `2×` escareados berço), `6× M3 × 25 mm` escareados + `6×` porcas M3 (sanduíche traseiro), `4×` insertos M3 + `4× M3 × 10 mm` escareados (porta), `8× M3 × 12–14 mm` escareados + porcas/arruelas M3 (2 grades laterais).

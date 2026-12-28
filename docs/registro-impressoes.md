@@ -1,6 +1,6 @@
 # Registro de Impressões 3D — Controle de Peças, Reimpressões e Impacto de Ajustes
 
-Versão 1.3 — 24/12/2026 · **Fonte única de controle** de todas as peças 3D do TT-Robot: já impressas, prontas para imprimir, pendentes de medição/modelagem, reimpressões (com causa-raiz) e matriz de peças afetadas por ajustes.
+Versão 1.4 — 28/12/2026 · **Fonte única de controle** de todas as peças 3D do TT-Robot: já impressas, prontas para imprimir, pendentes de medição/modelagem, reimpressões (com causa-raiz) e matriz de peças afetadas por ajustes.
 
 > **Referências vinculadas:**
 > - Regras de bico `0,4 mm`, perfis **A–E (DEC-050)** e calibração PETG A1: [`Para impressao/LEIA-ME.md`](../Para%20impressao/LEIA-ME.md)
@@ -10,16 +10,16 @@ Versão 1.3 — 24/12/2026 · **Fonte única de controle** de todas as peças 3D
 
 ---
 
-## 1. Resumo Executivo (24/12/2026)
+## 1. Resumo Executivo (28/12/2026)
 
 | Categoria | Quantidade | Observação |
 |---|---|---|
 | ✅ **Já impressas e aprovadas (Placas 1–7C + 9C buchas)** | **19 arquivos** *(35 sólidos)* | Placas 1–7C (18 arq./23 sól.) + **Placa 9C (`b_buchas_imp.stl` — 12 buchas impressas e medidas em 24/12: `4,5×3,1 / 5,2×3,1 / 11,6×8,4 mm`)** |
-| 📦 **STL pronto em `Para impressao/` (Placas 8–13E + reimp.)** | **17 arquivos** *(21 sólidos)* | **Placa 8 (`0,16 mm`):** `painel_imp`, `trava_xt60_imp` · **Placa 9A (Perfil A):** `b_ponte`, `b_garfo` (v3.2), `b_suporte_incl`, `b_alavanca_incl` · **Placa 9C (Perfil C):** `b_biela_giro`, `b_haste_incl` · **Placa 10B (Perfil B):** `x_colar`, `b_tampa_rente` · **Placa 11A (Perfil A):** `corpo_v4_imp`, `3× placa_motor_imp` · **Placas 12B-1/12B-2 (Perfil B/D):** `capa_imp`, `tampa_tras_imp`, `disco_imp` · **Placa 13E (Translúcido):** `difusor_imp` · **Reimp. 3× (Perfil C):** `bucha_608_imp` v4.3 |
-| ⏳ **Modeladas em `revisao/`, aguardando medições físicas** | **0 arquivos** | **100% das peças modeladas (`01`–`13`) já estão medidas, auditadas e com STLs exportados!** |
+| 📦 **STL pronto em `Para impressao/` (Placas 8–13E + reimp.)** | **17 arquivos** *(21 sólidos)* | **Placa 8 (`0,16 mm`):** `painel_imp`, `trava_xt60_imp` · **Placa 9A (Perfil A):** `b_ponte`, `b_garfo` (v3.2), `b_suporte_incl`, `b_alavanca_incl` · **Placa 9C (Perfil C):** `b_biela_giro`, `b_haste_incl` · **Placa 10B (Perfil B):** `x_colar`, `b_tampa_rente` · **Placa 11A (Perfil A):** `corpo_v4_imp` (v2.4), `3× placa_motor_imp` · **Placas 12B-1/12B-2 (Perfil B/D):** `capa_imp`, `tampa_tras_imp`, `disco_imp` (v2.4) · **Placa 13E (Translúcido):** `difusor_imp` · **Reimp. 3× (Perfil C):** `bucha_608_imp` v4.3 |
+| 🔎 **Revisadas/Auditadas em `revisao/` (aguardando aprovação DEC-036)** | **6 arquivos** *(7 sólidos)* | **Eletrônica no Fundo & Porta Traseira v1.1 (`14`/`15` — DEC-053):** `tampa_220v_imp`, `berco_fonte_imp`, `moldura_traseira_imp`, `contra_moldura_imp`, `porta_traseira_imp`, `2× grade_vent_imp` — **100% Zero-Suporte, `PASS_VAZIO`** (`~150–217 g` PETG) |
+| 📝 **Ainda a modelar em `.scad`** | **0 arquivos!** | **100% do projeto modelado, medido e auditado (`01` a `15`, `PEND-01` encerrada!)** |
 | ⏭️ **Opcionais / dispensadas pelo Allan** | **7** | **4× `gabarito_d*.stl` dispensados pelo Allan (22/12)** + 3 opcionais (`03_gabarito_camara_teste`, `10_disco_v1` `gabarito` PLA, `13_defletor_v1`) |
-| 📝 **Ainda a modelar em `.scad`** | **2** *(+1 opcional)* | Suportes curvos da caixa elétrica, tampa isolante 220 V (+ passa-fios TPU opcional — aguardando Seção 4) |
-| 🔁 **Substituídas / NÃO imprimir** | **7** | `02_camara_beta`, `04` (`corpo`/`capa_*`), pista PETG, `came_incl`, `pedestal_fundo_imp` (DEC-052), `u_cano_espiga_imp` v3.1 (STLs antigos removidos de `Para impressao/`) |
+| 🔁 **Substituídas / NÃO imprimir** | **8** | `02_camara_beta`, `04` (`corpo`/`capa_*`), pista PETG, `came_incl`, `pedestal_fundo_imp` (DEC-052), `u_cano_espiga_imp` v3.1, caixa elétrica externa + suportes curvos (DEC-053) |
 
 ---
 
@@ -195,13 +195,16 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 | `lamina_40_imp.stl` (lâmina de saída espiral `40°`, aba cônica `0,66°`) | [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | 1 *(30°/50° só se testar)* | **B — Carenagem** (`0,20`, 3 paredes, 15%, **brim externo 5 mm**) | PETG | 📦 **STL pronto (Placa 5, 10/12 — DEC-052)** | Atualizada p/ cesto real `R_cesto = 114,4`, cone `0,66°`; altura ajustável na fixação na parede |
 | `pecas_defletor` (defletor 180° + braço cônico `0,66°`) | [`13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | 0–1 | **B — Carenagem** | PETG | ⏭️ Opcional | Só imprimir se testes físicos no cesto cheio pedirem (`PEND-09`); atualizado p/ `d_r1 = 67` (**DEC-052**) |
 
-### 4.6 Caixa Elétrica e Acabamentos (Ainda a modelar em `.scad`)
+### 4.6 Eletrônica no Fundo do Cesto & Porta Traseira (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad` — **DEC-053**) — 6 arquivos (7 sólidos)
 
-| Peça prevista | Origem | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ajustes que afetam |
+| Peça / Seletor | Arquivo `.scad` | Qtd | Perfil (**DEC-050**) | Material | Status | Dependências / Ferragens / Notas |
 |---|---|---:|---|---|---|---|
-| Suportes curvos da caixa elétrica no cesto | *A criar `.scad`* | 2–4 | **A — Estrutural** | PETG | 📝 A modelar | `cesto_r_ext`, `cesto_cone_deg`, dimensões/furação reais da caixa `25 × 19,6 × 10 cm` |
-| Tampa isolante 220 V (bornes da fonte colmeia) | *A criar `.scad`* | 1 | **B — Carenagem** | PETG | 📝 A modelar | Dimensões reais da fonte colmeia `12 V / 10 A` e posição dos bornes AC |
-| Passa-fios caixa ↔ cesto | *A criar `.scad`* | 0–2 | **E — Dedicado** | TPU 95A | ⏭️ Opcional | Apenas se não usar passa-fios de borracha comprados |
+| `tampa_220v_imp` (capa isolante `220 V / 12 V` c/ divisória) | [`14_eletronica_fundo_v1.scad`](../revisao/14_eletronica_fundo_v1.scad) | 1 | **B/D — Detalhes** (`0,16–0,20`, `Arachne`, face `"220V"` na PEI, **ZERO suporte**) | PETG (`16,5–23,8 g`) | ✅ **Revisão v1.1 auditada (`APROVADO`, Zero-Suporte) — aguardando aprovação DEC-036** | Fonte `110,0 × 78,5 × 36,0 mm`; **`2× M3 × 6 mm`** laterais; divisória `2,0 mm` (`220V × 12V`); 2 calhas **DEC-040** (`104,9 × 38,8 × 39,4 mm`, overhang `0,41%`) |
+| `berco_fonte_imp` (berço no fundo do cesto) | [`14_eletronica_fundo_v1.scad`](../revisao/14_eletronica_fundo_v1.scad) | 1 | **A — Estrutural** (`0,20`, 4 paredes, 25%, **ZERO suporte**) | PETG (`18,0–26,1 g`) | ✅ **Revisão v1.1 auditada (`APROVADO`, Zero-Suporte) — aguardando aprovação DEC-036** | **`2× M3 × 6 mm` escareados** nos furos diagonais do fundo da fonte + VHB 3M / 4 orelhas (`105,5 × 114,0 × 14,0 mm`, `0,0%` overhang) |
+| `moldura_traseira_imp` (moldura `180°` + `IEC C14` + ar frio) | [`15_porta_traseira_cesto_v1.scad`](../revisao/15_porta_traseira_cesto_v1.scad) | 1 | **A — Estrutural** (`0,20`, 4 paredes, 25%, **ZERO suporte**) | PETG (`53,3–77,0 g`) | ✅ **Revisão v1.1 auditada (`APROVADO`, Zero-Suporte) — aguardando aprovação DEC-036** | Recorte PP `180°` **`96 × 128 mm`** (`h = 30..158`, `R 4`); rasgo `IEC C14` `39,8 × 29,8 mm`; **`4×` insertos M3** + **`6× M3 × 25 mm` escareados** (`152 × 116 × 20 mm`, `0,01%` overhang) |
+| `contra_moldura_imp` (anel interno estrutural `180°`) | [`15_porta_traseira_cesto_v1.scad`](../revisao/15_porta_traseira_cesto_v1.scad) | 1 | **A — Estrutural** (`0,20`, 4 paredes, 25%, **ZERO suporte**) | PETG (`34,2–49,3 g`) | ✅ **Revisão v1.1 auditada (`APROVADO`, Zero-Suporte) — aguardando aprovação DEC-036** | **`6×` porcas M3** capturadas devolvendo rigidez à parede PP `2,1 mm` (`152 × 116 × 21,3 mm`, `0,0%` overhang) |
+| `porta_traseira_imp` (tampa removível ventilada) | [`15_porta_traseira_cesto_v1.scad`](../revisao/15_porta_traseira_cesto_v1.scad) | 1 | **B — Carenagem** (`0,20`, 3 paredes, 15–20%, **ZERO suporte**) | PETG (`12,0–17,3 g`) | ✅ **Revisão v1.1 auditada (`APROVADO`, Zero-Suporte) — aguardando aprovação DEC-036** | **`4× M3 × 10 mm` escareados** nos 4 insertos da moldura; 12 fendas ventiladas (`88 × 96 × 5,2 mm`, `0,0%` overhang) |
+| `grade_vent_imp` (grades laterais `90°/270°`) | [`15_porta_traseira_cesto_v1.scad`](../revisao/15_porta_traseira_cesto_v1.scad) | 2 | **B — Carenagem** (`0,20`, 3 paredes, 15–20%, **ZERO suporte**) | PETG (`8,1–11,8 g`/un.) | ✅ **Revisão v1.1 auditada (`APROVADO`, Zero-Suporte) — aguardando aprovação DEC-036** | Clonar **2×**; recortes PP `90°/270°` **`52 × 38 mm`** (`h = 116..154`, `R 4`); **`8× M3 × 12–14 mm` escareados + porcas/arruelas M3** (`54 × 68 × 8,2 mm`, `0,0%` overhang; soma `41,95 cm²` livres) |
 
 > **Nota (utilitário fora do robô):** existe também [`SCAD/Utils/Caixa Filamento/caixa_seca_eixo_m8.scad`](../SCAD/Utils/Caixa%20Filamento/caixa_seca_eixo_m8.scad) (`caixa_seca_pecas.stl` — 7 peças do eixo telescópico M8 para caixa seca de filamento), que é um acessório da impressora e não integra a lista de peças do TT-Robot.
 
@@ -213,6 +216,7 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 
 | Ajuste / Decisão | O que mudou | Peças diretamente afetadas | Situação / Ação necessária |
 |---|---|---|---|
+| **DEC-053 (28/12 — `14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad` v1.1)** | Eletrônica integrada no fundo do cesto (`h = 0..225 mm`, dispensando caixa externa da DEC-014); fonte `110×78,5×36`, `IEC C14` `39,8×29,8`, porta traseira `180°` + contra-moldura + 2 grades `90°/270°` (`41,95 cm²` chaminé cruzada) + capa `220 V` c/ divisória | `tampa_220v_imp`, `berco_fonte_imp`, `moldura_traseira_imp`, `contra_moldura_imp`, `porta_traseira_imp`, `2× grade_vent_imp` | ✅ **Auditadas `APROVADO` (`2/2` CGAL `PASS_VAZIO`, 100% Zero-Suporte)** — aguardando aprovação DEC-036 (`PEND-01` 100% encerrada!) |
 | **Porcas reais M6 (`9,6 mm`) e M8 (`12,7 mm`) medidas no paquímetro (10/12)** | Ajustado `m8_ch = 12,9` em `06_mira_b.scad` (nicho vertical `b_garfo_imp` entra justo sob pressão) e `porca_m6_ch = 10,15` em `08_bracadeira_mesa.scad` | `b_garfo_imp` *(próxima impressão já sai justa)*; `b_tubo_orelhas_imp.stl` (`13,0 mm`) e `bracadeira_cima/baixo` (`10,0 mm`) já impressas | ✅ **Não precisa reimprimir** `b_tubo_orelhas_imp` nem braçadeiras — travam mecanicamente; usar micro-gota de CA em gel só para a porca não cair na montagem |
 | **DEC-052 (10/12) — Cesto real medido (Opção A: `H = 231 mm`, `Ø disco 224 mm`, `cone 0,66°`)** | Piso subido acima dos 4 ressaltos (`225 mm`), parede `2,1 mm`, `R_cesto = 114,4`, `cesto_r_ext = 116,5`; `pedestal_fundo_imp` substituído por `3× suporte_parede_imp`; `contra_chapa_inf` ganhou prateleira MDF `2× M3`; `cupula_imp` reduzida p/ `Ø 134 mm` (`r = 67`) | `cupula_imp.stl` *(se `Ø 140` já foi p/ Placa 4, ainda cabe c/ `0,5 mm`)*; `suporte_parede_imp` (`3×`), `contra_chapas_imp`, `contra_chapa_painel_imp`, `u_cesto_imp`, `painel_imp`, `lamina`, `defletor` | ✅ **Cesto concluído (`PEND-01` parcial)!** Libera **Placa 5** (`suporte_parede_imp` ×3 + `contra_chapas_imp`) e **Placa 6** (gabaritos + `lamina` 40° + `contra_chapa_painel_imp`); `u_cesto_imp` liberada após testar cunha na Placa 3 |
 | **Revisão do nariz (`4299423` → `8d8c596` → `292d4ae`, 10/12)** | Removida espiga `1,4 mm`; base plana `Z = 0` com flange anelar oco `Ø 53 mm` (`h = 2,7 + chanfro até 4,2 mm`); canal `Ø 47,5→42,0` 100% vazado; alívio `Ø 6,2 mm` para cabeças M3 | `b_nariz_imp` *(reimpressa na Placa 2)*; `b_placa_cunha_imp` *(rebaixo `1,5 mm` mantido → compatível)*; `b_tubo_orelhas_imp` *(compatível)*; `u_cesto_imp` / `u_cano_trilho_imp` *(livres)* | ✅ **Não** reimprimir `b_placa_cunha_imp` nem `b_tubo_orelhas_imp` |
@@ -228,16 +232,15 @@ Duas falhas geométricas de encosto na parede do cesto passaram sem teste CGAL d
 | **DEC-047 + DEC-042 (04/12) — Simetria 90° + Híbrido B v2** | Rotação interna `ang_sim = -24,67°`, colar limpo `Ø 218` + cone turbina `15 mm` | `placa` (`04`), todas as 5 peças de `05_capa_frontal_v2.scad`, `x_colar_imp` e `b_tampa_rente_imp` (`07`) | Já sincronizado entre `04`, `05`, `06` e `07` |
 | **DEC-024 + Substituições de legado** | Flange `Ø 71 mm` + unificação de arquivos imprimíveis | **NÃO imprimir:** `02_camara_beta` (`nariz_imp`/`tubo_imp`), `04_cabeca_v2` (`corpo`/`capa_lateral`/`capa_frente`), `pedestal_fundo_imp`, `u_cano_espiga_imp` (v3.1), nem qualquer arquivo em `revisao/92–94` ou `SCAD/arquivo/` | Sempre exportar a câmara pelo `06`, corpo/capa/disco pelo `05`, suportes de parede pelo `11` e luva PVC v3.4 pelo `09` |
 
-### 5.2 Ajustes pendentes (medições físicas e testes) → Peças afetadas
+### 5.2 Ajustes pendentes (testes físicos de bancada e campo) → Peças afetadas
 
-> **Regra de ouro:** não exportar nem imprimir as peças abaixo antes de preencher a medição correspondente em [`docs/medicoes-reais.md`](medicoes-reais.md) e atualizar os parâmetros `.scad`.
+> **`PEND-01` 100% encerrada em 24/12/2026!** Restam apenas validações físicas em bancada/campo:
 
 | Origem do ajuste pendente | Parâmetros `.scad` controlados | Peças afetadas (se houver desvio) | Criticidade |
 |---|---|---|---|
 | **Teste físico da bola na câmara** (`PEND-04`) | Perfil do funil/chanfro `45°` ou limite de inclinação | `b_nariz_imp.stl`, `b_tubo_orelhas_imp.stl` *(plano B: `camara_piso.scad`)* | 🔴 **Alta** — validar assim que testar com bola |
-| **Caixa elétrica `25 × 19,6 × 10` + fonte colmeia `12 V / 10 A`** (`PEND-01` — Seção 4) | Dimensões internas/externas e posição dos bornes 220 V | Suportes curvos da caixa elétrica, tampa isolante 220 V | 🟠 **Média** — únicas 2 peças ainda a modelar |
 | **Testes físicos do alimentador no cesto cheio** (`PEND-09`) | Ângulo da lâmina (`30°/40°/50°`), necessidade do defletor, retenção axial do cubo | `lamina` (`12` — 30°/50° se 40° precisar ajuste), `defletor` (`13`), `cubo_imp` (`11`) | 🟡 **Condicional** — avaliado na Fase 2 |
-| **Aquecimento das placas de motor `A2212`** (`PEND-07`) | Troca de material (PETG → ASA/Al) se amolecer sob carga contínua | `placa` (3× — imprimir 1 de teste + confirmar Lote 2 Opção B) | 🟡 **Condicional** — avaliado em bancada |
+| **Aquecimento das placas de motor `A2212`** (`PEND-07`) | Troca de material (PETG → ASA/Al) se amolecer sob carga contínua | `placa_motor_imp.stl` (3× — avaliar em bancada) | 🟡 **Condicional** — avaliado em bancada |
 
 ---
 

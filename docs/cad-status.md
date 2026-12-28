@@ -1,6 +1,6 @@
 # Status do CAD (OpenSCAD) — Item 1.4 e Fase 2
 
-Versão 1.6 — 24/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece nos arquivos **`.scad`** em [`revisao/`](../revisao/) (+ prévias em `revisao/renders/`); somente após aprovação explícita do Allan geramos os **`.stl`** finais em [`Para impressao/`](../Para%20impressao/) e promovemos os `.scad` aprovados para `SCAD/`.
+Versão 1.7 — 28/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece nos arquivos **`.scad`** em [`revisao/`](../revisao/) (+ prévias em `revisao/renders/`); somente após aprovação explícita do Allan geramos os **`.stl`** finais em [`Para impressao/`](../Para%20impressao/) e promovemos os `.scad` aprovados para `SCAD/`.
 
 ---
 
@@ -51,6 +51,12 @@ Versão 1.6 — 24/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 | [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°, `R_cesto = 114,4`, `r_ponta = 75,5`, aba cônica `0,66°` — **DEC-052**) | 🔎 Em revisão |
 | [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | Defletor de alimentação em 180° *(opcional — `d_r1 = 67`, aba cônica `0,66°` — **DEC-052**)* | 🔎 Em revisão |
 
+### Eletrônica no Fundo do Cesto e Porta Traseira (**DEC-053**)
+| Arquivo | Papel atual | Estado |
+|---|---|---|
+| [`revisao/14_eletronica_fundo_v1.scad`](../revisao/14_eletronica_fundo_v1.scad) | **Eletrônica no Fundo v1.1 (28/12 — DEC-053, 100% Zero-Suporte):** `berco_fonte_imp` + `tampa_220v_imp` (divisória `220 V × 12 V`, gravação `"220V"`, 2 calhas **DEC-040**) p/ fonte `12 V / 10 A` real (`110,0 × 78,5 × 36,0 mm`) + **Customizer *select* c/ 5 seletores** | ✅ Auditada `APROVADO` (28/12 — `PASS_VAZIO`, aguardando aprovação DEC-036) |
+| [`revisao/15_porta_traseira_cesto_v1.scad`](../revisao/15_porta_traseira_cesto_v1.scad) | **Porta Traseira & Ventilação v1.1 (28/12 — DEC-053, 100% Zero-Suporte):** `moldura_traseira_imp` (`180°`, `IEC C14` `39,8 × 29,8 mm`), `contra_moldura_imp`, `porta_traseira_imp` e `2× grade_vent_imp` (`90°/270°`, `41,95 cm²` livres em chaminé cruzada) + **Customizer *select* c/ 8 seletores** | ✅ Auditada `APROVADO` (28/12 — `PASS_VAZIO`, aguardando aprovação DEC-036) |
+
 ### Arquivados (`SCAD/arquivo/` e legado `92–94`)
 `cabeca_v1.scad`, `capa_servos_v1.scad`, `traseira_rascunho.scad`, `saida_v1.scad`, `coletor_v1.scad`, `item4_rascunho.scad`, `u_cunha.scad`, `camara_piso.scad` (plano B guardado caso `camara_beta` trave fisicamente), `nariz/robo_scad_beta/` e `revisao/92–94` (substituídos por `06_mira_b.scad` + `07_mira_b125r.scad` na **DEC-041**).
 
@@ -90,3 +96,16 @@ Versão 1.6 — 24/12/2026 · Fluxo oficial (**DEC-036**): a revisão acontece n
 | `tampa_tras_imp` | `SCAD/05_capa_frontal_v2.scad` | `141,5 × 143,5 × 11,0` | `0,1%` | `12,6–18,3 g` (`28,1 g`) | [`05_capa_frontal_v2__tampa_tras_imp_audit_2x2.png`](../revisao/renders/05_capa_frontal_v2__tampa_tras_imp_audit_2x2.png) |
 
 *Total estimado prático (c/ 3× `placa` + `corpo_v4_imp` v2.4 + `disco_imp` v2.4): **`~283,7–409,9 g`** (`630,4 g` 100%). Todas `min_Z = 0,0`, `manifold = True`, `floating_islands = 0`, 100% Zero-Suporte; CGAL v2.4 + regressão em `07_mira_b125r.scad` = `PASS_VAZIO`.*
+
+## 6. Auditoria v1.1 — Eletrônica no Fundo & Porta Traseira (`28/12/2026` — `APROVADO`, `2/2` CGAL `PASS_VAZIO`, Zero-Suporte — **DEC-053**)
+
+| Peça (`peca = ...`) | Arquivo | Dimensões (mm) | Overhang > 50° | Massa PETG prática (100%) | Contact sheet 2×2 |
+|---|---|---|---:|---|---|
+| `tampa_220v_imp` | `revisao/14_eletronica_fundo_v1.scad` | `104,9 × 38,8 × 39,4` | `0,41%` | `16,5–23,8 g` (`36,6 g`) | [`14_eletronica_fundo_v1__tampa_220v_imp_audit_2x2.png`](../revisao/renders/14_eletronica_fundo_v1__tampa_220v_imp_audit_2x2.png) |
+| `berco_fonte_imp` | `revisao/14_eletronica_fundo_v1.scad` | `105,5 × 114,0 × 14,0` | `0,0%` | `18,0–26,1 g` (`40,1 g`) | [`14_eletronica_fundo_v1__berco_fonte_imp_audit_2x2.png`](../revisao/renders/14_eletronica_fundo_v1__berco_fonte_imp_audit_2x2.png) |
+| `moldura_traseira_imp` | `revisao/15_porta_traseira_cesto_v1.scad` | `152,0 × 116,0 × 20,0` | `0,01%` | `53,3–77,0 g` (`118,4 g`) | [`15_porta_traseira_cesto_v1__moldura_traseira_imp_audit_2x2.png`](../revisao/renders/15_porta_traseira_cesto_v1__moldura_traseira_imp_audit_2x2.png) |
+| `contra_moldura_imp` | `revisao/15_porta_traseira_cesto_v1.scad` | `152,0 × 116,0 × 21,3` | `0,0%` | `34,2–49,3 g` (`75,9 g`) | [`15_porta_traseira_cesto_v1__contra_moldura_imp_audit_2x2.png`](../revisao/renders/15_porta_traseira_cesto_v1__contra_moldura_imp_audit_2x2.png) |
+| `porta_traseira_imp` | `revisao/15_porta_traseira_cesto_v1.scad` | `88,0 × 96,0 × 5,2` | `0,0%` | `12,0–17,3 g` (`26,6 g`) | [`15_porta_traseira_cesto_v1__porta_traseira_imp_audit_2x2.png`](../revisao/renders/15_porta_traseira_cesto_v1__porta_traseira_imp_audit_2x2.png) |
+| `grade_vent_imp` *(2×)* | `revisao/15_porta_traseira_cesto_v1.scad` | `54,0 × 68,0 × 8,2` | `0,0%` | `8,1–11,8 g`/un. (`18,1 g`) | [`15_porta_traseira_cesto_v1__grade_vent_imp_audit_2x2.png`](../revisao/renders/15_porta_traseira_cesto_v1__grade_vent_imp_audit_2x2.png) |
+
+*Total estimado prático (7 sólidos com 2× `grade_vent_imp`): **`~150,2–217,1 g`** (`333,8 g` 100%). Recortes PP: traseiro `180°` `96 × 128 mm` (`h = 30..158`, `R 4`) e 2× laterais `90°/270°` `52 × 38 mm` (`h = 116..154`, `R 4`). Ferragens: `4× M3 × 6` (fonte), `6× M3 × 25` + `6×` porcas M3 (sanduíche traseiro), `4×` insertos M3 + `4× M3 × 10` (porta), `8× M3 × 12–14` + porcas/arruelas M3 (grades).*

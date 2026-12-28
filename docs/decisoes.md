@@ -1,12 +1,18 @@
 # Registro de Decisões do Projeto
 
-Versão 2.5 — 10/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
+Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões técnicas fechadas e pendentes.**
 
 > Regra do projeto: nenhuma decisão técnica fica implícita em conversas ou código. Toda alteração de escopo, geometria, elétrica, compras ou software deve ser registrada aqui com data e justificativa.
 
 ---
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
+
+### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-053** | **Acomodar toda a eletrônica (fonte colmeia `12 V / 10 A`, ESP32, `BTS7960`, `LM2596` e `SN74AHCT125N`) no compartimento inferior do cesto (`h = 0..225 mm`, `Ø int ~223 mm`), dispensando a caixa elétrica termoplástica externa da `DEC-014`; adotar porta traseira removível em `180°` com tomada `IEC C14` integrada + contra-moldura estrutural + 2 grades laterais (`90°/270°`) em ventilação passiva cruzada (`41,95 cm²` livres) + capa isolante `220 V` com divisória física `220 V × 12 V`** | O piso falso elevado pela **DEC-052** (`H = 231,3 mm`) deixou `225 mm` livres no fundo do cesto (`Ø int ~223 mm`), eliminando o volume externo na traseira e mantendo o centro de gravidade baixo e centralizado: (1) **[`revisao/14_eletronica_fundo_v1.scad`](../revisao/14_eletronica_fundo_v1.scad) v1.1:** `berco_fonte_imp` (fixação no fundo PP c/ VHB/4 orelhas + `2× M3 × 6 mm` escareados diagonais na fonte `110,0 × 78,5 × 36,0 mm`) + `tampa_220v_imp` (`2× M3 × 6 mm` laterais, face frontal c/ gravação `"220V"`, parede divisória física `2,0 mm` separando 100% o lado `220 V` do lado `12 V`, 2 saídas separadas com calhas meia-cana **DEC-040**); (2) **[`revisao/15_porta_traseira_cesto_v1.scad`](../revisao/15_porta_traseira_cesto_v1.scad) v1.1:** `moldura_traseira_imp` em `180°` (`h = 18..170 mm`, rasgo `IEC C14` `39,8 × 29,8 mm` em parede `2,2 mm` + entrada de ar inferior + janela de manutenção c/ 4 insertos M3) + `contra_moldura_imp` (anel interno de reforço c/ 6 porcas M3 capturadas devolvendo rigidez à parede PP `2,1 mm`, recorte traseiro `96 × 128 mm` em `h = 30..158 mm`) + `porta_traseira_imp` (removível por `4× M3 × 10 mm` escareados, 12 fendas) + `2× grade_vent_imp` em `90°/270°` (recortes `52 × 38 mm` em `h = 116..154 mm`, `27 mm` livres abaixo de `suporte_parede_imp`); (3) **desempenho térmico passivo:** todas as 23 fendas abertas somam **`41,95 cm²`** reais em efeito chaminé cruzada (`Δh ≈ 9–10 cm`), suficientes para dissipar `Q ≈ 20–25 W` com **`ΔT ≤ 15 °C` sem ventoinha**; (4) todas as 6 peças auditadas **`APROVADO`** (100% Zero-Suporte, `manifold = True`, `Z = 0`, 2/2 suites CGAL `PASS_VAZIO`). *(Substitui a caixa externa da **DEC-014**, preservando o isolamento 220 V e a parada pela tomada `IEC C14` c/ fusível `T2A`.)* |
 
 ### 10/12/2026 — Medidas reais do cesto (Opção A: `H = 231 mm` acima dos 4 ressaltos) + 3 suportes compactos de parede com parafusos M3 flangeados + reforço frontal integrado na `contra_chapa_inf` (`09`, `10`, `11`, `12`, `13`)
 
@@ -156,8 +162,8 @@ Versão 2.5 — 10/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 | ID | Pendência | Quando decidir |
 |---|---|---|
-| **PEND-01** | **Ajuste fino de parâmetros CAD com medidas reais** (cesto — inclusive verificar conicidade —, motor A2212 + perfil do adaptador de hélice, rodas Kyosho, DS3218 + braço 25T, JGB37-520 + flange, anel de LED, XL4015) | Ao retornar de viagem (~09/12/2026) usando [`docs/medicoes-reais.md`](medicoes-reais.md) |
-| **PEND-02** | **Furo do sextavado 12 mm (5 ou 6 mm) e validação de concentricidade no adaptador de hélice** | Ao medir o adaptador real do A2212 (antes do Lote 2) |
+| **PEND-01** | ~~Ajuste fino de parâmetros CAD com medidas reais~~ — **✅ 100% ENCERRADA em 24/12/2026** (4/4 blocos medidos no paquímetro em [`docs/medicoes-reais.md`](medicoes-reais.md), fechando 100% dos arquivos `01`–`15`) | Concluída ✅ |
+| **PEND-02** | ~~Furo do sextavado 12 mm (5 ou 6 mm)~~ — **✅ FECHADA em 24/12/2026** (Opção B: pinça M5 + sextavado 12 mm furo `5 mm` esp. `5–6 mm` no Lote 2) | Concluída ✅ |
 | **PEND-03** | **Posição final do `XL4015` (placa fixa vs. traseira do corpo) e suporte dos 3 ESCs** | Etapa B (revisão CAD 1.4 em andamento) |
 | **PEND-04** | **Teste físico da câmara `nariz_beta` + `tubo_beta`** (definir se precisa lingueta no piso, limite de inclinação para cima ou pivô deslocado) | Primeira impressão na Bambu Lab A1 |
 | **PEND-05** | **Bluejay / DSHOT bidirecional nas `LittleBee 30A-S` (inclusive com cabo RJ45 de 2 m)** vs. curvas calibradas por motor (AIMY) + tacômetro laser | Fase 1.6 (bancada) |
