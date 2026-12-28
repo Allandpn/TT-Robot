@@ -1,6 +1,6 @@
 # Plano Macro — Robô de Tênis de Mesa
 
-Versão 4.0 — 02/12/2026 · Consolida `plano-macro.md` (v3.9) e `visao-geral-etapas.md` (removendo duplicações e referências antigas a NEMA17/impressão por serviço) + decisões de 02/12/2026 (`H = 155 mm`, adaptador `U → PVC 50`, furo de segurança na cunha, `74AHCT125` nos servos).
+Versão 4.1 — 28/12/2026 · Sincroniza o plano macro com as decisões definitivas **DEC-048 a DEC-053** e encerramento de `PEND-01` (`H = 231,3 mm`, MDF `6,3 mm` + `3× 608ZZ`, eletrônica no fundo interno do cesto sem caixa externa, batentes PETG integrados e 100% dos STLs definitivos exportados).
 
 ---
 
@@ -21,30 +21,30 @@ Robô lançador de 3 rodas com controle de efeito 360°, mira automática em 2 e
 - **Aparador/rede:** construção própria do Allan; furo central despejando diretamente no cesto posicionado atrás da mesa.
 - **Energia:** tomada 220 V disponível perto da mesa.
 - **Usuário e celular:** apenas o Allan treina (sem perfis; "espelhar" prioridade baixa); celular Android → **Web Bluetooth** no Chrome.
-- **Perfil técnico e ferramentas do Allan:** curso de eletrotécnica; possui ferro de solda, multímetro, óculos de proteção, paquímetro digital, rebitador, grampos sargento, oficina (policorte, furadeira de bancada).
+- **Perfil técnico e ferramentas do Allan:** curso de eletrotécnica (iniciante em eletrônica prática); possui ferro de solda, multímetro, óculos de proteção, paquímetro digital, rebitador, grampos sargento, oficina (policorte, furadeira de bancada) e Bambu Lab A1.
 - **Bolas disponíveis:** 60 bolas 3 estrelas + 50 Huieson 3 estrelas (110 bolas).
 
 ## 3. Arquitetura geral (inspirada no TT-Robot by CBTM)
 
-- **Reservatório e alimentador:** cesto cilíndrico (Ø ~23,5 cm internos × ~50 cm — confirmar medição real) com **disco dosador em 2 níveis** (anel de piso fixo + disco giratório com 2 cavidades opostas em cunha em MDF 5 mm + cúpula com estrias e cubo em PETG + lâmina de saída + defletor opcional), apoiado em 4 pedestais com rolamentos `683ZZ`.
-  - **Altura do piso da bola:** **`H = 155 mm`** acima do fundo do cesto → centro do furo de saída Ø 50 a **`180 mm`** do fundo (**DEC-034**).
-  - **Acionamento:** motorredutor `JGB37-520` 12 V / 60 rpm com encoder Hall (3,3 V) no fundo falso, sob o disco, com acoplamento de folga vertical (flange 6 mm + 2 pinos M3). Cadência = `2 × rpm` do disco.
-- **Interface mecânica padrão (`u_cesto` / `u_cano`):** suporte em U com trilhos em cunha 1:20 (+ furo opcional de pino de segurança no topo — **DEC-032**) fixo na parede do cesto em volta da saída e outro idêntico na ponta superior do cano.
-  - **Modo mesa (sem retroalimentação):** cesto apoiado **diretamente sobre o tampo da mesa**; cabeça desliza direto no `u_cesto` (boca a ~18 cm do tampo, livre para inclinar até −30° sem tocar a mesa).
-  - **Modo chão (com retroalimentação):** uma **placa adaptadora `U → PVC 50`** (**DEC-033**, modelo TT-Robot) desliza no `u_cesto` → curva longa 90° DN 50 → tubo vertical DN 50 (coluna de ~80 cm ≈ ~20 bolas, preso na cabeceira pela braçadeira dupla com 2 manípulos `M6 × 110 mm`) → curva longa 90° superior → `u_cano` → cabeça a ~20 cm acima do tampo. Requer rotina de **escorva** ("encher o cano") antes do 1º disparo.
-- **Caixa elétrica traseira:** caixa de passagem termoplástica autoextinguível (25 × 19,6 × 10 cm, interno 24 × 19 × 9 cm) presa baixa na traseira do cesto por suportes curvos impressos, tampa para fora. Contém tomada IEC C14 (interruptor = parada + fusível T2A), fonte colmeia 12 V / 10 A deitada, fusível lâmina 15 A, 2 × buck `LM2596` (5 V ESP32/sensores e 5 V anel de LED), `SN74AHCT125N` (LED + 2 servos), `ESP32` em placa de expansão 30P e ponte H `BTS7960`. **220 V fica estritamente confinado à caixa elétrica.**
-- **Passagem de cabos e painel frontal:** furos alinhados caixa ↔ cesto abaixo do fundo falso (com passa-fios) levam 12 V, 5 V (LED) e sinais até o **painel frontal** (`XT60 fêmea + 2 × RJ45 keystone`, entre 34 e 74 mm acima do fundo do cesto).
-- **Cabeça lançadora (módulo destacável):** 3 motores `A2212 1000KV` + 3 rodas `Kyosho 36237-42B` + 3 ESCs `LittleBee 30A-S`, mira B com 2 servos `DS3218 PRO` a 6,5 V (`XL4015`), 4 × `608ZZ`, 4 × `683ZZ`, sensor IR de chegada e anel `WS2812B` de 24 LEDs em volta da boca. A bola chega sempre na horizontal.
+- **Reservatório e alimentador (DEC-049 / DEC-052):** cesto cilíndrico real medido (`H_int = 555 mm`, parede `2,1 mm`, conicidade `0,66°`, `R_cesto = 114,4 mm`, 4 ressaltos em `45°/135°/225°/315°` até `225 mm`) com **disco dosador em 2 níveis** (tabuleiro inferior inteiro + disco superior com 2 cavidades opostas em cunha em **MDF laminado `6,3 mm` Ø `224 mm`** + cúpula com estrias e cubo em PETG + lâmina de saída + defletor opcional), apoiado em **3× rolamentos `608ZZ`** em `r = 60 mm` rolando direto na lâmina (sem pista PETG) e **3 suportes curvos de parede (`suporte_parede_imp` em `90°/180°/270°`) + prateleira integrada na `contra_chapa_inf` (`0°`)**.
+  - **Altura do piso da bola:** **`H = 231,3 mm`** acima do fundo do cesto (`MDF` inferior em `225,0..231,3 mm`) → centro do furo de saída Ø 50 a **`256 mm`** do fundo (**DEC-052**).
+  - **Acionamento:** motorredutor `JGB37-520` 12 V / 60 rpm com encoder Hall (`3,3 V`) sob o tabuleiro inferior (`suporte_motor_imp` excêntrico `7,0 mm`), com acoplamento de folga vertical `2 mm` (flange `6 mm` + 2 pinos M3 deslizantes; giro **anti-horário visto de cima**). Cadência = `2 × rpm` do disco.
+- **Interface mecânica padrão (`u_cesto` / `u_cano`):** suporte em U com trilhos em cunha 1:20 (+ trava `M3` no topo — **DEC-032**) fixo na parede do cesto em volta da saída e outro idêntico na ponta superior do cano.
+  - **Modo mesa (sem retroalimentação):** cesto apoiado **diretamente sobre o tampo da mesa**; cabeça desliza direto no `u_cesto` (saída a ~25,6 cm do tampo, livre em toda a faixa de inclinação).
+  - **Modo chão (com retroalimentação):** **placa adaptadora `U → PVC 50` com luva externa cônica press-fit v3.4 (`adaptador_pvc_imp`)** desliza no `u_cesto` → curva longa 90° DN 50 → tubo vertical DN 50 (coluna de ~80 cm ≈ ~20 bolas, preso na cabeceira pela braçadeira dupla com 2 manípulos `M6 × 110 mm`) → curva longa 90° superior → `u_cano_luva_imp` + `u_cano_trilho_imp` → cabeça a ~20 cm acima do tampo. Requer rotina de **escorva** ("encher o cano") antes do 1º disparo.
+- **Eletrônica no fundo interno do cesto (DEC-053 — dispensa caixa externa):** todo o conjunto elétrico fica acomodado no compartimento inferior (`h = 0..225 mm`, `Ø int ~223 mm`): `moldura_traseira_imp` em `180°` (tomada `IEC C14` com interruptor = parada + fusível `T2A`, porta de manutenção removível por `4× M3`), `berco_fonte_imp` + **`tampa_220v_imp`** (divisória física `2,0 mm` isolando 100% os bornes `220 V` da fonte colmeia `12 V / 10 A`), `2× grade_vent_imp` em `90°/270°` (`41,95 cm²` livres em chaminé passiva cruzada), fusível lâmina `15 A`, 2 × buck `LM2596` (`5,05 V` ESP32/sensores e `5,05 V` LED/`74AHCT125`), `SN74AHCT125N` (LED + 2 servos), `ESP32 DevKit V1 30P` (shield S/V/G em `3,3 V`) e ponte H `BTS7960`. **220 V fica estritamente confinado à `IEC C14` + `tampa_220v_imp`, com carcaça da fonte aterrada.**
+- **Painel frontal (`painel_imp`, `0°`, `h = 70..110 mm`):** face frontal plana com **`XT60H-F`** (`trava_xt60_imp`) + **`2× RJ45 keystone` paralelos (`passo 23,0 mm`: `SINAL` e `LED`)**, protegidos contra troca acidental por bloco duplo *poka-yoke* e cores distintas.
+- **Cabeça lançadora (módulo destacável):** 3 motores `A2212 1000KV` + 3 rodas `Kyosho 36237-42B` (Opção B: sextavado `12 mm` furo `5 mm` + porca M5 autotravante) + 3 ESCs `LittleBee 30A-S` (sob `tampa_tras_imp`), **Mira B v3.2** com 2 servos `DS3218 PRO` a `6,50 V` (`XL4015` fixo na ponte — **DEC-037**), `4 × 608ZZ`, `4 × 683ZZ`, batentes **100% PETG integrados (DEC-048)**, sensor IR de chegada e anel `WS2812B` de 24 LEDs em volta da boca. A bola chega sempre na horizontal.
 
 ## 4. Metas técnicas (niveladas aos modelos top de linha)
 
 Referência de mercado: PongBot Nova S Pro / Omni S Pro / Halo S Pro e AIMY.
 
-- **Velocidade da bola:** 2–15 m/s (roda Ø 64 mm a ~4.500 rpm; A2212 1000KV a 12 V chega a ~12.000 rpm sem carga).
+- **Velocidade da bola:** 2–15 m/s (roda Ø 64,5 mm a ~4.500 rpm; A2212 1000KV a 12 V chega a ~12.000 rpm sem carga).
 - **Efeito máximo:** **60 r/s mínimo aceitável, 100 r/s alvo** (≈ 12,6 m/s de diferença tangencial entre roda de cima e par de baixo). Medição na Fase 1.7 com celular em 240 fps e bola marcada. Se faltar aderência: evoluir para roda côncava / TPU / silicone.
-- **Efeito 360°:** eixo do efeito em qualquer direção pela combinação das 3 rodas (topspin, backspin, sidespin, sem efeito e mistos).
-- **Cadência:** **20–90 bolas/min** (disco a 10–45 rpm). A cadência de 90/min vale para repetição da mesma bola; com troca de efeito/velocidade entre bolas, o firmware segura o disco durante a rampa das rodas (≥ 0,5 s).
-- **Mira:** grade 3×3 de zonas; inclinação **−30° a +25°** (convenção física: para baixo a para cima); giro **±25°** (projeto testado até ±30° no giro e 35° combinado na câmara; firmware limita combinado a 30°).
+- **Efeito 360°:** eixo do efeito em qualquer direção pela combinação das 3 rodas (`roda_ang = [65,33°, 185,33°, 305,33°]` — **DEC-047**).
+- **Cadência:** **20–90 bolas/min** (disco a 10–45 rpm). A cadência de 90/min vale para repetição da mesma bola; com troca de efeito/velocidade entre bolas, o firmware segura o disco durante a rampa das rodas (≥ 0,8 s).
+- **Mira (convenção oficial DEC-048):** grade 3×3 de zonas; inclinação com batentes PETG em **`-26°` (cima) a `+33°` (baixo)** (faixa útil firmware `-24°..+30°`); giro com batentes PETG em **`±32,5°`** (faixa útil `±28°..±30°`; firmware limita combinado a `30°`).
 - **Precisão alvo:** desvio-padrão do ponto de queda **≤ 5 cm** (referências: AIMY 0,7–2,3 cm; Amicus Prime 1,7–2,6 cm; Rhea 2,8–4,3 cm — para zonas de ~50 cm).
 - **Coleta contínua:** ~60 bolas em circulação sem travamento.
 - **Controle:** app Android via Web Bluetooth com controle manual, editor de sequências, aleatórios, pausa de saque e "encher o cano".
@@ -53,37 +53,35 @@ Referência de mercado: PongBot Nova S Pro / Omni S Pro / Halo S Pro e AIMY.
 
 ### Fase 0 — Definições · complexidade 1 ✅ CONCLUÍDA
 - [x] 0.1 Requisitos de ambiente e uso
-- [~] 0.2 Ferramentas no PC do Allan (OpenSCAD, VS Code + PlatformIO, GitHub) — concluir antes do 1.6
-- [x] 0.3 Diagrama de blocos (evoluído até v8 em [`docs/eletrica-e-pinagem.md`](eletrica-e-pinagem.md))
+- [~] 0.2 Ferramentas no PC do Allan (OpenSCAD, VS Code + PlatformIO, GitHub) — concluir VS Code/PlatformIO antes do 1.6
+- [x] 0.3 Diagrama de blocos (evoluído até v9.0 em [`docs/eletrica-e-pinagem.md`](eletrica-e-pinagem.md))
 - [x] 0.4 Lista de compras consolidada ([`docs/compras-e-recebimento.md`](compras-e-recebimento.md))
 - [x] 0.5 Teste físico do cano PVC DN 50
 - [x] 0.6 Estudo de viabilidade e referências
 
 ### Fase 1 — Prova de conceito do lançador (3–4 semanas) · complexidade 4 ← EM ANDAMENTO
-- [~] **1.1 Compras:** online principal fechada (21–22/11); pendentes: Bambu Lab A1 + PETG, itens pequenos finais, Lote 2 (após chegada dos A2212) e compras locais.
+- [x] **1.1 Compras:** Bambu Lab A1 + PETG, online principal, Lote 2 e miúdos de bancada OK (faltam apenas 2 itens locais: capacitores `1000 µF / 25 V` e fusíveis `T2A` / máx. `F2,5A–3A`).
 - [x] **1.2 Encaixe padrão e passagem pela mira:** trilhos em U com cunha + funil 47,5 → 42 + câmara 35°.
 - [x] **1.3 Geometria da cabeça:** consolidada em [`docs/geometria-cabeca.md`](geometria-cabeca.md) (`L = 125 mm`, `R = 50,75 mm`, Mira B).
-- [~] **1.4 Desenho OpenSCAD v1 da cabeça + interface → conferência → impressão em casa na A1:**
-  - Concluídos em rascunho/beta: corpo + placas M3, gabaritos, forma da capa, câmara beta, mira B, colar r 104, tampa rente, estética frontal.
-  - Em fechamento agora: flange Ø 71, furos do colar, espaçadores/arruelas, alojamento de ESCs/XL4015/IR, detalhamento da capa frontal com anel de LED, Item 4 definitivo (placa fixa + `u_cesto` + `u_cano` + adaptador `U → PVC 50` + braçadeira da mesa), colisão completa e conferência de massa/CG.
-- [ ] **1.5 Montagem elétrica de bancada:** fonte colmeia, IEC com T2A, fusível 15 A, bucks LM2596, ESP32; testar 1 ESC + 1 motor com testador de servo antes do firmware.
-- [ ] **1.6 Firmware v0 (PlatformIO):** controle dos 3 ESCs + página web + rampa ≥ 0,5 s + espera ~3 s após religar; testar **Bluejay / DSHOT bidirecional** (inclusive com cabo de rede 2 m). Plano B: curvas calibradas por motor (AIMY).
-- [ ] **1.7 Testes físicos:** velocidade, top/back/lateral, comparação dos gabaritos (`δ = 0,75–2,25`), medição de spin máximo em 240 fps (meta 60–100 r/s), queda/recuperação de rpm por bola e temperatura dos motores/placas PETG.
+- [x] **1.4 Desenho OpenSCAD definitivo (`01` a `15`) + impressão 3D na A1:** **100% dos STLs modelados, auditados, promovidos para `SCAD/` e exportados** (`PEND-01` encerrada em 28/12; últimas 6 peças em impressão).
+- [ ] **1.5 Montagem elétrica de bancada:** seguir os 6 estágios isolados de [`docs/roteiro-bancada.md`](roteiro-bancada.md) v2.0 (220 V + `T2A`, 12,0 V, regulagem dos 3 bucks em vazio, plaquinha `74AHCT125N`, alimentador fora do disco, brushless sem rodas e servos sem bielas).
+- [ ] **1.6 Firmware v0 (PlatformIO):** controle dos 3 ESCs + página web + rampa ≥ 0,8 s + partida escalonada `400 ms` + espera `3 s`; testar **Bluejay / DSHOT bidirecional** (inclusive com cabo de rede 2 m). Plano B: PWM/DSHOT unidirecional + curvas calibradas por motor (AIMY).
+- [ ] **1.7 Testes físicos:** velocidade, top/back/lateral, aperto `δ = 1,25 mm` (ajustável `±3 mm`), medição de spin máximo em 240 fps (meta 60–100 r/s), queda/recuperação de rpm por bola e temperatura dos motores/placas PETG.
 - **Entregável:** lançador disparando bola inserida à mão com velocidade e efeito controlados.
 
 ### Fase 2 — Alimentação, coluna e cadência (2–3 semanas) · complexidade 5
-- Caixa elétrica na traseira do cesto + suportes curvos + furos abaixo do fundo falso + painel frontal (`34–74 mm` acima do fundo).
-- Disco dosador MDF 5 mm + cúpula/cubo PETG + 4 pedestais `683ZZ` em `H = 155 mm` + acoplamento com folga vertical + lâmina (30°/40°/50°) + defletor opcional + `BTS7960`.
+- Integração elétrica no fundo do cesto (`h = 0..225 mm` — **DEC-053**: `berco_fonte_imp`, `tampa_220v_imp`, `moldura_traseira_imp` `IEC C14`, `porta_traseira_imp`, `2× grade_vent_imp`) + painel frontal (`h = 70..110 mm`).
+- Disco dosador MDF `6,3 mm` (`Ø 224 mm`) + cúpula/cubo PETG + `3× 608ZZ` em `r = 60 mm` + `3× suporte_parede_imp` em `H = 231,3 mm` + acoplamento com folga vertical `2 mm` + lâmina (`lamina_40_imp`) + defletor opcional + `BTS7960`.
 - Garantir trecho de empurrão curto na cunha para maximizar a janela livre entre bolas.
-- Testes no modo mesa → depois modo chão com adaptador `U → PVC 50`, coluna de ~20 bolas, escorva e teste de cadência até 90/min (se 60 rpm não sustentar sob carga, alternativas: disco de 3 cavidades ou motor 100 rpm).
-- Detecção de travamento (encoder parado como sensor primário + IR + corrente `IS` auxiliar) com reversão automática e desligamento imediato das rodas.
+- Testes no modo mesa → depois modo chão com adaptador `U → PVC 50` (luva externa press-fit v3.4), coluna de ~20 bolas, escorva e teste de cadência até 90/min (se 60 rpm não sustentar sob carga, alternativas: disco de 3 cavidades ou motor 100 rpm).
+- Detecção de travamento (encoder `3,3 V` parado como sensor primário + IR + corrente `IS` auxiliar) com reversão automática e desligamento imediato das rodas.
 - **Entregável:** disparo contínuo na cadência programada nos dois modos.
 
 ### Fase 3 — Mira em 2 eixos (2 semanas) · complexidade 2 (servos)
-- Montagem da Mira B (`2 × DS3218 PRO` a 6,5 V, `4 × 608ZZ`, `4 × 683ZZ`, bielas 1:1, batentes TPU, `M8 × 40` no giro e `2 × M8 × 25` na inclinação).
-- Verificar se a bola rola para trás no tubo móvel com cabeça para cima (`+25°`).
+- Montagem da Mira B v3.2 (`2 × DS3218 PRO` a `6,50 V`, `alav = 20,0 mm`, `4 × 608ZZ`, `4 × 683ZZ`, bielas 1:1 com buchas `b_buchas_imp`, batentes **100% PETG** `DEC-048`, `M8 × 40` no giro e `2 × M8 × 30` na inclinação).
+- Verificar se a bola rola para trás no tubo móvel com cabeça para cima (`-24°`).
 - Medir tempo real de movimento + assentamento dos servos e corrente/temperatura na inclinação (avaliar mola de compensação se aquecer/tremer).
-- Calibração do zero (estriado + offset no firmware) e tabela zona × efeito → ângulos e rpm.
+- Calibração do zero (estriado 25T + offset no firmware) e tabela zona × efeito → ângulos e rpm.
 
 ### Fase 4 — Coleta (2 semanas) · complexidade 2
 - Rede/aparador do Allan despejando no cesto; validação do ciclo fechado com ~60 bolas (ajustar inclinação da rede para evitar bolas paradas nos cantos).
