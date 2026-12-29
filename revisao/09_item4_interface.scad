@@ -1,6 +1,6 @@
 // =====================================================================
 // Robo de tenis de mesa - ITEM 4 DEFINITIVO (Interface U em Cunha v3)
-// Versao 3.7 — 29/12/2026 (Painel v3.7 definitivo: poco XT60H-M + 2x RJ45 Cat6 snap-in real sem trava traseira)
+// Versao 3.8 — 29/12/2026 (Painel v3.8: poco XT60H-M + 2x RJ45 Cat6 100% FACEADOS c/ snap-in oculto traseiro)
 //
 // Implementa as decisoes fechadas:
 //   - DEC-023: encaixe nos trilhos em U por CUNHA 1:20 (sem lingueta,
@@ -49,19 +49,21 @@
 //          DI 50,70->50,10, batente em z_placa+4,0, colar 45°, 2 nervuras
 //          verticais compactas) + funil conico suave na placa + batente
 //          (Ø 47,5->46,45 mm) casando com u_cesto_imp ja impresso!
-//       5. painel_cesto + trava_xt60 (v3.7 — medicoes reais 29/12/2026, 0,01 mm):
+//       5. painel_cesto + trava_xt60 (v3.8 — medicoes reais 29/12/2026, 0,01 mm):
 //          - XT60H-F + XT60H-M: poco frontal alargado 16,3 x 8,8 x 5,8 mm
 //            (folga +0,4 mm/lado p/ saia XT60H-M 15,5 x 8,0 mm!) + transicao
 //            conica 42,5° (zero overhang!) + parede retentora 1,2 mm (14,1 x 6,6);
 //            100% compativel com trava_xt60_imp ja impressa!
 //          - 2x RJ45 Keystone Cat6 (passo 23,0 mm compativel c/ bloco_rj45_imp):
-//            encaixe real por CLIQUE ("snap-in" padrao keystone) direto no painel!
-//            Parede frontal de 1,20 mm (6 camadas de 0,20 mm na A1 -> 0,10 mm folga
-//            axial no vao de 1,30 mm do dente) + rasgo frontal em T (14,70 x 16,55 +
-//            haste 9,80 x 3,55) + bolso traseiro alargado atras de z_ks_snap_back
-//            (batentes +-X 16,50 x 8,90 + canais estreitos 8,40 / 10,00 c/ contrafortes
-//            solidos e divisoria central macica de 6,50 mm): ZERO cola, ZERO parafusos
-//            extras, ZERO insertos extras, 0,00% overhang na A1!
+//            100% FACEADOS (rentes) com a face frontal z_p_frente = -54,00 mm
+//            e folga frontal justa (+0,15 mm/lado: 14,60 x 16,50 mm)!
+//            TODO o sistema de clique (snap-in) e batentes fica oculto na torre
+//            traseira unificada (42,00 x 27,30 mm, 100% dentro da janela 79 x 28):
+//            batente traseiro plano em z_rj_stop = -63,95 mm (0,05 mm folga p/
+//            batentes +-X em -64,00), barra de trava reforcada 2,50 mm no topo
+//            (z = -65,25..-62,75 -> ponte reta 9,80 mm, 0,05 mm folga p/ dente em
+//            -62,70), canal oculto aba inferior (-Y) e janela aberta de clique (+Y):
+//            ZERO cola, ZERO parafusos extras, ZERO trava_rj45_imp, 100% Zero-Suporte!
 //       6. Parametro cesto_cone_deg = 0,66° (DEC-052) e referencia visual
 //          real da curva 90° PVC DN 50 (DE 50,6 / DI 46,45, ponta x bolsa).
 //
@@ -82,7 +84,7 @@
 //               | "t_curva_adaptador" | "t_curva_u_cano"
 //               | "t_colar_u_cesto" | "t_colar_u_cano" | "t_colar_painel"
 //               | "t_cabeca_mesa" | "t_caboF_u_cesto" | "t_lamina_contra"
-//               | "t_u_cano_pecas" | "t_trava_painel"
+//               | "t_u_cano_pecas" | "t_trava_painel" | "t_painel_janela"
 //               | "t_rj45_conectores" | "t_xt60_macho_painel"
 //               | "t_dentes_contra" | "t_contra_painel_cesto"
 // =====================================================================
@@ -91,7 +93,7 @@ include <07_mira_b125r.scad>
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel ou teste CGAL
-peca = "montagem_mesa"; // [montagem_mesa, montagem_chao, montagem_cano, montagem_painel_conectores, explodido_item4, corte_mesa, corte_chao, corte_cano, corte_painel, u_cesto_imp, contra_chapas_imp, u_cano_trilho_imp, u_cano_luva_imp, adaptador_pvc_imp, painel_imp, trava_xt60_imp, contra_chapa_painel_imp, bandeja_cesto, bandeja_chao, u_cesto, contra_chapas, u_cano, u_cano_trilho, u_cano_luva, adaptador_pvc, painel, trava_xt60, contra_chapa_painel, t_placa_u, t_adaptador_u, t_curva_u_cesto, t_curva_adaptador, t_curva_u_cano, t_colar_u_cesto, t_colar_u_cano, t_colar_painel, t_cabeca_mesa, t_caboF_u_cesto, t_lamina_contra, t_u_cano_pecas, t_trava_painel, t_rj45_conectores, t_xt60_macho_painel, t_dentes_contra, t_contra_painel_cesto]
+peca = "montagem_mesa"; // [montagem_mesa, montagem_chao, montagem_cano, montagem_painel_conectores, explodido_item4, corte_mesa, corte_chao, corte_cano, corte_painel, u_cesto_imp, contra_chapas_imp, u_cano_trilho_imp, u_cano_luva_imp, adaptador_pvc_imp, painel_imp, trava_xt60_imp, contra_chapa_painel_imp, bandeja_cesto, bandeja_chao, u_cesto, contra_chapas, u_cano, u_cano_trilho, u_cano_luva, adaptador_pvc, painel, trava_xt60, contra_chapa_painel, t_placa_u, t_adaptador_u, t_curva_u_cesto, t_curva_adaptador, t_curva_u_cano, t_colar_u_cesto, t_colar_u_cano, t_colar_painel, t_cabeca_mesa, t_caboF_u_cesto, t_lamina_contra, t_u_cano_pecas, t_trava_painel, t_painel_janela, t_rj45_conectores, t_xt60_macho_painel, t_dentes_contra, t_contra_painel_cesto]
 
 /* [Curva 90° PVC Esgoto DN 50 (medicao real 22/12/2026) e Luva Externa Conica] */
 de_cano          = 50.6;      // Ø externo REAL da ponta lisa / cano PVC DN 50 (paquimetro 22/12/2026)
@@ -179,19 +181,25 @@ xt60_ins_y   = [y_pm - 9.8, y_pm + 9.8]; // 2x insertos M3 em +-Y (parede 3,4 mm
 z_xt_back    = z_p_frente - 8.2;  // -62,2 mm (100% compativel c/ trava_xt60_imp ja impressa!)
 z_tr_fundo   = z_xt_back - 18.7;  // -80,9 mm (cavidade 15,7 mm p/ 15,5 mm anel+capinha + fundo 3,0 mm)
 
-// 2x RJ45 Keystone Cat6 reais (v3.7 — medidas exatas 0,01 mm de rj45_isolado_mm.stl, encaixe snap-in direto no painel!)
-// Corpo 14,30x16,20x32,20; batentes +-X 15,90 em depth=10,00..11,50; aba -Y 7,20 em depth=6,80..8,30;
-// gancho +Y 9,00 (haste Z_a=19,20..20,40, dente trava em depth=8,70 ate Z_a=21,60) -> vao real snap-in 1,30 mm (topo) / 1,70 mm (base)!
-ks_xs           = [3.5, 26.5];              // centro SINAL (+3,5) e LED (+26,5) -> passo 23,0 mm (compativel c/ bloco_rj45_imp!)
-ks_snap_t       = 1.20;                     // parede frontal de snap-in (6 camadas 0,20 mm na A1 -> 0,10 mm folga axial!)
-z_ks_snap_back  = z_p_frente - ks_snap_t;   // -55,20 mm (face traseira de encosto dos batentes +-X!)
-z_ks_front_snap = z_p_frente + 8.75;        // -45,25 mm (face frontal do acoplador encaixado: batentes -55,25, dente -53,95!)
-y_ks_ctr        = y_pm - 0.2;               // -166,2 mm (ponto medio vertical do rasgo de snap em Z_a = 10,70!)
-ks_f_w          = 14.70;                    // largura do rasgo frontal p/ corpo 14,30 mm (+0,20 mm/lado)
-ks_clip_f_w     = 9.80;                     // largura do rasgo superior central p/ haste do gancho 9,00 mm (+0,40 mm/lado)
-ks_len_real     = 32.20;                    // comprimento exato do acoplador RJ45 Cat6
+// 2x RJ45 Keystone Cat6 reais (v3.8 — medidas exatas 0,01 mm de rj45_isolado_mm.stl, 100% FACEADOS + snap-in oculto!)
+// Corpo 14,30x16,20x32,20 (Z_a=1,00..17,20); batentes +-X 15,90 (Z_a=5,15..13,05) em depth=10,00..11,50 (z=-65,50..-64,00);
+// aba -Y 7,20 (Z_a=0,00..1,00) em depth=6,80..8,30 (z=-62,30..-60,80); gancho +Y 9,00 (rampa 5,70->8,70 ate Z_a=21,60,
+// degrau trava em depth=8,70 -> z=-62,70, haste Z_a=19,20..20,40, pedestal depth=14,50..19,20).
+ks_xs            = [3.5, 26.5];               // centro SINAL (+3,5) e LED (+26,5) -> passo 23,0 mm (compativel c/ bloco_rj45_imp!)
+ks_f_w           = 14.60;                     // largura frontal justa (+0,15 mm/lado sobre corpo 14,30 mm!)
+ks_aba_w         = 8.00;                      // largura canal oculto aba inferior (+0,40 mm/lado sobre 7,20 mm!)
+ks_clip_w        = 9.80;                      // largura canal/janela do gancho superior (+0,40 mm/lado sobre 9,00 mm!)
+ks_len_real      = 32.20;                     // comprimento exato do acoplador RJ45 Cat6
+y_ks_ctr         = y_pm;                      // -166,0 mm (Z_a = 10,80 exatamente centrado em y_pm!)
+z_ks_front_flush = z_p_frente;                // -54,00 mm (100% FACEADO com a face frontal do painel!)
+z_rj_stop        = z_p_frente - 9.95;         // -63,95 mm (batente traseiro plano p/ batentes +-X em -64,00 -> 0,05 mm folga!)
+z_rj_bar_front   = z_p_frente - 8.75;         // -62,75 mm (face de trava p/ dente em -62,70 -> 0,05 mm folga axial!)
+z_rj_bar_back    = z_p_frente - 11.25;        // -65,25 mm (barra de trava traseira reforcada 2,50 mm espessura!)
+rj_box_x0        = ks_xs[0] - ks_f_w/2 - 2.20; // -6,00 mm (folga 5,50 mm do bloco XT60 em -11,50!)
+rj_box_x1        = ks_xs[1] + ks_f_w/2 + 2.20; // +36,00 mm (folga 3,50 mm dentro da janela +39,50!)
+rj_box_h         = 27.30;                     // y_pm +- 13,65 mm (0,35 mm livre em cima e embaixo dentro da janela +-14,00!)
 
-function y_ks(za) = y_ks_ctr + (za - 10.70);
+function y_ks(za) = y_ks_ctr + (za - 10.80);
 
 painel_furos = [[-44.5, y_p0 + 7], [44.5, y_p0 + 7], [-44.5, y_p1 - 7], [44.5, y_p1 - 7]];
 
@@ -205,13 +213,13 @@ function r_ext_y(y) = cesto_r_ext + y * tan(cesto_cone_deg);
 function z_in_parede(x, y) = (z_u0 - cesto_r_ext) + sqrt(pow(r_ext_y(y) - cesto_par, 2) - x*x);
 
 // Conferencia automatica no console OpenSCAD
-echo(str("ITEM 4 v3.7 (Painel XT60H-M poco + 2x RJ45 Cat6 snap-in real) | boca U em y=0: +-", meia_w(0) - lip_u,
+echo(str("ITEM 4 v3.8 (Painel XT60H-M poco + 2x RJ45 Cat6 FACEADOS c/ snap-in oculto) | boca U em y=0: +-", meia_w(0) - lip_u,
          " mm | luva DE=", luva_de, " (r=", luva_de/2,
          " -> folga ", (meia_w(0) - lip_u) - luva_de/2,
          " mm/lado) | DI ", luva_di_boca, "->", luva_di_fundo, " | PVC DE=", de_cano, " / DI=", di_cano));
-echo(str("ITEM 4 v3.7 (DEC-052) | cesto real R_ext=", cesto_r_ext, " / par=", cesto_par,
+echo(str("ITEM 4 v3.8 (DEC-052) | cesto real R_ext=", cesto_r_ext, " / par=", cesto_par,
          " / cone=", cesto_cone_deg, "° / H_piso=", H_piso, " (saida ", H_piso+25, " mm)"));
-echo(str("ITEM 4 v3.7 (DEC-052) | furos sup u_cesto x=+-20 -> angulo ",
+echo(str("ITEM 4 v3.8 (DEC-052) | furos sup u_cesto x=+-20 -> angulo ",
          round(asin(20/(cesto_r_ext - cesto_par))*10)/10,
          " deg (contra-chapa +-25 mm = ",
          round(asin(25/(cesto_r_ext - cesto_par))*10)/10,
@@ -644,15 +652,16 @@ module painel_rotulo(txt, x, y, tam=3.6) {
         text(txt, size=tam, font="Liberation Sans:style=Bold", halign="center", valign="center", $fn=8);
 }
 
-// 6A. Corpo do painel v3.7 (imprime DE FRENTE na mesa PEI -> 0,00% overhang: poco XT60H-M + 2x RJ45 snap-in em T!)
+// 6A. Corpo do painel v3.8 (imprime DE FRENTE na mesa PEI -> poco XT60H-M + 2x RJ45 100% FACEADOS c/ snap-in oculto!)
 module painel_cesto() {
     alca_len_y = abr_w + 2*abr_p; // 9,6 mm
     z_poco_fim = z_p_frente - xt60_poco_p;              // -59,8 mm (5,8 mm retos p/ saia XT60H-M)
     z_cone_fim = z_poco_fim - xt60_cone_h;              // -61,0 mm (transicao 42,5° -> sobra 1,2 mm retentor!)
-    h_ks_bolso = z_ks_snap_back - (z_u0 - 30);          // altura do bolso traseiro atras de z_ks_snap_back (-55,20)
+    rj_box_w   = rj_box_x1 - rj_box_x0;                 // 42,00 mm (x = -6,00 .. +36,00)
     color("#333") difference() {
         union() {
             // Corpo macico com frente 100% plana (altura inteira y_p0..y_p1) e costas curvas no cesto!
+            // Limpa previamente qualquer excesso da curva atras de z_rj_stop na zona da torre RJ45 (critico no lado LED!)
             difference() {
                 intersection() {
                     translate([-painel_w/2, y_p0, z_u0 - 30])
@@ -660,11 +669,23 @@ module painel_cesto() {
                     cesto_solido(dr=20);
                 }
                 cesto_solido(dr=0);
+                // Limpeza traseira da curva do cesto na faixa dos 2x RJ45 antes de unir a torre e a barra de trava:
+                // garante face de encosto dos batentes +-X 100% PLANA em z_rj_stop (-63,95) nos 2 conectores!
+                translate([rj_box_x0, y_pm - rj_box_h/2, z_u0 - 30])
+                    cube([rj_box_w, rj_box_h, (z_rj_stop + 0.5) - (z_u0 - 30)]);
             }
             // Assento traseiro plano XT60H-F (24,0 x 27,6 mm, 8,2 mm da frente) p/ anel + 2x insertos M3 + trava_xt60!
             // 100% dentro da janela PP / contra_chapa_painel (79 x 28 mm: x=-35,5..-11,5; y=y_pm+-13,8 < +-14,0)!
             translate([xt60_x - 12.0, y_pm - 13.8, z_xt_back])
                 cube([24.0, 27.6, z_p_frente - z_xt_back]);
+            // Torre / alojamento traseiro unificado dos 2x RJ45 Cat6 (v3.8: 42,00 x 27,30 mm, 100% dentro da janela 79x28!):
+            //   1) Corpo principal ate z_rj_stop (-63,95 mm -> batente plano p/ 4 batentes +-X em -64,00 mm!)
+            translate([rj_box_x0, y_pm - rj_box_h/2, z_rj_stop])
+                cube([rj_box_w, rj_box_h, z_p_frente - z_rj_stop]);
+            //   2) Barra de trava traseira reforcada (2,50 mm espessura: z = -65,25..-62,75) SOMENTE no topo acima da haste
+            //      (y = y_ks(20,55) .. y_pm + 13,65 -> altura 3,90 mm, 0,15 mm livre acima da haste e 7,50 mm acima dos batentes!)
+            translate([rj_box_x0, y_ks(20.55), z_rj_bar_back])
+                cube([rj_box_w, (y_pm + rj_box_h/2) - y_ks(20.55), z_rj_bar_front - z_rj_bar_back]);
             // Calha meia-cana Ø 11 mm (padrao 08 / DEC-040) no flanco esquerdo (-x) p/ subida do feixe ate a cabeca!
             // Face frontal exatamente em z_p_frente -> imprime 100% plana na PEI em painel_imp (ZERO suporte!)
             translate([-painel_w/2, y_pm, z_p_frente - 8.7])
@@ -697,35 +718,30 @@ module painel_cesto() {
         for (yi = xt60_ins_y)
             translate([xt60_x, yi, z_xt_back - 0.5]) cylinder(d=ins_d, h=ins_p + 0.5, $fn=20);
 
-        // --- Portas 2 e 3: 2x RJ45 Keystone Cat6 v3.7 (encaixe SNAP-IN real em T, divisoria macica 6,50 mm, 0% overhang!) ---
+        // --- Portas 2 e 3: 2x RJ45 Keystone Cat6 v3.8 (100% FACEADOS em z_p_frente + snap-in oculto na torre traseira!) ---
         for (xk = ks_xs) {
-            // A) Rasgo frontal de snap-in em T (na parede de 1,20 mm: z_ks_snap_back - 0,5 .. z_p_frente + 1,0):
-            //    1) Retangulo do corpo (14,70 x 16,55 mm: Z_a = 0,85..17,40 -> engate 0,85 mm na aba inferior!)
-            translate([xk - ks_f_w/2, y_ks(0.85), z_ks_snap_back - 0.5])
-                cube([ks_f_w, 17.40 - 0.85, ks_snap_t + 1.5]);
-            //    2) Rasgo superior central p/ haste do gancho (9,80 x 3,55 mm: Z_a = 17,00..20,55 -> engate 1,05 mm no dente!)
-            translate([xk - ks_clip_f_w/2, y_ks(17.00), z_ks_snap_back - 0.5])
-                cube([ks_clip_f_w, 20.55 - 17.00, ks_snap_t + 1.5]);
-
-            // B) Bolso traseiro alargado (ESTRITAMENTE atras de z_ks_snap_back = -55,20 -> alarga em +Z_imp = 0,00% overhang!):
-            //    1) Passagem do corpo com folga vertical p/ inclinacao na insercao (14,70 mm: Z_a = 0,40..17,80)
-            translate([xk - ks_f_w/2, y_ks(0.40), z_u0 - 30])
-                cube([ks_f_w, 17.80 - 0.40, h_ks_bolso]);
-            //    2) Bolso dos 2 batentes laterais +-X (16,50 x 8,90 mm: Z_a = 4,65..13,55 -> cantos solidos, divisoria 6,50 mm!)
-            translate([xk - 16.50/2, y_ks(4.65), z_u0 - 30])
-                cube([16.50, 13.55 - 4.65, h_ks_bolso]);
-            //    3) Canal central inferior p/ aba fixa -Y (8,40 mm: Z_a = -0,80..1,20 -> contrafortes solidos dos dois lados!)
-            translate([xk - 8.40/2, y_ks(-0.80), z_u0 - 30])
-                cube([8.40, 1.20 - (-0.80), h_ks_bolso]);
-            //    4) Canal central superior p/ gancho+dente +Y (10,00 mm: Z_a = 17,00..22,40 -> contrafortes solidos dos dois lados!)
-            translate([xk - 10.00/2, y_ks(17.00), z_u0 - 30])
-                cube([10.00, 22.40 - 17.00, h_ks_bolso]);
+            // A) Passagem frontal justa e 100% FACEADA (14,60 x 16,50 mm: +0,15 mm/lado sobre corpo 14,30 x 16,20 mm):
+            //    quem olha pela frente ve APENAS este retangulo limpo com o RJ45 branco rente em z_p_frente = -54,00 mm!
+            translate([xk - ks_f_w/2, y_ks(0.85), z_rj_bar_back - 2.0])
+                cube([ks_f_w, 17.35 - 0.85, (z_p_frente + 1.0) - (z_rj_bar_back - 2.0)]);
+            // B) Canal oculto da aba fixa inferior (-Y, entra reto por tras sem precisar inclinar!):
+            //    larg. 8,00 mm (+0,40/lado), Z_a = -0,35..1,20 (deixa 2,50 mm parede inf. solida), para 6,40 mm atras da frente -> 0% overhang!
+            translate([xk - ks_aba_w/2, y_ks(-0.35), z_rj_stop - 2.0])
+                cube([ks_aba_w, 1.20 - (-0.35), (z_p_frente - 6.40) - (z_rj_stop - 2.0)]);
+            // C) Passagem da haste elastica superior (+Y, sob a barra de trava reforcada):
+            //    larg. 9,80 mm (+0,40/lado), Z_a = 17,00..20,55 (0,15 mm livre sobre haste 20,40), para 5,50 mm atras da frente -> 0% overhang!
+            translate([xk - ks_clip_w/2, y_ks(17.00), z_rj_bar_back - 2.0])
+                cube([ks_clip_w, 20.55 - 17.00, (z_p_frente - 5.50) - (z_rj_bar_back - 2.0)]);
+            // D) Janela aberta de clique do dente superior (+Y, onde o dente salta atras da barra 2,50 mm!):
+            //    larg. 9,80 mm (ponte reta curta na A1!), Z_a = 19,00..y_pm+13,70 (aberta no topo da torre), z = -62,75..-59,50!
+            translate([xk - ks_clip_w/2, y_ks(19.00), z_rj_bar_front])
+                cube([ks_clip_w, (y_pm + 13.70) - y_ks(19.00), (z_p_frente - 5.50) - z_rj_bar_front]);
         }
 
-        // --- Gravacoes permanentes em baixo-relevo (y_p1 - 4,8 = -150,8 -> 2,60 mm limpos acima da ponta do dente!) ---
-        painel_rotulo("12V",   xt60_x,   y_p1 - 4.8, 3.8);
-        painel_rotulo("SINAL", ks_xs[0], y_p1 - 4.8, 3.4);
-        painel_rotulo("LED",   ks_xs[1], y_p1 - 4.8, 3.8);
+        // --- Gravacoes permanentes em baixo-relevo (y_p1 - 5,2 = -151,2 -> 6,35 mm limpos acima do retangulo frontal!) ---
+        painel_rotulo("12V",   xt60_x,   y_p1 - 5.2, 3.8);
+        painel_rotulo("SINAL", ks_xs[0], y_p1 - 5.2, 3.4);
+        painel_rotulo("LED",   ks_xs[1], y_p1 - 5.2, 3.8);
         painel_rotulo("-", xt60_x - xt60_poco_w/2 - 2.4, y_pm, 3.6);
         painel_rotulo("+", xt60_x + xt60_poco_w/2 + 2.4, y_pm, 3.6);
 
@@ -902,7 +918,7 @@ module ref_aba_lamina_env() {
                 polygon([[r0 - 4.0, -0.5], [r0, -0.5], [r1, 53.0], [r1 - 4.0, 53.0]]);
 }
 
-// Referencias visuais/CGAL fieis dos conectores reais do painel v3.7 (medicoes paquimetro / STL 29/12/2026)
+// Referencias visuais/CGAL fieis dos conectores reais do painel v3.8 (medicoes paquimetro / STL 29/12/2026)
 // 1) XT60H-F (femea de painel): bico 13,8x6,3x8,3, anel central 15,4x7,7x3,8, capinha traseira (comp. total 23,7 mm)
 module ref_xt60h_f() {
     translate([xt60_x, y_pm, z_xt_back]) {
@@ -934,45 +950,46 @@ module ref_xt60h_m(insercao=6.0) {
     }
 }
 
-// 3) Acoplador RJ45 Keystone Cat6 real v3.7 (medidas exatas 0,01 mm de rj45_isolado_mm.stl)
-// Face frontal em z_ks_front_snap = z_p_frente + 8,75 (-45,25 mm):
-//   - batentes +-X (depth=10,00..11,50) em z = -56,75..-55,25 (0,05 mm atras de z_ks_snap_back = -55,20!)
-//   - degrau do dente superior (depth=8,70) em z = -53,95 (0,05 mm a frente de z_p_frente = -54,00!)
-//   - aba fixa inferior (depth=6,80..8,30) em z = -53,55..-52,05 (0,45 mm a frente de z_p_frente = -54,00!)
-module ref_keystone_v37(xk) {
+// 3) Acoplador RJ45 Keystone Cat6 real v3.8 (medidas exatas 0,01 mm de rj45_isolado_mm.stl)
+// Face frontal 100% FACEADA em z_ks_front_flush = z_p_frente (-54,00 mm) e Z_a = 10,80 em y_pm (-166,0 mm):
+//   - corpo 14,30 x 16,20 x 32,20 mm (Z_a = 1,00..17,20, z = -86,20..-54,00)
+//   - batentes +-X (depth = 10,00..11,50) em z = -65,50..-64,00 (0,05 mm atras de z_rj_stop = -63,95!)
+//   - degrau do dente superior (depth = 8,70) em z = -62,70 (0,05 mm a frente de z_rj_bar_front = -62,75!)
+//   - aba fixa inferior (depth = 6,80..8,30) em z = -62,30..-60,80 (0,40 mm atras do fundo do canal oculto -60,40!)
+module ref_keystone_v38(xk) {
     bw = 14.30;
     color("Ivory") union() {
         // Corpo principal (14,30 x 16,20 x 32,20 mm: Z_a = 1,00..17,20, depth = 0..32,20) c/ portas RJ45 e rebaixos CAT.6
         difference() {
-            translate([xk - bw/2, y_ks(1.00), z_ks_front_snap - ks_len_real])
+            translate([xk - bw/2, y_ks(1.00), z_ks_front_flush - ks_len_real])
                 cube([bw, 16.20, ks_len_real]);
             // Portas RJ45 frontal (depth = 0..12,5) e traseira (depth = 19,7..32,2):
             //   rasgo principal 12,16 mm (+-6,08) x Z_a=4,98..10,38 + recorte trava plugue EMBAIXO (-Y) 8,12 mm x Z_a=4,09..4,98
-            for (z_cut = [z_ks_front_snap - 12.50, z_ks_front_snap - ks_len_real - 0.50]) {
+            for (z_cut = [z_ks_front_flush - 12.50, z_ks_front_flush - ks_len_real - 0.50]) {
                 translate([xk - 6.08, y_ks(4.98), z_cut])
                     cube([12.16, 10.38 - 4.98, 13.00]);
                 translate([xk - 4.06, y_ks(4.09), z_cut])
                     cube([8.12, 5.05 - 4.09, 13.00]);
             }
             // Rebaixo CAT.6 em cima (+Y): 12,16 mm x Z_a=13,55..16,07 x 0,42 mm (frente e verso)
-            translate([xk - 6.08, y_ks(13.55), z_ks_front_snap - 0.42])
+            translate([xk - 6.08, y_ks(13.55), z_ks_front_flush - 0.42])
                 cube([12.16, 16.07 - 13.55, 0.52]);
-            translate([xk - 6.08, y_ks(13.55), z_ks_front_snap - ks_len_real - 0.10])
+            translate([xk - 6.08, y_ks(13.55), z_ks_front_flush - ks_len_real - 0.10])
                 cube([12.16, 16.07 - 13.55, 0.52]);
         }
         // 2 batentes laterais (+-X): larg. total 15,90 mm (+-7,95, proj. 0,80/lado), Z_a=5,15..13,05 (7,90 mm), depth=10,00..11,50
         for (sx = [-1, 1]) {
             x0 = sx > 0 ? (bw/2 - 0.20) : (-7.95);
-            translate([xk + x0, y_ks(5.15), z_ks_front_snap - 11.50])
+            translate([xk + x0, y_ks(5.15), z_ks_front_flush - 11.50])
                 cube([1.00, 13.05 - 5.15, 1.50]);
         }
-        // Aba fixa inferior (-Y): larg. 7,20 mm (+-3,60), Z_a=0,00..1,00, depth=6,80..8,30 (degrau em depth=8,30)
-        translate([xk - 3.60, y_ks(0.00), z_ks_front_snap - 8.30])
+        // Aba fixa inferior (-Y): larg. 7,20 mm (+-3,60), Z_a=0,00..1,00, depth=6,80..8,30 (z = -62,30..-60,80)
+        translate([xk - 3.60, y_ks(0.00), z_ks_front_flush - 8.30])
             cube([7.20, 1.15, 1.50]);
         // Gancho elastico superior (+Y): larg. 9,00 mm (+-4,50) — pedestal (depth=14,50..19,20, Z_a=17,20..20,40)
-        // + haste elastica (depth=8,70..17,80, Z_a=19,20..20,40, vao 2,00 mm)
+        // + haste elastica (depth=8,70..19,20, Z_a=19,20..20,40, vao 2,00 mm)
         // + dente triangular (face vertical trava em depth=8,70 de Z_a=20,40..21,60, rampa ate depth=5,70, Z_a=19,20)
-        translate([xk - 4.50, y_ks_ctr - 10.70, z_ks_front_snap])
+        translate([xk - 4.50, y_ks(0.00), z_ks_front_flush])
             rotate([0, 90, 0])
                 linear_extrude(9.00)
                     polygon([
@@ -1054,14 +1071,14 @@ if (peca == "montagem_cano") de_lado2() no_pivo() {
     placa_cunha();
 }
 
-// Vista dedicada do painel v3.7 com TODOS os conectores reais plugados (XT60H-F + XT60H-M + 2x RJ45 snap-in!)
+// Vista dedicada do painel v3.8 com TODOS os conectores reais plugados (XT60H-F + XT60H-M + 2x RJ45 100% FACEADOS!)
 if (peca == "montagem_painel_conectores") rotate([90, 0, 0]) translate([0, -y_pm, -z_p_frente]) {
     painel_cesto();
     trava_xt60();
     contra_chapa_painel();
     ref_xt60h_f();
     ref_xt60h_m(insercao=6.0);
-    for (xk = ks_xs) ref_keystone_v37(xk);
+    for (xk = ks_xs) ref_keystone_v38(xk);
 }
 
 if (peca == "explodido_item4") de_lado2() no_pivo() {
@@ -1114,7 +1131,7 @@ if (peca == "corte_painel") rotate([90, 0, 0]) translate([0, -y_pm, -z_p_frente]
         contra_chapa_painel();
         ref_xt60h_f();
         ref_xt60h_m(insercao=6.0);
-        for (xk = ks_xs) ref_keystone_v37(xk);
+        for (xk = ks_xs) ref_keystone_v38(xk);
     }
     translate([-100, y_pm, -200]) cube([200, 100, 200]);
 }
@@ -1163,8 +1180,8 @@ if (peca == "t_curva_u_cano")    intersection() { u_cano_def(); translate([0, 0,
 if (peca == "t_colar_u_cesto")  intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cesto_def(); }
 // 7) Colar Hibrido B (giro +-30) contra u_cano_def (trilho + luva + alcas DEC-040)
 if (peca == "t_colar_u_cano")   intersection() { em_giro(giro) no_pivo() colar_c(); no_pivo() u_cano_def(); }
-// 8) Colar Hibrido B + cabeca inclinada contra painel_cesto + XT60H-M plugado + 2x RJ45 snap-in
-if (peca == "t_colar_painel")   intersection() { union() { em_giro(giro) no_pivo() colar_c(); em_giro(giro) cab_t_hb(tilt); } no_pivo() union() { painel_cesto(); ref_xt60h_m(6.0); for (xk = ks_xs) ref_keystone_v37(xk); } }
+// 8) Colar Hibrido B + cabeca inclinada contra painel_cesto + XT60H-M plugado + 2x RJ45 faceados
+if (peca == "t_colar_painel")   intersection() { union() { em_giro(giro) no_pivo() colar_c(); em_giro(giro) cab_t_hb(tilt); } no_pivo() union() { painel_cesto(); ref_xt60h_m(6.0); for (xk = ks_xs) ref_keystone_v38(xk); } }
 // 9) Cabeca inclinada (tilt = +32° p/ baixo) contra o tampo da mesa em y = -180 (DEC-034)
 if (peca == "t_cabeca_mesa")    intersection() { em_giro(giro) cab_t_hb(tilt); no_pivo() translate([-200, y_fundo - 18, -260]) cube([400, 18, 520]); }
 // 10) Cabo F (06_mira_b) contra u_cesto_def
@@ -1175,9 +1192,21 @@ if (peca == "t_lamina_contra")  intersection() { contra_chapa_sup(); ref_aba_lam
 if (peca == "t_u_cano_pecas")   intersection() { translate([0, 0, 0.05]) u_cano_trilho(); u_cano_luva(); }
 // 13) Encaixe trava_xt60 atras de painel_cesto (afasta 0,05 mm em z_xt_back) + livre dentro da janela 79x28 de contra_chapa_painel!
 if (peca == "t_trava_painel")   intersection() { union() { painel_cesto(); contra_chapa_painel(); } translate([0, 0, -0.05]) trava_xt60(); }
-// 13B) v3.7: 2x ref_keystone_v37 (SEM encolhimento artificial!) vs painel_cesto + contra_chapa_painel + trava_xt60 + parede PP real!
+// 13A) v3.8: Torre traseira RJ45 + bloco XT60 de painel_cesto() 100% livres dentro da janela 79x28 (contra_chapa_painel + parede PP real)!
+if (peca == "t_painel_janela") intersection() {
+    painel_cesto();
+    union() {
+        contra_chapa_painel();
+        difference() {
+            cesto_solido(dr=-0.05, y0=y_fundo, y1=140, fn=180);
+            cesto_solido(dr=-cesto_par, y0=y_fundo - 1, y1=141, fn=180);
+            translate([-39.5, y_pm - 14.0, z_u0 - 40]) cube([79.0, 28.0, 60]);
+        }
+    }
+}
+// 13B) v3.8: 2x ref_keystone_v38 (100% FACEADOS, SEM encolhimento artificial!) vs painel_cesto + contra_chapa_painel + trava_xt60 + parede PP real!
 if (peca == "t_rj45_conectores") intersection() {
-    union() { for (xk = ks_xs) ref_keystone_v37(xk); }
+    union() { for (xk = ks_xs) ref_keystone_v38(xk); }
     union() {
         painel_cesto();
         contra_chapa_painel();
@@ -1189,7 +1218,7 @@ if (peca == "t_rj45_conectores") intersection() {
         }
     }
 }
-// 13C) v3.6/v3.7: XT60H-M (saia real 15,5 x 8,0 mm plugada 6,0 mm no poco frontal!) vs painel_cesto!
+// 13C) v3.6/v3.8: XT60H-M (saia real 15,5 x 8,0 mm plugada 6,0 mm no poco frontal!) vs painel_cesto!
 if (peca == "t_xt60_macho_painel") intersection() {
     ref_xt60h_m(insercao=6.0);
     painel_cesto();
