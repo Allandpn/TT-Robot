@@ -1,6 +1,6 @@
 // =====================================================================
-// Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 + BLOCO POKA-YOKE (v1.1)
-// Versao 1.1 — 29/12/2026 (Opcao 2 aprovada + Bloco Duplo Poka-Yoke RJ45)
+// Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 + BLOCO POKA-YOKE (v1.2)
+// Versao 1.2 — 29/12/2026 (Opcao 2 v1.2 aberta em +-Y + Bloco Duplo Poka-Yoke RJ45)
 //
 // 1) Resolve o travamento dos 2 acopladores RJ45 Keystone Cat6 reais
 // (medidos em 29/12/2026) no painel_imp ja impresso (09_item4_interface.scad)
@@ -9,19 +9,22 @@
 //     em aba ks_par = 1,2 mm + bolso traseiro 18,0 x 24,6 mm (CAD 18,0 x 24,5).
 //   - Keystone Cat6 real medido (a partir da face frontal CAT.6 = 0 mm):
 //       * Corpo: 14,2 x 16,2 x 32,2 mm
-//       * Batente fixo (-Y): face traseira travante em 8,2 mm (proj. 1,2, esp. 1,2)
-//       * Gancho elastico (+Y): dente travante em 8,2 mm (proj. 3,0 -> y=+11,1),
-//         alavanca elastica traseira saindo de ~18 mm ate 10,0 mm
-//       * 2 batentes laterais (+-X): borda traseira em 11,4 mm, esp. 1,4 mm
-//         -> face frontal de apoio em 10,0 mm -> vao livre real = 1,8 mm!
+//       * Batente fixo (-Y): face traseira travante em -8,2 mm (esp. 1,2 -> -8,2..-7,0, proj. 1,2)
+//       * Gancho elastico (+Y): dobradica em -12,8..-11,4, haste elastica ate -3,0,
+//         dente vertical travante em -8,2 mm (proj. 3,0 -> y=+11,1) com rampa frontal ate -3,0
+//       * 2 batentes laterais (+-X): borda traseira em -11,4 mm, esp. 1,4 mm
+//         -> face frontal de apoio em -10,0 mm -> vao livre real = 1,8 mm!
 //
 //   - OPCAO 1 (referencia/historico) — op1_calco_rj45 / op1_calco_rj45_imp:
 //     Calco fino no bolso traseiro (+8,2 mm saltado na frente do painel).
-//   - OPCAO 2 (APROVADA, 100% intacta da v1.0) — op2_trava_rj45 / op2_trava_rj45_imp:
-//     Luva recuada colada no bolso 18,0 x 24,5 mm deixando a face CAT.6
-//     100% RENTE (0,0 mm saltada) e 100% removivel por clique.
+//   - OPCAO 2 (v1.2 CORRIGIDA — 2 lados +Y e -Y ABERTOS!) — op2_trava_rj45 / op2_trava_rj45_imp:
+//     Moldura base fechada de 1,6 mm (10 camadas em 0,16 mm, clique firme no vao 1,8 mm)
+//     em Z = 0..1,60 mm + APENAS as 2 paredes laterais +-X (1,60 x 24,1 mm) em Z = 1,60..8,55 mm,
+//     deixando AMBOS os lados +Y (gancho) e -Y (batente fixo) 100% ABERTOS!
+//     Permite inclinar o keystone ~22° na mao p/ enganchar o batente -Y e clicar +Y,
+//     depois colar somente as laterais externas (411 mm²) no bolso do painel_imp (0,0 mm RENTE!).
 //
-// 2) NOVO v1.1 — BLOCO DUPLO POKA-YOKE RJ45 (bloco_rj45_base + bloco_rj45_tampa):
+// 2) BLOCO DUPLO POKA-YOKE RJ45 (bloco_rj45_base + bloco_rj45_tampa — intacto da v1.1):
 //    Clamshell em 2 metades (plano de divisao y = y_pm, fixado por 3x M3 x 12 mm
 //    + porcas M3 capturadas) que trava rigidamente os 2 cabos RJ45 azuis lado a lado
 //    (passo 23,0 mm: SINAL x=+3,5 / LED x=+26,5) SEM cortar conectores ja crimpados:
@@ -41,10 +44,10 @@
 // Unidades: mm.
 //
 // Seletores completos (peca = ...):
-//   Montagens / Comparacoes / Cortes:
-//     "montagem_completa_op2_pokayoke" | "explodido_bloco_rj45" | "corte_bloco_rj45"
-//     | "comparacao_op1_op2" | "montagem_op1_calco" | "montagem_op2_rente"
-//     | "corte_op1" | "corte_op2"
+//   Montagens / Didaticas / Comparacoes / Cortes:
+//     "passo_a_passo_op2" | "montagem_completa_op2_pokayoke" | "explodido_bloco_rj45"
+//     | "corte_bloco_rj45" | "comparacao_op1_op2" | "montagem_op1_calco"
+//     | "montagem_op2_rente" | "corte_op1" | "corte_op2"
 //   Impressao (Z = 0, ZERO suporte):
 //     "bloco_rj45_imp" | "op1_calco_rj45_imp" | "op2_trava_rj45_imp"
 //   Pecas individuais (referencial do painel/pivo):
@@ -58,8 +61,8 @@
 use <09_item4_interface.scad>
 
 /* [Visualizacao / Peca] */
-// Selecione a montagem, explodido, corte, peca imprimivel ou teste CGAL
-peca = "montagem_completa_op2_pokayoke"; // [montagem_completa_op2_pokayoke, explodido_bloco_rj45, corte_bloco_rj45, comparacao_op1_op2, montagem_op1_calco, montagem_op2_rente, corte_op1, corte_op2, bloco_rj45_imp, op1_calco_rj45_imp, op2_trava_rj45_imp, bloco_rj45_base, bloco_rj45_tampa, op1_calco_rj45, op2_trava_rj45, t_bloco_painel, t_bloco_plugs, t_bloco_metades, t_op1_painel, t_op1_keystone, t_op2_painel, t_op2_cesto, t_op2_keystone]
+// Selecione a vista didatica, montagem, explodido, corte, peca imprimivel ou teste CGAL
+peca = "passo_a_passo_op2"; // [passo_a_passo_op2, montagem_completa_op2_pokayoke, explodido_bloco_rj45, corte_bloco_rj45, comparacao_op1_op2, montagem_op1_calco, montagem_op2_rente, corte_op1, corte_op2, bloco_rj45_imp, op1_calco_rj45_imp, op2_trava_rj45_imp, bloco_rj45_base, bloco_rj45_tampa, op1_calco_rj45, op2_trava_rj45, t_bloco_painel, t_bloco_plugs, t_bloco_metades, t_op1_painel, t_op1_keystone, t_op2_painel, t_op2_cesto, t_op2_keystone]
 
 /* [Keystone RJ45 Cat6 Real (medicao 29/12/2026)] */
 ks_body_w   = 14.2;   // largura real do corpo do acoplador (X)
@@ -82,13 +85,9 @@ op1_t         = 0.6;  // [0.6:0.1:1.4]
 // Altura das barras de reforco traseiras (+-Y, fora dos batentes +-X e do gancho +Y) p/ rigidez e manuseio
 op1_reforco_h = 1.2;  // [0.0:0.2:2.0]
 
-/* [Opcao 2 — Luva/Berco Recuado Rente (Keystone 0,0 mm saltado)] */
-// Espessura da chapa traseira de travamento (igual ao vao livre 1,8 mm do keystone)
-op2_chapa_t   = 1.8;  // [1.4:0.1:2.2]
-// Largura da janela passante na parede +Y p/ o gancho elastico de 3,0 mm
-op2_jan_w     = 11.6; // [9.0:0.2:12.0]
-// Profundidade livre em -Y na cavidade frontal p/ o batente fixo de 1,2 mm (medido do centro: 8,1+1,2+0,5 = 9,8)
-op2_cav_ymin  = 9.8;  // [9.5:0.1:10.4]
+/* [Opcao 2 — Luva/Berco Recuado Rente v1.2 (2 lados +Y e -Y ABERTOS, 0,0 mm saltado)] */
+// Espessura da chapa traseira de travamento (1,6 mm = 10 camadas em 0,16 mm -> clique firme no vao 1,8 mm!)
+op2_chapa_t   = 1.6;  // [1.2:0.1:2.0]
 
 /* [Ajustes Comuns de Encaixe no Painel Ja Impresso] */
 // Dimensoes externas no bolso 18,0 x 24,5 mm (real medido 18,0 x 24,6 -> folga 0,2 mm/lado)
@@ -137,10 +136,10 @@ ks_vao_real    = ks_lat_frente - ks_tab_z;             // 1,8 mm
 z_op1_frente   = z_p_frente - ks_par;                  // -55,20 mm (encosta atras da aba 1,2 mm)
 z_op2_frente   = z_p_frente - ks_par - 0.05;           // -55,25 mm (folga 0,05 mm p/ CGAL contra aba 1,2 mm)
 z_op2_degrau   = z_p_frente - ks_tab_z;                // -62,20 mm (degrau 90° do clique + batente -Y)
-z_op2_tras     = z_op2_degrau - op2_chapa_t;           // -64,00 mm (apoio traseiro dos batentes +-X)
-h_op2          = z_op2_frente - z_op2_tras;            // 8,75 mm
+z_op2_tras     = z_op2_degrau - op2_chapa_t;           // -63,80 mm (folga natural 0,20 mm p/ batentes +-X!)
+h_op2          = z_op2_frente - z_op2_tras;            // 8,55 mm
 
-// Cotas derivadas do Plugue RJ45 azul e do Bloco Duplo Poka-Yoke (v1.1)
+// Cotas derivadas do Plugue RJ45 azul e do Bloco Duplo Poka-Yoke (v1.1 — intacto!)
 z_plug_colar0  = z_p_frente + 1.0;                     // -53,0 mm (inicio do colar azul quadrado)
 z_plug_colar1  = z_plug_colar0 + plug_colar_l;         // -44,7 mm (fim do colar azul quadrado, dz=+9,3)
 z_bota0        = z_p_frente + 11.0;                    // -43,0 mm (inicio da bota ranhurada, dz=+11,0)
@@ -177,11 +176,11 @@ bl_m3_porca_d  = bl_m3_porca_ch / cos(30);             // ~6,41 mm (girada 30° 
 bl_m3_porca_h  = 3.6;                                  // nicho fundo p/ M3x12 engatar ~1,8 mm (4 fios) na porca
 bl_m3_cone_h   = 1.8;                                  // transicao hex->furo em 39,9° (< 42° -> 0,00% overhang!)
 
-echo(str("16_ADAPTADOR_RJ45 v1.1 | Keystone vao=", ks_vao_real,
+echo(str("16_ADAPTADOR_RJ45 v1.2 | Keystone vao=", ks_vao_real,
          " mm | furo=", ks_furo_w, "x", ks_furo_h,
          " | ext=", adapt_ext_w, "x", adapt_ext_h,
          " (par +-X=", (adapt_ext_w - ks_furo_w)/2, " mm)"));
-echo(str("  Op2 luva:  z=", z_op2_tras, "..", z_op2_frente, " (H=", h_op2,
+echo(str("  Op2 luva v1.2 (+Y/-Y ABERTOS): z=", z_op2_tras, "..", z_op2_frente, " (H=", h_op2,
          " mm) | chapa=", op2_chapa_t, " mm | keystone 0,0 mm saltado!"));
 echo(str("  Bloco Poka-Yoke: X=", bl_x0, "..", bl_x1, " (", bl_w, " mm) | Y=y_pm+-", bl_metade_h,
          " (", bl_h, " mm) | Z=", z_bl0, "..", z_bl1, " (L=", bl_l, " mm, aba=", z_bl_aba0,
@@ -207,63 +206,73 @@ module retangulo_chanfrado_2d(w, h, c=adapt_ch) {
 }
 
 // =====================================================================
-// 2. REFERENCIA FIEL DO ACOPLADOR RJ45 KEYSTONE CAT6 REAL
+// 2. REFERENCIA FIEL DO ACOPLADOR RJ45 KEYSTONE CAT6 REAL (v1.2 — foto real)
 // =====================================================================
 // Referencial local: face frontal CAT.6 em z = 0, corpo estendendo-se para -Z (-ks_len..0).
 // folga_cgal (> 0 apenas nos testes CGAL): recua 0,05 mm somente os planos de encosto
 // (-ks_tab_z e -ks_lat_frente) para eliminar falso positivo de faces coplanares no CGAL,
 // mantendo 100% reais o corpo (14,2x16,2), o gancho (+3,0 mm) e os batentes (-Y e +-X)!
-module ref_keystone(folga_cgal=0.0) {
+// didatico=true: destaca gancho +Y (vermelho), batente -Y (verde) e batentes +-X (azul)!
+module ref_keystone(folga_cgal=0.0, didatico=false) {
     bw = ks_body_w;
     bh = ks_body_h;
-    z_tab_tr  = -ks_tab_z + folga_cgal;        // face traseira travante do clique/+batente (-8,2 nominal)
+    z_tab_tr  = -ks_tab_z + folga_cgal;        // face traseira travante do dente + batente -Y (-8,2 nominal)
     z_lat_fr  = -ks_lat_frente - folga_cgal;   // face frontal dos batentes +-X (-10,0 nominal)
     z_lat_tr  = -ks_lat_z;                     // face traseira dos batentes +-X (-11,4 nominal)
 
+    // 1) Corpo principal 14,2 x 16,2 x 32,2 mm (com cavidades RJ45 8P8C e alivio sob haste do gancho)
     color("Ivory") difference() {
-        union() {
-            // 1) Corpo principal 14,2 x 16,2 x 32,2 mm
-            translate([-bw/2, -bh/2, -ks_len])
-                cube([bw, bh, ks_len]);
-
-            // 2) Batente fixo inferior (-Y): face traseira em -8,2 mm, proj. 1,2 mm, esp. 1,2 mm
-            translate([-ks_tab_w/2, -bh/2 - ks_tab_proj, z_tab_tr])
-                cube([ks_tab_w, ks_tab_proj + 0.2, ks_tab_t]);
-
-            // 3) Gancho elastico / clique superior (+Y):
-            //    - Rampa frontal de entrada (-3,0 -> -8,2) subindo ate y = +8,1 + 3,0 (+11,1 mm),
-            //      com degrau reto travante a 90° em z = -8,2 mm!
-            hull() {
-                translate([-ks_clip_w/2, bh/2 - 0.2, -3.0])
-                    cube([ks_clip_w, 0.2, 0.2]);
-                translate([-ks_clip_w/2, bh/2 - 0.2, z_tab_tr])
-                    cube([ks_clip_w, ks_clip_proj + 0.2, 0.8]);
-            }
-            //    - Alavanca elastica traseira de destravamento (saindo de ~-18 mm ate -10,0 mm,
-            //      100% atras do entalhe da chapa de 1,8 mm!)
-            hull() {
-                translate([-ks_clip_w/2, bh/2 - 0.2, -18.0])
-                    cube([ks_clip_w, 0.2, 0.4]);
-                translate([-ks_clip_w/2, bh/2 - 0.2, -12.8])
-                    cube([ks_clip_w, 2.4, 2.2]);
-                translate([-ks_clip_w/2, bh/2 - 0.2, z_lat_fr - 0.4])
-                    cube([ks_clip_w, 0.3, 0.4]);
-            }
-
-            // 4) 2 batentes laterais perpendiculares (+-X): z = -11,4..-10,0 mm, proj. 1,0 mm
-            for (sx = [-1, 1]) {
-                x0 = sx > 0 ? (bw/2 - 0.2) : (-bw/2 - ks_lat_proj);
-                translate([x0, -ks_lat_h/2, z_lat_tr])
-                    cube([ks_lat_proj + 0.2, ks_lat_h, z_lat_fr - z_lat_tr]);
-            }
-        }
-
+        translate([-bw/2, -bh/2, -ks_len])
+            cube([bw, bh, ks_len]);
         // Cavidades esteticas das 2 portas RJ45 8P8C (frente e costas)
         for (zf = [-11.5, -ks_len - 0.5]) {
             translate([-5.9, -4.6, zf]) cube([11.8, 8.2, 12.0]);
             translate([-3.1,  3.2, zf]) cube([6.2,  2.8, 12.0]);
         }
+        // Pequeno canal superior sob a haste elastica do gancho (visivel na foto real!)
+        translate([-ks_clip_w/2 - 0.3, bh/2 - 1.1, -11.4])
+            cube([ks_clip_w + 0.6, 1.3, 8.6]);
     }
+
+    // 2) Batente fixo inferior (-Y): face traseira em -8,2 mm, esp. 1,2 (-8,2..-7,0), proj. 1,2 mm
+    color(didatico ? "MediumSeaGreen" : "Ivory")
+        translate([-ks_tab_w/2, -bh/2 - ks_tab_proj, z_tab_tr])
+            cube([ks_tab_w, ks_tab_proj + 0.2, ks_tab_t]);
+
+    // 3) Gancho elastico superior (+Y — fiel a foto real em zoom!):
+    //    - Base/dobradica presa no corpo em z = -12,8..-11,4 (acima dos batentes laterais -11,4)
+    //    - Haste elastica avancando p/ frente (-11,4..-3,0) rebaixada no vao da chapa (-10,0..-8,2)
+    //    - Dente travante com face vertical reta em z = -8,2 mm voltada p/ TRAS (-Z)
+    //      e rampa inclinada descendo de z = -8,2 (y = +8,1+3,0 = +11,1) ate z = -3,0 (y = +8,1+1,0)!
+    color(didatico ? "Tomato" : "Ivory") union() {
+        // Base/dobradica presa no corpo em z = -12,8..-11,4 + alavanca atras do vao (-10,0)
+        hull() {
+            translate([-ks_clip_w/2, bh/2 - 0.8, -12.8])
+                cube([ks_clip_w, 1.8, 1.4]);
+            translate([-ks_clip_w/2, bh/2 - 0.8, -12.2])
+                cube([ks_clip_w, 2.8, 1.2]);
+            translate([-ks_clip_w/2, bh/2 - 0.9, z_lat_fr - 0.2])
+                cube([ks_clip_w, 0.9, 0.2]);
+        }
+        // Haste elastica continua de z = -11,4 ate z = -3,0 (y = +7,2..+8,1 dentro do vao 16,4!)
+        translate([-ks_clip_w/2, bh/2 - 0.9, -11.4])
+            cube([ks_clip_w, 0.9, 8.4]);
+        // Dente travante: face vertical reta a 90° em z = -8,2 (-Z) + rampa frontal ate z = -3,0 (+Z)
+        hull() {
+            translate([-ks_clip_w/2, bh/2 - 0.2, z_tab_tr])
+                cube([ks_clip_w, ks_clip_proj + 0.2, 0.6]);
+            translate([-ks_clip_w/2, bh/2 - 0.2, -3.0 - 0.4])
+                cube([ks_clip_w, 1.0 + 0.2, 0.4]);
+        }
+    }
+
+    // 4) 2 batentes laterais perpendiculares (+-X): z = -11,4..-10,0 mm (vao livre 1,8 mm!), proj. 1,0 mm
+    color(didatico ? "RoyalBlue" : "Ivory")
+        for (sx = [-1, 1]) {
+            x0 = sx > 0 ? (bw/2 - 0.2) : (-bw/2 - ks_lat_proj);
+            translate([x0, -ks_lat_h/2, z_lat_tr])
+                cube([ks_lat_proj + 0.2, ks_lat_h, z_lat_fr - z_lat_tr]);
+        }
 }
 
 // =====================================================================
@@ -388,48 +397,44 @@ module op1_calco_rj45_imp() {
 }
 
 // =====================================================================
-// 4. OPCAO 2 — LUVA/BERCO RECUADO RENTE (KEYSTONE 0,0 mm SALTADO!)
+// 4. OPCAO 2 — LUVA/BERCO RECUADO RENTE v1.2 (2 LADOS +Y E -Y ABERTOS!)
 // =====================================================================
 // Referencial local da unidade:
-//   - Base traseira fechada em z = 0 (= z_op2_tras = -64,0 mm no painel)
-//   - Degrau interno de travamento a 90° em z = op2_chapa_t (= -62,2 mm no painel)
-//   - Face frontal em z = h_op2 (= z_op2_frente = -55,25 mm, atras da aba 1,2 mm)
-//   - Imprime DIRETO com z = 0 na mesa PEI -> 0,00% overhang, degrau 90° nitido!
-module op2_trava_unidade() {
-    color("DodgerBlue") union() {
-        // 1) Chapa traseira fechada de travamento (z = 0..op2_chapa_t, abertura justa 14,4 x 16,4 mm)
-        //    Paredes +-X = 1,60 mm; paredes +-Y = 3,85 mm (onde clique +Y e batente -Y travam!)
+//   - Base traseira fechada em z = 0 (= z_op2_tras = -63,80 mm no painel)
+//   - Moldura fechada nos 4 lados em z = 0..op2_chapa_t (1,60 mm = 10 camadas 0,16 mm)
+//   - Acima da chapa (z = 1,60..8,55 mm): APENAS as 2 paredes laterais +-X (1,60 x 24,1 mm)
+//     -> AMBOS os lados +Y (gancho) e -Y (batente fixo) 100% ABERTOS p/ inclinar ~22° na mao!
+//   - Imprime DIRETO com z = 0 na mesa PEI -> 0,00% overhang, 411 mm² area lateral p/ colar!
+module op2_trava_unidade(cor="DodgerBlue") {
+    color(cor) union() {
+        // 1) Moldura traseira fechada nos 4 lados (z = 0..op2_chapa_t, abertura justa 14,4 x 16,4 mm)
+        //    Paredes +-X = 1,60 mm; abas +-Y = 3,85 mm solidas onde clicam gancho +Y e batente -Y!
         linear_extrude(op2_chapa_t + 0.02)
             difference() {
                 retangulo_chanfrado_2d(adapt_ext_w, adapt_ext_h, adapt_ch);
                 square([ks_furo_w, ks_furo_h], center=true);
             }
 
-        // 2) Alojamento frontal do clique (z = op2_chapa_t..h_op2):
-        //    - Paredes +-X continuas com 1,60 mm
-        //    - Cavidade -Y aberta ate -op2_cav_ymin (-9,8 mm -> parede -Y = 2,25 mm)
-        //    - Janela passante +Y (x = -5,8..+5,8) p/ gancho 3,0 mm (+1,15 mm livres no bolso!)
-        //      mantendo 2 pilares de canto +-X solidos (3,0 x 3,85 mm em L) ate o topo!
+        // 2) Apenas as 2 paredes laterais +-X (z = op2_chapa_t..h_op2):
+        //    Espessura 1,60 mm x comprimento 24,1 mm (chanfros 0,4 mm nos cantos externos).
+        //    Lados +Y e -Y 100% ABERTOS -> zero bloqueio ao inclinar o keystone ~22°!
         translate([0, 0, op2_chapa_t])
             linear_extrude(h_op2 - op2_chapa_t)
-                difference() {
+                intersection() {
                     retangulo_chanfrado_2d(adapt_ext_w, adapt_ext_h, adapt_ch);
-                    union() {
-                        square([ks_furo_w, ks_furo_h], center=true);
-                        translate([-ks_furo_w/2, -op2_cav_ymin])
-                            square([ks_furo_w, op2_cav_ymin]);
-                        translate([-op2_jan_w/2, 0])
-                            square([op2_jan_w, adapt_ext_h/2 + 2.0]);
+                    difference() {
+                        square([adapt_ext_w + 1.0, adapt_ext_h + 1.0], center=true);
+                        square([ks_furo_w, adapt_ext_h + 2.0], center=true);
                     }
                 }
     }
 }
 
 // Par de luvas Op2 posicionadas nos 2 bolsos do painel_cesto() (referencial do pivo)
-module op2_trava_rj45(bolsos=ks_xs) {
+module op2_trava_rj45(bolsos=ks_xs, cor="DodgerBlue") {
     for (xk = bolsos)
         translate([xk, y_pm, z_op2_tras])
-            op2_trava_unidade();
+            op2_trava_unidade(cor=cor);
 }
 
 // Impressao Op2 (PAR de 2 unidades, chapa traseira fechada em Z = 0, ZERO suporte)
@@ -636,9 +641,9 @@ module ks_pos_op1(xk, folga_cgal=0.0) {
 }
 
 // Posiciona keystone na Opcao 2 (0,0 mm saltado — 100% rente na face frontal do painel!)
-module ks_pos_op2(xk, folga_cgal=0.0) {
+module ks_pos_op2(xk, folga_cgal=0.0, didatico=false) {
     translate([xk, y_pm, z_p_frente])
-        ref_keystone(folga_cgal=folga_cgal);
+        ref_keystone(folga_cgal=folga_cgal, didatico=didatico);
 }
 
 // Posiciona plugue RJ45 azul real plugado no keystone Opcao 2 (face frontal em z_p_frente)
@@ -651,7 +656,46 @@ module plug_pos(xk, cabo_len=28.0) {
 // 6. SELETORES DE VISUALIZACAO, IMPRESSAO E TESTES CGAL
 // =====================================================================
 
-// --- 6.0 (PADRAO v1.1). Montagem completa Opcao 2 + Bloco Duplo Poka-Yoke nos 2 cabos ---
+// --- 6.00 (PADRAO v1.2). Vista didatica em 3 estagios: encaixe da Opcao 2 v1.2 (+Y/-Y abertos) ---
+// Cores didaticas: luva Op2 = LARANJA | corpo keystone = BRANCO | gancho +Y = VERMELHO
+//                  | batente fixo -Y = VERDE | batentes laterais +-X = AZUL
+if (peca == "passo_a_passo_op2") vista_painel() {
+    // ESTAGIO 1 (esquerda, x = -45): keystone inclinado 22° entrando por tras pela chapa de 1,6 mm,
+    // mostrando o batente fixo VERDE (-Y) passando 100% livre pelo lado aberto da luva LARANJA!
+    translate([-45, 0, 0]) {
+        translate([0, y_pm, z_op2_tras])
+            op2_trava_unidade(cor="DarkOrange");
+        translate([0, y_pm - ks_furo_h/2, z_op2_degrau])
+            rotate([-22, 0, 0])
+                translate([0, ks_body_h/2, ks_tab_z])
+                    ref_keystone(didatico=true);
+    }
+
+    // ESTAGIO 2 (centro, x = 0): keystone ja CLICADO e travado na luva LARANJA —
+    // chapa de 1,6 mm sanduichada entre gancho VERMELHO + batente VERDE (-8,2) e batentes AZUIS (-10,0..-11,4)!
+    translate([0, 0, 0]) {
+        translate([0, y_pm, z_op2_tras])
+            op2_trava_unidade(cor="DarkOrange");
+        ks_pos_op2(0, didatico=true);
+    }
+
+    // ESTAGIO 3 (direita, x = +55): conjunto clicado inserido por tras no painel_cesto() cortado ao meio
+    // (x <= ks_xs[0] mostra o bolso + aba 1,2 mm e boca CAT.6 0,0 mm RENTE; x > ks_xs[0] aberto p/ ver a trava!)
+    translate([55, 0, 0]) {
+        translate([0, y_pm, z_op2_tras])
+            op2_trava_unidade(cor="DarkOrange");
+        ks_pos_op2(0, didatico=true);
+        // Meio-recorte do painel_cesto() centrado no bolso ks_xs[0] (visivel no OpenSCAD e no Blender!)
+        translate([-ks_xs[0], 0, 0])
+            intersection() {
+                painel_cesto();
+                translate([ks_xs[0] - 15, y_p0 - 2, z_u0 - 20])
+                    cube([15, (y_p1 - y_p0) + 4, 30]);
+            }
+    }
+}
+
+// --- 6.0. Montagem completa Opcao 2 + Bloco Duplo Poka-Yoke nos 2 cabos ---
 if (peca == "montagem_completa_op2_pokayoke") vista_painel() {
     painel_cesto();
     trava_xt60();
@@ -735,14 +779,14 @@ if (peca == "corte_op1") vista_painel() difference() {
         cube([120, 120, 120]);
 }
 
-// --- 6E. Corte longitudinal no plano x = ks_xs[1] (LED) — detalhe do keystone rente Opcao 2 ---
+// --- 6E. Corte longitudinal no plano x = ks_xs[1] (LED) — detalhe do keystone rente Opcao 2 (cores didaticas!) ---
 if (peca == "corte_op2") vista_painel() difference() {
     union() {
         painel_cesto();
         contra_chapa_painel();
         parede_cesto_local(opaco=true);
-        op2_trava_rj45(bolsos=[ks_xs[1]]);
-        ks_pos_op2(ks_xs[1]);
+        op2_trava_rj45(bolsos=[ks_xs[1]], cor="DarkOrange");
+        ks_pos_op2(ks_xs[1], didatico=true);
     }
     translate([ks_xs[1], y_p0 - 30, z_u0 - 60])
         cube([120, 120, 120]);
