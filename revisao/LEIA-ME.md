@@ -52,6 +52,7 @@ Atualizado em **28/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 |---|---|---|---|
 | 14 | [`14_eletronica_fundo_v1.scad`](14_eletronica_fundo_v1.scad) | **✅ Aprovado v1.1 (28/12 — promovido p/ `SCAD/` + STLs Placa 14A exportados — DEC-053):** `berco_fonte_imp.stl` (`2× M3 × 6` escareados + VHB/4 orelhas) + `tampa_220v_imp.stl` (gravação `"220V"`, divisória `2,0 mm`, `2× M3 × 6` laterais, 2 calhas **DEC-040**) p/ fonte `12 V / 10 A` real (`110,0 × 78,5 × 36,0 mm`) + **Customizer *select* c/ 5 seletores** | `"montagem"` \| `"explodido"` \| `"tampa_220v_imp"` \| `"berco_fonte_imp"` \| `"t_colisao_eletronica"` |
 | 15 | [`15_porta_traseira_cesto_v1.scad`](15_porta_traseira_cesto_v1.scad) | **✅ Aprovado v1.1 (28/12 — promovido p/ `SCAD/` + STLs Placas 14A/14B — 100% dos STLs do TT-Robot exportados!):** `moldura_traseira_imp.stl` (`180°`, `IEC C14` `39,8 × 29,8 mm`), `contra_moldura_imp.stl` (6 porcas M3), `porta_traseira_imp.stl` (4 insertos M3) + `2× grade_vent_imp.stl` (`90°/270°`, **23 fendas = `41,95 cm²`**) + **Customizer *select* c/ 8 seletores** | `"montagem"` \| `"explodido"` \| `"corte"` \| `"moldura_traseira_imp"` \| `"contra_moldura_imp"` \| `"porta_traseira_imp"` \| `"grade_vent_imp"` \| `"t_colisao_porta_cesto"` |
+| 16 | [`16_adaptador_rj45_v1.scad`](16_adaptador_rj45_v1.scad) | **🔎 Em revisão v1.0 (29/12 — auditado `APROVADO`, 5/5 CGAL `PASS_VAZIO`, Zero-Suporte):** 2 opções de adaptador p/ travar os 2 RJ45 Keystone Cat6 reais no `painel_imp` já impresso (sem reimprimir!): **Opção 1 (`op1_calco_rj45_imp`)** = par de calços `0,6 mm` no bolso traseiro (clique original, keystone `+8,2 mm` saltado); **Opção 2 (`op2_trava_rj45_imp`)** = par de luvas recuadas `8,75 mm` com chapa `1,8 mm` em `Z = 0` (clique original + keystone **`0,0 mm` 100% rente!**) + **Customizer *select* c/ 14 seletores** | `"comparacao_op1_op2"` \| `"montagem_op1_calco"` \| `"montagem_op2_rente"` \| `"corte_op1"` \| `"corte_op2"` \| `"op1_calco_rj45_imp"` \| `"op2_trava_rj45_imp"` \| `"op1_calco_rj45"` \| `"op2_trava_rj45"` \| `"t_op1_painel"` \| `"t_op1_keystone"` \| `"t_op2_painel"` \| `"t_op2_cesto"` \| `"t_op2_keystone"` |
 
 ---
 
@@ -93,3 +94,14 @@ Atualizado em **28/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 *Todas as 6 peças (7 sólidos com 2× `grade_vent_imp`): `min_Z = 0,0 mm`, `manifold = True`, `floating_islands = 0`, 100% Zero-Suporte; 23 fendas abertas somando `41,95 cm²` reais, gravação `"220V"` legível, divisória `220V/12V` íntegra. Total prático: **`~150,2–217,1 g`** (`333,8 g` 100%).*
 - **Recortes no cesto PP:** traseiro `180°` = **`96 × 128 mm`** (`h = 30..158 mm`, `R 4`); 2× laterais `90°/270°` = **`52 × 38 mm`** (`h = 116..154 mm`, `R 4`).
 - **Ferragens:** `4× M3 × 6 mm` na fonte (`2×` tampa + `2×` escareados berço), `6× M3 × 25 mm` escareados + `6×` porcas M3 (sanduíche traseiro), `4×` insertos M3 + `4× M3 × 10 mm` escareados (porta), `8× M3 × 12–14 mm` escareados + porcas/arruelas M3 (2 grades laterais).
+
+---
+
+## Boletim de Auditoria — Adaptadores RJ45 Keystone p/ `painel_imp` v1.0 (`29/12/2026` — `APROVADO`, `5/5` CGAL `PASS_VAZIO`, Zero-Suporte)
+
+| Peça (`peca = ...`) | Arquivo | Dimensões (mm) | Overhang > 50° | Massa PETG prática (100%) | Contact sheet 2×2 |
+|---|---|---|---:|---|---|
+| `op1_calco_rj45_imp` *(par 2×)* | `16_adaptador_rj45_v1.scad` | `41,6 × 24,1 × 1,8` | `0,0%` | `0,2–0,3 g` (`0,5 g`) | [`16_adaptador_rj45_v1__op1_calco_rj45_imp_audit_2x2.png`](renders/16_adaptador_rj45_v1__op1_calco_rj45_imp_audit_2x2.png) |
+| `op2_trava_rj45_imp` *(par 2×)* | `16_adaptador_rj45_v1.scad` | `41,6 × 24,1 × 8,75` | `0,0%` | `1,4–2,0 g` (`3,0 g`) | [`16_adaptador_rj45_v1__op2_trava_rj45_imp_audit_2x2.png`](renders/16_adaptador_rj45_v1__op2_trava_rj45_imp_audit_2x2.png) |
+
+*5/5 testes CGAL (`t_op1_painel`, `t_op1_keystone`, `t_op2_painel`, `t_op2_cesto`, `t_op2_keystone`) = `PASS_VAZIO`; ambas `min_Z = 0,00 mm`, `manifold = True`, `flut = 0`, 0,0% overhang. Aguardando escolha/aprovação do Allan no OpenSCAD (DEC-036) antes de exportar STL em `Para impressao/`.*
