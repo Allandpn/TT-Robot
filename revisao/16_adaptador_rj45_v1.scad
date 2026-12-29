@@ -1,8 +1,8 @@
 // =====================================================================
-// Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 (v1.0)
-// Versao 1.0 — 29/12/2026 (2 opcoes de travamento p/ painel_imp JA IMPRESSO)
+// Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 + BLOCO POKA-YOKE (v1.1)
+// Versao 1.1 — 29/12/2026 (Opcao 2 aprovada + Bloco Duplo Poka-Yoke RJ45)
 //
-// Resolve o travamento dos 2 acopladores RJ45 Keystone Cat6 reais
+// 1) Resolve o travamento dos 2 acopladores RJ45 Keystone Cat6 reais
 // (medidos em 29/12/2026) no painel_imp ja impresso (09_item4_interface.scad)
 // SEM reimprimir o painel_imp:
 //   - Painel real medido: abertura frontal 14,7 x 16,7 mm (CAD 14,5 x 16,5)
@@ -15,44 +15,51 @@
 //       * 2 batentes laterais (+-X): borda traseira em 11,4 mm, esp. 1,4 mm
 //         -> face frontal de apoio em 10,0 mm -> vao livre real = 1,8 mm!
 //
-// Duas opcoes modeladas (ambas 100% ZERO-SUPORTE na A1, base plana Z = 0,
-// paredes >= 1,6 mm, encaixe 17,6 x 24,1 mm no bolso 18,0 x 24,5 mm):
-//   1) OPCAO 1 — op1_calco_rj45 / op1_calco_rj45_imp (Par de 2 calcos):
-//      Entra no bolso traseiro logo atras da aba ks_par = 1,2 mm, completando
-//      a espessura p/ o vao real de 1,8 mm (padrao op1_t = 0,6 mm -> 1,2+0,6
-//      = 1,8 mm; ajustavel no Customizer de 0,6 a 1,4 mm) com abertura justa
-//      14,4 x 16,4 mm + barras de reforco traseiras (+1,2 mm) fora da zona dos
-//      batentes +-X e da alavanca do clique +Y. Keystone fica +8,2 mm saltado
-//      na frente do painel, 100% removivel pelo clique original.
-//   2) OPCAO 2 — op2_trava_rj45 / op2_trava_rj45_imp (Par de 2 luvas recuadas):
-//      Recua a chapa de travamento (op2_chapa_t = 1,8 mm) p/ z = -10,0..-8,2 mm
-//      atras da face frontal do painel. Fixada por cola CA/epoxi nas paredes
-//      do bolso 18,0 x 24,5 mm (>500 mm² de colagem); o keystone entra por tras,
-//      seus batentes +-X param na face traseira plana (-10,0 mm) e o clique +Y
-//      + batente -Y travam no degrau interno a 90° (-8,2 mm), deixando a face
-//      CAT.6 100% RENTE (0,0 mm saltada!) e ainda 100% removivel por clique!
-//      Janela passante na parede +Y garante +1,15 mm livres p/ o gancho de 3 mm.
+//   - OPCAO 1 (referencia/historico) — op1_calco_rj45 / op1_calco_rj45_imp:
+//     Calco fino no bolso traseiro (+8,2 mm saltado na frente do painel).
+//   - OPCAO 2 (APROVADA, 100% intacta da v1.0) — op2_trava_rj45 / op2_trava_rj45_imp:
+//     Luva recuada colada no bolso 18,0 x 24,5 mm deixando a face CAT.6
+//     100% RENTE (0,0 mm saltada) e 100% removivel por clique.
+//
+// 2) NOVO v1.1 — BLOCO DUPLO POKA-YOKE RJ45 (bloco_rj45_base + bloco_rj45_tampa):
+//    Clamshell em 2 metades (plano de divisao y = y_pm, fixado por 3x M3 x 12 mm
+//    + porcas M3 capturadas) que trava rigidamente os 2 cabos RJ45 azuis lado a lado
+//    (passo 23,0 mm: SINAL x=+3,5 / LED x=+26,5) SEM cortar conectores ja crimpados:
+//      * Impossivel inverter SINAL <-> LED (virar 180° faz as travas snagless -Y
+//        baterem do lado oposto ao rasgo do keystone!).
+//      * Aba anti-giro frontal (3,5 mm em -Z, SOMENTE na tampa +Y): abraca o topo
+//        plano do colar quadrado azul (11,4 x 4,1 mm) zerando rotacao axial e
+//        criando batente frontal (11,6 -> 8,4 mm) ao plugar, deixando a parte
+//        inferior (-Y, capuz snagless) 100% aberta p/ apertar com o dedao!
+//      * Berco cilindrico Ø 8,4 mm p/ bota ranhurada real Ø 8,2 x 11,5 mm +
+//        degrau traseiro reto Ø 8,4 -> Ø 6,4 mm (cabo Ø 5,8 mm) anti-tracao!
+//      * Gravacoes permanentes "SINAL" e "LED" em baixo-relevo (0,6 mm) na face
+//        superior da tampa (apoiada na PEI em Z = 0 -> ZERO suporte!).
+//      * 100% ZERO-SUPORTE em ambas as metades (base em Z = 0, canais abertos
+//        para cima +Z, cones M3 <= 40°, paredes >= 1,60 mm).
 //
 // Unidades: mm.
 //
 // Seletores completos (peca = ...):
-//   Comparacao / Montagens:
-//     "comparacao_op1_op2" | "montagem_op1_calco" | "montagem_op2_rente"
+//   Montagens / Comparacoes / Cortes:
+//     "montagem_completa_op2_pokayoke" | "explodido_bloco_rj45" | "corte_bloco_rj45"
+//     | "comparacao_op1_op2" | "montagem_op1_calco" | "montagem_op2_rente"
 //     | "corte_op1" | "corte_op2"
-//   Impressao (Z = 0, ZERO suporte, par de 2 unidades):
-//     "op1_calco_rj45_imp" | "op2_trava_rj45_imp"
+//   Impressao (Z = 0, ZERO suporte):
+//     "bloco_rj45_imp" | "op1_calco_rj45_imp" | "op2_trava_rj45_imp"
 //   Pecas individuais (referencial do painel/pivo):
-//     "op1_calco_rj45" | "op2_trava_rj45"
+//     "bloco_rj45_base" | "bloco_rj45_tampa" | "op1_calco_rj45" | "op2_trava_rj45"
 //   Testes CGAL (todos devem retornar VAZIO):
-//     "t_op1_painel" | "t_op1_keystone" | "t_op2_painel"
+//     "t_bloco_painel" | "t_bloco_plugs" | "t_bloco_metades"
+//     | "t_op1_painel" | "t_op1_keystone" | "t_op2_painel"
 //     | "t_op2_cesto" | "t_op2_keystone"
 // =====================================================================
 
 use <09_item4_interface.scad>
 
 /* [Visualizacao / Peca] */
-// Selecione a comparacao, montagem, corte, peca imprimivel ou teste CGAL
-peca = "comparacao_op1_op2"; // [comparacao_op1_op2, montagem_op1_calco, montagem_op2_rente, corte_op1, corte_op2, op1_calco_rj45_imp, op2_trava_rj45_imp, op1_calco_rj45, op2_trava_rj45, t_op1_painel, t_op1_keystone, t_op2_painel, t_op2_cesto, t_op2_keystone]
+// Selecione a montagem, explodido, corte, peca imprimivel ou teste CGAL
+peca = "montagem_completa_op2_pokayoke"; // [montagem_completa_op2_pokayoke, explodido_bloco_rj45, corte_bloco_rj45, comparacao_op1_op2, montagem_op1_calco, montagem_op2_rente, corte_op1, corte_op2, bloco_rj45_imp, op1_calco_rj45_imp, op2_trava_rj45_imp, bloco_rj45_base, bloco_rj45_tampa, op1_calco_rj45, op2_trava_rj45, t_bloco_painel, t_bloco_plugs, t_bloco_metades, t_op1_painel, t_op1_keystone, t_op2_painel, t_op2_cesto, t_op2_keystone]
 
 /* [Keystone RJ45 Cat6 Real (medicao 29/12/2026)] */
 ks_body_w   = 14.2;   // largura real do corpo do acoplador (X)
@@ -90,6 +97,21 @@ adapt_ext_h = 24.1;   // altura externa em Y (parede +-Y = (24,1 - 16,4)/2 = 3,8
 adapt_ch    = 0.4;    // chanfro nos 4 cantos externos p/ evitar interferencia c/ cantos da A1
 furo_folga  = 0.2;    // folga total na abertura interna do corpo (+0,1 mm/lado -> 14,4 x 16,4 mm)
 
+/* [Plugue RJ45 Azul Real (paquimetro 29/12/2026)] */
+plug_w        = 11.4; // largura real da cabeca e do colar azul quadrado (X)
+plug_h        = 7.7;  // altura real da cabeca transparente 8P8C (Y)
+plug_colar_h  = 8.2;  // altura real do colar azul quadrado (Y)
+plug_colar_l  = 8.3;  // comprimento real do colar azul quadrado (z = +1,0..+9,3)
+plug_bota_d   = 8.2;  // diametro real da bota ranhurada cilindrica azul
+plug_bota_l   = 11.5; // [9.0:0.5:15.0] comprimento real da bota ranhurada (z = +11,0..+22,5)
+plug_cabo_d   = 5.8;  // diametro real do cabo redondo azul atras da bota
+
+/* [Bloco Duplo Poka-Yoke RJ45 (Clamshell 2 metades + 3x M3 x 12 mm)] */
+bota_folga    = 0.2;  // [0.1:0.05:0.5] folga diametral no berco cilindrico da bota (8,2 + 0,2 = 8,4 mm)
+cabo_folga    = 0.6;  // [0.3:0.1:1.0] folga diametral no batente traseiro do cabo (5,8 + 0,6 = 6,4 mm)
+bl_aba_l      = 3.5;  // [2.5:0.5:4.5] comprimento da aba anti-giro frontal (+Y, somente na tampa)
+bl_rotulo_p   = 0.6;  // profundidade da gravacao permanente "SINAL" / "LED" na face PEI da tampa
+
 /* [Hidden] */
 // Cotas espelhadas de 09_item4_interface.scad (painel_imp ja impresso — NAO alterar!)
 z_u0           = -59.0;
@@ -97,7 +119,7 @@ z_p_frente     = -54.0;
 y_p0           = -186.0;
 y_p1           = -146.0;
 y_pm           = -166.0;
-ks_xs          = [3.5, 26.5];   // SINAL (+3,5) e LED (+26,5)
+ks_xs          = [3.5, 26.5];   // SINAL (+3,5) e LED (+26,5) -> passo 23,0 mm
 ks_par         = 1.2;           // aba frontal do painel_imp
 cesto_r_ext    = 116.5;
 cesto_par      = 2.1;
@@ -105,27 +127,65 @@ cesto_cone_deg = 0.66;
 y_fundo        = -256.0;
 furo_cesto_d   = 50.0;
 
-// Derivadas
+// Derivadas Keystone / Op1 / Op2 (100% preservadas da v1.0)
 ks_furo_w      = ks_body_w + furo_folga;               // 14,4 mm
 ks_furo_h      = ks_body_h + furo_folga;               // 16,4 mm
 ks_lat_frente  = ks_lat_z - ks_lat_t;                  // 10,0 mm da frente CAT.6
 ks_vao_real    = ks_lat_frente - ks_tab_z;             // 1,8 mm
 
-// Cotas Z globais (referencial do painel/pivo)
+// Cotas Z globais Op1 / Op2 (referencial do painel/pivo)
 z_op1_frente   = z_p_frente - ks_par;                  // -55,20 mm (encosta atras da aba 1,2 mm)
 z_op2_frente   = z_p_frente - ks_par - 0.05;           // -55,25 mm (folga 0,05 mm p/ CGAL contra aba 1,2 mm)
 z_op2_degrau   = z_p_frente - ks_tab_z;                // -62,20 mm (degrau 90° do clique + batente -Y)
 z_op2_tras     = z_op2_degrau - op2_chapa_t;           // -64,00 mm (apoio traseiro dos batentes +-X)
 h_op2          = z_op2_frente - z_op2_tras;            // 8,75 mm
 
-echo(str("16_ADAPTADOR_RJ45 v1.0 | Keystone vao=", ks_vao_real,
+// Cotas derivadas do Plugue RJ45 azul e do Bloco Duplo Poka-Yoke (v1.1)
+z_plug_colar0  = z_p_frente + 1.0;                     // -53,0 mm (inicio do colar azul quadrado)
+z_plug_colar1  = z_plug_colar0 + plug_colar_l;         // -44,7 mm (fim do colar azul quadrado, dz=+9,3)
+z_bota0        = z_p_frente + 11.0;                    // -43,0 mm (inicio da bota ranhurada, dz=+11,0)
+z_bota1        = z_bota0 + plug_bota_l;                // -31,5 mm (fim da bota ranhurada, dz=+22,5)
+
+bl_x0          = -10.0;                                // folga >= 5,5 mm do XT60H a esquerda
+bl_x1          =  40.0;                                // folga >= 4,5 mm dos M3 do painel (+44,5)
+bl_w           = bl_x1 - bl_x0;                        // 50,0 mm (centrado em x = +15,0 mm)
+bl_xc          = (bl_x0 + bl_x1) / 2;                  // +15,0 mm
+bl_h           = 14.0;                                 // 7,0 mm cada metade (parede min 2,9 mm na bota!)
+bl_metade_h    = bl_h / 2;                             // 7,0 mm
+z_bl0          = z_p_frente + 10.5;                    // -43,5 mm (10,5 mm livres na frente p/ trava snagless!)
+bl_bota_folga_z = 0.2;                                 // folga axial de montagem no fundo do berco da bota
+z_bl_degrau    = z_bota1 + bl_bota_folga_z;            // -31,3 mm (degrau reto Ø 8,4 -> Ø 6,4 mm anti-tracao)
+bl_l           = max(16.0, (z_bl_degrau - z_bl0) + 3.8); // 16,0 mm p/ bota 11,5 mm (3,8 mm batente traseiro)
+z_bl1          = z_bl0 + bl_l;                         // -27,5 mm (dz = +26,5 mm)
+z_bl_aba0      = z_bl0 - bl_aba_l;                     // -47,0 mm (dz = +7,0 mm -> 7,0 mm livre do painel!)
+bl_ch_canto    = 1.4;                                  // chanfro vertical nos 4 cantos XxZ (0° overhang!)
+
+bl_bota_canal_d = plug_bota_d + bota_folga;            // 8,4 mm
+bl_cabo_canal_d = plug_cabo_d + cabo_folga;            // 6,4 mm
+bl_colar_w     = plug_w + 0.2;                         // 11,6 mm (+0,1 mm/lado no colar quadrado)
+bl_colar_h     = plug_colar_h / 2 + 0.2;               // 4,3 mm (+0,2 mm acima do topo +4,1 mm do colar)
+
+// Ferragens M3 x 12 mm + porcas M3 capturadas (medicoes reais 09_item4_interface.scad)
+// Posicoes [-5,2, +15,0, +35,2] garantem parede >= 1,60 mm ate a borda externa do escareado Ø 6,4!
+bl_m3_xs       = [-5.2, 15.0, 35.2];
+z_bl_m3        = z_bl0 + bl_l / 2;                     // -35,5 mm (z_bl0 + 8,0 mm, centro do bloco)
+bl_m3_d        = 3.4;                                  // furo passante M3
+bl_m3_cab_esc  = 6.4;                                  // rebaixo escareado DIN 7991 M3 (cone 38,3° -> 0% overhang)
+bl_m3_esc_h    = 1.9;                                  // profundidade do escareado DIN 7991 M3
+bl_m3_porca_ch = 5.55;                                 // chave real M3 (5,3 + 0,25 folga)
+bl_m3_porca_d  = bl_m3_porca_ch / cos(30);             // ~6,41 mm (girada 30° -> 5,55 mm em X -> parede >= 2,0 mm!)
+bl_m3_porca_h  = 3.6;                                  // nicho fundo p/ M3x12 engatar ~1,8 mm (4 fios) na porca
+bl_m3_cone_h   = 1.8;                                  // transicao hex->furo em 39,9° (< 42° -> 0,00% overhang!)
+
+echo(str("16_ADAPTADOR_RJ45 v1.1 | Keystone vao=", ks_vao_real,
          " mm | furo=", ks_furo_w, "x", ks_furo_h,
          " | ext=", adapt_ext_w, "x", adapt_ext_h,
          " (par +-X=", (adapt_ext_w - ks_furo_w)/2, " mm)"));
-echo(str("  Op1 calco: op1_t=", op1_t, " (+ aba ", ks_par, " = ", ks_par + op1_t,
-         " mm) | reforco=", op1_reforco_h, " -> H_tot=", op1_t + op1_reforco_h, " mm"));
 echo(str("  Op2 luva:  z=", z_op2_tras, "..", z_op2_frente, " (H=", h_op2,
          " mm) | chapa=", op2_chapa_t, " mm | keystone 0,0 mm saltado!"));
+echo(str("  Bloco Poka-Yoke: X=", bl_x0, "..", bl_x1, " (", bl_w, " mm) | Y=y_pm+-", bl_metade_h,
+         " (", bl_h, " mm) | Z=", z_bl0, "..", z_bl1, " (L=", bl_l, " mm, aba=", z_bl_aba0,
+         ") | berco Ø", bl_bota_canal_d, " -> cabo Ø", bl_cabo_canal_d));
 
 // =====================================================================
 // 1. UTILITARIOS GEOMETRICOS
@@ -204,6 +264,65 @@ module ref_keystone(folga_cgal=0.0) {
             translate([-3.1,  3.2, zf]) cube([6.2,  2.8, 12.0]);
         }
     }
+}
+
+// =====================================================================
+// 2B. REFERENCIA FIEL DO PLUGUE RJ45 AZUL REAL (paquimetro 29/12/2026)
+// =====================================================================
+// Referencial local: face frontal do keystone em z = 0, plugue saindo para +Z.
+// Trava azul snagless voltada para -Y (lado oposto ao gancho CAT.6 em +Y!).
+module ref_plug_rj45(cabo_len=28.0) {
+    z_col0  = 1.0;
+    z_col1  = z_col0 + plug_colar_l;       // +9,3 mm
+    z_bot0  = 11.0;                        // +11,0 mm
+    z_bot1  = z_bot0 + plug_bota_l;        // +22,5 mm
+
+    // 1) Cabeca transparente 8P8C (entra no keystone: z = -13,5..+1,0)
+    color("LightCyan", 0.72) union() {
+        translate([-plug_w/2, -plug_h/2, -13.5])
+            cube([plug_w, plug_h, 14.5]);
+        // Lingueta plastica da trava (-Y) sob o capuz snagless
+        hull() {
+            translate([-3.0, -plug_h/2 - 0.2, -7.5]) cube([6.0, 0.8, 1.0]);
+            translate([-3.0, -plug_h/2 - 3.6,  1.2]) cube([6.0, 0.8, 1.2]);
+        }
+    }
+
+    // 2) Colar azul quadrado + pescoco de transicao + arco snagless (-Y) + bota ranhurada
+    color("RoyalBlue") union() {
+        // Colar azul quadrado: 11,4 x 8,2 x 8,3 mm (z = +1,0..+9,3)
+        translate([-plug_w/2, -plug_colar_h/2, z_col0])
+            cube([plug_w, plug_colar_h, plug_colar_l]);
+
+        // Pescoco de transicao colar -> bota (z = +9,3..+11,0, Ø 8,2 mm)
+        translate([0, 0, z_col1 - 0.05])
+            cylinder(d=plug_bota_d, h=(z_bot0 - z_col1) + 0.10, $fn=36);
+
+        // Capuz/arco snagless da trava (-Y: y = -4,1..-10,5, z = +0,5..+10,2 -> 100% livre p/ dedo!)
+        hull() {
+            translate([-3.6, -plug_colar_h/2 - 2.2, 0.5]) cube([7.2, 2.2, 1.0]);
+            translate([-3.6, -10.5,                 3.0]) cube([7.2, 2.0, 5.2]);
+            translate([-3.4, -plug_colar_h/2,       9.4]) cube([6.8, 0.4, 0.8]);
+        }
+
+        // Bota ranhurada cilindrica azul: Ø 8,2 x 11,5 mm (z = +11,0..+22,5)
+        difference() {
+            translate([0, 0, z_bot0])
+                cylinder(d=plug_bota_d, h=plug_bota_l, $fn=36);
+            // 3 ranhuras esteticas de flexao na bota (nao aumentam o Ø maximo 8,2 mm)
+            for (dz = [2.6, 5.8, 9.0])
+                translate([0, 0, z_bot0 + dz])
+                    difference() {
+                        cylinder(d=plug_bota_d + 0.6, h=1.1, $fn=36);
+                        cylinder(d=plug_bota_d - 0.8, h=1.2, $fn=36);
+                    }
+        }
+    }
+
+    // 3) Cabo redondo azul atras da bota (Ø 5,8 mm)
+    color("DodgerBlue")
+        translate([0, 0, z_bot1 - 0.1])
+            cylinder(d=plug_cabo_d, h=cabo_len + 0.1, $fn=28);
 }
 
 // =====================================================================
@@ -322,6 +441,164 @@ module op2_trava_rj45_imp() {
 }
 
 // =====================================================================
+// 4B. BLOCO DUPLO POKA-YOKE RJ45 (v1.1 — 2 METADES CLAMSHELL + 3x M3)
+// =====================================================================
+// Perfil externo 2D no plano X x Z_painel com chanfros nos 4 cantos + ranhuras
+// ergonomicas laterais de pega (fora da zona dos M3 -> 0° overhang na mesa PEI!).
+module bloco_perfil_xz_2d(z0, z1) {
+    lc = z1 - z0;
+    zc = (z0 + z1) / 2;
+    difference() {
+        translate([bl_xc, zc])
+            retangulo_chanfrado_2d(bl_w, lc, bl_ch_canto);
+        // Ranhuras ergonomicas de pega nas laterais +-X (longe dos M3 em z_bl_m3!)
+        for (sx = [-1, 1]) {
+            xe = sx < 0 ? bl_x0 : bl_x1;
+            for (dz = [3.0, bl_l - 3.0])
+                translate([xe, z_bl0 + dz])
+                    rotate([0, 0, 45])
+                        square([1.0, 1.0], center=true);
+        }
+    }
+}
+
+// 4B-1. Metade INFERIOR (bloco_rj45_base, y = y_pm - 7,0 .. y_pm)
+//   - Abraca a metade inferior (-Y) das 2 botas Ø 8,2 mm + degrau traseiro Ø 6,4 mm.
+//   - Comeca em z_bl0 = z_p_frente + 10,5 mm -> capuz snagless (-Y) 100% LIVRE!
+//   - 3 nichos sextavados M3 capturados (girados 30° -> parede >= 2,0 mm) + cone 39,9°
+//     de transicao ate furo Ø 3,4 mm -> 0,00% overhang na impressao!
+module bloco_rj45_base() {
+    color("SlateGray") difference() {
+        // Corpo solido de y = y_pm - 7,0 ate y = y_pm (eixo Z = y_2d via rotate([90,0,0]))
+        translate([0, y_pm, 0])
+            rotate([90, 0, 0])
+                linear_extrude(bl_metade_h)
+                    bloco_perfil_xz_2d(z_bl0, z_bl1);
+
+        // 2 canais (SINAL x=+3,5 e LED x=+26,5): chanfro entrada + berco bota + cabo
+        for (xk = ks_xs) {
+            // Chanfro frontal de entrada/folga (0,5 mm a 45° na boca da bota)
+            translate([xk, y_pm, z_bl0 - 0.1])
+                cylinder(d1=bl_bota_canal_d + 1.2, d2=bl_bota_canal_d, h=0.6, $fn=48);
+            // Berco cilindrico da bota ranhurada (Ø 8,4 mm ate z_bl_degrau)
+            translate([xk, y_pm, z_bl0 + 0.45])
+                cylinder(d=bl_bota_canal_d, h=(z_bl_degrau - (z_bl0 + 0.45)), $fn=48);
+            // Batente traseiro anti-tracao p/ cabo redondo (Ø 6,4 mm)
+            translate([xk, y_pm, z_bl_degrau - 0.05])
+                cylinder(d=bl_cabo_canal_d, h=(z_bl1 - z_bl_degrau) + 1.0, $fn=40);
+            // Chanfro traseiro de alivio de dobra do cabo (0,5 mm a 45°)
+            translate([xk, y_pm, z_bl1 - 0.5])
+                cylinder(d1=bl_cabo_canal_d, d2=bl_cabo_canal_d + 1.2, h=0.6, $fn=40);
+        }
+
+        // 3x M3 passantes + nichos sextavados M3 capturados + cone 39,9° (ZERO overhang!)
+        for (xm = bl_m3_xs) {
+            // Furo passante Ø 3,4 mm
+            translate([xm, y_pm - bl_metade_h - 0.5, z_bl_m3])
+                rotate([-90, 0, 0])
+                    cylinder(d=bl_m3_d, h=bl_metade_h + 1.0, $fn=24);
+            // Nicho sextavado M3 abrindo na face externa (Z_imp = 0), lados planos paralelos a Z
+            translate([xm, y_pm - bl_metade_h - 0.1, z_bl_m3])
+                rotate([-90, 0, 0])
+                    rotate([0, 0, 30])
+                        cylinder(d=bl_m3_porca_d, h=bl_m3_porca_h + 0.1, $fn=6);
+            // Cone de transicao 39,9° (hexagono -> furo Ø 3,4 -> 0,00% overhang!)
+            translate([xm, y_pm - bl_metade_h, z_bl_m3])
+                rotate([-90, 0, 0])
+                    hull() {
+                        translate([0, 0, bl_m3_porca_h - 0.02])
+                            rotate([0, 0, 30])
+                                cylinder(d=bl_m3_porca_d, h=0.04, $fn=6);
+                        translate([0, 0, bl_m3_porca_h + bl_m3_cone_h])
+                            cylinder(d=bl_m3_d, h=0.04, $fn=24);
+                    }
+        }
+    }
+}
+
+// 4B-2. Metade SUPERIOR (bloco_rj45_tampa, y = y_pm .. y_pm + 7,0)
+//   - Estende aba frontal anti-giro de 3,5 mm em -Z (z_bl_aba0..z_bl0) SOMENTE em +Y:
+//       * Bolso retangular 11,6 x 4,3 mm abraca o topo plano do colar quadrado azul
+//         (11,4 x 4,1 mm) zerando giro axial dos 2 plugues!
+//       * Degrau interno 11,6 -> 8,4 mm logo atras do colar (z_plug_colar1 + 0,1)
+//         funciona como batente frontal anti-recuo ao plugar no painel!
+//       * Parte inferior (-Y) permanece 100% aberta p/ apertar o capuz snagless!
+//   - 3x furos M3 escareados DIN 7991 (38,3° -> 0% overhang) + gravacoes "SINAL" e "LED".
+module bloco_rj45_tampa() {
+    z_colar_degrau = z_plug_colar1 + 0.10; // -44,6 mm (0,1 mm atras do colar azul)
+    color("SteelBlue") difference() {
+        // Corpo solido de y = y_pm ate y = y_pm + 7,0 (incluindo aba frontal 3,5 mm)
+        translate([0, y_pm + bl_metade_h, 0])
+            rotate([90, 0, 0])
+                linear_extrude(bl_metade_h)
+                    bloco_perfil_xz_2d(z_bl_aba0, z_bl1);
+
+        // 2 canais (SINAL x=+3,5 e LED x=+26,5): bolso anti-giro + berco bota + cabo
+        for (xk = ks_xs) {
+            // Bolso retangular anti-giro na aba frontal (11,6 x 4,3 mm sobre o colar quadrado)
+            translate([xk - bl_colar_w/2, y_pm - 0.5, z_bl_aba0 - 0.5])
+                cube([bl_colar_w, bl_colar_h + 0.5, (z_colar_degrau) - (z_bl_aba0 - 0.5)]);
+            // Berco cilindrico da bota + pescoco (Ø 8,4 mm de z_colar_degrau ate z_bl_degrau)
+            translate([xk, y_pm, z_colar_degrau - 0.05])
+                cylinder(d=bl_bota_canal_d, h=(z_bl_degrau - (z_colar_degrau - 0.05)), $fn=48);
+            // Batente traseiro anti-tracao p/ cabo redondo (Ø 6,4 mm)
+            translate([xk, y_pm, z_bl_degrau - 0.05])
+                cylinder(d=bl_cabo_canal_d, h=(z_bl1 - z_bl_degrau) + 1.0, $fn=40);
+            // Chanfro traseiro de alivio de dobra do cabo (0,5 mm a 45°)
+            translate([xk, y_pm, z_bl1 - 0.5])
+                cylinder(d1=bl_cabo_canal_d, d2=bl_cabo_canal_d + 1.2, h=0.6, $fn=40);
+        }
+
+        // 3x furos passantes M3 + escareados DIN 7991 na face superior (+Y = Z_imp 0)
+        for (xm = bl_m3_xs) {
+            translate([xm, y_pm + bl_metade_h + 0.5, z_bl_m3])
+                rotate([90, 0, 0])
+                    cylinder(d=bl_m3_d, h=bl_metade_h + 1.0, $fn=28);
+            // Cone escareado 38,3° (d1 = 6,4 na face externa, d2 = 3,4 em prof. 1,9 mm)
+            translate([xm, y_pm + bl_metade_h + 0.1, z_bl_m3])
+                rotate([90, 0, 0])
+                    cylinder(d1=bl_m3_cab_esc + 0.16, d2=bl_m3_d, h=bl_m3_esc_h + 0.1, $fn=28);
+        }
+
+        // Gravacoes permanentes em baixo-relevo (0,6 mm) na face superior (+Y, apoiada na PEI):
+        // Faixa frontal livre z_bl0 + 0,5 (-43,0 mm): >= 2,5 mm livres dos 3 escareados M3 e >= 2,2 mm da borda!
+        // Orientacao conferida: visto de cima (+Y -> -Y) em frente ao painel (+Z -> -Z),
+        // +x_texto = +X (esq->dir), +y_texto = -Z (em direcao ao painel), +z_texto = +Y (dextrogira!).
+        bloco_rotulo("SINAL", ks_xs[0], z_bl0 + 0.5, 3.5);
+        bloco_rotulo("LED",   ks_xs[1], z_bl0 + 0.5, 3.5);
+    }
+}
+
+// Helper de gravacao em baixo-relevo na face superior (+Y) da tampa (sem espelhamento!)
+module bloco_rotulo(txt, x_pos, z_pos, tam=3.8) {
+    translate([x_pos, y_pm + bl_metade_h - bl_rotulo_p, z_pos])
+        rotate([-90, 0, 0])
+            linear_extrude(bl_rotulo_p + 0.2)
+                text(txt, size=tam, font="Liberation Sans:style=Bold",
+                     halign="center", valign="center", $fn=8);
+}
+
+// Impressao conjunta das 2 metades (bloco_rj45_base + bloco_rj45_tampa lado a lado em Z = 0)
+// Ambas apoiam a face externa 100% plana na mesa PEI com todos os canais abertos para cima (+Z)!
+module bloco_rj45_imp() {
+    passo_x = bl_w + 8.0; // 58,0 mm (folga 8,0 mm entre as 2 metades -> 108 x 19,5 x 7,0 mm)
+    z_mid_b = (z_bl0 + z_bl1) / 2;
+    z_mid_t = (z_bl_aba0 + z_bl1) / 2;
+
+    // Esquerda: bloco_rj45_base (face -Y em Z = 0, canais abertos p/ +Z)
+    translate([-passo_x / 2, 0, 0])
+        rotate([90, 0, 0])
+            translate([-bl_xc, -(y_pm - bl_metade_h), -z_mid_b])
+                bloco_rj45_base();
+
+    // Direita: bloco_rj45_tampa (face +Y com "SINAL"/"LED" em Z = 0, canais + aba abertos p/ +Z)
+    translate([+passo_x / 2, 0, 0])
+        rotate([-90, 0, 0])
+            translate([-bl_xc, -(y_pm + bl_metade_h), -z_mid_t])
+                bloco_rj45_tampa();
+}
+
+// =====================================================================
 // 5. AUXILIARES DE MONTAGEM, VISUALIZACAO E REFERENCIA DO CESTO
 // =====================================================================
 // Parede PP real do cesto (completa com furo de saida + janela 79x28 mm) p/ teste CGAL
@@ -364,9 +641,52 @@ module ks_pos_op2(xk, folga_cgal=0.0) {
         ref_keystone(folga_cgal=folga_cgal);
 }
 
+// Posiciona plugue RJ45 azul real plugado no keystone Opcao 2 (face frontal em z_p_frente)
+module plug_pos(xk, cabo_len=28.0) {
+    translate([xk, y_pm, z_p_frente])
+        ref_plug_rj45(cabo_len=cabo_len);
+}
+
 // =====================================================================
 // 6. SELETORES DE VISUALIZACAO, IMPRESSAO E TESTES CGAL
 // =====================================================================
+
+// --- 6.0 (PADRAO v1.1). Montagem completa Opcao 2 + Bloco Duplo Poka-Yoke nos 2 cabos ---
+if (peca == "montagem_completa_op2_pokayoke") vista_painel() {
+    painel_cesto();
+    trava_xt60();
+    contra_chapa_painel();
+    parede_cesto_local();
+    op2_trava_rj45();
+    for (xk = ks_xs) {
+        ks_pos_op2(xk);
+        plug_pos(xk);
+    }
+    bloco_rj45_base();
+    bloco_rj45_tampa();
+}
+
+// --- 6.0B. Vista explodida vertical do Bloco Duplo Poka-Yoke com os 2 plugues RJ45 ---
+if (peca == "explodido_bloco_rj45") vista_painel() {
+    translate([0, -16, 0]) bloco_rj45_base();
+    for (xk = ks_xs) plug_pos(xk, cabo_len=22.0);
+    translate([0, +16, 0]) bloco_rj45_tampa();
+}
+
+// --- 6.0C. Corte longitudinal no plano x = ks_xs[0] (SINAL) — detalhe do Bloco Poka-Yoke ---
+if (peca == "corte_bloco_rj45") vista_painel() difference() {
+    union() {
+        painel_cesto();
+        contra_chapa_painel();
+        op2_trava_rj45(bolsos=[ks_xs[0]]);
+        ks_pos_op2(ks_xs[0]);
+        plug_pos(ks_xs[0], cabo_len=22.0);
+        bloco_rj45_base();
+        bloco_rj45_tampa();
+    }
+    translate([ks_xs[0], y_p0 - 30, z_u0 - 60])
+        cube([120, 120, 160]);
+}
 
 // --- 6A. Comparacao lado a lado: Opcao 1 em SINAL (esq.) vs Opcao 2 em LED (dir.) ---
 if (peca == "comparacao_op1_op2") vista_painel() {
@@ -428,17 +748,53 @@ if (peca == "corte_op2") vista_painel() difference() {
         cube([120, 120, 120]);
 }
 
-// --- 6F. Pecas imprimiveis (Z = 0, ZERO suporte, par de 2 unidades) ---
+// --- 6F. Pecas imprimiveis (Z = 0, ZERO suporte) ---
+if (peca == "bloco_rj45_imp")     bloco_rj45_imp();
 if (peca == "op1_calco_rj45_imp") op1_calco_rj45_imp();
 if (peca == "op2_trava_rj45_imp") op2_trava_rj45_imp();
 
 // --- 6G. Pecas individuais no referencial do painel/pivo ---
-if (peca == "op1_calco_rj45") op1_calco_rj45();
-if (peca == "op2_trava_rj45") op2_trava_rj45();
+if (peca == "bloco_rj45_base")  bloco_rj45_base();
+if (peca == "bloco_rj45_tampa") bloco_rj45_tampa();
+if (peca == "op1_calco_rj45")   op1_calco_rj45();
+if (peca == "op2_trava_rj45")   op2_trava_rj45();
 
 // =====================================================================
 // 7. BATERIA DE TESTES BOOLEANOS CGAL (CADA INTERSECAO = VAZIO)
 // =====================================================================
+// --- Novos testes v1.1 (Bloco Duplo Poka-Yoke RJ45) ---
+
+// A) Bloco Poka-Yoke montado vs painel_cesto + 2x ref_keystone (garante folga frontal >= 7,0 mm!)
+if (peca == "t_bloco_painel") intersection() {
+    union() {
+        bloco_rj45_base();
+        bloco_rj45_tampa();
+    }
+    union() {
+        painel_cesto();
+        for (xk = ks_xs) ks_pos_op2(xk);
+    }
+}
+
+// B) Bloco Poka-Yoke montado vs 2x ref_plug_rj45 reais (garante folga em bota, cabo, colar e snagless!)
+if (peca == "t_bloco_plugs") intersection() {
+    union() {
+        bloco_rj45_base();
+        bloco_rj45_tampa();
+    }
+    union() {
+        for (xk = ks_xs) plug_pos(xk);
+    }
+}
+
+// C) Metade inferior vs metade superior afastadas 0,05 mm em Y (garante zero interferencia entre metades!)
+if (peca == "t_bloco_metades") intersection() {
+    bloco_rj45_base();
+    translate([0, 0.05, 0]) bloco_rj45_tampa();
+}
+
+// --- Testes v1.0 (Opcao 1 e Opcao 2 — 100% preservados) ---
+
 // 1) Calcos Op1 atras da aba 1,2 mm (afasta 0,05 mm apenas face coplanar nominal) vs painel + contra-chapa
 if (peca == "t_op1_painel") intersection() {
     translate([0, 0, -0.05]) op1_calco_rj45();
