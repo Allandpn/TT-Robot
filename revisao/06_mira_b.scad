@@ -15,7 +15,9 @@
 //     via bucha_683_esc() (base larga plana em Z=0 + cone <=45 deg, 0% overhang), tocando
 //     EXCLUSIVAMENTE o anel interno do 683ZZ, incluindo buchas externas sob cabeca/porca M3!
 //   - Pino A do giro: bucha topo 0,5 mm + porca M3 (2,3 mm, y=47,55..49,85) 100% livre da ponte_giro (y=50,0).
-//   - Novo seletor "b_buchas_m3_imp" (somente as 7 buchas M3 novas) + "b_buchas_imp" atualizado (15 buchas).
+//   - Novos seletores "b_buchas_m3_imp" (somente as 7 buchas M3 novas), "b_kit_bielas_imp" (placa
+//     completa Perfil C com 10 solidos: biela_giro + haste_incl + 7 buchas M3 + 8a bucha pino giro)
+//     e "b_buchas_imp" atualizado (15 buchas).
 //   - Pecas grandes JA IMPRESSAS preservadas 100% INTACTAS: placa_cunha, nariz_encaixe, ponte_giro,
 //     garfo_corpo, suporte_servo_incl, alavanca_incl e tubo_com_orelhas_local!
 //
@@ -43,6 +45,7 @@
 //               | "b_garfo_imp" | "b_suporte_incl_imp" | "b_tubo_orelhas_imp"
 //               | "b_biela_giro_imp" | "b_haste_incl_imp"
 //               | "b_alavanca_incl_imp" | "b_buchas_imp" | "b_buchas_m3_imp"
+//               | "b_kit_bielas_imp"
 //   Testes:     "b_t_sgiro_ponte" | "b_t_xl_ponte" | "b_t_sincl_suporte"
 //               | "b_t_sgiro_garfo" | "b_t_sgiro_cabeca" | "b_t_biela"
 //               | "b_t_sincl_cabeca" | "b_t_alav_garfo" | "b_t_sincl_fixo"
@@ -55,7 +58,7 @@ include <02_camara_beta.scad>
 
 /* [Visualizacao / Peca] */
 // Selecione a montagem, peca imprimivel ou teste CGAL
-peca          = "b_montagem"; // [b_montagem, b_zoom, b_cabos, b_explodido, b_explodido_pecas, b_placa_cunha_imp, b_nariz_imp, b_ponte_imp, b_garfo_imp, b_suporte_incl_imp, b_tubo_orelhas_imp, b_biela_giro_imp, b_haste_incl_imp, b_alavanca_incl_imp, b_buchas_imp, b_buchas_m3_imp, b_t_sgiro_ponte, b_t_xl_ponte, b_t_sincl_suporte, b_t_sgiro_garfo, b_t_sgiro_cabeca, b_t_biela, b_t_sincl_cabeca, b_t_alav_garfo, b_t_sincl_fixo, b_t_haste, b_t_haste_fixo, b_t_garfo_cabeca, b_t_fixob_cabeca, b_t_garfo_fixo, bt_giro, bt_incl, b_t_caboF, b_t_caboG, b_t_caboH, b_t_caboH_fixo]
+peca          = "b_montagem"; // [b_montagem, b_zoom, b_cabos, b_explodido, b_explodido_pecas, b_placa_cunha_imp, b_nariz_imp, b_ponte_imp, b_garfo_imp, b_suporte_incl_imp, b_tubo_orelhas_imp, b_biela_giro_imp, b_haste_incl_imp, b_alavanca_incl_imp, b_buchas_imp, b_buchas_m3_imp, b_kit_bielas_imp, b_t_sgiro_ponte, b_t_xl_ponte, b_t_sincl_suporte, b_t_sgiro_garfo, b_t_sgiro_cabeca, b_t_biela, b_t_sincl_cabeca, b_t_alav_garfo, b_t_sincl_fixo, b_t_haste, b_t_haste_fixo, b_t_garfo_cabeca, b_t_fixob_cabeca, b_t_garfo_fixo, bt_giro, bt_incl, b_t_caboF, b_t_caboG, b_t_caboH, b_t_caboH_fixo]
 tilt          = 0;
 giro          = 0;
 explo         = 0;
@@ -1083,6 +1086,35 @@ module jogo_buchas_imp() {
     }
 }
 
+// Kit pronto Perfil C (10 solidos em Z = 0, ZERO suporte): b_biela_giro_imp + b_haste_incl_imp
+// + fileira de 8 buchas M3 (7 buchas 683ZZ em x = 0..60 + 8a bucha travante do pino batente do giro em x = 72).
+module kit_bielas_imp() {
+    // Fileira 1 (y = 0): 7 buchas M3 dos 683ZZ (x = 0..60) + 8a bucha travante do pino batente do giro (x = 72)
+    jogo_buchas_m3_imp();
+    color("Gold") translate([72, 0, 0]) difference() {
+        cylinder(d=giro_pino_d, h=ponte_y0 - (garfo_y1 + 0.2), $fn=24);
+        translate([0, 0, -1]) cylinder(d=b683_id, h=10, $fn=24);
+    }
+
+    // Fileira 2 (y = 22): haste_incl_corpo(0) alinhada horizontal em X (69,0 x 11,6 mm, folga >= 13,3 mm das buchas!)
+    ha = incl_pin_a(0);
+    hb = incl_pin_b(0);
+    hc = [-(ha[2] + hb[2]) / 2, (ha[1] + hb[1]) / 2];
+    translate([36, 22, 0])
+        rotate([0, 0, -atan2(-ib_y, ib_z)])
+            translate([-hc[0], -hc[1], -hi_x0])
+                rotate([0, -90, 0]) haste_incl_corpo(0);
+
+    // Fileira 3 (y = 46): biela_giro_corpo(0) alinhada horizontal em X (40,4 x 11,6 mm, folga >= 12,4 mm da haste!)
+    ga = giro_pin_a(0);
+    gb = giro_pin_b(0);
+    gc = [(ga[0] + gb[0]) / 2, -(ga[2] + gb[2]) / 2];
+    translate([36, 46, 0])
+        rotate([0, 0, atan2(gb_z, gb_x)])
+            translate([-gc[0], -gc[1], -bi_y0])
+                rotate([90, 0, 0]) biela_giro_corpo(0);
+}
+
 // Bandeja plana em z = 0 com TODAS as 10 pecas imprimiveis de 06_mira_b.scad (100% PETG, ZERO suporte, ZERO cola!)
 module bandeja_pecas_mira_b() {
     // Fileira 1 (fixo): placa_cunha, nariz_encaixe, ponte_giro
@@ -1119,6 +1151,7 @@ if (peca == "b_haste_incl_imp")    translate([0, 0, -hi_x0]) rotate([0, -90, 0])
 if (peca == "b_alavanca_incl_imp") translate([0, 0, 69.0])   rotate([0, 90, 0]) alavanca_incl();             // face x=69 100% plana, ponte sobe reto!
 if (peca == "b_buchas_imp")        jogo_buchas_imp();
 if (peca == "b_buchas_m3_imp")     jogo_buchas_m3_imp();
+if (peca == "b_kit_bielas_imp")    kit_bielas_imp();
 
 // =====================================================================
 // 8. BATERIA DE TESTES DE COLISAO (cada intersecao deve retornar VAZIO)

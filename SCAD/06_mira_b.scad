@@ -1,37 +1,51 @@
 // =====================================================================
-// Robo de tenis de mesa - MIRA B (revisao 3.2 — 23/12/2026, Secao 2 REAL + mao-francesa <=39° garfo)
+// Robo de tenis de mesa - MIRA B (revisao 3.3 — 29/12/2026, bielas 683ZZ + buchas M3 escalonadas)
 // Servos DS3218 PRO ligados por bielas em paralelogramo 1:1 com 683ZZ
 // (angulo de transmissao mu = 60..90 deg em todo o curso, ZERO ponto morto!).
 //
 // Coordenadas no PIVO (no_pivo): x lateral (+x direita), y para cima,
 // z para a frente (eixo da bola). tilt > 0 = para baixo; tilt < 0 = para cima.
 //
+// Atualizacoes v3.3 (correcao definitiva do travamento axial dos 683ZZ — 29/12/2026):
+//   - Furo da borda retentora aberto para r683_borda_d = 5,90 mm (retem SO anel externo Ø 5,9..7,0,
+//     100% livre da blindagem!) mantendo r683_furo = 7,15 mm validado na bancada.
+//   - Sedes 2,8 mm nas 2 bielas (biela_giro bi_y0=43,4, bi_borda=0,6, bi_t=3,4; haste_incl
+//     hi_x0=71,0, hi_borda=0,8, hi_t=3,6) -> 683ZZ (3,0 mm) projeta +0,2 mm sobre a face aberta!
+//   - 7 buchas M3 calibradas p/ Bambu Lab A1 (b683_nariz_d = 4,40 -> ~4,10 mm real, b683_id = 3,20)
+//     via bucha_683_esc() (base larga plana em Z=0 + cone <=45 deg, 0% overhang), tocando
+//     EXCLUSIVAMENTE o anel interno do 683ZZ, incluindo buchas externas sob cabeca/porca M3!
+//   - Pino A do giro: bucha topo 0,5 mm + porca M3 (2,3 mm, y=47,55..49,85) 100% livre da ponte_giro (y=50,0).
+//   - Novos seletores "b_buchas_m3_imp" (somente as 7 buchas M3 novas), "b_kit_bielas_imp" (placa
+//     completa Perfil C com 10 solidos: biela_giro + haste_incl + 7 buchas M3 + 8a bucha pino giro)
+//     e "b_buchas_imp" atualizado (15 buchas).
+//   - Pecas grandes JA IMPRESSAS preservadas 100% INTACTAS: placa_cunha, nariz_encaixe, ponte_giro,
+//     garfo_corpo, suporte_servo_incl, alavanca_incl e tubo_com_orelhas_local!
+//
 // Atualizacoes v3.1/v3.2 (medicoes reais Secao 2 + correcao overhang b_garfo_imp — 23/12/2026):
 //   - DS3218 PRO real: 40,0 x 20,4 x 40,5 mm, abas t=3,0 em h=27,6 mm, furos 48,8 x 9,6 mm,
 //     eixo h=5,1 mm e 2 ressaltos centrais (1,4 x 6,2 x 2,5 mm) na face superior (+z) das abas
 //     -> 2 rasgos de alivio em ponte_giro() garantindo assentamento 100% plano!
 //   - Braco aluminio 25T real: alav = 20,0 mm (furo roscado M3), espessura 5,9 mm nos extremos
-//     e 3,8 mm no meio -> buchas pino B de giro (1,5 mm) e incl (2,2 mm) recalibradas!
+//     e 3,8 mm no meio.
 //   - Buck XL4015 CC/CV real: 51,5 x 27,0 x 13,6 mm (xl_x0 = -30,1, parede interna preservada).
 //   - Cesto real DEC-052: cesto_r = 116,5 mm.
 //   - v3.2 garfo_corpo(): mao-francesa de fix_col[3] estendida ate y = -54 mm (overhang 36..43°,
 //     ZERO suporte / ZERO azul no Bambu Studio) + furo do inserto M3 cortado apos a uniao!
-//   - Pecas JA IMPRESSAS (Placas 1-2) preservadas 100% intactas: placa_cunha(),
-//     nariz_encaixe() e tubo_com_orelhas_local()!
 //
 // Melhorias estruturais herdadas da v3 (DEC-048):
 //   1. Transmissao POSITIVA de torque na inclinacao (2x M3 na orelha +x, ZERO torque no M8!).
 //   2. Batentes 100% mecanicos (sulco em arco no garfo +-32,7 deg + pino M3; incl -26/+33 deg).
 //   3. Tubo com orelhas reforcado e 100% sem suporte (b_tubo_orelhas_imp).
 //   4. Suporte do servo da inclinacao em x = 43..50 (acesso livre por +x, base plana A1).
-//   5. Garfo e Ponte 100% planos na mesa A1 + sedes 608ZZ exatas (7,0 mm) + 12 buchas.
+//   5. Garfo e Ponte 100% planos na mesa A1 + sedes 608ZZ exatas (7,0 mm) + jogo completo de buchas.
 //
 // Seletores completos (peca = ...):
 //   Montagens:  "b_montagem" | "b_zoom" | "b_cabos" | "b_explodido" | "b_explodido_pecas"
 //   Impressao:  "b_placa_cunha_imp" | "b_nariz_imp" | "b_ponte_imp"
 //               | "b_garfo_imp" | "b_suporte_incl_imp" | "b_tubo_orelhas_imp"
 //               | "b_biela_giro_imp" | "b_haste_incl_imp"
-//               | "b_alavanca_incl_imp" | "b_buchas_imp"
+//               | "b_alavanca_incl_imp" | "b_buchas_imp" | "b_buchas_m3_imp"
+//               | "b_kit_bielas_imp"
 //   Testes:     "b_t_sgiro_ponte" | "b_t_xl_ponte" | "b_t_sincl_suporte"
 //               | "b_t_sgiro_garfo" | "b_t_sgiro_cabeca" | "b_t_biela"
 //               | "b_t_sincl_cabeca" | "b_t_alav_garfo" | "b_t_sincl_fixo"
@@ -44,7 +58,7 @@ include <02_camara_beta.scad>
 
 /* [Visualizacao / Peca] */
 // Selecione a montagem, peca imprimivel ou teste CGAL
-peca          = "b_montagem"; // [b_montagem, b_zoom, b_cabos, b_explodido, b_explodido_pecas, b_placa_cunha_imp, b_nariz_imp, b_ponte_imp, b_garfo_imp, b_suporte_incl_imp, b_tubo_orelhas_imp, b_biela_giro_imp, b_haste_incl_imp, b_alavanca_incl_imp, b_buchas_imp, b_t_sgiro_ponte, b_t_xl_ponte, b_t_sincl_suporte, b_t_sgiro_garfo, b_t_sgiro_cabeca, b_t_biela, b_t_sincl_cabeca, b_t_alav_garfo, b_t_sincl_fixo, b_t_haste, b_t_haste_fixo, b_t_garfo_cabeca, b_t_fixob_cabeca, b_t_garfo_fixo, bt_giro, bt_incl, b_t_caboF, b_t_caboG, b_t_caboH, b_t_caboH_fixo]
+peca          = "b_montagem"; // [b_montagem, b_zoom, b_cabos, b_explodido, b_explodido_pecas, b_placa_cunha_imp, b_nariz_imp, b_ponte_imp, b_garfo_imp, b_suporte_incl_imp, b_tubo_orelhas_imp, b_biela_giro_imp, b_haste_incl_imp, b_alavanca_incl_imp, b_buchas_imp, b_buchas_m3_imp, b_kit_bielas_imp, b_t_sgiro_ponte, b_t_xl_ponte, b_t_sincl_suporte, b_t_sgiro_garfo, b_t_sgiro_cabeca, b_t_biela, b_t_sincl_cabeca, b_t_alav_garfo, b_t_sincl_fixo, b_t_haste, b_t_haste_fixo, b_t_garfo_cabeca, b_t_fixob_cabeca, b_t_garfo_fixo, bt_giro, bt_incl, b_t_caboF, b_t_caboG, b_t_caboH, b_t_caboH_fixo]
 tilt          = 0;
 giro          = 0;
 explo         = 0;
@@ -72,9 +86,12 @@ rol_b      = 7.0;
 eixo_d     = 8.0;
 caixa_r    = 15.0;
 
-r683_d     = 7.0;      // 683ZZ nominal
-r683_furo  = 7.15;     // sede impressa 683ZZ (ajustar no cupom)
-r683_b     = 3.0;
+r683_d       = 7.0;      // 683ZZ nominal
+r683_furo    = 7.15;     // sede impressa 683ZZ (validado bancada 24/12: gira livre!)
+r683_b       = 3.0;
+r683_borda_d = 5.90;     // furo borda retentora (retem SO anel externo Ø 5,9..7,0 -> 100% livre da blindagem!)
+b683_nariz_d = 4.40;     // OD nariz bucha M3 (alvo fisico ~4,10 mm na A1 -> toca SO anel interno Ø 3,0..4,2!)
+b683_id      = 3.20;     // furo passante M3 da bucha (alvo fisico ~3,10 mm na A1, validado 24/12)
 
 /* [Servo DS3218 PRO + Braco 25T REAIS (paquimetro 23/12/2026)] */
 sv_l          = 40.0;  // comprimento REAL do corpo (23/12/2026)
@@ -147,8 +164,9 @@ gb_x  = 27.0;
 gb_z  = 10.0;
 gb_y  = 56.0;          // face do eixo; corpo y = 56..96,5 (livre do teto da tampa rente!)
 fl_y  = gb_y + sv_h - sv_orelha_h;   // topo das abas (68,9); base das abas em fl_y - sv_orelha_t = 65,9
-bi_y0 = 43.8;          // biela y = 43,8..47,6 (0,8 mm livre do garfo; 1,5 mm livre do braco 25T em 49,1!)
-bi_t  = 3.8;           // 0,8 mm borda retentora + 3,0 mm 683ZZ
+bi_y0    = 43.4;       // biela y = 43,4..46,8 (0,4 mm livre acima de garfo_y1 = 43,0!)
+bi_borda = 0.6;        // borda retentora inferior (y = 43,4..44,0; furo Ø 5,90 retem SO anel externo!)
+bi_t     = 3.4;        // 0,6 mm borda + 2,8 mm sede -> 683ZZ (y = 44,0..47,0) projeta +0,2 mm acima da face sup. (46,8)!
 phi_g = atan2(gb_z, gb_x) - 90;      // ~-69,7 deg (perpendicular ao vetor servo -> pivo)
 
 // INCLINACAO: servo c/ eixo em (+62,9, -57, +7), corpo virado p/ +z; entra por FORA (+x) sobre chapa em x=43..50!
@@ -157,8 +175,9 @@ ib_y      = -57.0;
 ib_z      = 7.0;
 fl_x      = sv_incl_x - sv_h + sv_orelha_h;  // base das abas x = 50,0..53,0 -> chapa do suporte em x = 43,0..50,0!
 phi_i     = atan2(ib_z, ib_y) - 90 - 2.5;    // ~80,5 deg (mu = 62,5..90 deg em -25..+30)
-hi_x0     = 71.0;                            // haste_incl x = 71,0..75,5 (+1,2 mm livre do braco 25T em 69,8!)
-hi_t      = 4.5;                             // 1,0 mm borda retentora (5 camadas!) + 3,0 mm 683ZZ + 0,5 mm
+hi_x0     = 71.0;                            // haste_incl x = 71,0..74,6 (+1,2 mm livre do braco 25T em 69,8!)
+hi_borda  = 0.8;                             // borda retentora interna (x = 71,0..71,8; furo Ø 5,90 retem SO anel externo!)
+hi_t      = 3.6;                             // 0,8 mm borda + 2,8 mm sede -> 683ZZ (x = 71,8..74,8) projeta +0,2 mm acima da face ext. (74,6)!
 
 // Fixacao positiva da alavanca_incl direto na orelha +x do tubo (2x M3 x 16, ZERO torque no M8!)
 alav_fix_pts = [[-6.0, 33.5], [6.0, 33.5]];  // [y_local, z_local] na face x = +48 da orelha +x
@@ -226,6 +245,31 @@ module porca_m8() {
     color("Silver") difference() {
         cylinder(d=13.0/cos(30), h=6.5, $fn=6);
         translate([0,0,-1]) cylinder(d=8.0, h=9, $fn=24);
+    }
+}
+module porca_m3() {
+    color("Silver") difference() {
+        cylinder(d=5.5/cos(30), h=2.3, $fn=6);
+        translate([0,0,-0.5]) cylinder(d=3.0, h=3.3, $fn=16);
+    }
+}
+// Bucha M3 escalonada p/ anel interno do 683ZZ (base larga plana em Z=0, cone suave <=45 deg ate b683_nariz_d -> 0% overhang!)
+module bucha_683_esc(h_tot, d_base=b683_nariz_d, h_base=0, h_cone=0) {
+    difference() {
+        if (d_base <= b683_nariz_d || h_cone <= 0) {
+            cylinder(d=b683_nariz_d, h=h_tot, $fn=24);
+        } else {
+            union() {
+                if (h_base > 0)
+                    cylinder(d=d_base, h=h_base + 0.01, $fn=24);
+                translate([0, 0, h_base])
+                    cylinder(d1=d_base, d2=b683_nariz_d, h=h_cone, $fn=24);
+                if (h_tot > h_base + h_cone)
+                    translate([0, 0, h_base + h_cone - 0.01])
+                        cylinder(d=b683_nariz_d, h=h_tot - h_base - h_cone + 0.01, $fn=24);
+            }
+        }
+        translate([0, 0, -0.5]) cylinder(d=b683_id, h=h_tot + 1.0, $fn=24);
     }
 }
 module servo_sb() {   // eixo na origem saindo em +z; corpo em -z; comprimento em +x (-10..+30,0)
@@ -474,35 +518,42 @@ module bucha_giro() {
     }
 }
 
-// 2E. Biela do giro (1:1, 2x 683ZZ; borda retentora solida 0,8 mm + buchas nos 2 pinos!)
+// 2E. Biela do giro (1:1, 2x 683ZZ; borda retentora 0,6 mm furo Ø 5,90 + sede 2,8 mm -> 683ZZ projeta +0,2 mm!)
+// Montagem Pino A: parafuso M3 por baixo do garfo -> bucha interna 1,0 mm -> 683ZZ -> bucha topo 0,5 mm -> porca M3 (y=47,55..49,85, livre da ponte em 50,0).
+// Montagem Pino B: parafuso M3 x 10 mm entra POR CIMA atraves do braco 25T (com trava-rosca azul), passa pela bucha interna 2,1 mm
+//                  e para rente dentro do 683ZZ sem porca/cabeca abaixo de y = 43,4 (100% livre do garfo em -32,5..+32,5 deg).
 module biela_giro_corpo(g=giro) {
     a = giro_pin_a(g);
     b = giro_pin_b(g);
     translate([0, bi_y0, 0]) color("Tomato") difference() {
         hull() { for (p=[a,b]) translate(p) rotate([-90,0,0]) cylinder(r=5.8, h=bi_t, $fn=32); }
         for (p=[a,b]) {
-            // Sede prensada do 683ZZ (h=3,0) + borda retentora inferior de 0,8 mm (4 camadas PETG!)
-            translate(p + [0, 0.8, 0])  rotate([-90,0,0]) cylinder(d=r683_furo, h=bi_t, $fn=28);
-            translate(p + [0, -0.5, 0]) rotate([-90,0,0]) cylinder(d=5.4, h=bi_t + 1, $fn=20);
+            // Sede prensada do 683ZZ (h=2,8 -> rolamento projeta +0,2 mm) + borda retentora inferior 0,6 mm (furo Ø 5,90)
+            translate(p + [0, bi_borda, 0]) rotate([-90,0,0]) cylinder(d=r683_furo, h=bi_t, $fn=28);
+            translate(p + [0, -0.5, 0])     rotate([-90,0,0]) cylinder(d=r683_borda_d, h=bi_t + 1, $fn=24);
         }
     }
 }
 module biela(g=giro) {
     a = giro_pin_a(g);
     b = giro_pin_b(g);
+    y_r0 = bi_y0 + bi_borda;           // 44,0 mm (face inferior do 683ZZ)
+    y_r1 = bi_y0 + bi_borda + r683_b;  // 47,0 mm (face superior do 683ZZ)
     biela_giro_corpo(g);
-    // Bucha pino A (garfo y=43 -> 683ZZ y=44,6) e bucha pino B (683ZZ y=47,6 -> braco_giro y=49,1, h=1,5 mm!)
     color("Gold") {
-        translate(a + [0, garfo_y1 + 0.05, 0]) rotate([-90,0,0]) difference() {
-            cylinder(d=4.8, h=(bi_y0 + 0.8) - garfo_y1 - 0.1, $fn=24);
-            translate([0,0,-0.5]) cylinder(d=3.2, h=6, $fn=16);
-        }
-        translate(b + [0, bi_y0 + 0.8 + r683_b + 0.05, 0]) rotate([-90,0,0]) difference() {
-            cylinder(d=4.8, h=(gb_y - arm_ext) - (bi_y0 + 0.8 + r683_b) - 0.1, $fn=24);
-            translate([0,0,-0.5]) cylinder(d=3.2, h=6, $fn=16);
-        }
+        // Bucha Pino A interna (garfo y=43,0 -> 683ZZ y=44,0; h real = 1,0 mm; folga 0,05/ponta p/ CGAL)
+        translate(a + [0, garfo_y1 + 0.05, 0]) rotate([-90,0,0])
+            bucha_683_esc(y_r0 - garfo_y1 - 0.1);
+        // Bucha Pino A topo sob porca M3 (683ZZ y=47,0 -> 47,5; h real = 0,5 mm; y = 47,05..47,50)
+        translate(a + [0, y_r1 + 0.05, 0]) rotate([-90,0,0])
+            bucha_683_esc(0.45);
+        // Bucha Pino B interna (683ZZ y=47,0 -> braco_giro y=49,1; h real = 2,1 mm; base larga em y=49,05, nariz em y=47,05)
+        translate(b + [0, gb_y - arm_ext - 0.05, 0]) rotate([90,0,0])
+            bucha_683_esc((gb_y - arm_ext) - y_r1 - 0.1, d_base=5.6, h_base=0.75, h_cone=0.6);
     }
-    translate([0, bi_y0 + 0.8 + r683_b/2, 0])
+    // Referencia visual da porca M3 padrao (h=2,3 mm, chave 5,5 mm) no Pino A em y=47,55..49,85 (prova 0 colisao com ponte_giro em y=50,0!)
+    translate(a + [0, y_r1 + 0.55, 0]) rotate([-90,0,0]) porca_m3();
+    translate([0, y_r0 + r683_b/2, 0])
         for (p=[a,b]) translate(p) rotate([-90,0,0]) rol683();
 }
 
@@ -738,19 +789,23 @@ module buchas_incl() {
         }
     }
 }
-// 2 buchas de anel interno dos 683ZZ da haste_incl (pino A h=3,0 mm e pino B h=2,2 mm!)
+// 4 buchas M3 escalonadas de anel interno dos 683ZZ da haste_incl (2 internas + 2 externas sob cabeca M3!)
 module buchas_pinos_incl(t=tilt) {
-    pa = incl_pin_a(t);
-    pb = incl_pin_b(t);
+    pa   = incl_pin_a(t);
+    pb   = incl_pin_b(t);
+    x_r0 = hi_x0 + hi_borda;           // 71,8 mm (face interna do 683ZZ)
+    x_r1 = hi_x0 + hi_borda + r683_b;  // 74,8 mm (face externa do 683ZZ)
     color("Gold") {
-        translate([69.05, pa[1], pa[2]]) rotate([0, 90, 0]) difference() {
-            cylinder(d=4.8, h=(hi_x0 + 1.0) - 69.1, $fn=24);
-            translate([0,0,-0.5]) cylinder(d=3.2, h=8, $fn=16);
-        }
-        translate([sv_incl_x + arm_ext + 0.05, pb[1], pb[2]]) rotate([0, 90, 0]) difference() {
-            cylinder(d=4.8, h=(hi_x0 + 1.0) - (sv_incl_x + arm_ext) - 0.1, $fn=24);
-            translate([0,0,-0.5]) cylinder(d=3.2, h=8, $fn=16);
-        }
+        // Bucha Pino A interna (alav_x1=69,0 -> 683ZZ 71,8; h real = 2,8 mm; folga 0,05/ponta p/ CGAL)
+        translate([69.05, pa[1], pa[2]]) rotate([0, 90, 0])
+            bucha_683_esc(x_r0 - 69.0 - 0.1, d_base=5.6, h_base=0.95, h_cone=0.6);
+        // Bucha Pino B interna (braco_incl=69,8 -> 683ZZ 71,8; h real = 2,0 mm; folga 0,05/ponta p/ CGAL)
+        translate([sv_incl_x + arm_ext + 0.05, pb[1], pb[2]]) rotate([0, 90, 0])
+            bucha_683_esc(x_r0 - (sv_incl_x + arm_ext) - 0.1, d_base=5.6, h_base=0.45, h_cone=0.6);
+        // 2x Buchas externas sob cabeca M3 (683ZZ 74,8 -> 76,3; h real = 1,5 mm; base larga em 76,25, nariz em 74,85)
+        for (p = [pa, pb])
+            translate([x_r1 + 1.45, p[1], p[2]]) rotate([0, -90, 0])
+                bucha_683_esc(1.40, d_base=5.8, h_base=0.45, h_cone=0.6);
     }
 }
 
@@ -764,15 +819,16 @@ module eixos_incl() {
     buchas_incl();
 }
 
-// 3F. Haste da inclinacao (1:1, 2x 683ZZ; borda retentora solida 1,0 mm = 5 camadas PETG!)
+// 3F. Haste da inclinacao (1:1, 2x 683ZZ; borda retentora 0,8 mm furo Ø 5,90 + sede 2,8 mm -> 683ZZ projeta +0,2 mm!)
 module haste_incl_corpo(t=tilt) {
     a = incl_pin_a(t);
     b = incl_pin_b(t);
     translate([hi_x0, 0, 0]) color("Tomato") difference() {
         hull() { for (p=[a,b]) translate(p) rotate([0, 90, 0]) cylinder(r=5.8, h=hi_t, $fn=32); }
         for (p=[a,b]) {
-            translate(p + [1.0, 0, 0])  rotate([0, 90, 0]) cylinder(d=r683_furo, h=hi_t, $fn=28);
-            translate(p + [-0.5, 0, 0]) rotate([0, 90, 0]) cylinder(d=5.4, h=hi_t + 1, $fn=20);
+            // Sede prensada do 683ZZ (h=2,8 -> rolamento projeta +0,2 mm) + borda retentora interna 0,8 mm (furo Ø 5,90)
+            translate(p + [hi_borda, 0, 0]) rotate([0, 90, 0]) cylinder(d=r683_furo, h=hi_t, $fn=28);
+            translate(p + [-0.5, 0, 0])     rotate([0, 90, 0]) cylinder(d=r683_borda_d, h=hi_t + 1, $fn=24);
         }
     }
 }
@@ -781,7 +837,7 @@ module haste_incl(t=tilt) {
     b = incl_pin_b(t);
     haste_incl_corpo(t);
     buchas_pinos_incl(t);
-    translate([hi_x0 + 1.0 + r683_b/2, 0, 0])
+    translate([hi_x0 + hi_borda + r683_b/2, 0, 0])
         for (p=[a,b]) translate(p) rotate([0, 90, 0]) rol683();
 }
 
@@ -991,7 +1047,27 @@ module explodido_mira_b() {
     translate([  0, -25, 115]) tubo_com_orelhas_local();
 }
 
-// Jogo completo das 12 buchas (11 de anel interno + 1 bucha travante do pino batente M3 do giro, todas planas em z = 0!)
+// Jogo das 7 novas buchas M3 dos 683ZZ (todas com base larga plana em Z = 0, 0% overhang, passo 10 mm em X!)
+module jogo_buchas_m3_imp() {
+    color("Gold") {
+        // 1) x=0:  Giro A interna (h = 1,0, Ø 4,40)
+        translate([ 0, 0, 0]) bucha_683_esc((bi_y0 + bi_borda) - garfo_y1);
+        // 2) x=10: Giro A topo sob porca M3 (h = 0,5, Ø 4,40)
+        translate([10, 0, 0]) bucha_683_esc(0.5);
+        // 3) x=20: Giro B interna (h = 2,1, Ø 5,6 -> 4,40)
+        translate([20, 0, 0]) bucha_683_esc((gb_y - arm_ext) - (bi_y0 + bi_borda + r683_b), d_base=5.6, h_base=0.8, h_cone=0.6);
+        // 4) x=30: Incl A interna (h = 2,8, Ø 5,6 -> 4,40)
+        translate([30, 0, 0]) bucha_683_esc((hi_x0 + hi_borda) - 69.0, d_base=5.6, h_base=1.0, h_cone=0.6);
+        // 5) x=40: Incl B interna (h = 2,0, Ø 5,6 -> 4,40)
+        translate([40, 0, 0]) bucha_683_esc((hi_x0 + hi_borda) - (sv_incl_x + arm_ext), d_base=5.6, h_base=0.5, h_cone=0.6);
+        // 6) x=50: Incl A externa sob cabeca M3 (h = 1,5, Ø 5,8 -> 4,40)
+        translate([50, 0, 0]) bucha_683_esc(1.5, d_base=5.8, h_base=0.5, h_cone=0.6);
+        // 7) x=60: Incl B externa sob cabeca M3 (h = 1,5, Ø 5,8 -> 4,40)
+        translate([60, 0, 0]) bucha_683_esc(1.5, d_base=5.8, h_base=0.5, h_cone=0.6);
+    }
+}
+
+// Jogo completo das 15 buchas (7 M8 + 7 M3/683ZZ + 1 bucha travante do pino batente M3 do giro, todas planas em z = 0!)
 module jogo_buchas_imp() {
     color("Gold") {
         // Fila 1 (M8 — Ø 12): giro central (12), giro inf (7), giro sup (1,5), 2x incl int (4,5), incl ext +x (2,5), incl ext -x (6,0)
@@ -1000,18 +1076,43 @@ module jogo_buchas_imp() {
             cylinder(d=12.0, h=b_m8[i], $fn=32);
             translate([0,0,-1]) cylinder(d=m8_d, h=b_m8[i] + 2, $fn=24);
         }
-        // Fila 2 (M3/683ZZ — Ø 4,8): giro A (1,6), giro B (1,5), incl A (3,0), incl B (2,2) + bucha travante pino giro (Ø 5,5 x 6,8)
-        b_m3 = [(bi_y0 + 0.8) - garfo_y1, (gb_y - arm_ext) - (bi_y0 + 0.8 + r683_b), (hi_x0 + 1.0) - 69.0, (hi_x0 + 1.0) - (sv_incl_x + arm_ext)];
-        for (i = [0:len(b_m3)-1]) translate([i*12, 16, 0]) difference() {
-            cylinder(d=4.8, h=b_m3[i], $fn=24);
-            translate([0,0,-1]) cylinder(d=3.2, h=b_m3[i] + 2, $fn=16);
-        }
-        // 12a bucha: travamento do parafuso M3 x 16 pino batente do giro na face y=50 da ponte (Ø 5,5 x 6,8 mm)
-        translate([len(b_m3)*12 + 2, 16, 0]) difference() {
+        // Fila 2 (y = 16): 7 buchas M3/683ZZ escalonadas (x = 0..60) + bucha travante pino batente do giro (x = 72)
+        translate([0, 16, 0]) jogo_buchas_m3_imp();
+        // 15a bucha: travamento do parafuso M3 x 16 pino batente do giro na face y=50 da ponte (Ø 5,5 x 6,8 mm)
+        translate([72, 16, 0]) difference() {
             cylinder(d=giro_pino_d, h=ponte_y0 - (garfo_y1 + 0.2), $fn=24);
-            translate([0,0,-1]) cylinder(d=3.2, h=10, $fn=16);
+            translate([0,0,-1]) cylinder(d=b683_id, h=10, $fn=24);
         }
     }
+}
+
+// Kit pronto Perfil C (10 solidos em Z = 0, ZERO suporte): b_biela_giro_imp + b_haste_incl_imp
+// + fileira de 8 buchas M3 (7 buchas 683ZZ em x = 0..60 + 8a bucha travante do pino batente do giro em x = 72).
+module kit_bielas_imp() {
+    // Fileira 1 (y = 0): 7 buchas M3 dos 683ZZ (x = 0..60) + 8a bucha travante do pino batente do giro (x = 72)
+    jogo_buchas_m3_imp();
+    color("Gold") translate([72, 0, 0]) difference() {
+        cylinder(d=giro_pino_d, h=ponte_y0 - (garfo_y1 + 0.2), $fn=24);
+        translate([0, 0, -1]) cylinder(d=b683_id, h=10, $fn=24);
+    }
+
+    // Fileira 2 (y = 22): haste_incl_corpo(0) alinhada horizontal em X (69,0 x 11,6 mm, folga >= 13,3 mm das buchas!)
+    ha = incl_pin_a(0);
+    hb = incl_pin_b(0);
+    hc = [-(ha[2] + hb[2]) / 2, (ha[1] + hb[1]) / 2];
+    translate([36, 22, 0])
+        rotate([0, 0, -atan2(-ib_y, ib_z)])
+            translate([-hc[0], -hc[1], -hi_x0])
+                rotate([0, -90, 0]) haste_incl_corpo(0);
+
+    // Fileira 3 (y = 46): biela_giro_corpo(0) alinhada horizontal em X (40,4 x 11,6 mm, folga >= 12,4 mm da haste!)
+    ga = giro_pin_a(0);
+    gb = giro_pin_b(0);
+    gc = [(ga[0] + gb[0]) / 2, -(ga[2] + gb[2]) / 2];
+    translate([36, 46, 0])
+        rotate([0, 0, atan2(gb_z, gb_x)])
+            translate([-gc[0], -gc[1], -bi_y0])
+                rotate([90, 0, 0]) biela_giro_corpo(0);
 }
 
 // Bandeja plana em z = 0 com TODAS as 10 pecas imprimiveis de 06_mira_b.scad (100% PETG, ZERO suporte, ZERO cola!)
@@ -1024,7 +1125,7 @@ module bandeja_pecas_mira_b() {
     translate([-130, -25, 0]) translate([0, 0, garfo_y1]) rotate([-90, 0, 0]) garfo_corpo();
     translate([   0, -25, 0]) translate([0, 0, -(fl_x - 7.0)]) rotate([0, -90, 0]) suporte_servo_incl();
     translate([ 130, -25, 0]) translate([0, 0, u_flange + espiga_h]) rotate([180, 0, 0]) tubo_com_orelhas_local();
-    // Fileira 3 (cinematica + 12 buchas): biela, haste, alavanca, buchas
+    // Fileira 3 (cinematica + 15 buchas): biela, haste, alavanca, buchas
     translate([-205, -145, 0]) translate([0, 0, -bi_y0]) rotate([90, 0, 0]) biela_giro_corpo(0);
     translate([-130, -145, 0]) translate([0, 0, -hi_x0]) rotate([0, -90, 0]) haste_incl_corpo(0);
     translate([ -55, -145, 0]) translate([0, 0, 69.0])   rotate([0, 90, 0]) alavanca_incl();
@@ -1049,6 +1150,8 @@ if (peca == "b_biela_giro_imp")    translate([0, 0, -bi_y0]) rotate([90, 0, 0]) 
 if (peca == "b_haste_incl_imp")    translate([0, 0, -hi_x0]) rotate([0, -90, 0]) haste_incl_corpo(0);        // deitada na mesa
 if (peca == "b_alavanca_incl_imp") translate([0, 0, 69.0])   rotate([0, 90, 0]) alavanca_incl();             // face x=69 100% plana, ponte sobe reto!
 if (peca == "b_buchas_imp")        jogo_buchas_imp();
+if (peca == "b_buchas_m3_imp")     jogo_buchas_m3_imp();
+if (peca == "b_kit_bielas_imp")    kit_bielas_imp();
 
 // =====================================================================
 // 8. BATERIA DE TESTES DE COLISAO (cada intersecao deve retornar VAZIO)
