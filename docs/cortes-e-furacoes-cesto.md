@@ -1,6 +1,10 @@
 # Plano Completo de Cortes, Furações e Montagem do Cesto — TT-Robot
 
-Versão 1.0 — 30/12/2026 · Consolidado a partir dos arquivos definitivos promovidos em [`SCAD/`](../SCAD/) (**DEC-052 / DEC-053**): [`09_item4_interface.scad`](../SCAD/09_item4_interface.scad), [`10_disco_v1.scad`](../SCAD/10_disco_v1.scad) (v3.4), [`11_pedestal_v1.scad`](../SCAD/11_pedestal_v1.scad) (v4.5), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad), [`14_eletronica_fundo_v1.scad`](../SCAD/14_eletronica_fundo_v1.scad), [`15_porta_traseira_cesto_v1.scad`](../SCAD/15_porta_traseira_cesto_v1.scad) e [`17_pes_cesto_v1.scad`](../SCAD/17_pes_cesto_v1.scad) (v1.2).
+Versão 1.1 — 30/12/2026 · Consolidado a partir dos arquivos definitivos promovidos em [`SCAD/`](../SCAD/) (**DEC-052 / DEC-053**): [`09_item4_interface.scad`](../SCAD/09_item4_interface.scad), [`10_disco_v1.scad`](../SCAD/10_disco_v1.scad) (v3.4), [`11_pedestal_v1.scad`](../SCAD/11_pedestal_v1.scad) (v4.5), [`12_lamina_v1.scad`](../revisao/12_lamina_v1.scad), [`14_eletronica_fundo_v1.scad`](../SCAD/14_eletronica_fundo_v1.scad), [`15_porta_traseira_cesto_v1.scad`](../SCAD/15_porta_traseira_cesto_v1.scad) e [`17_pes_cesto_v1.scad`](../SCAD/17_pes_cesto_v1.scad) (v1.2).
+
+> **Desenhos Técnicos 2D e Moldes 1:1 prontos para imprimir / consultar na bancada:**
+> - **PDF Completo (5 páginas — A3 planificação 360° + A3 vistas cotadas + 3× A4 moldes 1:1 para colar por fora do cesto):** [`revisao/gabaritos/cesto_plano_cortes_2d.pdf`](../revisao/gabaritos/cesto_plano_cortes_2d.pdf)
+> - **Prévias rápidas em PNG:** [`cesto_planificacao_2d.png`](../revisao/renders/cesto_planificacao_2d.png) · [`cesto_detalhes_faces_2d.png`](../revisao/renders/cesto_detalhes_faces_2d.png)
 
 ---
 
@@ -39,7 +43,7 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 ## 2. Etapa 2 — Marcação dos 4 Eixos Mestres no Cesto PP (**DEC-052**)
 
 1. Olhe dentro do cesto e localize os **4 ressaltos verticais internos ("dentes", `h = 0..225 mm`)**.
-2. Marque a **Frente (`0°`) EXATAMENTE no MEIO entre 2 dentes** → os 4 dentes ficam em **`45° / 135° / 225° / 315°`** e todos os 4 eixos principais (**`0°` Frente · `90°` Esquerda de quem olha de frente · `180°` Traseira · `270°` Direita de quem olha de frente**) caem em **parede 100% lisa**.
+2. Marque a **Frente (`0°`) EXATAMENTE no MEIO entre 2 dentes** → os 4 dentes ficam em **`45° / 135° / 225° / 315°`** e todos os 4 eixos principais (**`0°` Frente · `90°` Direita de quem olha de frente · `180°` Traseira · `270°` Esquerda de quem olha de frente**) caem em **parede 100% lisa**.
 3. Envolva o cesto por fora com fita métrica flexível nas alturas abaixo para riscar as **4 linhas verticais (`0° / 90° / 180° / 270°`)** bem no prumo:
 
 | Altura `h` (do fundo interno) | Altura medida por fora (`h + 2,1`) | Referência | `Ø ext` | Circunferência `C` | Distância `90°` (`C/4`) | Distância `45°` (`C/8`) |
@@ -81,9 +85,9 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 - *(Depois que montar o motor `JGB37-520` + 3 mancais `608ZZ` no tabuleiro inferior MDF `6,3 mm`, desça o tabuleiro por cima e trave com **`5× M3 × 14 mm` escareados**: `3×` nos suportes `90°/180°/270°` + `2×` na prateleira frontal de `contra_chapa_inf`!)*
 
 ### Passo 3.4 — Lâmina de Saída · `+13°..+38°` (`revisao/12_lamina_v1.scad`)
-> **ATENÇÃO AO LADO CORRETO!** O disco gira no sentido **anti-horário visto de cima (`+ângulo`)**. Olhando o cesto **DE FRENTE por fora (`0°`)**, a lâmina fica à **ESQUERDA** do furo de saída `Ø 50 mm` (logo depois da `contra_chapa_sup`, que termina em `12,6°`).
+> **ATENÇÃO AO LADO CORRETO!** O disco gira no sentido **anti-horário visto de cima (`+ângulo`)**: a bola vem de `270°` (esquerda de quem olha a frente por fora), passa pelo furo `0°` e segue para `+90°` (**DIREITA** de quem olha a frente por fora!). Portanto, olhando o cesto **DE FRENTE por fora (`0°`)**, a lâmina fica à **DIREITA** do furo de saída `Ø 50 mm` (logo depois da `contra_chapa_sup`, que termina em `12,6°`).
 
-- Marque os **`3` furos `Ø 3,4 mm`** a partir da linha vertical de `0°` (para a **esquerda** olhando de frente):
+- Marque os **`3` furos `Ø 3,4 mm`** a partir da linha vertical de `0°` (para a **DIREITA** olhando de frente):
   - **Furo 1:** `22°` → **arco externo `44,9 mm`** de `0°`, altura **`h = 299,3 mm`**
   - **Furo 2:** `33°` → **arco externo `67,2 mm`** de `0°`, altura **`h = 273,3 mm`**
   - **Furo 3:** `33°` → **arco externo `67,4 mm`** de `0°`, altura **`h = 299,3 mm`**
@@ -131,7 +135,7 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 | **Fundo `h = 0` (4 Pés + MDF `15 mm`)** | — | `8× Ø 5,4 mm` (`r = 95,7`) | `8× M5 × 30` + arruelas/porcas **OU** `8×` madeira `Ø 4,5–5 × 25` + `4×` pads EVA `Ø 28–30` |
 | **Frente `0°` — `u_cesto` + saída** | `1× Ø 50 mm` (`h = 256`) | `4× Ø 5,4 mm` (`h = 198 / 294`) | `4× M5 × 20` escareados + `4×` porcas M5 |
 | **Frente `0°` — Painel frontal** | `79 × 28 mm` (arco `80,7`, `h = 76..104`) | `4× Ø 3,4 mm` (`h = 77 / 103`, arco `±45,7`) | `4× M3 × 25` escareados + `4×` porcas M3 *(+ `2×` insertos M3 + `2× M3 × 12` na `trava_xt60`)* |
-| **Lâmina (`+13°..+38°`, à esq. da frente)** | — | `3× Ø 3,4 mm` (`22°/33°`, `h = 273,3 / 299,3`) | `3× M3 × 12` flangeados + `3×` porcas/arruelas M3 |
+| **Lâmina (`+13°..+38°`, à dir. da frente)** | — | `3× Ø 3,4 mm` (`22°/33°`, `h = 273,3 / 299,3`) | `3× M3 × 12` flangeados + `3×` porcas/arruelas M3 |
 | **3 Suportes de Parede (`90/180/270°`)** | — | `6× Ø 3,4 mm` (`h = 203`, arco `±10,5`) | `6× M3 × 10–12` flangeados (nos `6×` insertos M3 dos suportes) + `5× M3 × 14` escareados no piso MDF |
 | **Traseira `180°` — Porta + `IEC C14`** | `96 × 128 mm`, `R 4` (arco `99,1`, `h = 30..158`) | `6× Ø 3,4 mm` (`h = 28/94/160`, arco `±55,1`) | `6× M3 × 25` escareados + `6×` porcas M3 *(+ `4×` insertos M3 + `4× M3 × 10` escareados na tampa)* |
 | **Laterais `90°/270°` — 2× Grades** | `2× 52 × 38 mm`, `R 4` (arco `52,5`, `h = 116..154`) | `8× Ø 3,4 mm` (`h = 112,5/157,5`, arco `±29,8`) | `8× M3 × 12–14` escareados + `8×` porcas/arruelas M3 |
