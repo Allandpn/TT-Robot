@@ -1,10 +1,11 @@
 // =====================================================================
-// Robo de tenis de mesa - DISCO DOSADOR v3.1 (Cesto Real Opcao A + MDF 6,3 mm real) - 22/12/2026
+// Robo de tenis de mesa - DISCO DOSADOR v3.2 (Cesto Real Opcao A + MDF 6,3 mm real) - 29/12/2026
 // Dois tabuleiros de MDF 6,3 mm real x 25 cm (Kit c/ 2 — DEC-029 / DEC-044 / DEC-052):
 //   - BASE FIXA embaixo em H = 231,3 mm (face inferior em 225 mm, logo acima dos 4 ressaltos
 //     internos do cesto real: parede 2,1 mm, conicidade 0,66°, Ø int liso 228,8 mm na saida)
 //   - DISCO SUPERIOR giratorio em MDF 6,3 mm recortado (Ø 224 mm <= 225 mm max real, meia
-//     altura da bola z = 16,85..23,15 mm) com 2 cavidades em espiral logaritmica (30 graus) +
+//     altura da bola z = 16,85..23,15 mm) com 2 cavidades em espiral logaritmica (30 graus,
+//     tangencia C1 exata com serra copo padrao Ø 44 mm em xc = 91,5 mm, alfa0 = 203,10°) +
 //     CUPULA RAIADA impressa em PETG em cima (unica peca a imprimir neste arquivo;
 //     cupula_imp.stl JA IMPRESSA na Placa 4 — geometria preservada 100% identica!
 //     Cubo inferior e suportes de parede ficam em 11_pedestal_v1.scad).
@@ -12,18 +13,19 @@
 // Giro assumido: anti-horario visto de cima (+angulo). Furo de saida em 0 grau.
 //
 // Seletores completos (peca = ...):
-//   Montagens:  "montagem"     (base fixa MDF + disco MDF + cupula PETG + parede + bola)
-//               | "disco"      (disco superior montado: chapa MDF 6,3 mm + cupula PETG)
-//   Impressao:  "cupula_imp"   (PECA UNICA A IMPRIMIR AQUI — cupula raiada PETG, base plana z=0, zero suporte)
-//               | "gabarito"   (gabarito fino opcional 2 mm em PLA, se nao usar o molde em papel 1:1)
-//               | "dxf2d"      (perfil 2D 1:1 do disco superior MDF 6,3 mm p/ corte / DXF / SVG)
-//   Referencia: "cupula"       (alias de cupula_imp)
-//   Teste CGAL: "teste_cupula" (colisao/verificacao: deve sair VAZIO — checa estrias abaixo de z=0)
+//   Montagens:  "montagem"            (base fixa MDF + disco MDF + cupula PETG + parede + bola)
+//               | "disco"             (disco superior montado: chapa MDF 6,3 mm + cupula PETG)
+//   Impressao:  "cupula_imp"          (PECA UNICA A IMPRIMIR AQUI — cupula raiada PETG, base plana z=0, zero suporte)
+//               | "gabarito"          (gabarito fino opcional 2 mm em PLA, se nao usar o molde em papel 1:1)
+//               | "dxf2d"             (perfil 2D 1:1 do disco superior MDF 6,3 mm p/ corte / DXF / SVG)
+//   Referencia: "cupula"              (alias de cupula_imp)
+//   Testes CGAL:"teste_cupula"        (deve sair VAZIO — checa estrias abaixo de z=0)
+//               | "teste_bola_cavidade" (deve sair VAZIO — checa queda livre Ø 42 mm + bola Ø 40 mm na parede)
 // =====================================================================
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel, 2D ou teste CGAL
-peca = "montagem"; // [montagem, disco, cupula_imp, gabarito, dxf2d, cupula, teste_cupula]
+peca = "montagem"; // [montagem, disco, cupula_imp, gabarito, dxf2d, cupula, teste_cupula, teste_bola_cavidade]
 
 /* [Bola e cesto REAL medido em 10/12/2026 — Opcao A: piso em H = 231,3 mm, acima dos 4 ressaltos de 225 mm!] */
 bola_d         = 40;
@@ -36,7 +38,7 @@ R_disco        = 112.0;   // Ø 224,0 mm (<= 225 mm max real nos dentes; folga 2
 t            = 6.3;     // espessura REAL da chapa MDF 25 cm (medida 22/12/2026 -> gap = 16,85 mm, topo = 23,15 mm)
 dome_h       = 9;       // altura da cupula acima da chapa MDF
 dome_borda   = 1.2;     // degrau minimo na borda externa (evita fio-faca de 0 mm na impressao PETG)
-r_dome       = 67.0;    // raio externo da cupula (3,5 mm aquem do fundo da cavidade em r = 70,5 mm)
+r_dome       = 67.0;    // raio externo da cupula (2,5 mm aquem do fundo da cavidade em r = 69,5 mm)
 r_topo       = 26;      // raio do plato plano da cupula (acomoda 100% os 3 escareados M3 em r = 20)
 r_pico_base  = 13;      // base do mini-cone central anti-estagnacao (impede bola parada no centro)
 r_pico_topo  = 2;       // topo plano pequeno do mini-cone central
@@ -51,8 +53,8 @@ ang_fix_sand = [30, 150, 270]; // alinhado com cubo_disco() em 11_pedestal_v1.sc
 r_centro_ref = 4;       // furo central Ø 8 mm no MDF (referencia de compasso/centro; livra cubo Ø 7)
 
 /* [Cavidade (2x a 180 graus)] */
-xc        = 92.5;    // centro do arco do fundo (serra copo Ø 44 mm centrada em r = 92,5 -> tangente interna r = 70,5)
-r_arco    = 22;      // fundo R 22 -> largura 44 mm
+xc        = 91.5;    // centro do arco do fundo (serra copo Ø 44 mm centrada em r = 91,5 -> tangente interna r = 69,5)
+r_arco    = 22;      // fundo R 22 -> serra copo padrao Ø 44 mm
 a_face    = 30;      // inclinacao da face de empurrao em relacao ao giro (graus)
 ponta_r   = 1.5;     // ponta da cunha ~3 mm de largura (MDF 6,3 mm endurecido com cola branca/CA)
 canto_r   = 2;       // raio dos cantos internos
@@ -64,7 +66,7 @@ furo_z    = 25;      // centro do furo acima da base fixa (h = 256,3 mm do fundo
 // ---------------- derivados ----------------
 gap   = bola_d/2 - t/2;                 // face de baixo do disco superior (16,85 mm p/ t = 6,3)
 k     = tan(90 - a_face);               // espiral logaritmica: angulo constante com a tangente
-alfa0 = 175.6;                          // onde a face encontra o arco do fundo
+alfa0 = 203.10;                         // tangencia C1 exata entre o arco R 22 e a espiral logaritmica de 30°
 P0    = [xc + r_arco*cos(alfa0), r_arco*sin(alfa0)];
 r0    = norm(P0);
 ph0   = atan2(P0[1], P0[0]);
@@ -75,7 +77,7 @@ face  = [for (i=[0:n_f]) let(r = r0 + (r_fim-r0)*i/n_f, a = ph(r)) [r*cos(a), r*
 ph_f  = ph(r_fim);
 ph_L  = atan2(r_arco, 138);
 fora  = [for (a=[ph_f : (ph_L-ph_f)/12 : ph_L+0.001]) [138*cos(a), 138*sin(a)]];
-arco  = [for (a=[90 : (alfa0-90)/16 : alfa0+0.001]) [xc + r_arco*cos(a), r_arco*sin(a)]];
+arco  = [for (a=[90 : (alfa0-90)/24 : alfa0+0.001]) [xc + r_arco*cos(a), r_arco*sin(a)]];
 cav   = concat(face, fora, [[138, r_arco]], arco);
 
 // angulo da ponta (borda) e fim do curso da bola, no referencial do disco
@@ -212,10 +214,36 @@ module teste_cupula() {
     }
 }
 
-if (peca == "montagem")         montagem();
-else if (peca == "cupula_imp")  cupula_separada();
-else if (peca == "cupula")      cupula_separada();
-else if (peca == "dxf2d")       disco2d();
-else if (peca == "gabarito")    gabarito_mdf();
-else if (peca == "disco")       disco_cima();
-else if (peca == "teste_cupula") teste_cupula();
+// Teste CGAL de passagem livre da bola na cavidade: deve resultar VAZIO!
+// 1) Queda vertical livre de cilindro Ø 42,0 mm (bola Ø 40 + 1,0 mm folga radial/lado) em (91,9, -0,4)
+//    e a 180°, z = 0..60 mm, vs [disco MDF (gap..gap+t) + cupula_separada() (em gap+t) + parede_cesto()].
+// 2) Esfera Ø 40,0 mm encostada na parede ([R_cesto - bola_d/2 - 0,1, 0, bola_d/2], r = 94,3 mm) vs disco MDF.
+module teste_bola_cavidade() {
+    union() {
+        intersection() {
+            for (a = [0, 180])
+                rotate([0, 0, a])
+                    translate([91.9, -0.4, 0])
+                        cylinder(d = 42.0, h = 60, $fn = 64);
+            union() {
+                translate([0, 0, gap]) linear_extrude(height = t) disco2d();
+                translate([0, 0, gap + t]) cupula_separada();
+                parede_cesto();
+            }
+        }
+        intersection() {
+            translate([R_cesto - bola_d/2 - 0.1, 0, bola_d/2])
+                sphere(d = bola_d, $fn = 60);
+            translate([0, 0, gap]) linear_extrude(height = t) disco2d();
+        }
+    }
+}
+
+if (peca == "montagem")                montagem();
+else if (peca == "cupula_imp")         cupula_separada();
+else if (peca == "cupula")             cupula_separada();
+else if (peca == "dxf2d")              disco2d();
+else if (peca == "gabarito")           gabarito_mdf();
+else if (peca == "disco")              disco_cima();
+else if (peca == "teste_cupula")       teste_cupula();
+else if (peca == "teste_bola_cavidade") teste_bola_cavidade();
