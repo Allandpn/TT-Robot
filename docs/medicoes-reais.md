@@ -97,7 +97,7 @@ Versão 2.2 — 28/12/2026 · **Fonte única de conferência física (`PEND-01` 
 
 ## 5. Histórico Medido ✅ — Cesto Plástico (DEC-052), PVC DN 50 e Porcas M6/M8
 
-### 5.1 Cesto Plástico (`revisao/09_item4_interface.scad`, `SCAD/10_disco_v1.scad`, `SCAD/11_pedestal_v1.scad`, `revisao/12_lamina_v1.scad`) — ✅ MEDIDO EM 10/12/2026 (DEC-052)
+### 5.1 Cesto Plástico (`SCAD/09_item4_interface.scad`, `SCAD/10_disco_v1.scad`, `SCAD/11_pedestal_v1.scad`, `revisao/12_lamina_v1.scad`, `SCAD/17_pes_cesto_v1.scad`) — ✅ MEDIDO EM 10/12 E 30/12/2026 (DEC-052)
 
 | Cota | Valor nominal anterior | Parâmetro SCAD | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
@@ -109,6 +109,7 @@ Versão 2.2 — 28/12/2026 · **Fonte única de conferência física (`PEND-01` 
 | **Ø interno liso na altura da saída (`h = 256 mm`)** | `234,0` (`R 117`) | `R_cesto` | **`228,8` (`R 114,4`)** | Usado em `10`/`11`/`12`/`13` (`xc = 92,5`, `r_dome = 67`, `r_rol = 60`) |
 | **Ø externo na altura da saída (`h = 256 mm`)** | `240,0` (`r 120`) | `cesto_r_ext` | **`233,0` (`r 116,5`)** | Define curvatura de `u_cesto`, `contra_chapas`, `painel` e suportes da caixa |
 | **Ø externo / interno na boca (`h = 555 mm`)** | `240,0 / 234,0` | `cesto_cone_deg` | **`240,0` ext / `235,8` int** | Conicidade real fechada em **`cesto_cone_deg = 0,66°`** |
+| **Fundo curvo real do cesto PP (medido c/ régua em 30/12/2026)** | *Plano (`z = 0`)* | `z_pp_bot`, `r_degrau`, `h_degrau`, `h_centro` (`17_pes_cesto_v1.scad` v2.1) | **Aro periférico `z = 0` (`z_pp_bot = −2,1`) · degrau `+5,5` a `8,0` da borda ext. (`r = 105,55`) · `+6,5` nos furos (`r = 95,7`) · centro `+15,5`** | Aplicado em `SCAD/17_pes_cesto_v1.scad` **v2.1** (`bandeja_8_calcos_imp.stl`, `calco_ext_imp.stl`, `calco_int_imp.stl`); MDF naval `15 mm` elevado p/ `h = 15,5..30,5 mm` e porta traseira `180°` deslocada `+15,5 mm` p/ `h = 33,5..185,5 mm` |
 
 ### 5.2 Curvas PVC DN 50 e Porcas M6/M8 — ✅ MEDIDO (10/12 e 22/12/2026)
 
