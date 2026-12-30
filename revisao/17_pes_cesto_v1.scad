@@ -1,57 +1,60 @@
 // =====================================================================
-// Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + MDF NAVAL 15 mm
-// Versao 1.2 — 29/12/2026
+// Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + CALCOS FUNDO CURVO + MDF NAVAL 15 mm
+// Versao 2.1 — 30/12/2026
 //
-// Conjunto de apoio inferior do cesto (Modo Mesa + Modo Pedestal):
-//   - 4x sapata_pe_imp ("Pata Robotica Hibrido B" — 0° / 90° / 180° / 270°):
-//       Eleva o fundo PP do cesto em pe_h = 15,0 mm (sola plana em z = -17,1 mm;
-//       fundo externo PP em z_pp_bot = -2,1 mm; fundo interno em Z = 0).
-//       Alcance radial de pe_r_in = 82,0 mm ate pe_r_out = 136,0 mm (+22,5 mm de
-//       avanco estabilizador anti-tombamento frontal no Modo Mesa!).
-//       Abraco externo na saia conica do cesto (0,66° DEC-052) de z = -2,1 mm ate
-//       h_saia_top = 14,0 mm (+4,0 mm livre da moldura_traseira em h = 18,0 mm!),
-//       espessura radial externa 4,5 mm + chanfro superior 2,0 mm x 45°.
-//       Silhueta esportiva chanfrada 100% Zero-Suporte imprimindo EM PE sobre a
-//       sola plana em Z = 0 (todas as rampas externas recuam <= 45° subindo em +Z).
-//       Alojamento conico interno com folga radial pe_folga_r = 0,25 mm + alivio
-//       obrigatorio de canto 45° (4,8 mm x 45° no fundo PP, 0,0% overhang!) para a
-//       sapata nunca balancar no raio inferior de injecao do cesto plastico.
-//       2x furos verticais por sapata (8x total) em local (x = 94,0; y = +-18,0 mm;
-//       r = 95,7 mm -> +14,2 mm livre da fonte e +11,3 mm dentro da borda do MDF):
-//         - Passante Ø 5,4 mm (M5 x 30 + arruela/porca acima do MDF 15 mm OU
-//           parafuso madeira/chipboard Ø 4,5-5,0 x 25 mm cravado no MDF 15 mm);
-//         - Rebaixo inferior Ø 10,8 x 4,5 mm + cone de transicao 44° (h = 2,80 mm)
-//           -> sobram 7,7 mm de PETG macico de aperto e 0,0% overhang!
-//       Guia gravada na sola plana em (x = 116,0; y = 0) p/ pad antiderrapante de
-//       EVA/feltro/borracha Ø 30 mm (anel em V 0,5 mm prof. x 0,8 mm larg.,
-//       d_ext = 30,4 / d_int = 28,8 mm, paredes a 38,7° -> 0,0% overhang!).
-//   - Disco interno de MDF naval 15 mm (dxf2d_mdf_fundo):
-//       Ø 214,0 mm (R = 107,0 mm), h = 0..15,0 mm — entra 100% liso por dentro dos
-//       4 dentes do cesto (Ø 215,9 mm) e fica +3,0 mm abaixo da contra_moldura_imp
-//       (h = 18,0 mm). Serve de chassi estrutural de aperto dos 4 pes e base plana
-//       para a fonte 12 V / 10 A + berco_fonte_imp + tampa_220v_imp (h = 15..54 mm).
+// Novidades v2.0 -> v2.1 (fundo curvo real PP + fixacao embutida no MDF livre da contra-moldura):
+//   - Fundo real do cesto PP NAO e plano: apoia no aro periferico em z_pp_bot = -2,1 mm
+//     (r = 111,45..113,55 mm), sobe degrau de +5,5 mm a 8,0 mm da borda (r = 105,55 mm)
+//     e sobe em cone suave (5,68°) ate o plato central r = 5,0 mm (+15,5 mm acima do aro;
+//     nos 8 furos M5 em r = 95,71 mm o desnivel externo e +6,48 mm — confere c/ 6,5 mm medidos!).
+//   - As 4 sapatas (sapata_pe_imp / bandeja_4_pes_imp), os calcos (calco_ext/int_imp + bandejas),
+//     o gabarito (gabarito_mdf_fundo_imp) e o DXF do MDF (dxf2d_mdf_fundo) permanecem 100% INALTERADOS!
+//   - 4x calco_ext_imp (Calco Externo em Cunha c/ Chaveta 42° — 100% Zero-Suporte):
+//       Encaixa entre a sapata ja impressa (por baixo) e o fundo externo curvo PP (por cima),
+//       travando no canal de alivio 45° da sapata via chaveta 42° (folga 0,60 mm no fundo e
+//       0,30 mm radial no colar). 2 furos Ø 5,4 mm em gota 40° apontando p/ +X (= +Z_imp).
+//       Imprime deitado na face plana interna x = 82,0 mm em Z = 0 (0,0% overhang!).
+//   - 4x calco_int_imp (Calco Interno Nivelador — 100% Zero-Suporte):
+//       Encaixa por dentro do cesto entre o cone interno PP e a base plana do disco MDF naval
+//       15 mm (z_mdf_bot = +15,50 mm, nivelado ao pico central do fundo PP).
+//       Imprime de ponta-cabeca c/ a face plana do MDF em Z = 0 (0,0% overhang!).
+//   - Disco MDF naval 15 mm (Ø 214 mm) sobe p/ h = 15,5..30,5 mm (+0,95 mm livre dos 4 dentes),
+//     eletronica sobre o MDF em h = 30,5..69,5 mm e referencia da porta traseira 180°
+//     (15_porta_traseira) deslocada +15,5 mm p/ h = 33,5..185,5 mm (+3,0 mm acima do MDF 30,5 mm
+//     e +3,5 mm abaixo do suporte de parede 180° em 189,0 mm!).
+//   - v2.1 Fixacao embutida nos 8 furos do MDF (+3,0 mm livre sob contra_moldura em 180°):
+//       Opcao A: 8x M5 x 40 mm + arruela + porca M5 embutidos em rebaixo superior Ø 16,0 x 6,5 mm
+//       no topo do MDF (broca Forstner/chata Ø 16 mm -> sobram 8,5 mm de MDF macico, topo da
+//       porca em 29,7 mm <= 30,5 mm, 100% abaixo da contra_moldura em 33,5 mm!).
+//       Opcao B (alternativa equivalente sem rebaixo nem porca): 8x parafuso madeira/chipboard
+//       Ø 4,5-5,0 x 40 mm (entra ~12 mm no MDF naval 15 mm sem varar o topo!).
 //
 // Unidades: mm. Coordenadas globais do cesto (DEC-052 + DEC-053):
-//           Z = 0 = fundo interno do cesto (h = 0 mm); z_pp_bot = -2,1 mm;
+//           Z = 0 = nivel interno do aro periferico; z_pp_bot = -2,1 mm (face inferior do aro);
 //           0° (+X) = frente; 180° (-X) = traseira (porta/IEC C14);
 //           90° (+Y) e 270° (-Y) = laterais.
 //
 // Seletores completos (peca = ...):
-//   Montagens:  "montagem"          (cesto + 4 dentes + MDF naval 15 mm + ref. 14 eletronica + ref. 15 moldura 180° + 4 sapatas + 8 parafusos + chao)
-//               | "explodido"       (vista explodida vertical: 4 sapatas, parafusos, fundo PP, MDF naval 15 mm e eletronica)
-//               | "corte"           (corte vertical em y = -18 mm passando pelos parafusos 0°/180°, alivio 45°, moldura e contra-moldura)
-//   Impressao:  "sapata_pe_imp"     (IMPRIMIR 4x em PETG — 1 sapata centrada c/ sola plana em Z = 0, 100% Zero-Suporte)
-//               | "bandeja_4_pes_imp" (IMPRIMIR 1x em PETG — bandeja 2x2 c/ as 4 sapatas <= 200 mm, sola plana em Z = 0, 100% Zero-Suporte)
-//               | "gabarito_mdf_fundo_imp" (pelicula esqueletica 0,40 mm / 2 camadas p/ riscar MDF naval 15 mm Ø 214 + centro Ø 4 + 8 furos Ø 5,4)
-//   Perfil 2D:  "dxf2d_mdf_fundo"   (perfil 2D 1:1 do disco MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 mm + centro Ø 4 mm)
-//   Teste CGAL: "t_colisao_pes"     (bateria CGAL completa de 6 testes: DEVE SAIR VAZIO!)
+//   Montagens:  "montagem"                 (cesto PP curvo + 4 dentes + 4 sapatas + 4 calcos ext + 4 calcos int + MDF 15 mm + eletronica + moldura 180° + 8x M5x40 + chao)
+//               | "explodido"              (vista explodida vertical: M5x40, sapatas, calcos ext, cesto PP curvo, calcos int, MDF 15 mm e eletronica)
+//               | "corte"                  (corte vertical em y = -18 mm revelando todo o sanduiche 0°/180°, chaveta 42°, fundo curvo PP, rebaixo MDF e moldura 180°)
+//   Impressao:  "sapata_pe_imp"            (IMPRIMIR 4x em PETG — INALTERADA v1.x, sola plana em Z = 0, zero suporte)
+//               | "bandeja_4_pes_imp"      (IMPRIMIR 1x em PETG — INALTERADA v1.x, 4 sapatas em Z = 0, zero suporte)
+//               | "calco_ext_imp"          (IMPRIMIR 4x em PETG — 1 calco externo deitado em x = 82 -> Z = 0, zero suporte)
+//               | "bandeja_4_calcos_ext_imp" (IMPRIMIR 1x em PETG — 4 calcos externos 2x2 em Z = 0, zero suporte)
+//               | "calco_int_imp"          (IMPRIMIR 4x em PETG — 1 calco interno face MDF em Z = 0, zero suporte)
+//               | "bandeja_4_calcos_int_imp" (IMPRIMIR 1x em PETG — 4 calcos internos 2x2 em Z = 0, zero suporte)
+//               | "bandeja_8_calcos_imp"   (IMPRIMIR 1x em PETG — 4 calcos ext + 4 calcos int juntos <= 220 mm, Z = 0, zero suporte)
+//               | "gabarito_mdf_fundo_imp" (INALTERADO v1.2 — pelicula 0,40 mm p/ riscar MDF naval 15 mm Ø 214 + 8 furos + centro)
+//   Perfil 2D:  "dxf2d_mdf_fundo"          (INALTERADO v1.x — perfil 2D 1:1 do disco MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 mm + centro Ø 4 mm)
+//   Teste CGAL: "t_colisao_pes"            (bateria CGAL completa de 12 testes: DEVE SAIR VAZIO!)
 // =====================================================================
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel, perfil 2D ou teste CGAL
-peca = "montagem"; // [montagem, explodido, corte, sapata_pe_imp, bandeja_4_pes_imp, gabarito_mdf_fundo_imp, dxf2d_mdf_fundo, t_colisao_pes]
+peca = "montagem"; // [montagem, explodido, corte, sapata_pe_imp, bandeja_4_pes_imp, calco_ext_imp, bandeja_4_calcos_ext_imp, calco_int_imp, bandeja_4_calcos_int_imp, bandeja_8_calcos_imp, gabarito_mdf_fundo_imp, dxf2d_mdf_fundo, t_colisao_pes]
 
-/* [Cesto REAL — DEC-052 + DEC-053 (medicao 10/12/2026)] */
+/* [Cesto REAL — DEC-052 + DEC-053 + Fundo Curvo Real (medicoes 10/12 e 30/12/2026)] */
 cesto_par      = 2.1;        // espessura REAL da parede e fundo PP do cesto
 cesto_cone_deg = 0.66;       // conicidade REAL medida do cesto
 h_saida        = 256.3;      // altura da saida das bolas (R_int = 114,4 mm)
@@ -59,19 +62,36 @@ R_cesto_saida  = 114.4;      // raio interno REAL na altura da saida
 n_dentes       = 4;          // 4 ressaltos internos em 45/135/225/315°
 ang_dente0     = 45;
 dente_t        = 1.5;        // espessura tangencial de cada dente
-dente_proj     = 3.5;        // projecao radial interna (h = 0..225 mm)
+dente_proj     = 3.5;        // projecao radial interna (h = fundo interno..225 mm)
 h_dente_top    = 225.0;      // altura maxima dos dentes internos
-cesto_vis_h    = 180.0;      // altura do trecho inferior do cesto exibido na montagem
+cesto_vis_h    = 195.0;      // altura do trecho inferior do cesto exibido na montagem
 
 function r_cesto_int(h) = R_cesto_saida + (h - h_saida) * tan(cesto_cone_deg);
 function r_cesto_ext(h) = r_cesto_int(h) + cesto_par;
 
-z_pp_bot       = -cesto_par; // face externa inferior do fundo PP (-2,1 mm)
+z_pp_bot       = -cesto_par; // face externa inferior do aro periferico PP (-2,1 mm)
 
-/* [Disco Interno de MDF Naval 15 mm (chassi estrutural de fundo)] */
+// Geometria REAL do fundo curvo abobadado do cesto PP (concavo por fora / convexo por dentro)
+fundo_degrau_dist = 8.0;     // distancia do degrau a partir da borda externa (r_A = 105,55 mm)
+fundo_dz_degrau   = 5.5;     // elevacao externa do degrau acima do aro periferico
+fundo_r_centro    = 5.0;     // raio do plato central do fundo (Ponto C)
+fundo_dz_centro   = 15.5;    // elevacao externa maxima no centro acima do aro periferico
+fundo_r_degrau    = r_cesto_ext(0) - fundo_degrau_dist; // 105,55 mm
+
+function fundo_dz_ext(r) =
+    (r <= fundo_r_centro) ? fundo_dz_centro :
+    (r <= fundo_r_degrau) ? fundo_dz_degrau + (fundo_dz_centro - fundo_dz_degrau) * (fundo_r_degrau - r) / (fundo_r_degrau - fundo_r_centro) :
+    (r <= r_cesto_int(0)) ? fundo_dz_degrau * (r_cesto_int(0) - r) / (r_cesto_int(0) - fundo_r_degrau) :
+    0.0;
+
+/* [Disco Interno de MDF Naval 15 mm (chassi estrutural nivelado ao pico do fundo PP)] */
 mdf_naval_d    = 214.0;      // Ø 214,0 mm (R = 107,0 mm -> 100% livre dos 4 dentes Ø 215,9 mm!)
-mdf_naval_t    = 15.0;       // espessura MDF naval (h = 0..15,0 mm -> +3,0 mm abaixo contra_moldura!)
+mdf_naval_t    = 15.0;       // espessura MDF naval (h = 15,5..30,5 mm -> +3,0 mm abaixo contra_moldura!)
 mdf_cen_d      = 4.0;        // furo central de referencia no perfil 2D DXF
+mdf_reb_d      = 16.0;       // rebaixo superior no topo do MDF (broca Forstner/chata Ø 16 mm p/ arruela + porca M5)
+mdf_reb_h      = 6.5;        // profundidade do rebaixo no topo do MDF (sobram 8,5 mm de MDF macico estrutural!)
+z_mdf_bot      = z_pp_bot + cesto_par + fundo_dz_centro; // +15,50 mm (apoia no pico interno PP + calcos_int)
+z_mdf_top      = z_mdf_bot + mdf_naval_t;                // +30,50 mm
 
 /* [Sapata Robotica "Pata Hibrido B" (4x em 0/90/180/270°)] */
 ang_pes        = [0, 90, 180, 270];
@@ -117,24 +137,43 @@ pad_d_ext      = 30.4;       // diametro externo do anel gravado
 pad_d_int      = 28.8;       // diametro interno (largura = 0,8 mm)
 pad_prof       = 0.5;        // profundidade do anel em V (paredes a 38,7° -> 0,0% overhang!)
 
-/* [Referencias dos Modulos Vizinhos (14_eletronica_fundo + 15_porta_traseira)] */
-// Ref. 15_porta_traseira_cesto_v1.scad (180°, h = 18..170 mm, y = -58..+58)
-mold_w         = 116.0;
-mold_h0        = 18.0;       // +4,0 mm acima do topo da sapata (h = 14,0 mm)!
-mold_h1        = 170.0;
-x_mold_ext     = 118.0;      // face externa plana da moldura em x = -118 mm
-x_contra_in    = 92.0;       // face interna plana da contra-moldura em x = -92 mm (+3 mm acima MDF!)
+/* [Calcos do Fundo Curvo PP (v2.0 — 100% Zero-Suporte, encaixe nas sapatas ja impressas)] */
+calco_w          = 50.0;     // largura em Y (-25..+25 mm, centrada nos 2 furos +-18 mm, folga na sapata 52..56 mm)
+r_cav_bot_nom    = r_cesto_ext(z_pp_bot) + pe_folga_r; // 113,77 mm (mesma referencia do colar da sapata)
+r_calco_ext_out  = r_cav_bot_nom - 0.30;               // 113,47 mm (folga radial 0,30 mm contra colar da sapata!)
+r_chav_in        = r_cav_bot_nom - alivio_rad + 0.35;  // 109,32 mm (folga >= 0,28 mm contra rampa 45° da sapata!)
+chav_deg         = 42.0;     // inclinacao da chaveta (<= 42° na impressao em x=82 -> Z=0 -> 0,0% overhang!)
+chav_prof        = 3.60;     // profundidade da chaveta (folga 0,60 mm acima do fundo do alivio em -4,20 mm!)
+z_chav_bot       = z_pp_bot - chav_prof;               // -5,70 mm
+r_chav_bot       = r_chav_in + chav_prof / tan(chav_deg); // 113,32 mm (<= 113,47 mm!)
+r_rampa_calco_in = fundo_r_degrau - 0.30;              // 105,25 mm (alivio 0,24 mm sob o canto do degrau PP!)
+r_rampa_calco_out = r_cesto_int(0);                    // 111,45 mm (chega a z_pp_bot antes do aro periferico!)
+gota_ang_deg     = 40.0;     // angulo da gota dos 2 furos M5 do calco externo (<= 40° da vertical -> 0% overhang!)
 
-// Ref. 14_eletronica_fundo_v1.scad sentado sobre o MDF naval (h = 15..54 mm)
-elet_z0        = mdf_naval_t; // assentado em h = 15,0 mm (topo do MDF naval)
+r_calco_int_out  = fundo_r_degrau - 0.50;              // 105,05 mm (antes do degrau, +1,95 mm dentro do MDF R=107!)
+calco_int_cen_x  = (pe_r_in + r_calco_int_out) / 2;    // 93,52 mm (centragem XY de calco_int_imp)
+calco_ext_z_max  = z_pp_bot + fundo_dz_ext(pe_r_in);   // +5,74 mm (topo em x=82)
+calco_ext_z_mid  = (calco_ext_z_max + z_chav_bot) / 2; // +0,02 mm (centragem X_print de calco_ext_imp)
+
+/* [Referencias dos Modulos Vizinhos (14_eletronica_fundo + 15_porta_traseira)] */
+// Ref. 15_porta_traseira_cesto_v1.scad deslocada +15,5 mm p/ acomodar MDF sobre o fundo curvo:
+// h = 33,5..185,5 mm (+3,0 mm livre acima do MDF 30,5 mm e +3,5 mm abaixo do suporte 180° em 189,0 mm!)
+mold_w         = 116.0;
+mold_h0        = 33.5;       // +3,0 mm acima do topo do MDF (30,5 mm) e +19,5 mm acima da sapata (14,0 mm)!
+mold_h1        = 185.5;      // +3,5 mm livre abaixo do suporte_parede 180° em h = 189,0 mm!
+x_mold_ext     = 118.0;      // face externa plana da moldura em x = -118 mm
+x_contra_in    = 92.0;       // face interna plana da contra-moldura em x = -92 mm (+3,0 mm acima MDF!)
+
+// Ref. 14_eletronica_fundo_v1.scad sentado sobre o MDF naval (h = 30,5..69,5 mm)
+elet_z0        = z_mdf_top;  // assentado em h = 30,5 mm (topo do MDF naval)
 elet_box_x     = 105.5;      // envelope maximo em X (berco + orelhas)
 elet_box_y     = 139.4;      // envelope maximo em Y (tampa 220V + fonte + berco)
-elet_box_h     = 39.0;       // h = 15..54 mm (berco 3 + fonte 36)
+elet_box_h     = 39.0;       // h = 30,5..69,5 mm (berco 3 + fonte 36)
 
-// Bandeja 2x2 de impressao (4 sapatas juntas <= 200 mm na Bambu Lab A1)
+// Bandejas de impressao (Bambu Lab A1 <= 240 mm)
 bandeja_gap    = 12.0;       // espacamento entre pecas na mesa PEI
 
-// Folga simbolica de contato em montagem/CGAL (evita coplanaridade numerica)
+// Folga simbolica de contato em montagem/CGAL (evita coplanaridade numerica sem alterar STLs)
 cgal_eps       = 0.05;
 
 /* [Derivados] */
@@ -145,13 +184,16 @@ pe_len_x       = pe_r_out - pe_r_in;           // 54,0 mm
 pe_cen_x       = (pe_r_in + pe_r_out) / 2;     // 109,0 mm
 r_bolt_calc    = sqrt(bolt_x * bolt_x + bolt_y * bolt_y); // 95,71 mm
 petg_aperto_h  = pe_h - (bolt_reb_h + bolt_cone_h);       // 7,70 mm
+dz_bolt_real   = fundo_dz_ext(r_bolt_calc);               // 6,48 mm (bate c/ 6,5 mm medidos!)
+esp_calco_int_bolt = fundo_dz_centro - dz_bolt_real;      // 9,02 mm
 
-echo(str("17_pes_cesto v1.0 | Sapata ", pe_len_x, "x", pe_w_mid, "x", (h_saia_top - z_sola),
-         " mm | Sola z=", z_sola, " mm | Saia h=", h_saia_top, " mm (+", (mold_h0 - h_saia_top),
-         " mm livre moldura 180°) | MDF Ø", mdf_naval_d, "x", mdf_naval_t,
-         " mm (dentes R=", round((r_cesto_int(0) - dente_proj)*100)/100,
-         " mm) | Parafuso r=", round(r_bolt_calc*100)/100, " mm | PETG aperto=",
-         round(petg_aperto_h*100)/100, " mm"));
+echo(str("17_pes_cesto v2.1 | Fundo curvo PP: degrau r=", round(fundo_r_degrau*100)/100,
+         " (+", fundo_dz_degrau, "), centro (+", fundo_dz_centro, "), furos r=", round(r_bolt_calc*100)/100,
+         " (+", round(dz_bolt_real*100)/100, " mm) | Calco ext chaveta r=", round(r_chav_in*100)/100,
+         "..", round(r_chav_bot*100)/100, " (out=", round(r_calco_ext_out*100)/100,
+         ") | Calco int r_out=", round(r_calco_int_out*100)/100, " esp_furo=", round(esp_calco_int_bolt*100)/100,
+         " mm | MDF h=", z_mdf_bot, "..", z_mdf_top, " mm (reb Ø", mdf_reb_d, "x", mdf_reb_h,
+         " -> M5x40 embutido) | Moldura 180° h=", mold_h0, "..", mold_h1, " mm"));
 
 // =====================================================================
 // 1. UTILITARIOS GEOMETRICOS (SECOES 2D CONVEXAS ZERO-SUPORTE)
@@ -278,12 +320,100 @@ module sapata_pe() {
     }
 }
 
-// Conjunto das 4 sapatas montadas em 0/90/180/270° (com cgal_eps sob z_pp_bot)
-module quatro_sapatas(dz = -cgal_eps) {
+// Conjunto das 4 sapatas montadas em 0/90/180/270° (dz = -2*cgal_eps sob calcos_ext e cesto)
+module quatro_sapatas(dz = -2 * cgal_eps) {
     translate([0, 0, dz])
         for (a = ang_pes)
             rotate([0, 0, a])
                 sapata_pe();
+}
+
+// =====================================================================
+// 2B. CALCOS DO FUNDO CURVO PP (calco_ext + calco_int — 100% ZERO-SUPORTE!)
+// =====================================================================
+// Furo 2D em gota (teardrop) apontando em +X (= +Z_print em calco_ext_imp -> 0,0% overhang!)
+module furo_gota_x_2d(d = bolt_d, ang = gota_ang_deg) {
+    r   = d / 2;
+    x_t = r * sin(ang);
+    y_t = r * cos(ang);
+    x_ap = r / sin(ang);
+    union() {
+        circle(r = r, $fn = 48);
+        polygon([
+            [0,   -y_t],
+            [x_t, -y_t],
+            [x_ap, 0],
+            [x_t,  y_t],
+            [0,    y_t]
+        ]);
+    }
+}
+
+// Calco externo (posicao montada em 0° / +X): entre sapata_pe() e fundo externo curvo PP
+module calco_ext() {
+    r0 = pe_r_in - 2.0; // margem segura dentro do recorte x >= pe_r_in
+    difference() {
+        intersection() {
+            rotate_extrude($fn = 144)
+                polygon([
+                    // Face inferior: plana na sapata + chaveta 42° no alivio 45° + base plana
+                    [r0,                z_pp_bot],
+                    [r_chav_in,         z_pp_bot],
+                    [r_chav_bot,        z_chav_bot],
+                    [r_calco_ext_out,   z_chav_bot],
+                    // Face superior: berco plano do aro + rampa suave sob o degrau + cone real PP
+                    [r_calco_ext_out,   z_pp_bot],
+                    [r_rampa_calco_out, z_pp_bot],
+                    [r_rampa_calco_in,  z_pp_bot + fundo_dz_ext(r_rampa_calco_in)],
+                    [r0,                z_pp_bot + fundo_dz_ext(r0)]
+                ]);
+            translate([pe_r_in, -calco_w/2, z_chav_bot - 1.0])
+                cube([116.0 - pe_r_in, calco_w, (calco_ext_z_max - z_chav_bot) + 4.0]);
+        }
+        // 2x furos Ø 5,4 mm em formato gota 40° apontando em +X (= +Z_print -> 0,0% overhang!)
+        for (sy = [-1, 1])
+            translate([bolt_x, sy * bolt_y, z_chav_bot - 1.0])
+                linear_extrude(height = (calco_ext_z_max - z_chav_bot) + 5.0)
+                    furo_gota_x_2d(d = bolt_d, ang = gota_ang_deg);
+    }
+}
+
+module quatro_calcos_ext(dz = -cgal_eps) {
+    translate([0, 0, dz])
+        for (a = ang_pes)
+            rotate([0, 0, a])
+                calco_ext();
+}
+
+// Calco interno (posicao montada em 0° / +X): entre fundo interno curvo PP e face inferior do MDF naval 15 mm
+module calco_int() {
+    r0 = pe_r_in - 2.0;
+    difference() {
+        intersection() {
+            rotate_extrude($fn = 144)
+                polygon([
+                    // Face inferior: acompanha exatamente a face interna conica do fundo PP
+                    [r0,              z_pp_bot + cesto_par + fundo_dz_ext(r0)],
+                    [r_calco_int_out, z_pp_bot + cesto_par + fundo_dz_ext(r_calco_int_out)],
+                    // Face superior: 100% plana em z_mdf_bot (+15,50 mm) p/ assentar o MDF naval 15 mm
+                    [r_calco_int_out, z_mdf_bot],
+                    [r0,              z_mdf_bot]
+                ]);
+            translate([pe_r_in, -calco_w/2, 0])
+                cube([106.0 - pe_r_in, calco_w, z_mdf_bot + 2.0]);
+        }
+        // 2x furos verticais cilindricos Ø 5,4 mm em (bolt_x, +-bolt_y)
+        for (sy = [-1, 1])
+            translate([bolt_x, sy * bolt_y, 0])
+                cylinder(d = bolt_d, h = z_mdf_bot + 2.0, $fn = 42);
+    }
+}
+
+module quatro_calcos_int(dz = cgal_eps) {
+    translate([0, 0, dz])
+        for (a = ang_pes)
+            rotate([0, 0, a])
+                calco_int();
 }
 
 // =====================================================================
@@ -305,8 +435,17 @@ module dxf2d_mdf_fundo() {
 
 module mdf_naval_3d(com_furos = true) {
     if (com_furos) {
-        linear_extrude(height = mdf_naval_t)
-            dxf2d_mdf_fundo();
+        difference() {
+            linear_extrude(height = mdf_naval_t)
+                dxf2d_mdf_fundo();
+            // 8 rebaixos superiores Ø 16,0 x 6,5 mm (broca Forstner/chata) p/ embutir arruela + porca M5
+            // dentro do topo do MDF (sobram 8,5 mm de MDF macico; topo da porca <= z_mdf_top = 30,5 mm!)
+            for (a = ang_pes)
+                rotate([0, 0, a])
+                    for (sy = [-1, 1])
+                        translate([bolt_x, sy * bolt_y, mdf_naval_t - mdf_reb_h])
+                            cylinder(d = mdf_reb_d, h = mdf_reb_h + 0.1, $fn = 48);
+        }
     } else {
         // Envelope solido conservador para testes booleanos CGAL
         cylinder(d = mdf_naval_d, h = mdf_naval_t, $fn = 180);
@@ -314,33 +453,52 @@ module mdf_naval_3d(com_furos = true) {
 }
 
 // =====================================================================
-// 4. REFERENCIAS VISUAIS E CGAL (CESTO PP, 4 DENTES, MOLDURA 180°, FONTE, PARAFUSOS)
+// 4. REFERENCIAS VISUAIS E CGAL (CESTO PP CURVO REAL, 4 DENTES, MOLDURA 180°, FONTE, PARAFUSOS M5x40)
 // =====================================================================
-// 4 ressaltos internos ("dentes") em 45/135/225/315° (h = 0..225 mm)
+// 4 ressaltos internos ("dentes") em 45/135/225/315° (do fundo interno curvo ate h = 225 mm)
 module dentes_cesto_ref(h_vis = cesto_vis_h) {
     h_d = min(h_vis, h_dente_top);
     for (i = [0 : n_dentes - 1])
         rotate([0, 0, ang_dente0 + i * 360 / n_dentes])
-            intersection() {
-                cylinder(r1 = r_cesto_ext(0), r2 = r_cesto_ext(h_d), h = h_d, $fn = 144);
-                translate([r_cesto_int(0) - dente_proj, -dente_t/2, 0])
-                    cube([dente_proj + 5.0, dente_t, h_d]);
+            difference() {
+                intersection() {
+                    cylinder(r1 = r_cesto_ext(0), r2 = r_cesto_ext(h_d), h = h_d, $fn = 144);
+                    translate([r_cesto_int(0) - dente_proj, -dente_t/2, -1.0])
+                        cube([dente_proj + 5.0, dente_t, h_d + 1.0]);
+                }
+                // Recorta abaixo da face interna curva do fundo PP (embute 0,5 mm p/ uniao manifold sem vazar por baixo)
+                rotate_extrude($fn = 144)
+                    polygon([
+                        [0,              z_pp_bot - 2.0],
+                        [r_cesto_ext(0), z_pp_bot - 2.0],
+                        [r_cesto_ext(0), z_pp_bot + cesto_par - 0.5],
+                        [r_cesto_int(0), z_pp_bot + cesto_par - 0.5],
+                        [fundo_r_degrau, z_pp_bot + cesto_par + fundo_dz_degrau - 0.5],
+                        [fundo_r_centro, z_pp_bot + cesto_par + fundo_dz_centro - 0.5],
+                        [0,              z_pp_bot + cesto_par + fundo_dz_centro - 0.5]
+                    ]);
             }
 }
 
-// Cesto PP real (fundo plano z = -2,1..0 + parede conica 0,66° + 4 dentes)
+// Cesto PP real (fundo curvo abobadado esp. 2,1 mm + aro periferico em z_pp_bot + parede conica 0,66° + 4 dentes)
 module cesto_pp_real(h_vis = cesto_vis_h, com_furos_pes = false) {
     difference() {
         union() {
-            // Fundo plano PP (z = -cesto_par..0)
-            translate([0, 0, z_pp_bot])
-                cylinder(r = r_cesto_ext(0), h = cesto_par, $fn = 144);
-            // Parede conica lateral PP (z = 0..h_vis)
-            difference() {
-                cylinder(r1 = r_cesto_ext(0), r2 = r_cesto_ext(h_vis), h = h_vis, $fn = 144);
-                translate([0, 0, -0.5])
-                    cylinder(r1 = r_cesto_int(0), r2 = r_cesto_int(h_vis), h = h_vis + 1.0, $fn = 144);
-            }
+            // Casca monolitica (fundo curvo real + aro periferico + parede conica 0,66°)
+            rotate_extrude($fn = 144)
+                polygon([
+                    [0,                     z_pp_bot + fundo_dz_centro],
+                    [fundo_r_centro,        z_pp_bot + fundo_dz_centro],
+                    [fundo_r_degrau,        z_pp_bot + fundo_dz_degrau],
+                    [r_cesto_int(0),        z_pp_bot],
+                    [r_cesto_ext(z_pp_bot), z_pp_bot],
+                    [r_cesto_ext(h_vis),    h_vis],
+                    [r_cesto_int(h_vis),    h_vis],
+                    [r_cesto_int(0),        z_pp_bot + cesto_par],
+                    [fundo_r_degrau,        z_pp_bot + cesto_par + fundo_dz_degrau],
+                    [fundo_r_centro,        z_pp_bot + cesto_par + fundo_dz_centro],
+                    [0,                     z_pp_bot + cesto_par + fundo_dz_centro]
+                ]);
             // 4 dentes internos
             dentes_cesto_ref(h_vis);
         }
@@ -348,13 +506,19 @@ module cesto_pp_real(h_vis = cesto_vis_h, com_furos_pes = false) {
             for (a = ang_pes)
                 rotate([0, 0, a])
                     for (sy = [-1, 1])
-                        translate([bolt_x, sy * bolt_y, z_pp_bot - 0.5])
-                            cylinder(d = bolt_d, h = cesto_par + 1.0, $fn = 36);
+                        translate([bolt_x, sy * bolt_y, z_pp_bot - 1.0])
+                            cylinder(d = bolt_d, h = fundo_dz_centro + cesto_par + 3.0, $fn = 36);
         }
     }
 }
 
-// Referencia simplificada da moldura_traseira (180°, h = 18..170, y = -58..+58, ext x = -118)
+// Disco MDF naval posicionado em z = z_mdf_bot + dz (+2*cgal_eps acima dos calcos_int/pico PP)
+module mdf_naval_pos(com_furos = true, dz = 2 * cgal_eps) {
+    translate([0, 0, z_mdf_bot + dz])
+        mdf_naval_3d(com_furos = com_furos);
+}
+
+// Referencia simplificada da moldura_traseira (180°, h = 33,5..185,5, y = -58..+58, ext x = -118)
 module moldura_traseira_ref() {
     difference() {
         translate([-x_mold_ext, -mold_w/2, mold_h0])
@@ -366,7 +530,7 @@ module moldura_traseira_ref() {
     }
 }
 
-// Referencia simplificada da contra_moldura (180°, h = 18..170, y = -58..+58, int x = -92)
+// Referencia simplificada da contra_moldura (180°, h = 33,5..185,5, y = -58..+58, int x = -92)
 module contra_moldura_ref() {
     intersection() {
         translate([-118.0, -mold_w/2, mold_h0])
@@ -378,15 +542,15 @@ module contra_moldura_ref() {
     }
 }
 
-// Envelope conservador CGAL da fonte 12V/10A + berco + tampa 220V (h = 15..54 mm)
+// Envelope conservador CGAL da fonte 12V/10A + berco + tampa 220V (h = 30,5..69,5 mm sobre MDF)
 module envelope_eletronica_cgal() {
-    translate([-elet_box_x/2, -elet_box_y/2, elet_z0])
+    translate([-elet_box_x/2, -elet_box_y/2, elet_z0 + 3 * cgal_eps])
         cube([elet_box_x, elet_box_y, elet_box_h]);
 }
 
 // Referencia visual detalhada da eletronica de fundo (14_eletronica_fundo) sobre o MDF naval
 module eletronica_fundo_vis() {
-    translate([0, -43.3, elet_z0]) {
+    translate([0, -43.3, elet_z0 + 3 * cgal_eps]) {
         // Berco de fixacao + 4 orelhas (h = 0..14 mm acima do MDF)
         color("DarkOrange", 0.85) union() {
             translate([-42.25, -1.0, 0]) cube([84.5, 114.0, 3.0]);
@@ -403,23 +567,26 @@ module eletronica_fundo_vis() {
     }
 }
 
-// 8x Parafusos de fixacao das sapatas (M5 x 30 + arruela/porca acima do MDF h = 15..21 mm)
+// 8x Parafusos de fixacao das sapatas: M5 x 40 mm + arruela/porca embutidos no rebaixo Ø 16 x 6,5 mm do MDF
+// (topo da porca em 29,7 mm <= z_mdf_top = 30,5 mm -> +3,0 mm livre abaixo da contra_moldura em 33,5 mm!
+//  Alternativa equivalente sem rebaixo nem porca: 8x parafuso madeira/chipboard Ø 4,5-5,0 x 40 mm entrando 12 mm no MDF!)
 module parafusos_pes(dz_bolt = 0, dz_porca = 0) {
+    z_porca_base = z_mdf_top + 2 * cgal_eps - mdf_reb_h; // fundo do rebaixo Ø 16 x 6,5 mm no MDF
     for (a = ang_pes)
         rotate([0, 0, a])
             for (sy = [-1, 1])
                 translate([bolt_x, sy * bolt_y, 0]) {
-                    // Cabeca + haste M5 x 30 entrando no rebaixo da sapata ate h = 21 mm
+                    // Cabeca + haste M5 x 40 entrando no rebaixo da sapata ate z_mdf_top - 0,5 mm (30,0 mm)
                     translate([0, 0, dz_bolt]) union() {
                         // Cabeca cilindrica/pan Ø 9,5 x 3,8 mm embutida acima da sola
-                        translate([0, 0, z_sola + 0.6])
+                        translate([0, 0, z_sola - 2 * cgal_eps + 0.6])
                             cylinder(d = 9.5, h = 3.8, $fn = 30);
-                        // Haste roscada Ø 5,0 mm (atravessa sapata + PP + MDF + 6 mm p/ porca)
-                        translate([0, 0, z_sola + 4.0])
-                            cylinder(d = 5.0, h = (mdf_naval_t + 6.0) - (z_sola + 4.0), $fn = 24);
+                        // Haste roscada Ø 5,0 mm (atravessa sapata + calco_ext + PP + calco_int + MDF ate z = 30,0 mm)
+                        translate([0, 0, z_sola - 2 * cgal_eps + 4.0])
+                            cylinder(d = 5.0, h = (z_mdf_top - 0.5) - (z_sola - 2 * cgal_eps + 4.0), $fn = 24);
                     }
-                    // Arruela + porca M5 sobre o MDF naval (h = 15..21 mm)
-                    translate([0, 0, dz_porca + mdf_naval_t]) union() {
+                    // Arruela Ø 12 x 1,2 + porca M5 Ø 9,2 x 4,5 sentadas no rebaixo do MDF (topo em 29,7 mm!)
+                    translate([0, 0, dz_porca + z_porca_base]) union() {
                         cylinder(d = 12.0, h = 1.2, $fn = 30);
                         translate([0, 0, 1.2])
                             cylinder(d = 9.2, h = 4.5, $fn = 6);
@@ -427,16 +594,16 @@ module parafusos_pes(dz_bolt = 0, dz_porca = 0) {
                 }
 }
 
-// Envelope CGAL conservador dos 8 parafusos + porcas (ate h = 15 + 6 = 21 mm)
+// Envelope CGAL conservador dos 8 parafusos M5 x 40 + arruelas/porcas embutidos (ate z_mdf_top = 30,5 mm)
 module parafusos_pes_cgal() {
     for (a = ang_pes)
         rotate([0, 0, a])
             for (sy = [-1, 1])
                 translate([bolt_x, sy * bolt_y, 0]) {
-                    translate([0, 0, z_sola])
-                        cylinder(d = 5.4, h = (mdf_naval_t + 6.0) - z_sola, $fn = 24);
-                    translate([0, 0, mdf_naval_t])
-                        cylinder(d = 12.0, h = 6.0, $fn = 30);
+                    translate([0, 0, z_sola - 2 * cgal_eps])
+                        cylinder(d = 5.4, h = z_mdf_top - (z_sola - 2 * cgal_eps), $fn = 24);
+                    translate([0, 0, z_mdf_top - mdf_reb_h])
+                        cylinder(d = 12.0, h = mdf_reb_h, $fn = 30);
                 }
 }
 
@@ -492,39 +659,108 @@ module gabarito_mdf_fundo_imp() {
         }
 }
 
+// IMPRIMIR 4x em PETG — 1 calco externo deitado sobre a face interna plana x = 82 mm em Z = 0 (0,0% overhang!)
+module calco_ext_imp() {
+    translate([calco_ext_z_mid, 0, 0])
+        rotate([0, -90, 0])
+            translate([-pe_r_in, 0, 0])
+                calco_ext();
+}
+
+// IMPRIMIR 1x em PETG — Bandeja 2x2 com os 4 calcos externos em Z = 0 (37,5 x 112 x 31,5 mm)
+module bandeja_4_calcos_ext_imp() {
+    pitch_x = 26.0; // largura X_print = 11,44 mm + 14,56 mm de folga
+    pitch_y = calco_w + bandeja_gap; // 62,0 mm
+    for (ix = [-0.5, 0.5], iy = [-0.5, 0.5])
+        translate([ix * pitch_x, iy * pitch_y, 0])
+            calco_ext_imp();
+}
+
+// IMPRIMIR 4x em PETG — 1 calco interno virado de ponta-cabeca c/ face plana MDF em Z = 0 (0,0% overhang!)
+module calco_int_imp() {
+    translate([-calco_int_cen_x, 0, z_mdf_bot])
+        rotate([180, 0, 0])
+            calco_int();
+}
+
+// IMPRIMIR 1x em PETG — Bandeja 2x2 com os 4 calcos internos em Z = 0 (59,1 x 112 x 10,0 mm)
+module bandeja_4_calcos_int_imp() {
+    pitch_x = 36.0; // largura X_print = 23,05 mm + 12,95 mm de folga
+    pitch_y = calco_w + bandeja_gap; // 62,0 mm
+    for (ix = [-0.5, 0.5], iy = [-0.5, 0.5])
+        translate([ix * pitch_x, iy * pitch_y, 0])
+            calco_int_imp();
+}
+
+// IMPRIMIR 1x em PETG — Bandeja unica com os 4 calcos externos + 4 calcos internos (110,3 x 112,0 x 31,5 mm <= 220 mm!)
+module bandeja_8_calcos_imp() {
+    translate([-36.0, 0, 0]) bandeja_4_calcos_ext_imp();
+    translate([ 26.0, 0, 0]) bandeja_4_calcos_int_imp();
+}
+
 // =====================================================================
-// 6. BATERIA CGAL DE COLISOES (t_colisao_pes — DEVE RETORNAR VAZIO!)
+// 6. BATERIA CGAL DE COLISOES (t_colisao_pes — 12 TESTES, TODOS DEVEM SAIR VAZIO!)
 // =====================================================================
 module t_colisao_pes() {
-    // 1. 4 sapatas x cesto PP real (parede conica + fundo + 4 dentes)
+    // 1. 4 sapatas x cesto PP curvo real (parede conica + fundo curvo + 4 dentes)
     intersection() {
         quatro_sapatas();
         cesto_pp_real();
     }
-    // 2. 4 sapatas x disco MDF naval 15 mm
+    // 2. 4 sapatas x 4 calcos externos (chaveta 42° no canal 45° + colar)
     intersection() {
         quatro_sapatas();
-        mdf_naval_3d(com_furos = false);
+        quatro_calcos_ext();
     }
-    // 3. 4 sapatas x moldura traseira (180°, h = 18..170 mm)
+    // 3. 4 calcos externos x cesto PP curvo real
+    intersection() {
+        quatro_calcos_ext();
+        cesto_pp_real();
+    }
+    // 4. 4 calcos internos x cesto PP curvo real (incluindo 4 dentes)
+    intersection() {
+        quatro_calcos_int();
+        cesto_pp_real();
+    }
+    // 5. 4 calcos internos x disco MDF naval 15 mm
+    intersection() {
+        quatro_calcos_int();
+        mdf_naval_pos(com_furos = false);
+    }
+    // 6. 4 calcos internos x 4 ressaltos internos ("dentes" 45/135/225/315°)
+    intersection() {
+        quatro_calcos_int();
+        dentes_cesto_ref();
+    }
+    // 7. Disco MDF naval 15 mm x cesto PP curvo real
+    intersection() {
+        mdf_naval_pos(com_furos = false);
+        cesto_pp_real();
+    }
+    // 8. Disco MDF naval 15 mm x 4 ressaltos internos ("dentes")
+    intersection() {
+        mdf_naval_pos(com_furos = false);
+        dentes_cesto_ref();
+    }
+    // 9. 4 sapatas x moldura traseira (180°, h = 33,5..185,5 mm)
     intersection() {
         quatro_sapatas();
         moldura_traseira_ref();
     }
-    // 4. Disco MDF naval 15 mm x 4 ressaltos internos ("dentes" 45/135/225/315°)
+    // 10. Disco MDF naval 15 mm x contra-moldura traseira (180°, h = 33,5..185,5 mm)
     intersection() {
-        mdf_naval_3d(com_furos = false);
-        dentes_cesto_ref();
-    }
-    // 5. Disco MDF naval 15 mm x contra-moldura traseira (h = 18..170 mm)
-    intersection() {
-        mdf_naval_3d(com_furos = false);
+        mdf_naval_pos(com_furos = false);
         contra_moldura_ref();
     }
-    // 6. 8 parafusos de fixacao (ate h = 15 + 6 mm p/ porca) x envelope fonte + berco + tampa 220V
+    // 11. 8 parafusos M5 x 40 embutidos (ate z_mdf_top = 30,5 mm) x envelope fonte + berco + tampa 220V
     intersection() {
         parafusos_pes_cgal();
         envelope_eletronica_cgal();
+    }
+    // 12. 8 parafusos M5 x 40 embutidos x contra-moldura traseira (180°, h = 33,5..185,5 mm -> +3,0 mm livres!)
+    intersection() {
+        parafusos_pes_cgal();
+        contra_moldura_ref();
     }
 }
 
@@ -535,37 +771,45 @@ module montagem_completa(com_chao = true) {
     // Tampo da mesa / chao de referencia
     if (com_chao)
         color("SlateGray", 0.16)
-            translate([0, 0, z_sola - cgal_eps - 3.0])
+            translate([0, 0, z_sola - 2 * cgal_eps - 3.0])
                 cylinder(r = 160.0, h = 3.0, $fn = 96);
 
-    // Cesto PP real (translucido) + 4 dentes
+    // Cesto PP curvo real (translucido) + 4 dentes
     color("LightSlateGray", 0.24) cesto_pp_real(com_furos_pes = true);
 
-    // Disco interno de MDF naval 15 mm (h = 0..15 mm)
-    color("BurlyWood", 0.88) mdf_naval_3d(com_furos = true);
+    // 4x Sapatas Roboticas Hibrido B (0/90/180/270° — ja impressas!)
+    color([0.18, 0.20, 0.24]) quatro_sapatas();
 
-    // Referencia 14_eletronica_fundo sobre o MDF naval (h = 15..54 mm)
+    // 4x Calcos Externos em Cunha c/ Chaveta 42° (entre sapatas e fundo curvo PP)
+    color("DodgerBlue", 0.92) quatro_calcos_ext();
+
+    // 4x Calcos Internos Niveladores (entre fundo interno curvo PP e MDF naval 15 mm)
+    color("MediumSeaGreen", 0.92) quatro_calcos_int();
+
+    // Disco interno de MDF naval 15 mm (h = 15,5..30,5 mm)
+    color("BurlyWood", 0.88) mdf_naval_pos(com_furos = true);
+
+    // Referencia 14_eletronica_fundo sobre o MDF naval (h = 30,5..69,5 mm)
     eletronica_fundo_vis();
 
-    // Referencia 15_porta_traseira em 180° (h = 18..170 mm)
+    // Referencia 15_porta_traseira em 180° deslocada +15,5 mm (h = 33,5..185,5 mm)
     color("DarkSlateGray", 0.75) moldura_traseira_ref();
     color("SteelBlue", 0.75)     contra_moldura_ref();
 
-    // 4x Sapatas Roboticas Hibrido B (0/90/180/270°)
-    color([0.18, 0.20, 0.24]) quatro_sapatas();
-
-    // 8x Parafusos M5 x 30 + arruelas/porcas acima do MDF
+    // 8x Parafusos M5 x 40 + arruelas/porcas embutidos no rebaixo Ø 16 x 6,5 mm do MDF
     color("Gold") parafusos_pes();
 }
 
 module vista_explodida() {
-    color("LightSlateGray", 0.22) cesto_pp_real(h_vis = 140.0, com_furos_pes = true);
+    color("LightSlateGray", 0.22) cesto_pp_real(h_vis = 160.0, com_furos_pes = true);
     color("DarkSlateGray", 0.55)  moldura_traseira_ref();
     color("SteelBlue", 0.55)      contra_moldura_ref();
-    color([0.18, 0.20, 0.24])     quatro_sapatas(dz = -38.0);
-    color("BurlyWood", 0.90)      translate([0, 0, 32.0]) mdf_naval_3d(com_furos = true);
-    translate([0, 0, 72.0])       eletronica_fundo_vis();
-    color("Gold")                 parafusos_pes(dz_bolt = -58.0, dz_porca = 56.0);
+    color([0.18, 0.20, 0.24])     quatro_sapatas(dz = -54.0);
+    color("DodgerBlue", 0.92)     quatro_calcos_ext(dz = -26.0);
+    color("MediumSeaGreen", 0.92) quatro_calcos_int(dz =  24.0);
+    color("BurlyWood", 0.90)      mdf_naval_pos(com_furos = true, dz = 50.0);
+    translate([0, 0, 88.0])       eletronica_fundo_vis();
+    color("Gold")                 parafusos_pes(dz_bolt = -76.0, dz_porca = 74.0);
 }
 
 if (peca == "montagem") {
@@ -575,15 +819,25 @@ if (peca == "montagem") {
 } else if (peca == "corte") {
     difference() {
         montagem_completa(com_chao = true);
-        // Corte vertical em y = -bolt_y (-18,0 mm): revela parafusos 0°/180° entrando no MDF 15 mm,
-        // alivio 45° no canto do PP, sapata traseira +4 mm abaixo da moldura e +3 mm sob contra-moldura
+        // Corte vertical em y = -bolt_y (-18,0 mm): revela todo o sanduiche 0°/180°
+        // (sapata -> calco_ext + chaveta 42° -> fundo curvo PP -> calco_int -> MDF 15 mm c/ rebaixo M5x40 + moldura 180°)
         translate([-180, -200 - bolt_y, -40])
-            cube([360, 200, 260]);
+            cube([360, 200, 280]);
     }
 } else if (peca == "sapata_pe_imp") {
     sapata_pe_imp();
 } else if (peca == "bandeja_4_pes_imp") {
     bandeja_4_pes_imp();
+} else if (peca == "calco_ext_imp") {
+    calco_ext_imp();
+} else if (peca == "bandeja_4_calcos_ext_imp") {
+    bandeja_4_calcos_ext_imp();
+} else if (peca == "calco_int_imp") {
+    calco_int_imp();
+} else if (peca == "bandeja_4_calcos_int_imp") {
+    bandeja_4_calcos_int_imp();
+} else if (peca == "bandeja_8_calcos_imp") {
+    bandeja_8_calcos_imp();
 } else if (peca == "gabarito_mdf_fundo_imp") {
     gabarito_mdf_fundo_imp();
 } else if (peca == "dxf2d_mdf_fundo") {
