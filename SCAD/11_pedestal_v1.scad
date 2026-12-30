@@ -1,5 +1,5 @@
 // =====================================================================
-// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.3 - 23/12/2026
+// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.4 - 29/12/2026
 // Arquitetura atualizada p/ cesto REAL (DEC-052), Bloco 4 REAL (22/12) e 608ZZ/bucha calibrados (23/12/2026):
 //   - CESTO REAL: altura interna 555 mm, parede PP 2,1 mm, conicidade 0,66°,
 //     4 ressaltos internos (1,5 x 3,5 mm de 0 ate 225 mm, alinhados em 45°/135°/225°/315°).
@@ -35,6 +35,7 @@
 //               | "suporte_motor_imp"(IMPRIMIR 1x em PETG — adaptador excentrico 7 mm JGB37-520, zero suporte)
 //               | "cubo_imp"         (IMPRIMIR 1x em PETG — cubo deslizante c/ 3 porcas M3 e alivio porcas flange, zero suporte)
 //               | "bandeja_imp"      (TODAS as 11 pecas imprimiveis juntas numa bandeja compacta da A1, zero suporte)
+//               | "gabarito_inferior_imp" (pelicula 0,40 mm / 2 camadas p/ riscar tabuleiro inferior Ø 224 + 19 furos)
 //               | "dxf2d_inferior"   (perfil 2D 1:1 do TABULEIRO INFERIOR MDF 6,3 mm Ø 224 — 20 contornos, so furos redondos)
 //   Referencia: "pedestal"           (alias legado: 1 mancal 608ZZ + 1 suporte de parede montados)
 //   Teste CGAL: "teste_colisoes"     (bateria CGAL de colisao: DEVE SAIR VAZIO!)
@@ -43,7 +44,7 @@ include <10_disco_v1.scad>
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel, 2D ou teste CGAL
-peca = "pedestal_montagem"; // [pedestal_montagem, aberta, corte, centro, explodido, suporte_parede_imp, mancal_608_imp, bucha_608_imp, suporte_motor_imp, cubo_imp, bandeja_imp, dxf2d_inferior, pedestal, teste_colisoes]
+peca = "pedestal_montagem"; // [pedestal_montagem, aberta, corte, centro, explodido, suporte_parede_imp, mancal_608_imp, bucha_608_imp, suporte_motor_imp, cubo_imp, bandeja_imp, gabarito_inferior_imp, dxf2d_inferior, pedestal, teste_colisoes]
 
 /* [Tabuleiro inferior, Cesto REAL e Suportes de Parede (H = 231,3 mm — MDF 6,3 mm real)] */
 t          = 6.3;                // espessura REAL do disco MDF 25 cm (22/12/2026) -> gap = 16,85 mm
@@ -565,6 +566,11 @@ module bandeja_imp() {   // TODAS as 11 pecas juntas numa bandeja compacta (~180
     translate([62, 42, 0]) cubo_imp();
 }
 
+// Pelicula fina de gabarito 3D (0,40 mm = 2 camadas de 0,20 mm) p/ riscar tabuleiro inferior Ø 224 mm + 19 furos
+module gabarito_inferior_imp() {
+    linear_extrude(height = 0.40) base_inferior_2d();
+}
+
 // =====================================================================
 // 9. BATERIA DE VERIFICACAO CGAL: TODOS OS PARES DEVEM SAIR VAZIO!
 // =====================================================================
@@ -700,5 +706,6 @@ else if (peca == "bucha_608_imp")      bucha_608_imp();
 else if (peca == "suporte_motor_imp")  suporte_motor_imp();
 else if (peca == "cubo_imp")           cubo_imp();
 else if (peca == "bandeja_imp")        bandeja_imp();
+else if (peca == "gabarito_inferior_imp") gabarito_inferior_imp();
 else if (peca == "pedestal")           { pedestal(); color("Orange") suporte_parede(); }
 else if (peca == "teste_colisoes")     teste_colisoes();

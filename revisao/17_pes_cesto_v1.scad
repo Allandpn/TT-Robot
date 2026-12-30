@@ -1,6 +1,6 @@
 // =====================================================================
 // Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + MDF NAVAL 15 mm
-// Versao 1.0 — 29/12/2026
+// Versao 1.1 — 29/12/2026
 //
 // Conjunto de apoio inferior do cesto (Modo Mesa + Modo Pedestal):
 //   - 4x sapata_pe_imp ("Pata Robotica Hibrido B" — 0° / 90° / 180° / 270°):
@@ -42,13 +42,14 @@
 //               | "corte"           (corte vertical em y = -18 mm passando pelos parafusos 0°/180°, alivio 45°, moldura e contra-moldura)
 //   Impressao:  "sapata_pe_imp"     (IMPRIMIR 4x em PETG — 1 sapata centrada c/ sola plana em Z = 0, 100% Zero-Suporte)
 //               | "bandeja_4_pes_imp" (IMPRIMIR 1x em PETG — bandeja 2x2 c/ as 4 sapatas <= 200 mm, sola plana em Z = 0, 100% Zero-Suporte)
+//               | "gabarito_mdf_fundo_imp" (pelicula 0,40 mm / 2 camadas p/ riscar MDF naval 15 mm Ø 214 + centro Ø 4 + 8 furos Ø 5,4)
 //   Perfil 2D:  "dxf2d_mdf_fundo"   (perfil 2D 1:1 do disco MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 mm + centro Ø 4 mm)
 //   Teste CGAL: "t_colisao_pes"     (bateria CGAL completa de 6 testes: DEVE SAIR VAZIO!)
 // =====================================================================
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel, perfil 2D ou teste CGAL
-peca = "montagem"; // [montagem, explodido, corte, sapata_pe_imp, bandeja_4_pes_imp, dxf2d_mdf_fundo, t_colisao_pes]
+peca = "montagem"; // [montagem, explodido, corte, sapata_pe_imp, bandeja_4_pes_imp, gabarito_mdf_fundo_imp, dxf2d_mdf_fundo, t_colisao_pes]
 
 /* [Cesto REAL — DEC-052 + DEC-053 (medicao 10/12/2026)] */
 cesto_par      = 2.1;        // espessura REAL da parede e fundo PP do cesto
@@ -457,6 +458,11 @@ module bandeja_4_pes_imp() {
             sapata_pe_imp();
 }
 
+// Pelicula fina de gabarito 3D (0,40 mm = 2 camadas de 0,20 mm) do MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 + centro Ø 4
+module gabarito_mdf_fundo_imp() {
+    linear_extrude(height = 0.40) dxf2d_mdf_fundo();
+}
+
 // =====================================================================
 // 6. BATERIA CGAL DE COLISOES (t_colisao_pes — DEVE RETORNAR VAZIO!)
 // =====================================================================
@@ -549,6 +555,8 @@ if (peca == "montagem") {
     sapata_pe_imp();
 } else if (peca == "bandeja_4_pes_imp") {
     bandeja_4_pes_imp();
+} else if (peca == "gabarito_mdf_fundo_imp") {
+    gabarito_mdf_fundo_imp();
 } else if (peca == "dxf2d_mdf_fundo") {
     dxf2d_mdf_fundo();
 } else if (peca == "t_colisao_pes") {

@@ -1,5 +1,5 @@
 // =====================================================================
-// Robo de tenis de mesa - DISCO DOSADOR v3.2 (Cesto Real Opcao A + MDF 6,3 mm real) - 29/12/2026
+// Robo de tenis de mesa - DISCO DOSADOR v3.3 (Cesto Real Opcao A + MDF 6,3 mm real) - 29/12/2026
 // Dois tabuleiros de MDF 6,3 mm real x 25 cm (Kit c/ 2 — DEC-029 / DEC-044 / DEC-052):
 //   - BASE FIXA embaixo em H = 231,3 mm (face inferior em 225 mm, logo acima dos 4 ressaltos
 //     internos do cesto real: parede 2,1 mm, conicidade 0,66°, Ø int liso 228,8 mm na saida)
@@ -16,7 +16,7 @@
 //   Montagens:  "montagem"            (base fixa MDF + disco MDF + cupula PETG + parede + bola)
 //               | "disco"             (disco superior montado: chapa MDF 6,3 mm + cupula PETG)
 //   Impressao:  "cupula_imp"          (PECA UNICA A IMPRIMIR AQUI — cupula raiada PETG, base plana z=0, zero suporte)
-//               | "gabarito"          (gabarito fino opcional 2 mm em PLA, se nao usar o molde em papel 1:1)
+//               | "gabarito"          (pelicula 0,40 mm / 2 camadas p/ riscar disco sup. Ø 224 + 2 centros piloto Ø 2,5 da serra copo Ø 44)
 //               | "dxf2d"             (perfil 2D 1:1 do disco superior MDF 6,3 mm p/ corte / DXF / SVG)
 //   Referencia: "cupula"              (alias de cupula_imp)
 //   Testes CGAL:"teste_cupula"        (deve sair VAZIO — checa estrias abaixo de z=0)
@@ -159,9 +159,21 @@ module cupula_separada() {
     }
 }
 
-// Gabarito fino opcional (2 mm, PLA) para riscar as 2 cavidades e furos no tabuleiro de MDF 25 cm
+// Gabarito fino (0,40 mm = 2 camadas de 0,20 mm) para riscar disco sup. Ø 224 mm + 2 centros piloto
+// da serra copo Ø 44 mm em (+-91,5; 0), ligados por pontes radiais finas de 3,0 mm (sem alterar disco2d()).
 module gabarito_mdf() {
-    linear_extrude(height = 2.0) disco2d();
+    linear_extrude(height = 0.40)
+        difference() {
+            union() {
+                disco2d();
+                for (a = [0, 180]) rotate(a) {
+                    translate([68.0, -1.5]) square([xc - 68.0, 3.0]);
+                    translate([xc, 0]) circle(d = 8.0, $fn = 48);
+                }
+            }
+            for (a = [0, 180]) rotate(a)
+                translate([xc, 0]) circle(d = 2.5, $fn = 32);
+        }
 }
 
 module disco_cima(com_cubo_ref = true) {
