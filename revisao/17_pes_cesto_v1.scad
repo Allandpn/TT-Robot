@@ -1,6 +1,6 @@
 // =====================================================================
 // Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + MDF NAVAL 15 mm
-// Versao 1.1 — 29/12/2026
+// Versao 1.2 — 29/12/2026
 //
 // Conjunto de apoio inferior do cesto (Modo Mesa + Modo Pedestal):
 //   - 4x sapata_pe_imp ("Pata Robotica Hibrido B" — 0° / 90° / 180° / 270°):
@@ -42,7 +42,7 @@
 //               | "corte"           (corte vertical em y = -18 mm passando pelos parafusos 0°/180°, alivio 45°, moldura e contra-moldura)
 //   Impressao:  "sapata_pe_imp"     (IMPRIMIR 4x em PETG — 1 sapata centrada c/ sola plana em Z = 0, 100% Zero-Suporte)
 //               | "bandeja_4_pes_imp" (IMPRIMIR 1x em PETG — bandeja 2x2 c/ as 4 sapatas <= 200 mm, sola plana em Z = 0, 100% Zero-Suporte)
-//               | "gabarito_mdf_fundo_imp" (pelicula 0,40 mm / 2 camadas p/ riscar MDF naval 15 mm Ø 214 + centro Ø 4 + 8 furos Ø 5,4)
+//               | "gabarito_mdf_fundo_imp" (pelicula esqueletica 0,40 mm / 2 camadas p/ riscar MDF naval 15 mm Ø 214 + centro Ø 4 + 8 furos Ø 5,4)
 //   Perfil 2D:  "dxf2d_mdf_fundo"   (perfil 2D 1:1 do disco MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 mm + centro Ø 4 mm)
 //   Teste CGAL: "t_colisao_pes"     (bateria CGAL completa de 6 testes: DEVE SAIR VAZIO!)
 // =====================================================================
@@ -458,9 +458,38 @@ module bandeja_4_pes_imp() {
             sapata_pe_imp();
 }
 
-// Pelicula fina de gabarito 3D (0,40 mm = 2 camadas de 0,20 mm) do MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 + centro Ø 4
+// Mascara esqueletica 2D do gabarito do MDF naval 15 mm (anel 5 mm + centro Ø 16 + 4 raios + 4 ilhas sapatas)
+module skeleton_mdf_fundo_2d() {
+    r_mdf = mdf_naval_d / 2;
+    union() {
+        // Anel externo Ø 214 mm de 5,0 mm de largura
+        difference() {
+            circle(r = r_mdf, $fn = 180);
+            circle(r = r_mdf - 5.0, $fn = 180);
+        }
+        // Anel central Ø 16,0 mm em torno do furo Ø 4 mm
+        circle(d = 16.0, $fn = 48);
+        // 4 raios estruturais de 5,0 mm (0/90/180/270°) de r = 0 ate r_mdf
+        for (a = ang_pes) rotate(a)
+            translate([0, -2.5]) square([r_mdf, 5.0]);
+        // 4 ilhas nos pares de furos das sapatas (hull 2x Ø 13 em (94, +-18) + 2 tiras 6 mm ate o anel externo)
+        for (a = ang_pes) rotate(a) {
+            hull()
+                for (sy = [-1, 1])
+                    translate([bolt_x, sy * bolt_y]) circle(d = 13.0, $fn = 42);
+            for (sy = [-1, 1])
+                translate([bolt_x, sy * bolt_y - 3.0]) square([r_mdf - bolt_x, 6.0]);
+        }
+    }
+}
+
+// Pelicula esqueletica ultraleve (0,40 mm = 2 camadas de 0,20 mm) do MDF naval 15 mm Ø 214 mm + 8 furos Ø 5,4 + centro Ø 4
 module gabarito_mdf_fundo_imp() {
-    linear_extrude(height = 0.40) dxf2d_mdf_fundo();
+    linear_extrude(height = 0.40)
+        intersection() {
+            skeleton_mdf_fundo_2d();
+            dxf2d_mdf_fundo();
+        }
 }
 
 // =====================================================================

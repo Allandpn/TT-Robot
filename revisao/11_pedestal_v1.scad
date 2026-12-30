@@ -1,5 +1,5 @@
 // =====================================================================
-// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.4 - 29/12/2026
+// Robo de tenis de mesa - APOIO 3x 608ZZ, SUPORTES DE PAREDE E MOTOR EXCENTRICO v4.5 - 29/12/2026
 // Arquitetura atualizada p/ cesto REAL (DEC-052), Bloco 4 REAL (22/12) e 608ZZ/bucha calibrados (23/12/2026):
 //   - CESTO REAL: altura interna 555 mm, parede PP 2,1 mm, conicidade 0,66°,
 //     4 ressaltos internos (1,5 x 3,5 mm de 0 ate 225 mm, alinhados em 45°/135°/225°/315°).
@@ -35,7 +35,7 @@
 //               | "suporte_motor_imp"(IMPRIMIR 1x em PETG — adaptador excentrico 7 mm JGB37-520, zero suporte)
 //               | "cubo_imp"         (IMPRIMIR 1x em PETG — cubo deslizante c/ 3 porcas M3 e alivio porcas flange, zero suporte)
 //               | "bandeja_imp"      (TODAS as 11 pecas imprimiveis juntas numa bandeja compacta da A1, zero suporte)
-//               | "gabarito_inferior_imp" (pelicula 0,40 mm / 2 camadas p/ riscar tabuleiro inferior Ø 224 + 19 furos)
+//               | "gabarito_inferior_imp" (pelicula esqueletica 0,40 mm / 2 camadas p/ riscar tabuleiro inferior Ø 224 + 19 furos)
 //               | "dxf2d_inferior"   (perfil 2D 1:1 do TABULEIRO INFERIOR MDF 6,3 mm Ø 224 — 20 contornos, so furos redondos)
 //   Referencia: "pedestal"           (alias legado: 1 mancal 608ZZ + 1 suporte de parede montados)
 //   Teste CGAL: "teste_colisoes"     (bateria CGAL de colisao: DEVE SAIR VAZIO!)
@@ -566,9 +566,44 @@ module bandeja_imp() {   // TODAS as 11 pecas juntas numa bandeja compacta (~180
     translate([62, 42, 0]) cubo_imp();
 }
 
-// Pelicula fina de gabarito 3D (0,40 mm = 2 camadas de 0,20 mm) p/ riscar tabuleiro inferior Ø 224 mm + 19 furos
+// Mascara esqueletica 2D do gabarito do tabuleiro inferior (anel 5 mm + aneis dos 19 furos + 6 raios)
+module skeleton_inf_2d() {
+    union() {
+        // Anel externo Ø 224 mm de 5,0 mm de largura
+        difference() {
+            circle(r = R_disco, $fn = 240);
+            circle(r = R_disco - 5.0, $fn = 240);
+        }
+        // Anel central em torno do furo Ø 28 mm (d = 37,0 mm)
+        circle(d = furo_cen_inf + 9.0, $fn = 72);
+        // 4 aneis Ø 11,0 mm nos 4x M3 do motor (r = 31 mm, 0/90/180/270°)
+        for (a = [0 : 90 : 270]) rotate(a)
+            translate([mot_fix_r, 0]) circle(d = 11.0, $fn = 36);
+        // 3 conjuntos 608ZZ (60/180/300°): anel Ø 32 + 2 aneis Ø 11 + barra tangencial 5,0 mm
+        for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) {
+            translate([r_rol, 0]) circle(d = 32.0, $fn = 64);
+            for (sy = [-1, 1]) translate([r_rol, sy * manc_y_fix]) circle(d = 11.0, $fn = 36);
+            translate([r_rol - 2.5, -manc_y_fix]) square([5.0, 2 * manc_y_fix]);
+        }
+        // 3 aneis Ø 12,0 mm nos 3x M3 dos suportes de parede (90/180/270°, r = 102 -> encostam no anel externo!)
+        for (a = ang_sup) rotate(a)
+            translate([sup_r_furo, 0]) circle(d = 12.0, $fn = 36);
+        // 2 aneis Ø 12,0 mm nos 2x M3 frontais ((+102, +-22) -> encostam no anel externo!)
+        for (sy = [-1, 1])
+            translate([front_fix_x, sy * front_fix_y]) circle(d = 12.0, $fn = 36);
+        // 6 raios estruturais de 4,5 mm (0/60/90/180/270/300°) de r = 14 ate R_disco
+        for (a = [0, 60, 90, 180, 270, 300]) rotate(a)
+            translate([furo_cen_inf/2, -2.25]) square([R_disco - furo_cen_inf/2, 4.5]);
+    }
+}
+
+// Pelicula esqueletica ultraleve (0,40 mm = 2 camadas de 0,20 mm) p/ riscar tabuleiro inferior Ø 224 mm + 19 furos
 module gabarito_inferior_imp() {
-    linear_extrude(height = 0.40) base_inferior_2d();
+    linear_extrude(height = 0.40)
+        intersection() {
+            skeleton_inf_2d();
+            base_inferior_2d();
+        }
 }
 
 // =====================================================================
