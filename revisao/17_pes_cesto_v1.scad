@@ -21,7 +21,7 @@
 //       cabeca presa em bolso sextavado na sola (nao gira, aperta so por cima);
 //       arruela + porca M6 em rebaixo Ø 16 x 8 mm no topo do MDF.
 //       Pilha = sapata 12 + fundo 3 + (enxerto + calco interno) 15,5 + MDF 15 = 45,5 mm.
-//       45,5 - 6 (bolso na sola) - 8 (rebaixo no MDF) = 31,5 mm presos; sobram 8,5 mm p/ arruela + porca.
+//       45,5 - 6 (bolso na sola) - 8 (rebaixo no MDF) = 31,5 mm presos; sobram 8,0 mm p/ arruela + porca (rosca real 39,5 mm).
 //   - Furos passam de Ø 5,4 p/ Ø 6,6 mm na sapata, no fundo do cesto, no calco interno e no MDF
 //     (mesmas posicoes; o gabarito ja impresso ainda serve para marcar os centros).
 //   - NOVO cupom_angulo_imp: fatia fina p/ conferir o angulo no cesto antes de imprimir as 4 sapatas.
@@ -126,7 +126,7 @@ enxerto_chanfro = 0.8;       // quebra da quina junto ao aro (livra o raio inter
 /* [Parafuso sextavado M6 x 40] */
 bolt_x         = 94.0;       // posicao radial local (igual a v2.1)
 bolt_y         = 18.0;       // afastamento simetrico em Y (igual a v2.1)
-bolt_len       = 40.0;       // comprimento da rosca, SEM a cabeca
+bolt_len       = 39.5;       // rosca REAL, sem a cabeca (medida do Allan, 31/12)
 bolt_rosca_d   = 6.0;
 bolt_d         = 6.6;        // furo passante M6
 cab_ch         = 10.0;       // cabeca sextavada M6 entre faces (norma; CONFERIR no paquimetro)
@@ -179,7 +179,7 @@ pe_len_x       = pe_r_out - pe_r_in;           // 54,0 mm
 pe_cen_x       = (pe_r_in + pe_r_out) / 2;     // 109,0 mm
 r_bolt_calc    = sqrt(bolt_x * bolt_x + bolt_y * bolt_y); // 95,71 mm
 z_cab          = z_sola + bolso_h;                        // assento da cabeca M6 (-8,1 mm)
-z_ponta        = z_cab + bolt_len;                        // ponta do parafuso (+31,9 mm)
+z_ponta        = z_cab + bolt_len;                        // ponta do parafuso (+31,4 mm, rente ao MDF)
 pilha_total    = z_mdf_top - z_sola;                      // 45,5 mm
 z_porca_top    = z_mdf_top - mdf_reb_h + arr_h + porca_h; // topo da porca
 rosca_sobra    = z_ponta - z_porca_top;                   // rosca que passa da porca
