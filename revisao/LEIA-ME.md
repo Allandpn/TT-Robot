@@ -42,9 +42,10 @@ Atualizado em **31/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 ### Etapa 5 — Alimentador (Fase 2)
 | # | Arquivo `.scad` | Para quê | Seletores (`peca = ...`) |
 |---|---|---|---|
-| 10 | [`10_disco_v1.scad`](10_disco_v1.scad) | **✅ Aprovado v3.3 (29/12 — promovido p/ `SCAD/` + `gabarito_disco_sup_imp.stl` exportado; `cupula_imp.stl` Placa 4 100% intacta):** disco superior MDF `6,3 mm` `Ø 224 mm` com cavidade corrigida p/ serra copo **`Ø 44 mm` em `xc = 91,5 mm`** + espiral 30° **100% tangente C1 (`alfa0 = 203,10°`)** (`Ø 42,4` no disco / `Ø 44,4` no cesto, janela 5,1× maior) + **película-gabarito `0,40 mm` (2 camadas, ~`17 g`) c/ 2 alças piloto `Ø 2,5 mm` nos centros `±91,5 mm`** + 5/5 CGAL `PASS_VAZIO` + **Customizer *select* c/ 8 seletores** + moldes 1:1 em [`gabaritos/`](gabaritos/) | `"montagem"` \| `"disco"` \| `"cupula_imp"` \| `"gabarito"` \| `"dxf2d"` \| `"cupula"` \| `"teste_cupula"` \| `"teste_bola_cavidade"` |
+| 10 | [`10_disco_v1.scad`](10_disco_v1.scad) | **🔎 Revisão 31/12 — auditado APROVADO, aguardando Allan (v3.5):** enxertos PETG anti-cunha `a_face = 65°` (Opção A, reaproveita disco MDF `6,3 mm` já cortado em 30°) — `enxerto_disco_imp` / `par_enxertos_disco_imp`, 3/3 CGAL `PASS_VAZIO`, **Customizer *select* c/ 12 seletores** (ver [boletim](#boletim-de-auditoria--disco-v35-enxertos-anti-cunha--lâmina-v20-elevada-31122026--aprovado-aguardando-allan)). | `"montagem"` \| `"montagem_enxerto"` \| `"disco"` \| `"cupula_imp"` \| `"enxerto_disco_imp"` \| `"par_enxertos_disco_imp"` \| `"gabarito"` \| `"dxf2d"` \| `"cupula"` \| `"teste_cupula"` \| `"teste_bola_cavidade"` \| `"teste_enxerto"` |
+| 10 *(hist.)* | [`10_disco_v1.scad`](10_disco_v1.scad) | **✅ Aprovado v3.3 (29/12 — promovido p/ `SCAD/` + `gabarito_disco_sup_imp.stl` exportado; `cupula_imp.stl` Placa 4 100% intacta):** disco superior MDF `6,3 mm` `Ø 224 mm` com cavidade corrigida p/ serra copo **`Ø 44 mm` em `xc = 91,5 mm`** + espiral 30° **100% tangente C1 (`alfa0 = 203,10°`)** (`Ø 42,4` no disco / `Ø 44,4` no cesto, janela 5,1× maior) + **película-gabarito `0,40 mm` (2 camadas, ~`17 g`) c/ 2 alças piloto `Ø 2,5 mm` nos centros `±91,5 mm`** + 5/5 CGAL `PASS_VAZIO` + **Customizer *select* c/ 8 seletores** + moldes 1:1 em [`gabaritos/`](gabaritos/) | *(seletores v3.3 — superados pela lista v3.5 acima)* |
 | 11 | [`11_pedestal_v1.scad`](11_pedestal_v1.scad) | **✅ Aprovado v4.4 (29/12 — promovido p/ `SCAD/` + `bucha_608_imp.stl` + `gabarito_disco_inf_imp.stl` exportados):** adiciona **`gabarito_inferior_imp` (película `0,40 mm` / 2 camadas, ~`19 g`, `Ø 224 mm` c/ todos os 19 furos)** mantendo 100% intactas as peças v4.3 (`bucha_608_imp` `Ø 8,10 × 6,75`, mancais/suportes/motor/cubo) + 17/17 CGAL `PASS_VAZIO` + **Customizer *select* c/ 15 seletores** | `"pedestal_montagem"` \| `"aberta"` \| `"corte"` \| `"centro"` \| `"explodido"` \| `"suporte_parede_imp"` \| `"mancal_608_imp"` \| `"bucha_608_imp"` \| `"suporte_motor_imp"` \| `"cubo_imp"` \| `"bandeja_imp"` \| `"gabarito_inferior_imp"` \| `"dxf2d_inferior"` \| `"pedestal"` \| `"teste_colisoes"` |
-| 12 | [`12_lamina_v1.scad`](12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°, `R_cesto = 114,4`, `r_ponta = 75,5`, aba cônica `0,66°` recortada rente em `cesto_int_cone(dr=0)` — **DEC-052**) | `"lamina"` \| `"peca"` \| `"pecas"` \| `"topo"` \| `"t_lamina_parede"` |
+| 12 | [`12_lamina_v1.scad`](12_lamina_v1.scad) | **🔎 Revisão 31/12 — auditado APROVADO, aguardando Allan (v2.0):** lâmina elevada zero-travamento (`z_l0 = 41,0 mm`, topo `z = 76 mm`, `aba_a0 = 14,5°` / `a_w = 15,5°`, aba desce a `36,5 mm` só na parede, mantém os 3 furos já feitos no cesto `[[22,68],[33,42],[33,68]]`, impressão de cabeça p/ baixo; `R_cesto = 114,4`, aba cônica `0,66°` — **DEC-052**) — 3/3 CGAL `PASS_VAZIO`, **Customizer *select* c/ 8 seletores** | `"lamina"` \| `"lamina_imp"` \| `"peca"` \| `"pecas"` \| `"topo"` \| `"t_lamina_parede"` \| `"t_lamina_bola_cavidade"` \| `"t_lamina_contra"` |
 | 13 | [`13_defletor_v1.scad`](13_defletor_v1.scad) | Defletor de alimentação em 180° *(opcional — `d_r1 = 67`, aba cônica `0,66°` — **DEC-052**)* | `"montagem"` \| `"defletor"` \| `"pecas_defletor"` \| `"vista_topo"` \| `"teste"` |
 
 ### Etapa 6 — Eletrônica no Fundo do Cesto, Porta Traseira e Pés (**DEC-053**)
@@ -63,6 +64,26 @@ Atualizado em **31/12/2026** · Conforme **DEC-036**, a revisão acontece direta
 | 90 | [`90_estetica.scad`](90_estetica.scad) | Montagem visual completa **Híbrido B (DEC-042)** com cores PETG grafite + preto fosco (`peca = "est"` \| `"est_tilt"`) |
 | 91 | [`91_camara_v1.scad`](91_camara_v1.scad) | Base geométrica da câmara (`flange_r = 35,5`, `corpo_v3`) — incluído por `02` e `05` |
 | 92–94 | `92_mira_v1.scad` / `93_capa_servos_v2.scad` / `94_capa_servos_v3.scad` | Legado histórico (substituídos por `06_mira_b.scad` + `07_mira_b125r.scad` na **DEC-041**; não são mais incluídos) |
+
+---
+
+## Boletim de Auditoria — Disco v3.5 (enxertos anti-cunha 65°) & Lâmina v2.0 elevada (`31/12/2026` — `APROVADO`, aguardando Allan)
+
+**Motivação (disco):** bola esmagada contra a parede lisa do cesto com rampa 30° (`N_rad 87%`, `mu_crit 0,58`, curso `37,8°`) → face 65°: `N_tan 91%`, `N_rad 42%`, `mu_crit 2,14`, curso de expulsão `~7,6°`. Enxerto monolítico `8,3 mm` (`6,3` rente ao topo do MDF + aba `2,0 mm` por baixo, aba `12 mm` atrás da espiral 30°, `r = 72..112 mm`), folga de encaixe `0,4 mm`, 2 furos opcionais `Ø 3,2 mm` (parede `≥ 4,4 mm`) p/ parafusos `Ø 3 × 8 mm` + cola CA/epóxi.
+
+| Peça (`peca = ...`) | Arquivo | Dimensões (mm) | Apoio `Z = 0` | Overhang | Massa PETG prática (100%) | Contact sheet / render |
+|---|---|---|---:|---:|---|---|
+| `enxerto_disco_imp` | `10_disco_v1.scad` v3.5 | `46,31 × 70,73 × 8,3` | `1839 mm²` | `0,0%` | `5,7–8,2 g` (`12,6 g`) | [`10_disco_v1__enxerto_disco_imp_audit_2x2.png`](renders/10_disco_v1__enxerto_disco_imp_audit_2x2.png) |
+| `par_enxertos_disco_imp` | `10_disco_v1.scad` v3.5 | `102,31 × 70,73 × 8,3` | `3678 mm²` | `0,0%` | `11,3–16,3 g` (`25,1 g`) | [`10_disco_v1__par_enxertos_disco_imp_audit_2x2.png`](renders/10_disco_v1__par_enxertos_disco_imp_audit_2x2.png) |
+| `cupula_imp` *(regressão — intacta)* | `10_disco_v1.scad` v3.5 | — | — | — | — | [`10_disco_v1__cupula_imp_audit_2x2.png`](renders/10_disco_v1__cupula_imp_audit_2x2.png) |
+| `montagem_enxerto` *(visual)* | `10_disco_v1.scad` v3.5 | — | — | — | — | [`10_disco_v1__montagem_enxerto.png`](renders/10_disco_v1__montagem_enxerto.png) |
+| `lamina_imp` | `12_lamina_v1.scad` v2.0 | `58,34 × 43,12 × 39,5` | `411,7 mm²` | `0,3%` *(só arcos dos 3 furos M3 horizontais)* | `8,6–12,4 g` (`19,1 g`) | [`12_lamina_v1__lamina_imp_audit_2x2.png`](renders/12_lamina_v1__lamina_imp_audit_2x2.png) · [`12_lamina_v1__lamina.png`](renders/12_lamina_v1__lamina.png) |
+
+*CGAL `PASS_VAZIO`: `teste_cupula`, `teste_bola_cavidade`, `teste_enxerto` (disco); `t_lamina_parede`, `t_lamina_bola_cavidade` (toro 360° `Ø 41`), `t_lamina_contra` (lâmina); regressão `11_pedestal_v1` `teste_colisoes` e `13_defletor_v1` `teste` = `PASS_VAZIO`. Todas as peças imprimíveis: `min_Z = 0`, `manifold = True`, `0` ilhas soltas, envelope `< 240 mm`, Zero-Suporte.*
+
+*Lâmina v2.0: `z_l0 = 41,0 mm` (`+1,0 mm` livre acima da bola da cavidade `z = 0..40`; `2,15 mm` abaixo do equador `43,15` das bolas sobre o disco), livre da `contra_chapa_sup` e do ressalto M5 `Ø 14`.*
+
+> **Montagem:** cortar/trocar os parafusos compridos que sobram para dentro do cesto (3× M3 da aba da lâmina e 2× M5 da `contra_chapa_sup`) para ficarem rentes às porcas. A lâmina antiga (`lamina_40_imp.stl`) deve ser substituída somente após a aprovação final do Allan (DEC-036).
 
 ---
 
