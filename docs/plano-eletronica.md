@@ -59,7 +59,7 @@ Dispensado em 31/12/2026: o Allan já sabe soldar. As fichas explicam o porquê 
 Polaridade: **lado reto = `+`, lado chanfrado = `−`** em todos os XT60 do robô (**DEC-059**). Conferir sempre no bipe. Os conectores do Allan não têm marca visível, e as fontes divergem ([uma](https://flymod.net/en/txt/power_connector_faq), [outra](https://www.cloudynights.com/forums/topic/991960-paramount-xt60-details/)). Polaridade trocada aqui queima os 3 ESCs e o `XL4015` de uma vez. Encaixar macho e fêmea durante a solda, para o plástico não entortar os pinos, mas soldar um conector por vez.
 
 **1.3 Cabos de rede RJ45**
-0. **Testar os separadores (`bloco_rj45`) antes do corte:** o bloco foi projetado só para a frente do painel. Por trás a ordem fica espelhada, e ele pode ligar `SINAL` em `LED` de forma permanente. Se trocar, desenhar versão espelhada. Pedido do Allan: usar separadores também nas emendas do Modo Chão (caixa para 2 acopladores, a desenhar depois deste teste).
+0. **Separadores (DEC-060):** imprimir 2 × `bloco_rj45_esp_imp` e 1 × `moldura_emenda_imp` depois da aprovação do Allan. Normal: `CABEÇA` e ponta da extensão no painel. Espelhado: `CESTO` (atrás do painel) e ponta da extensão na emenda. Cada bloco leva 3 parafusos `M3 × 12` e 3 porcas.
 1. **Cortar e identificar:** um cabo de 1 m ao meio (`CABEÇA SINAL` e `CABEÇA LED`) e outro de 1 m ao meio (`CESTO SINAL` e `CESTO LED`). Sobram inteiros um de 1 m e um de 2 m para as extensões do Modo Chão. Os plugues fotografados são T568B.
 2. **Bipe:** cada pino do plugue com a cor certa, e nenhum pino com o vizinho.
 3. **Preparar as pontas** para a solda na plaquinha (etapa 1.4) e na cabeça.

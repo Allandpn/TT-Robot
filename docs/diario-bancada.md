@@ -11,7 +11,7 @@ O Allan manda as medidas e fotos na conversa, e o Claude preenche este arquivo.
 | Mecânica | cesto montado com as peças plásticas | 31/12/2026 | informado pelo Allan |
 | 1.1 Treino de solda | dispensada | 31/12/2026 | o Allan já sabe soldar |
 | 1.2 Conectores XT60 | **aprovada** | 31/12/2026 | Passo 1 feito: `XT60H-F` com fio verde e preto, conferido no bipe pelo Allan. Verde = `+` no lado reto, preto = `−` no chanfrado, confirmado pelo Allan (DEC-059). Verde etiquetado "POSITIVO". Passo 2 feito: `XT60H-M` com vermelho e preto, alinhado com o painel na foto. Passo 3 aprovado: continuidade nos dois polos, sem curto entre `+` e `−`, capa do fio preto íntegra (informado pelo Allan) |
-| 1.3 Cabos de rede RJ45 | em andamento, passo 1 enviado | 31/12/2026 | Plugues das fotos em T568B. Dois `bloco_rj45` montados nos cabos. **Corte suspenso** até testar o bloco por trás do painel |
+| 1.3 Cabos de rede RJ45 | em andamento, passo 1 enviado | 31/12/2026 | Plugues das fotos em T568B. Dois `bloco_rj45` montados nos cabos. Bloco espelhado e moldura das emendas desenhados (DEC-060), aguardando aprovação do Allan. **Corte suspenso** até ele aprovar |
 | Demais etapas | não iniciado | — | nada soldado nem ligado, informado pelo Allan em 31/12/2026 |
 
 ## Inspeção por foto (31/12/2026)
