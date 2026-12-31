@@ -10,7 +10,7 @@ O Allan manda as medidas e fotos na conversa, e o Claude preenche este arquivo.
 |---|---|---|---|
 | Mecânica | cesto montado com as peças plásticas | 31/12/2026 | informado pelo Allan |
 | 1.1 Treino de solda | dispensada | 31/12/2026 | o Allan já sabe soldar |
-| 1.2 Conectores XT60 | em andamento | 31/12/2026 | Passo 1 feito: `XT60H-F` com fio verde e preto, conferido no bipe pelo Allan. Pela foto, verde está no lado reto e preto no chanfrado; ele descreveu o positivo no chanfrado. **Falta confirmar no bipe** e marcar o verde com vermelho. Passo 2 enviado |
+| 1.2 Conectores XT60 | em andamento | 31/12/2026 | Passo 1 feito: `XT60H-F` com fio verde e preto, conferido no bipe pelo Allan. Verde = `+` no lado reto, preto = `−` no chanfrado, confirmado pelo Allan (DEC-059). Falta marcar o verde com vermelho. Passo 2 enviado |
 | Demais etapas | não iniciado | — | nada soldado nem ligado, informado pelo Allan em 31/12/2026 |
 
 ## Inspeção por foto (31/12/2026)
