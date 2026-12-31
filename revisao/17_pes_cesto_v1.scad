@@ -1,6 +1,10 @@
 // =====================================================================
 // Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + CALCO INTERNO + MDF NAVAL 15 mm
-// Versao 3.0 — 31/12/2026 — EM REVISAO (nao promovida; a v2.1 continua em SCAD/)
+// Versao 3.1 — 31/12/2026 — EM REVISAO (nao promovida; a v2.1 continua em SCAD/)
+//
+// Novidades v3.0 -> v3.1 (DEC-054):
+//   - SAPATA 4 mm MAIS BAIXA (pe_h 15 -> 11 mm). O corte saiu todo da parte vazia abaixo da cabeca do
+//     parafuso: a cabeca fica 1 mm acima da mesa, e continuam 13 mm de PETG macico acima dela.
 //
 // Novidades v2.1 -> v3.0:
 //   - SAPATA E ENXERTO VIRAM UMA PECA SO. O calco externo solto (calco_ext) deixa de existir.
@@ -12,8 +16,8 @@
 //   - PARAFUSO SEXTAVADO M6 x 40 (rosca de 40 mm medida SEM a cabeca):
 //       cabeca presa em bolso sextavado na sola (nao gira, aperta so por cima);
 //       arruela + porca M6 em rebaixo Ø 16 x 8 mm no topo do MDF.
-//       Pilha = sapata 15 + fundo 3 + (enxerto + calco interno) 15,5 + MDF 15 = 48,5 mm.
-//       48,5 - 9 (bolso na sola) - 8 (rebaixo no MDF) = 31,5 mm presos; sobram 8,5 mm p/ arruela + porca.
+//       Pilha = sapata 11 + fundo 3 + (enxerto + calco interno) 15,5 + MDF 15 = 44,5 mm.
+//       44,5 - 5 (bolso na sola) - 8 (rebaixo no MDF) = 31,5 mm presos; sobram 8,5 mm p/ arruela + porca.
 //   - Furos passam de Ø 5,4 p/ Ø 6,6 mm na sapata, no fundo do cesto, no calco interno e no MDF
 //     (mesmas posicoes; o gabarito ja impresso ainda serve para marcar os centros).
 //   - NOVO cupom_angulo_imp: fatia fina p/ conferir o angulo no cesto antes de imprimir as 4 sapatas.
@@ -89,7 +93,7 @@ z_mdf_top      = z_mdf_bot + mdf_naval_t;                // +31,40 mm
 
 /* [Sapata Robotica "Pata Hibrido B" (4x em 0/90/180/270°)] */
 ang_pes        = [0, 90, 180, 270];
-pe_h           = 15.0;       // altura de elevacao sob o fundo PP (sola em z = -17,1 mm)
+pe_h           = 11.0;       // altura de elevacao sob o aro (sola em z = -13,1 mm)
 pe_r_in        = 82.0;       // alcance radial interno (apoio sob fundo PP e MDF naval)
 pe_r_out       = 136.0;      // alcance radial externo (+22,5 mm anti-tombamento frontal!)
 pe_r_mid       = 113.5;      // posicao X do ombro lateral na saia do cesto
@@ -97,11 +101,11 @@ h_saia_top     = 14.0;       // topo do abraco na saia (+4,0 mm livre da moldura
 
 // Secoes esportivas chanfradas (100% Zero-Suporte em pe sobre a sola plana Z = 0)
 pe_r_canto     = 5.0;        // raio de arredondamento dos cantos da base e rampa
-pe_base_h      = 5.6;        // altura da faixa vertical inferior da sola (z = -17,1..-11,5)
+pe_base_h      = 3.0;        // altura da faixa vertical inferior da sola (z = -13,1..-10,1)
 pe_w_in        = 52.0;       // largura na borda interna (x = 82,0)
 pe_w_mid       = 56.0;       // largura no ombro lateral (x = 113,5)
 pe_w_out_base  = 36.0;       // largura na ponta frontal da sola (x = 136,0)
-pe_r_out_ramp  = 126.6;      // recuo da ponta frontal em z = -2,1 (rampa dorsal exata 45°!)
+pe_r_out_ramp  = 126.6;      // recuo da ponta frontal em z = -2,1 (rampa dorsal ~40°, voltada p/ cima)
 pe_w_out_ramp  = 46.0;       // largura na ponta recuada em z = -2,1 (100% dentro da base!)
 
 // Colar superior abracando o cone do cesto (z = -2,1..14,0 mm)
@@ -124,7 +128,7 @@ bolt_d         = 6.6;        // furo passante M6
 cab_ch         = 10.0;       // cabeca sextavada M6 entre faces (norma; CONFERIR no paquimetro)
 cab_h          = 4.0;        // altura da cabeca M6 (norma)
 cab_folga      = 0.4;        // folga total entre faces no bolso
-bolso_h        = 9.0;        // fundo do bolso acima da mesa (cabeca fica 5 mm acima do tampo)
+bolso_h        = 5.0;        // fundo do bolso acima da mesa (cabeca fica 1 mm acima do tampo, sem contar o pad)
 porca_ch       = 9.6;        // porca M6 real (medida 10/12)
 porca_h        = 5.0;        // altura da porca M6 (norma)
 arr_d          = 12.0;       // arruela lisa M6
@@ -165,19 +169,19 @@ cgal_eps       = 0.05;
 
 /* [Derivados] */
 z_sola         = z_pp_bot - pe_h;              // -17,1 mm
-z_rampa0       = z_sola + pe_base_h;           // -11,5 mm
+z_rampa0       = z_sola + pe_base_h;           // -10,1 mm
 z_chanfro      = h_saia_top - pe_chanfro_top;  // +12,0 mm
 pe_len_x       = pe_r_out - pe_r_in;           // 54,0 mm
 pe_cen_x       = (pe_r_in + pe_r_out) / 2;     // 109,0 mm
 r_bolt_calc    = sqrt(bolt_x * bolt_x + bolt_y * bolt_y); // 95,71 mm
 z_cab          = z_sola + bolso_h;                        // assento da cabeca M6 (-8,1 mm)
 z_ponta        = z_cab + bolt_len;                        // ponta do parafuso (+31,9 mm)
-pilha_total    = z_mdf_top - z_sola;                      // 48,5 mm
+pilha_total    = z_mdf_top - z_sola;                      // 44,5 mm
 z_porca_top    = z_mdf_top - mdf_reb_h + arr_h + porca_h; // topo da porca
 rosca_sobra    = z_ponta - z_porca_top;                   // rosca que passa da porca
 petg_aperto_h  = z_pp_bot + fundo_dz_ext(r_bolt_calc) - z_cab; // PETG acima da cabeca
 
-echo(str("17_pes_cesto v3.0 | M6x", bolt_len, ": pilha ", pilha_total, " mm - bolso ", bolso_h,
+echo(str("17_pes_cesto v3.1 | M6x", bolt_len, ": pilha ", pilha_total, " mm - bolso ", bolso_h,
          " - rebaixo MDF ", mdf_reb_h, " = ", pilha_total - bolso_h - mdf_reb_h, " mm presos | rosca alem da porca ",
          rosca_sobra, " mm | ponta ", z_ponta - z_mdf_top, " mm acima do MDF | PETG acima da cabeca ", petg_aperto_h,
          " mm | enxerto no furo +", fundo_dz_ext(r_bolt_calc), " mm"));
@@ -217,12 +221,12 @@ module sapata_pe_bruto() {
     r_col_14 = r_cesto_ext(h_saia_top) + pe_saia_par - pe_chanfro_top;
 
     union() {
-        // Segmento A: Base / sola vertical (z = -17,1..-11,5 mm — 0° vertical, max aderencia PEI)
+        // Segmento A: Base / sola vertical (z = -13,1..-10,1 mm — 0° vertical, max aderencia PEI)
         translate([0, 0, z_sola])
             linear_extrude(height = pe_base_h + 0.02)
                 secao_pe_2d(pe_r_in, pe_w_in, pe_r_mid, pe_w_mid, pe_r_out, pe_w_out_base);
 
-        // Segmento B: Rampa dorsal esportiva 45° (z = -11,5..-2,1 mm — recua p/ dentro, 0% overhang!)
+        // Segmento B: Rampa dorsal esportiva (z = -10,1..-2,1 mm — recua p/ dentro, 0% overhang!)
         hull() {
             translate([0, 0, z_rampa0])
                 linear_extrude(height = 0.04)

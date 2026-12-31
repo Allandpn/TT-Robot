@@ -30,5 +30,6 @@ Nenhum `.scad` pode receber parecer `APROVADO` sem evidência real de execução
 
 ## 4. Rastreabilidade de Seletores, Perfis e Git
 - **Seletores `peca = ...` + Customizer *select* obrigatório:** toda criação ou edição de `.scad` deve (1) declarar `peca = "<padrao>"; // [sel1, sel2, ...]` dentro de um bloco `/* [Visualizacao / Peca] */` no topo do arquivo (sem texto após `]`) para gerar um **dropdown (`select`) no Customizer do OpenSCAD** contendo **100% dos seletores aceitos** (montagens, peças imprimíveis e testes de colisão), e (2) mantê-los listados no cabeçalho do arquivo `.scad` e na tabela de `revisao/LEIA-ME.md`.
+- **Registro obrigatório (DEC-055):** toda decisão vai para `docs/decisoes.md` (e para os documentos afetados) e toda alteração é commitada e enviada ao GitHub na mesma entrega.
 - **Checkpoint de revisão:** ao concluir a entrega de qualquer artefato revisado em `revisao/`, manter `git commit` + `git push` para `origin/main` (para inspeção imediata no OpenSCAD local no Windows 11), sem tocar em `SCAD/` ou `Para impressao/`.
 - **Promoção final (pós-aprovação):** ao exportar STLs aprovados para `Para impressao/`, organizar segundo os perfis **A–E (DEC-050)**, promover o `.scad` para `SCAD/`, atualizar a documentação (`docs/`) e sincronizar via `git commit` + `git push`.
