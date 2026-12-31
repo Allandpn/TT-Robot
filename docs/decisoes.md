@@ -8,6 +8,12 @@ Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
+### 31/12/2026 — Lâmina de saída invertida (`revisao/12_lamina_v1.scad` v3.0)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-056** | **Inverter a lâmina de saída conforme o rascunho do Allan (`lamina_invert.scad`, mesma malha de `STL/lamina_40_new.stl`), mantendo a aba e os 3 furos originais `[[22,68],[33,42],[33,68]]`** *(CAD em revisão: falta confirmar o sentido de giro e testar no cesto)* | A lâmina anterior não funcionou, segundo o Allan, e o cesto já está furado. A lâmina sai da mesma ponta da aba (`14,5°`), mas para o outro lado, por cima do furo de saída, até `-15,7°`. Diferenças em relação ao rascunho: base em `z = 41 mm` em vez de `24,5 mm`, para a bola da cavidade (`z = 0..40`) passar livre por baixo; e raiz recuada alguns milímetros para não bater na `contra_chapa_sup`. **Ponto aberto:** com a lâmina invertida, só o giro **horário** visto de cima desvia as bolas para o centro. No giro anti-horário, assumido até aqui (`docs/alimentador.md`), o vão entre a ponta e a parede é de cerca de `39 mm`, e a bola de `40 mm` encostada na parede prende ali. |
+
 ### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
 
 | ID | Decisão | Justificativa / Impacto |
