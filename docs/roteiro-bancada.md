@@ -23,7 +23,7 @@ Versão 2.1 — 31/12/2026 · **A ordem de trabalho agora é a de [`plano-eletro
 2. Ligar a `IEC`, medir com o multímetro na saída de cada placa e girar os trimpots com calma até travar exatamente:
    - **`LM2596 nº 1` (ESP32 + sensores):** **`5,05 V`** (`5,0–5,1 V`).
    - **`LM2596 nº 2` (anel de LED + `SN74AHCT125N`):** **`5,05 V`** (`5,0–5,1 V`).
-   - **`XL4015` (servos `DS3218 PRO` na cabeça):** **`6,50 V`** (**DEC-019**). O limite de corrente **não se ajusta em vazio**: seguir o bloco E4 do plano.
+   - **`XL4015` (servos `DS3218 PRO` na cabeça):** **`6,50 V`** (**DEC-019**). O limite de corrente **não se ajusta em vazio**: seguir a etapa 3.3 do plano.
 3. Marcar cada placa com etiqueta (`BUCK1-ESP`, `BUCK2-LED`, `XL-SERVOS`), pingar uma gotinha de esmalte/cola leve nos trimpots para não desregularem com vibração e desligar a `IEC`.
 
 ### Estágio 3 — Plaquinha perfurada (`SN74AHCT125N`) + Lógica isolada (`ESP32` + LED + IR)
@@ -52,7 +52,7 @@ Versão 2.1 — 31/12/2026 · **A ordem de trabalho agora é a de [`plano-eletro
 6. **Conferir frenagem ativa (*damped light*):** garantir que desacelerações sejam suaves (desativar/suavizar *damped light* se disponível no configurador BLHeli/Bluejay, para não gerar picos de retorno na fonte colmeia).
 
 ### Estágio 6 — Comissionamento dos servos da Mira B (`2 × DS3218 PRO`) — SEM BIELAS!
-1. **Com os servos soltos (SEM braços 25T e SEM bielas `683ZZ` acopladas!)**, alimentar os `2 × DS3218 PRO` pelo `XL4015` já regulado em **`6,50 V`**, limite `1,5 A` (sobe para `3,0–3,5 A` no bloco E11) e ligar os sinais vindos do `SN74AHCT125N` (`GPIO 19` = Giro, `GPIO 21` = Inclinação). O negativo do servo vai no `OUT−` do `XL4015`; o `GND` do sinal vai no `IN−`. **Não unir os dois (DEC-058).**
+1. **Com os servos soltos (SEM braços 25T e SEM bielas `683ZZ` acopladas!)**, alimentar os `2 × DS3218 PRO` pelo `XL4015` já regulado em **`6,50 V`**, limite `1,5 A` (sobe para `3,0–3,5 A` na etapa 6.2) e ligar os sinais vindos do `SN74AHCT125N` (`GPIO 19` = Giro, `GPIO 21` = Inclinação). O negativo do servo vai no `OUT−` do `XL4015`; o `GND` do sinal vai no `IN−`. **Não unir os dois (DEC-058).**
 2. Comandar ambos para a posição central (**`90°` = zero mecânico**).
 3. Validar direção de comando conforme convenção oficial **DEC-048**:
    - **Inclinação:** comando **negativo (`-`)** move para **CIMA** (batente PETG em **`-26°`**); comando **positivo (`+`)** move para **BAIXO** (batente PETG em **`+33°`**).
@@ -63,7 +63,7 @@ Versão 2.1 — 31/12/2026 · **A ordem de trabalho agora é a de [`plano-eletro
 
 ## 2. Fase 1.6 — Validação de Firmware v0 e Bluejay / DSHOT
 
-1. **Tirar as duas fontes da tomada e soltar o `+5 V` do `LM2596 nº 1`** antes de conectar o USB do PC, gravar [`firmware/src/main.cpp`](../firmware/src/main.cpp) (PlatformIO) no `ESP32 DevKit V1` (`GPIO 16, 17, 18` em PWM 200 Hz com rampa `0,8 s`; **a v0.2 não pode girar motores antes das correções da seção 5 do plano**), desconectar o USB e então energizar pela `IEC`.
+1. **Tirar as duas fontes da tomada e soltar o `+5 V` do `LM2596 nº 1`** antes de conectar o USB do PC, gravar [`firmware/src/main.cpp`](../firmware/src/main.cpp) (PlatformIO) no `ESP32 DevKit V1` (`GPIO 16, 17, 18` em PWM 200 Hz com rampa `0,8 s`; **a v0.2 não pode girar motores antes das correções da seção 4 do plano**), desconectar o USB e então energizar pela `IEC`.
 2. Verificar no boot/reset que nenhum ESC ou servo recebe pulso espúrio (motores 100% desarmados até comando explícito).
 3. **Teste obrigatório do cabo RJ45 longo (`2 m` — simulando Modo Chão):**
    - Sempre conferir **`XT60` plugado** e **`SINAL` no `SINAL` / `LED` no `LED`** (com o bloco duplo *poka-yoke* `23,0 mm`).

@@ -34,7 +34,7 @@ Ponto de partida único do projeto. **Atualizado em 11/12/2026.**
 | [`docs/geometria-cabeca.md`](docs/geometria-cabeca.md) | Geometria da cabeça (`L = 125 mm`), rodas, câmara beta, mira B, capas e conferência AIMY/Rhea | v1.5 — 02/12/2026 |
 | [`docs/alimentador.md`](docs/alimentador.md) | Alimentador MDF 6 mm (25 cm), 3× `608ZZ` em `r = 63` sem pista, 3 pedestais no fundo, motor `JGB37-520` excêntrico, lâmina e defletor | v1.4 — 04/12/2026 |
 | [`docs/eletrica-e-pinagem.md`](docs/eletrica-e-pinagem.md) | Diagrama de blocos, energia, 2 cabos RJ45, `74AHCT125`, mapa de GPIOs ESP32 e segurança | v8.0 — 02/12/2026 |
-| [`docs/plano-eletronica.md`](docs/plano-eletronica.md) | **Eletrônica em blocos `E0` a `E13`:** ordem, testes antes de energizar e o que dá para adiantar | v1.0 — 31/12/2026 |
+| [`docs/plano-eletronica.md`](docs/plano-eletronica.md) | **Eletrônica em 7 blocos e etapas:** ordem, testes antes de energizar e o que dá para adiantar | v2.0 — 31/12/2026 |
 | [`docs/diario-bancada.md`](docs/diario-bancada.md) | Medidas reais e situação de cada bloco | v1.0 — 31/12/2026 |
 | [`docs/roteiro-bancada.md`](docs/roteiro-bancada.md) | Roteiro seguro de bancada (1.5), validação Bluejay/DSHOT (1.6) e testes físicos (1.7) | v1.0 — 02/12/2026 |
 | [`docs/compras-e-recebimento.md`](docs/compras-e-recebimento.md) | Checklist completo de compras, impressões 3D e notas de montagem | v1.0 — 02/12/2026 |

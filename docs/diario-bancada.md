@@ -9,13 +9,14 @@ O Allan manda as medidas e fotos na conversa, e o Claude preenche este arquivo.
 | Bloco | Situação | Data | Observação |
 |---|---|---|---|
 | Mecânica | cesto montado com as peças plásticas | 31/12/2026 | informado pelo Allan |
-| S, E0 a E13 | não iniciado | — | nada soldado nem ligado, informado pelo Allan em 31/12/2026 |
+| 1.1 Treino de solda | em andamento, passo 1 enviado | 31/12/2026 | |
+| Demais etapas | não iniciado | — | nada soldado nem ligado, informado pelo Allan em 31/12/2026 |
 
 ## Inspeção por foto (31/12/2026)
 
 | Item | O que a foto mostra | Situação |
 |---|---|---|
-| Fonte colmeia `TH-12V10A` | Entrada `100–120 V 60 Hz` / `200–220 V 50 Hz`, saída `12 V 10 A`, 5 bornes, trimpot `VR1`. Não se vê chave seletora nem a gravação dos bornes. Peça torcida junto ao `LED1` | conferir antes do E7 |
+| Fonte colmeia `TH-12V10A` | Entrada `100–120 V 60 Hz` / `200–220 V 50 Hz`, saída `12 V 10 A`, 5 bornes, trimpot `VR1`. Não se vê chave seletora nem a gravação dos bornes. Peça torcida junto ao `LED1` | conferir antes da etapa 3.2 |
 | ESP32 30 pinos | Pinos já soldados, regulador `1117` de 3,3 V, micro-USB. Componente ao lado do botão `EN` parece levantado de um lado | **não ligar** até foto de perto |
 
 ## Identificação das placas
@@ -25,12 +26,12 @@ O Allan manda as medidas e fotos na conversa, e o Claude preenche este arquivo.
 | `TREINO` | `XL4015` nº 2 | `10,5 V`, limite por bloco | | | |
 | `BUCK1-ESP` | `LM2596` nº 1 | `5,05 V` | | | |
 | `BUCK2-LED` | `LM2596` nº 2 | `5,05 V` | | | |
-| `XL-SERVOS` | `XL4015` nº 1 | `6,50 V`, limite `1,5 A` até o E10; `3,0–3,5 A` no E11 | | | |
+| `XL-SERVOS` | `XL4015` nº 1 | `6,50 V`, limite `1,5 A` até a etapa 6.1; `3,0–3,5 A` na etapa 6.2 | | | |
 
 ## Modelo de registro
 
 ```
-### Bloco Ex, passo n — data
+### Bloco x, etapa x.y, passo n — data
 Desligado: (medida → esperado)
 Ligado:    (medida → esperado)
 Corrente:
