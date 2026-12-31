@@ -1,31 +1,36 @@
 // =====================================================================
 // Robo de tenis de mesa - PORTA TRASEIRA (180°), IEC C14 E GRADES LATERAIS (90°/270°)
-// Versao 1.2 — 30/12/2026 (v1.2: alojamento IEC C14 real 46,7x27,1x18,5 mm + trava traseira parafusada trava_iec_imp 2x M3)
+// Versao 1.3 — 30/12/2026 (v1.3: IEC C14 em sanduiche POR TRAS c/ medidas reais paquimetro 50,2x30,8x3,3 + 46,7x27,1x18,5 mm + colar bolso + trava_iec_imp 2x M3)
 //
 // Solucao termica passiva (efeito chamine cruzada Δh ~ 9-10 cm, meta ~38-40 cm² livres):
-//   - Tomada IEC C14 + interruptor + porta-fusivel REAL (medicao foto 30/12/2026):
-//       Corpo real: 46,7 x 27,1 x 18,5 mm (2 cantos chanfrados 4,5 mm no lado IEC; +12 mm fastons),
-//       aba frontal ~50,7 x 31,1 x 2,5 mm; rasgo CAD retangular limpo: 47,1 x 27,5 mm (+0,20 mm/lado)
-//       em parede frontal rigida de 2,5 mm + bolso traseiro 47,1 x 31,0 mm p/ alivio das 4 travas 1.0.
-//       Retencao 100% mecanica por trava traseira parafusada (trava_iec_imp) em 2x insertos M3!
+//   - Tomada IEC C14 + interruptor + porta-fusivel REAL (medicao paquimetro 30/12/2026):
+//       Aba frontal real: 50,2 x 30,8 x 3,3 mm; corpo principal atras da aba: 46,7 x 27,1 x 18,5 mm
+//       (chanfro 4,5 mm lado IEC -> face 18,0 mm; prof. plastica total = 21,8 mm; +12,0 mm fastons).
+//       Travamento 100% em sanduiche POR TRAS nos dois sentidos:
+//         1) Pela frente: parede frontal de retencao 2,0 mm c/ janela limpa 46,8 x 27,2 mm
+//            (sobrepoe 1,70 mm esq/dir e 1,80 mm topo/base sobre a aba -> impossivel escapar ao puxar!).
+//         2) Por tras: bolso 50,8 x 31,6 mm (+0,30/+0,40 mm/lado) com colar guia 2,0 mm ate x = -112,0 mm
+//            + trava traseira parafusada (trava_iec_imp) em 2x insertos M3 -> impossivel afundar ao plugar!
 //   - moldura_traseira_imp (Moldura Externa em 180°, h = 18..170 mm — 19 mm livre de suporte_parede!):
 //       Face frontal externa 100% PLANA (apoia em Z = 0 na impressao -> ZERO suporte!).
 //       Face traseira concava acompanha o cone real R_ext(h) (0,66° DEC-052).
-//       Recorte retangular unico no cesto PP: 96,0 x 128,0 mm (h = 30..158 mm, R 4 mm).
-//       Zona inferior (h = 30..66): rasgo exato IEC C14 (47,1 x 27,5 mm em parede 2,5 mm +
-//       bolso traseiro 47,1 x 31,0 mm aberto p/ cima na impressao = zero overhang!) +
-//       2 chefes traseiros de inserto M3 (Ø 10,0 mm em x = -104,5 mm, insertos Ø 4,0 x 6,7 mm
-//       entrando por tras, invisiveis pela frente!) + grade de entrada de ar frio (3 fendas
-//       verticais 4,5 x 30,0 mm) ao lado direito!
+//       Recorte retangular unico no cesto PP: 96,0 x 128,0 mm (h = 30..158 mm, R 4 mm — INALTERADO!).
+//       Zona inferior (h = 30..67,3): parede frontal 2,0 mm c/ janela limpa 46,8 x 27,2 mm +
+//       bolso traseiro 50,8 x 31,6 mm (alarga subindo em +Z_print = 0% overhang!) c/ colar guia
+//       54,8 x 35,6 mm ate x = -112,0 mm + 2 chefes traseiros de inserto M3 (Ø 10,0 mm em y = -40,8
+//       e +20,8 mm, assento x = -100,0 mm, insertos Ø 4,0 x 6,7 mm entrando por tras) + grade
+//       inferior de entrada de ar frio (2 fendas verticais 4,5 x 30,0 mm) ao lado direito!
 //       Zona superior (h = 70..158): janela livre de acesso (~90 x 84 mm) + 4 furos de
 //       inserto M3 (Ø 4,0 x 6,7 mm, alivio passante Ø 3,4 mm) nos 4 cantos p/ porta_traseira.
 //       Fixacao no cesto PP: 6 furos passantes Ø 3,4 mm c/ escareado 90° em Z = 0 (3 esq. +
 //       3 dir., usar 6x M3 x 25 escareados travados na contra_moldura_imp!).
 //   - trava_iec_imp (Trava Traseira Parafusada da IEC C14 — 100% Zero-Suporte):
-//       Quadro traseiro 65,6 x 32,4 x 3,55 mm c/ janela central livre 41,5 x 21,5 mm (100% dos
-//       6 terminais faston 220 V abertos e isolados) + 2 pernas Ø 10,0 mm apoiando nos 2 chefes M3
-//       da moldura (pre-carga positiva 0,05 mm sobre o corpo de 18,5 mm, usar 2x M3 x 12 DIN 912!).
-//       Face traseira plana (x = -96,0 mm) em Z = 0 na PEI, rebaixos Ø 6,2 mm + cone 42° = ZERO suporte!
+//       Quadro traseiro 71,6 x 33,0 x 3,55 mm (x = -94,15 .. -90,60 mm) c/ janela central livre
+//       42,6 x 23,6 mm (r = 1,0 mm; 100% dos 6 terminais faston 220 V e cabos livres; vigas 4,70 mm;
+//       sobreposicao 2,05 mm/lado em Y e 1,75 mm topo/base sobre corpo 46,7 x 27,1 mm) + 2 pernas
+//       cilindricas Ø 10,0 mm (x = -99,40 .. -94,15 mm, vao de aperto 0,60 mm ate x_iec_seat = -100,0 mm ->
+//       prensa 100% a traseira da IEC C14 com 2x M3 x 12 DIN 912, engate 5,10 mm nos insertos M3!).
+//       Face traseira plana (x = -90,60 mm) em Z = 0 na PEI, rebaixos Ø 6,2 x 2,5 mm + cone 42° = ZERO suporte!
 //   - contra_moldura_imp (Anel Interno de Reforco em 180° — 100% Zero-Suporte — INALTERADA v1.1):
 //       Acompanha R_int(h) (cone 0,66°), face interna 100% PLANA apoiada em Z = 0 na impressao!
 //       Janela central 96,0 x 128,0 mm + 6 alojamentos de porca sextavada M3 capturada
@@ -92,36 +97,39 @@ m3_porca_ch    = 5.65;       // sextavado CAD p/ porca real M3 = 5,3 mm (+0,35 f
 m3_porca_d     = m3_porca_ch / cos(30); // Ø circunscrito (~6,52 mm)
 m3_porca_h     = 3.6;        // profundidade do nicho sextavado (+ cone 45° de transicao!)
 
-/* [Tomada IEC C14 REAL (foto 30/12/2026) + Trava Traseira Parafusada (v1.2)] */
+/* [Tomada IEC C14 REAL (paquimetro 30/12/2026) + Sanduiche Traseiro (v1.3)] */
+iec_flange_w   = 50.2;       // largura real da aba frontal (paquimetro 30/12/2026)
+iec_flange_h   = 30.8;       // altura real da aba frontal
+iec_flange_t   = 3.3;        // espessura real da aba frontal
 iec_real_w     = 46.7;       // largura real do corpo principal (atras da aba frontal)
 iec_real_h     = 27.1;       // altura real do corpo principal
-iec_body_d     = 18.5;       // profundidade real do corpo plastico (atras da aba frontal)
+iec_body_d     = 18.5;       // profundidade real do corpo plastico (prof. plastica total = 3,3 + 18,5 = 21,8 mm)
 iec_bevel      = 4.5;        // chanfro real nos 2 cantos do lado da tomada IEC (face 18,0 mm)
-iec_flange_w   = 50.7;       // largura externa estimada da aba frontal (~2,0 mm/lado)
-iec_flange_h   = 31.1;       // altura externa estimada da aba frontal (~2,0 mm/lado)
-iec_flange_t   = 2.5;        // espessura da aba frontal
-iec_cad_w      = 47.1;       // rasgo CAD (+0,20 mm/lado — retangular limpo p/ chave esq. ou dir.)
-iec_cad_h      = 27.5;
-iec_par_fr     = 2.5;        // parede frontal rigida de encaixe limpo (2,5 mm)
-iec_bolso_w    = 47.1;       // bolso traseiro de alivio em H apenas p/ as 4 travas 1.0 (0% overhang!)
-iec_bolso_h    = 31.0;
-iec_prof_fant  = 30.5;       // 18,5 mm corpo + 12,0 mm terminais faston (fantasma CGAL)
-iec_y_cen      = -11.5;      // rasgo Y: -35,05..+12,05 mm | aba frontal: -36,85..+13,85 mm
-iec_h_cen      = 48.5;       // rasgo H: 34,75..62,25 mm (4,75 mm acima cut_h0; 7,75 mm abaixo porta_h0)
-iec_ins_off_y  = 27.8;       // 2x chefes/insertos M3 em y = -39,3 e +16,3 mm (Ø 10,0 mm)
-iec_boss_d     = 10.0;       // diametro dos chefes M3 na moldura e pernas da trava_iec
-iec_seat_d     = 13.5;       // face traseira plana dos 2 chefes M3 em x_iec_seat = -104,5 mm
+iec_faston_d   = 12.0;       // comprimento dos 6 terminais faston atras do corpo plastico
+iec_par_fr     = 2.0;        // parede frontal de retencao (x = -118,0 .. -116,0 mm)
+iec_win_fr_w   = 46.8;       // janela frontal limpa (sobrepoe 1,70 mm esq/dir sobre aba 50,2 mm)
+iec_win_fr_h   = 27.2;       // janela frontal limpa (sobrepoe 1,80 mm topo/base sobre aba 30,8 mm)
+iec_bolso_w    = 50.8;       // bolso traseiro da aba (+0,30 mm/lado em Y — alarga em +Z_print = 0% overhang!)
+iec_bolso_h    = 31.6;       // bolso traseiro da aba (+0,40 mm/lado em H — acomoda aba + 4 travas 1.0!)
+iec_colar_par  = 2.0;        // parede do colar retangular guia ao redor do bolso (54,8 x 35,6 mm)
+iec_colar_d    = 6.0;        // profundidade do colar (x = -118,0 .. -112,0 mm -> cobre aba 3,3 + 0,7 mm corpo!)
+iec_y_cen      = -10.0;      // bolso Y: -35,4..+15,4 mm | colar Y: -37,4..+17,4 mm
+iec_h_cen      = 49.5;       // bolso H: 33,7..65,3 mm | colar H: 31,7..67,3 mm (100% dentro 30..70!)
+iec_ins_off_y  = 30.8;       // 2x chefes/insertos M3 em y = -40,8 e +20,8 mm (Ø 10,0 mm -> -45,8..+25,8!)
+iec_boss_d     = 10.0;       // diametro dos chefes M3 na moldura e pernas cilindricas da trava_iec
+iec_seat_d     = 18.0;       // face traseira plana dos 2 chefes M3 em x_iec_seat = -100,00 mm
 
 // Trava traseira parafusada (trava_iec_imp — 2x M3 x 12 DIN 912)
-tr_frame_w     = 65.6;       // y = iec_y_cen +- 32,8 (-44,3..+21,3 mm, 100% dentro janela -48..+48!)
-tr_frame_h     = 32.4;       // h = iec_h_cen +- 16,2 (32,3..64,7 mm, 2,3 mm acima cut_h0!)
-tr_win_w       = 41.5;       // janela central livre dos 6 terminais faston 220 V (sobrepoe 2,60 mm/lado)
-tr_win_h       = 21.5;       // janela central livre dos terminais (sobrepoe 2,80 mm topo/base)
-tr_back_t      = 3.5;        // espessura atras do corpo 18,5 mm -> x_tr_back = -96,0 mm
+tr_frame_w     = 71.6;       // y = iec_y_cen +- 35,8 (-45,8..+25,8 mm, 100% dentro janela -48..+48!)
+tr_frame_h     = 33.0;       // h = iec_h_cen +- 16,5 (33,0..66,0 mm; 3,0 acima cut_h0; vigas 4,70 mm!)
+tr_win_w       = 42.6;       // janela central livre >= 42,5 mm (sobrepoe 2,05 mm/lado no corpo 46,7 mm)
+tr_win_h       = 23.6;       // janela central livre >= 23,5 mm (sobrepoe 1,75 mm topo/base no corpo 27,1 mm)
+tr_win_r       = 1.0;        // raio suave de canto (preserva abertura util >= 42,5 x 23,5 mm)
+tr_back_t      = 3.55;       // espessura do quadro atras da face de aperto -> x_tr_back = -90,60 mm
+tr_clamp_gap   = 0.60;       // vao entre ponta das pernas (-99,40) e chefes (-100,00) -> prensa firme + batente!
 tr_cbore_d     = 6.2;        // rebaixo p/ cabeca cilindrica M3 DIN 912 (Ø 5,5 mm real)
-tr_cbore_h     = 2.0;        // profundidade do rebaixo na face PEI Z = 0
+tr_cbore_h     = 2.5;        // profundidade do rebaixo na face PEI Z = 0
 tr_cone_h      = (tr_cbore_d - m3_pass) / (2 * tan(42)); // ~1,55 mm a 42° -> 0,00% overhang!
-tr_leg_in_y    = 24.0;       // alma de reforco ate +-24,0 mm (0,65 mm fora do corpo +-23,35 -> ZERO colisao!)
 
 /* [Moldura Traseira (180°) e Recorte no Cesto PP] */
 mold_w         = 116.0;      // largura externa (y = -58..+58 -> +-30°; >26 mm livre dos dentes!)
@@ -135,10 +143,10 @@ cut_h          = cut_h1 - cut_h0;   // 128,0 mm
 cut_r          = 4.0;        // raio de canto no recorte PP (evita trinca)
 
 x_mold_ext     = 118.0;      // face frontal externa plana da moldura (x = -118,0 mm)
-x_iec_seat     = -x_mold_ext + iec_seat_d;           // -104,50 mm (assento plano dos 2 chefes M3)
-x_tr_front     = x_iec_seat + 0.05;                  // -104,45 mm (0,05 mm folga simbolica CGAL)
-x_tr_clamp     = -x_mold_ext + iec_body_d - 0.05;    // -99,55 mm (pre-carga positiva 0,05 mm sobre 18,5 mm)
-x_tr_back      = -x_mold_ext + iec_body_d + tr_back_t; // -96,00 mm (face traseira plana em Z = 0 na PEI)
+x_iec_seat     = -x_mold_ext + iec_seat_d;           // -100,00 mm (assento plano dos 2 chefes M3)
+x_tr_front     = x_iec_seat + tr_clamp_gap;          // -99,40 mm (vao 0,60 mm p/ aperto positivo + batente!)
+x_tr_clamp     = -x_mold_ext + iec_par_fr + iec_flange_t + iec_body_d + 0.05; // -94,15 mm (0,05 folga CGAL atras de -94,20!)
+x_tr_back      = x_tr_clamp + tr_back_t;             // -90,60 mm (face traseira plana em Z = 0 na PEI)
 x_contra_in    = 92.0;       // face interna plana da contra-moldura (x = -92,0 mm)
 cesto_folga_r  = 0.08;       // folga radial simbolica de ajuste/CGAL contra superficie PP
 
@@ -165,13 +173,13 @@ jan_h1         = 156.0;      // topo da janela (alt. 84 mm)
 boss_canto_w   = 11.0;       // bloco de canto p/ inserto M3 (deixa centro 68 x 62 e abas 90 x 84!)
 
 /* [Ventilacao Traseira (Entrada Fria Inferior + Grade da Porta)] */
-// Entrada inferior ao lado direito do chefe M3 (+21,3 mm): 3 fendas verticais 4,5 x 30,0 mm (y = +22,75..+42,25)
-vent_inf_n     = 3;
+// Entrada inferior ao lado direito do chefe M3 (+25,8 mm): 2 fendas verticais 4,5 x 30,0 mm (y = +29,5..+41,5)
+vent_inf_n     = 2;
 vent_inf_w     = 4.5;
 vent_inf_bar   = 3.0;
 vent_inf_h     = 30.0;
-vent_inf_y_cen = 32.5;
-vent_inf_h_cen = 48.5;
+vent_inf_y_cen = 35.5;
+vent_inf_h_cen = 49.5;
 
 // Grade da porta traseira: 6 linhas x 2 colunas (nervura central 3,0 mm) = 12 fendas 37,5 x 4,5 mm
 vent_pt_rows   = 6;
@@ -205,15 +213,18 @@ area_vent_porta_cm2 = (vent_pt_rows * 2) * area_slot_obl(vent_pt_slot_w, vent_pt
 area_vent_gr1_cm2   = gr_vent_n * area_slot_obl(gr_vent_h, gr_vent_w) / 100.0;
 area_vent_total_cm2 = area_vent_inf_cm2 + area_vent_porta_cm2 + 2 * area_vent_gr1_cm2;
 
-echo(str("15_porta_traseira_cesto v1.2 | RECORTES PP: Traseiro (180°) = ", cut_w, " x ", cut_h,
+echo(str("15_porta_traseira_cesto v1.3 | RECORTES PP: Traseiro (180°) = ", cut_w, " x ", cut_h,
          " mm (h=", cut_h0, "..", cut_h1, ", R", cut_r, ") | 2x Laterais (90°/270°) = ",
          gr_cut_w, " x ", gr_cut_h, " mm (h=", gr_h_cen - gr_cut_h/2, "..", gr_h_cen + gr_cut_h/2,
          ", R", cut_r, ")"));
-echo(str("15_porta_traseira_cesto v1.2 | IEC C14 REAL: corpo ", iec_real_w, " x ", iec_real_h,
-         " x ", iec_body_d, " mm -> rasgo CAD ", iec_cad_w, " x ", iec_cad_h,
-         " mm + trava_iec_imp 2x M3 x 12 DIN 912 (engate ", round((12.0 - (x_tr_back - x_tr_front - tr_cbore_h))*100)/100,
-         " mm nos insertos M3)"));
-echo(str("15_porta_traseira_cesto v1.2 | VENTILACAO LIVRE: Inf. 180° = ",
+echo(str("15_porta_traseira_cesto v1.3 | IEC C14 SANDUICHE POR TRAS: aba ", iec_flange_w, " x ", iec_flange_h,
+         " x ", iec_flange_t, " mm + corpo ", iec_real_w, " x ", iec_real_h, " x ", iec_body_d,
+         " mm -> janela frontal ", iec_win_fr_w, " x ", iec_win_fr_h, " mm (par. ", iec_par_fr,
+         " mm) + bolso ", iec_bolso_w, " x ", iec_bolso_h, " mm + trava_iec_imp janela ", tr_win_w, " x ", tr_win_h,
+         " mm (sobrep. ", round((iec_real_w - tr_win_w)/2*100)/100, " mm/lado Y, ",
+         round((iec_real_h - tr_win_h)/2*100)/100, " mm topo/base H; 2x M3 x 12 DIN 912, engate ",
+         round((12.0 - (x_tr_back - x_iec_seat - tr_cbore_h))*100)/100, " mm nos insertos M3)"));
+echo(str("15_porta_traseira_cesto v1.3 | VENTILACAO LIVRE: Inf. 180° = ",
          round(area_vent_inf_cm2*100)/100, " cm² | Porta 180° = ",
          round(area_vent_porta_cm2*100)/100, " cm² | 2x Grades 90°/270° = ",
          round(2*area_vent_gr1_cm2*100)/100, " cm² (", round(area_vent_gr1_cm2*100)/100,
@@ -299,46 +310,55 @@ module moldura_traseira() {
                             rect_arred_2d(cut_w - 6.0, cut_h - 6.0, r = 3.0);
                     }
             }
-            // 2.2b 2 chefes/blocos de inserto M3 traseiros p/ trava_iec_imp (x = -x_mold_ext .. x_iec_seat)
-            //      Ligados a borda do rasgo IEC por aba de reforco de 10,0 mm -> crescem retos em +Z_print (0% overhang!)
+            // 2.2b Colar retangular traseiro do bolso IEC C14 (54,8 x 35,6 mm, parede 2,0 mm, x = -118,0 .. -112,0 mm)
+            //      Mantem o conector 100% guiado em Y/H (cobre aba 3,3 mm + 0,7 mm do corpo) mesmo onde o cesto curva!
+            //      Cresce reto em +Z_print (Z = 0..6,0 mm) -> 0,00% overhang!
+            extrude_x(-x_mold_ext, iec_colar_d)
+                translate([iec_y_cen, iec_h_cen])
+                    square([iec_bolso_w + 2*iec_colar_par, iec_bolso_h + 2*iec_colar_par], center = true);
+
+            // 2.2c 2 chefes/blocos de inserto M3 traseiros p/ trava_iec_imp (x = -118,0 .. -100,00 mm)
+            //      Conectados ao colar do bolso via hull() -> crescem retos em +Z_print (0,00% overhang!)
             extrude_x(-x_mold_ext, iec_seat_d)
                 for (sy = [-1, 1]) {
                     hull() {
                         translate([iec_y_cen + sy * iec_ins_off_y, iec_h_cen])
                             circle(d = iec_boss_d, $fn = 32);
-                        translate([iec_y_cen + sy * (iec_cad_w/2), iec_h_cen])
+                        translate([iec_y_cen + sy * (iec_bolso_w/2), iec_h_cen])
                             square([0.2, iec_boss_d], center = true);
                     }
                 }
         }
 
-        // 2.3 Rasgo exato IEC C14 (47,1 x 27,5 mm) atravessando a parede frontal rigida de 2,5 mm
+        // 2.3 Janela frontal limpa IEC C14 (46,8 x 27,2 mm) atravessando a parede frontal de retencao (2,0 mm)
+        //     Sobrepoe 1,70 mm esq/dir e 1,80 mm topo/base sobre a aba 50,2 x 30,8 mm -> impossivel escapar pela frente!
         extrude_x(-x_mold_ext - 1.0, 26.0)
             translate([iec_y_cen, iec_h_cen])
-                square([iec_cad_w, iec_cad_h], center = true);
+                square([iec_win_fr_w, iec_win_fr_h], center = true);
 
-        // 2.4 Bolso traseiro aliviado das 4 travas 1.0 da IEC C14 (47,1 x 31,0 mm atras dos 2,5 mm frontais!)
-        //     Na impressao (+X = +Z_print), o bolso ALARGA em H subindo -> 0,00% overhang!
+        // 2.4 Bolso traseiro da aba frontal IEC C14 (50,8 x 31,6 mm atras de x = -116,0 mm / Z_print >= 2,0 mm!)
+        //     Folga +0,30 mm/lado em Y e +0,40 mm/lado em H p/ aba 50,2 x 30,8 + 4 travas 1.0.
+        //     Na impressao (+X = +Z_print), o bolso ALARGA subindo -> 0,00% overhang!
         extrude_x(-x_mold_ext + iec_par_fr, 26.0)
             translate([iec_y_cen, iec_h_cen])
                 square([iec_bolso_w, iec_bolso_h], center = true);
 
-        // 2.4b Limpeza traseira atras de x_iec_seat (-104,5 mm) nos 2 chefes M3 -> assentos 100% coplanares!
+        // 2.4b Limpeza traseira atras de x_iec_seat (-100,00 mm) nos 2 chefes M3 -> assentos 100% coplanares!
         for (sy = [-1, 1]) {
             translate([x_iec_seat, iec_y_cen + sy * iec_ins_off_y, iec_h_cen])
                 rotate([0, 90, 0])
                     cylinder(d = iec_boss_d + 1.0, h = 15.0, $fn = 32);
         }
 
-        // 2.4c 2 furos de inserto M3 (Ø 4,0 x 6,7 mm) entrando POR TRAS a partir de x_iec_seat (-104,5 mm)
-        //      (sobram 6,8 mm de parede solida ate a face frontal -118,0 -> 100% invisiveis e ZERO overhang!)
+        // 2.4c 2 furos de inserto M3 (Ø 4,0 x 6,7 mm) entrando POR TRAS a partir de x_iec_seat (-100,00 mm)
+        //      (sobram 11,3 mm de parede solida ate a face frontal -118,0 -> 100% invisiveis e ZERO overhang!)
         for (sy = [-1, 1]) {
             translate([x_iec_seat + 0.5, iec_y_cen + sy * iec_ins_off_y, iec_h_cen])
                 rotate([0, -90, 0])
                     cylinder(d = ins_d, h = ins_p + 0.5, $fn = 24);
         }
 
-        // 2.5 Grade inferior de entrada de ar frio (3 fendas verticais 4,5 x 30,0 mm)
+        // 2.5 Grade inferior de entrada de ar frio (2 fendas verticais 4,5 x 30,0 mm)
         pitch_inf = vent_inf_w + vent_inf_bar;
         extrude_x(-x_mold_ext - 1.0, 26.0)
             for (i = [0 : vent_inf_n - 1]) {
@@ -375,44 +395,37 @@ module moldura_traseira() {
 }
 
 // =====================================================================
-// 2B. TRAVA TRASEIRA PARAFUSADA DA IEC C14 (trava_iec_imp — v1.2)
-//     Apoia na face traseira plana dos 2 chefes M3 da moldura (x = -104,5 mm)
-//     e aplica pre-carga positiva (0,05 mm) sobre o corpo plastico de 18,5 mm da IEC C14.
-//     Na impressao: face traseira plana (x_tr_back = -96,0 mm) em Z = 0 (-X -> +Z_print),
-//     rebaixo Ø 6,2 mm + cone 42° + pernas subindo retas -> 0,00% overhang!
+// 2B. TRAVA TRASEIRA PARAFUSADA DA IEC C14 (trava_iec_imp — v1.3)
+//     Prensa a traseira da IEC C14 (x = -94,20 mm) em sanduiche contra a parede
+//     frontal de 2,0 mm da moldura, com vao de 0,60 mm entre a ponta das 2 pernas
+//     (-99,40 mm) e os 2 chefes M3 (-100,00 mm) para aperto firme + batente anti-flexao!
+//     Na impressao: face traseira plana (x_tr_back = -90,60 mm) em Z = 0 (-X -> +Z_print),
+//     rebaixo Ø 6,2 x 2,5 mm + cone 42° + 2 pernas cilindricas subindo retas -> 0,00% overhang!
 // =====================================================================
 module trava_iec() {
     difference() {
         union() {
-            // 2B.1 Quadro traseiro de aperto (x = -99,55 .. -96,00 mm, esp. 3,55 mm)
+            // 2B.1 Quadro traseiro de aperto (x = -94,15 .. -90,60 mm, esp. 3,55 mm)
             extrude_x(x_tr_clamp, x_tr_back - x_tr_clamp)
                 translate([iec_y_cen, iec_h_cen])
                     rect_arred_2d(tr_frame_w, tr_frame_h, r = 5.0);
 
-            // 2B.2 2 pernas/colunas verticais (x = -104,45 .. -99,55 mm, Ø 10,0 mm recortadas em +-23,55 mm)
-            //      Face interna plana em +-iec_cad_w/2 (+0,20 mm/lado folga sobre IEC 46,7 mm, congruente
-            //      aos 2 chefes M3 da moldura). Nascem 100% sobre o quadro -> 0,00% overhang!
+            // 2B.2 2 pernas cilindricas Ø 10,0 mm (x = -99,40 .. -94,15 mm) em y = iec_y_cen +- 30,8 mm
+            //      Borda interna +-25,8 mm -> 2,45 mm livre do corpo IEC (+-23,35 mm)!
+            //      Nascem 100% sobre o quadro -> 0,00% overhang!
             extrude_x(x_tr_front, (x_tr_clamp - x_tr_front) + 0.1)
-                difference() {
-                    for (sy = [-1, 1]) {
-                        hull() {
-                            translate([iec_y_cen + sy * iec_ins_off_y, iec_h_cen])
-                                circle(d = iec_boss_d, $fn = 32);
-                            translate([iec_y_cen + sy * (tr_leg_in_y + 0.05), iec_h_cen])
-                                square([0.1, iec_boss_d], center = true);
-                        }
-                    }
-                    translate([iec_y_cen, iec_h_cen])
-                        square([iec_cad_w, tr_frame_h + 2.0], center = true);
+                for (sy = [-1, 1]) {
+                    translate([iec_y_cen + sy * iec_ins_off_y, iec_h_cen])
+                        circle(d = iec_boss_d, $fn = 32);
                 }
         }
 
-        // 2B.3 Janela central livre dos 6 terminais faston 220 V (41,5 x 21,5 mm, cantos r = 2,0 mm)
+        // 2B.3 Janela central livre dos 6 terminais faston e cabos 220 V (42,6 x 23,6 mm, cantos r = 1,0 mm)
         extrude_x(x_tr_front - 1.0, (x_tr_back - x_tr_front) + 2.0)
             translate([iec_y_cen, iec_h_cen])
-                rect_arred_2d(tr_win_w, tr_win_h, r = 2.0);
+                rect_arred_2d(tr_win_w, tr_win_h, r = tr_win_r);
 
-        // 2B.4 2 furos passantes M3 (Ø 3,4 mm) + rebaixo Ø 6,2 x 2,0 mm na face PEI Z = 0 + cone 42°
+        // 2B.4 2 furos passantes M3 (Ø 3,4 mm) + rebaixo Ø 6,2 x 2,5 mm na face PEI Z = 0 + cone 42°
         for (sy = [-1, 1]) {
             translate([x_tr_back + 0.05, iec_y_cen + sy * iec_ins_off_y, iec_h_cen])
                 rotate([0, -90, 0]) {
@@ -624,47 +637,50 @@ module suportes_parede_ref() {
         }
 }
 
-// Fantasma da tomada IEC C14 + interruptor + porta-fusivel REAL (foto 30/12/2026):
-//   - Corpo 46,7 x 27,1 x 18,4 mm (folga CGAL 0,05 mm contra trava_iec) c/ 2 cantos chanfrados 4,5 mm
-//   - Aba frontal 50,7 x 31,1 x 2,5 mm apoiada na face externa plana (-118,0 mm, folga CGAL 0,05 mm)
-//   - 4 travas 1.0 nas faces +-h (atras de 2,6 mm, proj. 1,4 mm -> livres no bolso 31,0 mm!)
-//   - 6 terminais faston 220 V saindo 100% livres pela janela 41,5 x 21,5 mm da trava_iec!
+// Fantasma da tomada IEC C14 + interruptor + porta-fusivel REAL (paquimetro 30/12/2026):
+//   - Encaixe em sanduiche POR TRAS:
+//     * Aba frontal 50,2 x 30,8 x 3,3 mm: x = -115,95 .. -112,65 mm (0,05 mm folga CGAL atras da parede -116,0!)
+//     * Corpo principal 46,7 x 27,1 x 18,5 mm (chanfro 4,5 mm): x = -112,70 .. -94,20 mm (0,05 mm livre de x_tr_clamp = -94,15!)
+//     * 4 travas 1.0 nas faces +-h (atras da aba, proj. 1,4 mm -> 0,85 mm livres no bolso 31,6 mm!)
+//     * 6 terminais faston 220 V (+12,0 mm ate x = -82,20 mm) saindo 100% livres pela janela 42,6 x 23,6 mm da trava_iec!
 module iec_c14_fantasma() {
     w2 = iec_real_w / 2;
     h2 = iec_real_h / 2;
     b  = iec_bevel;
+    x_aba0  = -x_mold_ext + iec_par_fr + 0.05;               // -115,95 mm (0,05 folga CGAL atras de -116,0)
+    x_body0 = -x_mold_ext + iec_par_fr + iec_flange_t;       // -112,70 mm (sobrepoe 0,05 mm na aba p/ solido unico)
+    x_body1 = x_body0 + iec_body_d;                          // -94,20 mm (0,05 folga CGAL antes de x_tr_clamp = -94,15)
 
-    // Corpo principal chanfrado (termina em x = -118,0 + 18,40 = -99,60 mm -> 0,05 mm livre de x_tr_clamp!)
+    // Aba frontal retida por tras da parede de 2,0 mm (50,2 x 30,8 x 3,3 mm)
+    color([0.22, 0.22, 0.24])
+        extrude_x(x_aba0, iec_flange_t)
+            translate([iec_y_cen, iec_h_cen])
+                rect_arred_2d(iec_flange_w, iec_flange_h, r = 2.0);
+
+    // Corpo principal chanfrado (46,7 x 27,1 x 18,5 mm, termina em x = -94,20 mm)
     color("DimGray")
-        extrude_x(-x_mold_ext - 0.06, (iec_body_d - 0.10) + 0.06)
+        extrude_x(x_body0, iec_body_d)
             translate([iec_y_cen, iec_h_cen])
                 polygon([
                     [-w2 + b, -h2], [ w2, -h2], [ w2,  h2],
                     [-w2 + b,  h2], [-w2,  h2 - b], [-w2, -h2 + b]
                 ]);
 
-    // Aba frontal externa (~50,7 x 31,1 x 2,5 mm, folga simbolica CGAL 0,05 mm na frente de -118,0 mm)
-    color([0.22, 0.22, 0.24])
-        extrude_x(-x_mold_ext - iec_flange_t - 0.05, iec_flange_t)
-            translate([iec_y_cen, iec_h_cen])
-                rect_arred_2d(iec_flange_w, iec_flange_h, r = 2.0);
-
-    // 4 travas 1.0 nas faces +-h (atras de 2,6 mm, proj. 1,4 mm -> dentro do bolso traseiro 31,0 mm!)
+    // 4 travas 1.0 nas faces +-h atras da aba (proj. 1,4 mm -> dentro do bolso 31,6 mm!)
     color([0.32, 0.32, 0.35])
-        extrude_x(-x_mold_ext + iec_par_fr + 0.10, 5.0)
+        extrude_x(x_body0 + 0.10, 5.0)
             for (sy = [-1, 1], sh = [-1, 1]) {
                 translate([iec_y_cen + sy * 12.5, iec_h_cen + sh * (h2 + 0.70)])
                     square([5.0, 1.4], center = true);
             }
 
     // 6 terminais faston 220 V (3 lado IEC + 3 lado chave/fusivel) passando 100% livres pela trava_iec
-    faston_len = iec_prof_fant - (iec_body_d - 0.10); // ~12,1 mm
     faston_pts = [
         [-15.5,  5.5], [-15.5, -5.5], [-10.0,  0.0],
         [  6.0,  0.0], [ 13.0,  5.5], [ 13.0, -5.5]
     ];
     color("Goldenrod")
-        extrude_x(-x_mold_ext + (iec_body_d - 0.10) - 0.05, faston_len + 0.05)
+        extrude_x(x_body1 - 0.05, iec_faston_d + 0.05)
             for (p = faston_pts) {
                 translate([iec_y_cen + p[0], iec_h_cen + p[1]])
                     square([0.8, 4.8], center = true);
@@ -682,7 +698,7 @@ module moldura_traseira_imp() {
 }
 
 module trava_iec_imp() {
-    // Face traseira plana (x = x_tr_back = -96,0 mm) rotacionada p/ Z = 0 (-X -> +Z)!
+    // Face traseira plana (x = x_tr_back = -90,60 mm) rotacionada p/ Z = 0 (-X -> +Z)!
     rotate([0, 90, 0])
         translate([-x_tr_back, -iec_y_cen, -iec_h_cen])
             trava_iec();
@@ -720,7 +736,7 @@ module t_colisao_porta_cesto() {
     intersection() { moldura_traseira(); porta_traseira(); }
     // 3. Contra-moldura x Porta traseira
     intersection() { contra_moldura(); porta_traseira(); }
-    // 4. Trava IEC (afastada 0,05 mm na face -104,5) x (Moldura + Contra-moldura + Porta + Cesto + 2x Grades)
+    // 4. Trava IEC (pernas em -99,40, quadro em -94,15..-90,60) x (Moldura + Contra-moldura + Porta + Cesto + 2x Grades)
     intersection() {
         trava_iec();
         union() {
@@ -728,7 +744,7 @@ module t_colisao_porta_cesto() {
             cesto_recortado(); grade_vent_90(); grade_vent_270();
         }
     }
-    // 5. IEC C14 fantasma (corpo + aba + 4 travas 1.0 + 6 fastons) x (Moldura + Trava IEC + Contra-moldura + Porta + Cesto)
+    // 5. IEC C14 fantasma (aba presa atras de -116,0 + corpo + 4 travas + 6 fastons) x (Moldura + Trava IEC + Contra-moldura + Porta + Cesto)
     intersection() {
         iec_c14_fantasma();
         union() { moldura_traseira(); trava_iec(); contra_moldura(); porta_traseira(); cesto_recortado(); }
@@ -763,10 +779,11 @@ module montagem_completa(exp = 0) {
     color("LightSlateGray", 0.25) cesto_recortado();
     color("Orange", 0.70) suportes_parede_ref();
     color("DarkSlateGray")  translate([-exp * 1.0, 0, 0]) moldura_traseira();
-    color("MediumSeaGreen") translate([ exp * 1.8, 0, 0]) trava_iec();
-    color("SteelBlue")      translate([ exp * 1.0, 0, 0]) contra_moldura();
+    color("SteelBlue")      translate([ exp * 0.9, 0, 0]) contra_moldura();
+    // Na vista explodida (exp > 0), IEC C14 entra POR TRAS (+X) prensada pela trava_iec!
+    translate([ exp * 1.6, 0, 0]) iec_c14_fantasma();
+    color("MediumSeaGreen") translate([ exp * 2.8, 0, 0]) trava_iec();
     color("Crimson")        translate([-exp * 2.2, 0, 0]) porta_traseira();
-    translate([-exp * 1.8, 0, 0]) iec_c14_fantasma();
     color("DarkOrange")     translate([0,  exp * 1.2, 0]) grade_vent_90();
     color("DarkOrange")     translate([0, -exp * 1.2, 0]) grade_vent_270();
 }
@@ -778,7 +795,7 @@ if (peca == "montagem") {
 } else if (peca == "corte") {
     difference() {
         montagem_completa(exp = 0);
-        // Corte vertical em y = iec_y_cen (-11,5 mm) revelando IEC C14, trava_iec, moldura, PP e contra-moldura
+        // Corte vertical em y = iec_y_cen (-10,0 mm) revelando aba IEC presa atras da parede 2,0 mm, colar e trava_iec
         translate([-180, iec_y_cen, -20]) cube([360, 200, 300]);
     }
 } else if (peca == "moldura_traseira_imp") {
