@@ -8,11 +8,11 @@ Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
-### 31/12/2026 — Lâmina de saída invertida (`revisao/12_lamina_v1.scad` v3.0)
+### 31/12/2026 — Lâmina de saída invertida (`revisao/12_lamina_v1.scad` v3.1)
 
 | ID | Decisão | Justificativa / Impacto |
 |---|---|---|
-| **DEC-056** | **Inverter a lâmina de saída conforme o rascunho do Allan (`lamina_invert.scad`, mesma malha de `STL/lamina_40_new.stl`), mantendo a aba e os 3 furos originais `[[22,68],[33,42],[33,68]]`** *(CAD em revisão: falta confirmar o sentido de giro e testar no cesto)* | A lâmina anterior não funcionou, segundo o Allan, e o cesto já está furado. A lâmina sai da mesma ponta da aba (`14,5°`), mas para o outro lado, por cima do furo de saída, até `-15,7°`. Diferenças em relação ao rascunho: base em `z = 41 mm` em vez de `24,5 mm`, para a bola da cavidade (`z = 0..40`) passar livre por baixo; e raiz recuada alguns milímetros para não bater na `contra_chapa_sup`. **Ponto aberto:** com a lâmina invertida, só o giro **horário** visto de cima desvia as bolas para o centro. No giro anti-horário, assumido até aqui (`docs/alimentador.md`), o vão entre a ponta e a parede é de cerca de `39 mm`, e a bola de `40 mm` encostada na parede prende ali. |
+| **DEC-056** | **Inverter a lâmina de saída usando como base a peça já impressa (`lamina_40_imp`), que serviu de molde para a furação do cesto, e o rascunho do Allan (`lamina_invert.scad`, mesma malha de `STL/lamina_40_new.stl`)** *(CAD v3.1 em revisão: falta testar no cesto)* | A lâmina anterior não funcionou, segundo o Allan, e o cesto já está furado. **Mantido da peça impressa:** aba inteira (`13°..38°`, `z = 24,5..78`), 3 furos `[[22,68],[33,42],[33,68]]`, distância do disco e distância da `contra_chapa_sup`. **Inversão:** a lâmina antiga girada `77,133°`, como no rascunho. **Acrescentado:** emenda maciça entre lâmina e aba; `1 mm` de folga entre a parte nova e a contra-chapa; alívio na face de fora, porque sem ele a bola da cavidade apertava `2 a 3 mm` entre a lâmina e a borda do furo de saída; `3,5 mm` a mais na face de dentro para compensar. **Premissa:** giro anti-horário visto de cima, como em `docs/alimentador.md`. **Histórico:** a v3.0 (commit `f3d4c20`) partiu da v2.0 elevada, que nunca foi impressa, e foi descartada a pedido do Allan. |
 
 ### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
 

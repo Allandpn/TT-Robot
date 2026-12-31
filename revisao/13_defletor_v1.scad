@@ -121,7 +121,7 @@ module cena_completa(parede = true) {
     circulo_motor(); anel(); pista(); cubo_disco();
     for (i = [0 : n_ped - 1]) rotate(ang_ped + i * 360 / n_ped) { pedestal(); rolamento(); }
     rotate(ang_disco) disco_cima(false);
-    lamina(); bola_desviada();
+    lamina(); bolas_cavidade();
     color("Gold", 0.45) translate([R_cesto + 17, 0, bola_d/2]) sphere(d = bola_d, $fn = 48);
     defletor(); braco(); parafuso_haste(); bola_no_defletor();
     bola_cavidade(rotate_cav);

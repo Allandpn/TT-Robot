@@ -90,7 +90,7 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 ### Passo 3.4 — Lâmina de Saída · `+13°..+38°` (`revisao/12_lamina_v1.scad`)
 > **ATENÇÃO AO LADO CORRETO!** O disco gira no sentido **anti-horário visto de cima (`+ângulo`)**: a bola vem de `270°` (esquerda de quem olha a frente por fora), passa pelo furo `0°` e segue para `+90°` (**DIREITA** de quem olha a frente por fora!). Portanto, olhando o cesto **DE FRENTE por fora (`0°`)**, a lâmina fica à **DIREITA** do furo de saída `Ø 50 mm` (logo depois da `contra_chapa_sup`, que termina em `12,6°`).
 
-> **DEC-056 (31/12):** a lâmina invertida v3.0 usa estes mesmos 3 furos. Cesto já furado não precisa de furo novo.
+> **DEC-056 (31/12):** a lâmina invertida v3.1 usa estes mesmos 3 furos. Cesto já furado não precisa de furo novo.
 
 - Marque os **`3` furos `Ø 3,4 mm`** a partir da linha vertical de `0°` (para a **DIREITA** olhando de frente):
   - **Furo 1:** `22°` → **arco externo `44,9 mm`** de `0°`, altura **`h = 299,3 mm`**
