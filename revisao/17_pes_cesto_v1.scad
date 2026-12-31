@@ -1,6 +1,9 @@
 // =====================================================================
 // Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + CALCO INTERNO + MDF NAVAL 15 mm
-// Versao 3.2 — 31/12/2026 — EM REVISAO (nao promovida; a v2.1 continua em SCAD/)
+// Versao 3.3 — 31/12/2026 — EM REVISAO (nao promovida; a v2.1 continua em SCAD/)
+//
+// Novidades v3.2 -> v3.3 (DEC-054):
+//   - Cabeca real medida: 9,7 mm entre faces. Bolso sextavado ajustado de 10,4 p/ 10,2 mm (folga 0,5).
 //
 // Novidades v3.1 -> v3.2 (DEC-054):
 //   - Cabeca real do sextavado tem ~4,5 mm de altura (medida do Allan; a norma da 4,0). Bolso 5 -> 6 mm e
@@ -129,9 +132,9 @@ bolt_y         = 18.0;       // afastamento simetrico em Y (igual a v2.1)
 bolt_len       = 39.5;       // rosca REAL, sem a cabeca (medida do Allan, 31/12)
 bolt_rosca_d   = 6.0;
 bolt_d         = 6.6;        // furo passante M6
-cab_ch         = 10.0;       // cabeca sextavada M6 entre faces (norma; CONFERIR no paquimetro)
+cab_ch         = 9.7;        // cabeca sextavada REAL entre faces (medida do Allan, 31/12)
 cab_h          = 4.5;        // altura REAL da cabeca (medida do Allan, 31/12)
-cab_folga      = 0.4;        // folga total entre faces no bolso
+cab_folga      = 0.5;        // folga total entre faces no bolso
 bolso_h        = 6.0;        // fundo do bolso acima da mesa (cabeca fica 1,5 mm acima do tampo, sem contar o pad)
 porca_ch       = 9.6;        // porca M6 real (medida 10/12)
 porca_h        = 5.0;        // altura da porca M6 (norma)
@@ -185,7 +188,7 @@ z_porca_top    = z_mdf_top - mdf_reb_h + arr_h + porca_h; // topo da porca
 rosca_sobra    = z_ponta - z_porca_top;                   // rosca que passa da porca
 petg_aperto_h  = z_pp_bot + fundo_dz_ext(r_bolt_calc) - z_cab; // PETG acima da cabeca
 
-echo(str("17_pes_cesto v3.2 | M6x", bolt_len, ": pilha ", pilha_total, " mm - bolso ", bolso_h,
+echo(str("17_pes_cesto v3.3 | M6x", bolt_len, ": pilha ", pilha_total, " mm - bolso ", bolso_h,
          " - rebaixo MDF ", mdf_reb_h, " = ", pilha_total - bolso_h - mdf_reb_h, " mm presos | rosca alem da porca ",
          rosca_sobra, " mm | ponta ", z_ponta - z_mdf_top, " mm acima do MDF | PETG acima da cabeca ", petg_aperto_h,
          " mm | enxerto no furo +", fundo_dz_ext(r_bolt_calc), " mm"));
