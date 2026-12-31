@@ -44,18 +44,19 @@ Papéis: `eletronica-projetista` prepara, `robotica-firmware` cuida do código e
 O Claude envia um passo por vez, dizendo o bloco e a etapa. O texto abaixo é a referência técnica de cada etapa.
 
 ### Bloco 1 — Soldas e cabos, sem energia
-Nada é energizado neste bloco. Trabalhe em lugar ventilado, com óculos, e lave as mãos no fim. Solde os fios **antes** de encaixar o conector no plástico do cesto, porque o PETG amolece perto de `70 °C`.
+Nada é energizado neste bloco. Solde os fios **antes** de encaixar o conector no plástico do cesto, porque o PETG amolece perto de `70 °C`.
 
 Aprovação de cada solda: brilhante e em cone, fio não se move ao puxar, bipe toca de ponta a ponta (menos de `0,5 Ω`) e **não** toca com o vizinho.
 
 **1.1 Treino de solda**
-1. Preparar a bancada: ferro limpo e estanhado, 6 pedaços de fio de 10 cm.
-2. Primeira emenda, sem termorretrátil, para inspeção.
-3. Mais 2 emendas com termorretrátil. Bipe e teste de puxar.
-4. 3 resistores na sobra da placa perfurada. Não usar os de `150 Ω`, `330 Ω`, `1 kΩ` e `10 kΩ`.
+Dispensado em 31/12/2026: o Allan já sabe soldar. As fichas explicam o porquê de cada ligação e o que pode queimar, não a técnica de solda.
 
 **1.2 Conectores de força XT60**
-`XT60` do painel e do rabicho da cabeça. Encaixar macho e fêmea durante a solda, para o plástico não entortar os pinos. Lado chanfrado = `+`.
+1. **Painel:** `XT60` fêmea (bico com 2 furos), fio `2,5 mm²`, 50 cm. Fêmea do lado que tem energia, porque os contatos ficam escondidos. Ponta livre sem terminal, para passar depois pela `trava_xt60`.
+2. **Rabicho da cabeça:** `XT60` macho, fio de silicone `16 AWG`.
+3. **Conferência do par encaixado:** `+` com `+`, `−` com `−`, sem curto entre os dois.
+
+Polaridade: seguir as marcas `+` e `−` gravadas no próprio corpo, nunca o formato, porque as fontes divergem sobre qual lado é o positivo ([uma](https://flymod.net/en/txt/power_connector_faq), [outra](https://www.cloudynights.com/forums/topic/991960-paramount-xt60-details/)). Polaridade trocada aqui queima os 3 ESCs e o `XL4015` de uma vez. Encaixar macho e fêmea durante a solda, para o plástico não entortar os pinos, mas soldar um conector por vez.
 
 **1.3 Cabos de rede RJ45**
 Rabichos RJ45, com continuidade dos 8 fios, inclusive entre fios vizinhos.

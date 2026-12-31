@@ -9,7 +9,8 @@ O Allan manda as medidas e fotos na conversa, e o Claude preenche este arquivo.
 | Bloco | Situação | Data | Observação |
 |---|---|---|---|
 | Mecânica | cesto montado com as peças plásticas | 31/12/2026 | informado pelo Allan |
-| 1.1 Treino de solda | em andamento, passo 1 enviado | 31/12/2026 | |
+| 1.1 Treino de solda | dispensada | 31/12/2026 | o Allan já sabe soldar |
+| 1.2 Conectores XT60 | em andamento, passo 1 enviado | 31/12/2026 | |
 | Demais etapas | não iniciado | — | nada soldado nem ligado, informado pelo Allan em 31/12/2026 |
 
 ## Inspeção por foto (31/12/2026)
