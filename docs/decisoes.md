@@ -8,6 +8,13 @@ Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
+### 31/12/2026 — Eletrônica em blocos com revisão independente (`docs/plano-eletronica.md`)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-057** | **Fazer a eletrônica em 14 blocos (`E0` a `E13`), um passo por vez, com três papéis especializados (`eletronica-projetista`, `robotica-firmware`, `auditor-bancada`), liberação antes de energizar e medidas em `docs/diario-bancada.md`** | Pedido do Allan: projeto complexo, pouca prática em eletrônica e componentes caros. Quem prepara a etapa não aprova. `E0` a `E6` avançam sem os fusíveis `T2A` e os capacitores de `1000 µF`, que chegam na semana seguinte, usando a fonte Dell + `XL4015` reserva como fonte com limite de corrente. A ordem do plano prevalece sobre a do roteiro. |
+| **DEC-058** | **Proteções elétricas acrescentadas (proposta do Claude, a validar na bancada):** `330 Ω` em série nos 5 sinais do RJ45; `150 Ω` do emissor IR na plaquinha, antes do pino 7; `1 kΩ` em série no `GPIO 35`; `10 kΩ` para `GND` nas entradas do `SN74AHCT125N` e nos `GPIO 16/17/18/27`; `VCC` lógico da `BTS7960` em `3,3 V`; `OUT−` do `XL4015` nunca unido ao `GND` | Usa só resistores do kit já comprado. Limita a corrente se os cabos RJ45 forem trocados e mantém os atuadores parados durante o boot. O `XL4015` mede corrente no negativo: unir os terras desligaria o limite. Altera a função do pino 7 do cabo de sinais. |
+
 ### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
 
 | ID | Decisão | Justificativa / Impacto |

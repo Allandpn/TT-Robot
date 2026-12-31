@@ -27,3 +27,9 @@ Você é o **Orquestrador** do projeto *Robô Lançador de Bolas de Tênis de Me
 - Inspecione primeiro o *contact sheet* 2×2 em vez de abrir múltiplos PNGs individuais, salvo se precisar investigar um detalhe específico.
 - Mantenha saídas de terminal enxutas (logs brutos de OpenSCAD/Blender ficam em `revisao/.cache_audit/`).
 - Respostas ao Allan devem ser diretas, estruturadas e baseadas em evidências executadas.
+
+## 5. Eletrônica e firmware (DEC-057)
+- Fonte da ordem de trabalho: `docs/plano-eletronica.md`. Medidas reais: `docs/diario-bancada.md`.
+- **`eletronica-projetista`** prepara a ficha da etapa, **`robotica-firmware`** cuida de código e movimento, **`auditor-bancada`** revisa em contexto limpo e só lê. Definições em `.agents/agents/`.
+- Nenhuma etapa é energizada sem `LIBERADO` do `auditor-bancada`, e nenhum bloco abre sem as medidas do anterior no diário.
+- Ao Allan, entregue **um passo por vez**, com o que medir e o valor esperado. Decisão nova vai para `docs/decisoes.md`; toda alteração é commitada e enviada.
