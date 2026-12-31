@@ -1,6 +1,6 @@
 # Plano da Eletrônica em Blocos
 
-Versão 1.0 — 31/12/2026 · Ordem de trabalho da parte elétrica e do firmware (**DEC-057**). Este arquivo diz **o que fazer e em que ordem**. A pinagem continua em [`eletrica-e-pinagem.md`](eletrica-e-pinagem.md), o detalhe dos estágios em [`roteiro-bancada.md`](roteiro-bancada.md) (se a ordem ou um valor divergir, **vale este plano**) e as medidas em [`diario-bancada.md`](diario-bancada.md).
+Versão 1.1 — 31/12/2026 (soldas primeiro, só com a fonte colmeia) · Ordem de trabalho da parte elétrica e do firmware (**DEC-057**). Este arquivo diz **o que fazer e em que ordem**. A pinagem continua em [`eletrica-e-pinagem.md`](eletrica-e-pinagem.md), o detalhe dos estágios em [`roteiro-bancada.md`](roteiro-bancada.md) (se a ordem ou um valor divergir, **vale este plano**) e as medidas em [`diario-bancada.md`](diario-bancada.md).
 
 ## 1. Como cada bloco funciona
 
@@ -17,7 +17,7 @@ Papéis: `eletronica-projetista` prepara, `robotica-firmware` cuida do código e
 
 1. **Mexeu em fio, está desligado.** Tomada fora, e barramento abaixo de `1 V` no multímetro.
 2. **Nada novo direto na fonte de 10 A.** Ela entrega corrente para queimar qualquer placa. Primeiro na fonte de treino (bloco E4).
-3. **PC nunca conectado com 12 V presente.** Para gravar: fonte colmeia **e** fonte Dell fora da tomada. Depois solte o PC e use a página Wi-Fi. Nos testes, o ESP32 fica num carregador de celular de 2 pinos. Nunca USB e `BUCK1-ESP` ao mesmo tempo.
+3. **PC nunca conectado com 12 V presente.** Para gravar: fonte colmeia fora da tomada. Depois solte o PC e use a página Wi-Fi. Nos testes, o ESP32 fica num carregador de celular de 2 pinos. Nunca USB e `BUCK1-ESP` ao mesmo tempo.
 4. **Regular em vazio, medir, etiquetar, só depois ligar carga.**
 5. **`GND` primeiro ao ligar, por último ao soltar.**
 6. **Um componente novo por vez.**
@@ -30,13 +30,14 @@ Papéis: `eletronica-projetista` prepara, `robotica-firmware` cuida do código e
 | Bloco | O que fica provado | Alimentação | Precisa de | Quando |
 |---|---|---|---|---|
 | **E0** Inventário e ferramentas | Tudo identificado, multímetro confiável, PlatformIO instalado | nenhuma | — | **agora** |
+| **S** Soldas a frio | Cada solda firme, com continuidade e sem curto | nenhuma | — | **agora, primeiro** |
 | **E1** ESP32 sozinho | Placa boa, grava e abre a página | USB do PC | E0, cabo micro-USB de dados | **agora** |
 | **E2** Plaquinha `SN74AHCT125N` | 3 canais convertem 3,3 V em 5 V | 5 V do pino `VIN`, via USB | E1 | **agora** |
 | **E3** Sensores IR | Os 2 pares detectam a bola | 3,3 V, via USB | E1 | **agora** |
-| **E4** Fonte de treino e bucks | 12 V com corrente limitada; 3 bucks regulados | Dell 19,5 V + `XL4015` nº 2 | E0 | **agora** |
-| **E5** Ponte H e motor do disco | Gira nos 2 sentidos e conta pulsos | treino, `1 A` | E1, E4, firmware E5 | **agora** |
-| **E6** Servos sem bielas | Centro e sentido certos | treino, `2 A` → `XL-SERVOS`, `1,5 A` | E2, E4, firmware E6 | **agora** |
 | **E7** Fonte 220 V | `12,0 V` com aterramento conferido | rede | `T2A`, 1 capacitor | semana que vem |
+| **E4** Fonte de treino e bucks | `~10,5 V` com corrente limitada; 3 bucks regulados | colmeia + `XL4015` nº 2 | E7, fusível de `3 A` | semana que vem |
+| **E5** Ponte H e motor do disco | Gira nos 2 sentidos e conta pulsos | treino, `1 A` | E1, E4, firmware E5 | semana que vem |
+| **E6** Servos sem bielas | Centro e sentido certos | treino, `2 A` → `XL-SERVOS`, `1,5 A` | E2, E4, firmware E6 | semana que vem |
 | **E8** ESCs e motores sem rodas | 4 conjuntos bons, 1 por vez | treino, depois colmeia | E7, capacitores, fusível de `5 A`, firmware E8 | semana que vem |
 | **E9** Anel de LED | Acende a 20% | `BUCK2-LED` | E2, E4, capacitores, firmware E9 | semana que vem |
 | **E10** Montagem no cesto | Cabos RJ45 pino a pino, módulo a módulo | colmeia | E1 a E9 | depois |
@@ -44,9 +45,25 @@ Papéis: `eletronica-projetista` prepara, `robotica-firmware` cuida do código e
 | **E12** Disco montado com bolas | Avanço, travamento e reversão com carga | colmeia | E10 | depois |
 | **E13** Lançador completo | 3 motores juntos, depois rodas, depois bola | colmeia | E11, E12, capa fechada, óculos | depois |
 
-Adiantar já, sem energizar: soldar os bullets dos 4 ESCs e 4 motores, preparar os 2 rabichos RJ45, e conferir no bipe a ligação `IEC` → fonte (E7) com o cabo fora da tomada. Tirar desde já o fusível de `10 A` da `IEC`, para ninguém ligá-la por engano.
+**Ordem:** S e E0 → E1 a E3 (só USB) → E7 → E4 → E5, E6, E8 e E9 → E10 a E13. Os números não mudaram para manter as referências.
+
+Adiantar também, sem energizar: conferir no bipe a ligação `IEC` → fonte (E7) com o cabo fora da tomada. Tirar desde já o fusível de `10 A` da `IEC`, para ninguém ligá-la por engano.
 
 ## 4. Passos de cada bloco
+
+### S — Soldas a frio, da mais simples à mais delicada
+Nada é energizado neste bloco. Trabalhe em lugar ventilado, com óculos, e lave as mãos no fim. Solde os fios **antes** de encaixar o conector no plástico do cesto, porque o PETG amolece perto de `70 °C`.
+
+| Passo | Solda | Por que nesta ordem |
+|---|---|---|
+| **S1** | Treino: 3 emendas de fio com termorretrátil e 3 resistores do kit na sobra da placa perfurada | Só usa sobra |
+| **S2** | `XT60` do painel e do rabicho da cabeça | Barato, solda grossa. Encaixar macho e fêmea durante a solda, para o plástico não entortar os pinos |
+| **S3** | Rabichos RJ45, com continuidade dos 8 fios | Fio fino, ainda barato |
+| **S4** | Plaquinha do `SN74AHCT125N` com soquete (passos 1 a 5 do E2) | Primeira placa |
+| **S5** | Fios de entrada e saída dos `LM2596` e `XL4015` | Placa pronta, trilhas maiores |
+| **S6** | Conectores bullet dos motores e ESCs, começando pelo conjunto **reserva** | Mais caro, por último |
+
+Aprovação de cada solda: brilhante e em cone, fio não se move ao puxar, bipe toca de ponta a ponta (menos de `0,5 Ω`) e **não** toca com o vizinho.
 
 ### E0 — Inventário e ferramentas
 1. Fotografar frente e verso de cada placa, com o texto legível.
@@ -55,10 +72,12 @@ Adiantar já, sem energizar: soldar os bullets dos 4 ESCs e 4 motores, preparar 
 4. Dizer o que já está montado ou soldado. O que já foi ligado entra no diário como "a conferir".
 
 ### E1 — ESP32 sozinho
+0. **Bloqueado até conferir a placa:** na foto de 31/12, um componente pequeno ao lado do botão `EN`, perto do `VIN`, parece solto de um lado.
 1. Fora da placa de expansão, sem nenhum fio. Conferir que `3V3` e `GND` não estão em curto.
 2. Ligar no USB. Medir `3V3`: `3,2 a 3,4 V`. Medir e anotar `VIN`.
 3. Gravar o firmware v0.2 e abrir `http://192.168.4.1`. Não há motor ligado, então os botões são inofensivos.
-4. Encaixar na expansão desligada, jumper `V` em `3,3 V`, e medir a fileira `V` (`3,2 a 3,4 V`) antes de ligar qualquer sensor.
+4. Nesta placa, `GPIO 16` está escrito `RX2`, `GPIO 17` está `TX2`, `GPIO 36` está `VP` e `GPIO 39` está `VN`. Os demais são `D` + número.
+5. Encaixar na expansão desligada, jumper `V` em `3,3 V`, e medir a fileira `V` (`3,2 a 3,4 V`) antes de ligar qualquer sensor.
 
 ### E2 — Plaquinha `SN74AHCT125N`
 1. Soldar com **soquete** se houver, `100 nF` entre os pinos 14 e 7, e pinos 1, 4, 10, 12 e 13 em `GND`.
@@ -75,11 +94,11 @@ Adiantar já, sem energizar: soldar os bullets dos 4 ESCs e 4 motores, preparar 
 4. Passar a bola 20 vezes devagar e conferir 20 detecções. Isso não prova a bola rápida, que será testada no E13.
 
 ### E4 — Fonte de treino e bucks
-A fonte Dell mais o segundo `XL4015` viram uma fonte de bancada com limite de corrente, sem nenhum borne de 220 V exposto.
+A colmeia aprovada no E7, um fusível lâmina de `3 A` e o segundo `XL4015` viram uma fonte de bancada com limite de corrente. Tampa de 220 V sempre encaixada.
 
-1. Dell na tomada, plugue solto: medir `~19,5 V` e identificar `+` e `−`. O pino central é só de identificação. Tirar da tomada e medir se o `−` tem continuidade com o pino terra: anotar. Se tiver, nenhum outro aparelho aterrado encosta no circuito.
-2. Ligar no `XL4015` nº 2 sem carga e regular em `12,0 V`.
-3. Limite de corrente: girar o trimpot de corrente ao **mínimo**, pôr o multímetro em `10 A` na saída e subir devagar até `0,5 A`, por menos de 10 s de cada vez. **Esse curto pelo multímetro só vale na saída do `XL4015`**, nunca na Dell, nos `LM2596` ou na colmeia. Conferir de novo os `12,0 V`.
+1. Colmeia desligada: medir se o `−` da saída tem continuidade com o terra (`PE`) e anotar. Se tiver, nenhum outro aparelho aterrado, como o PC, encosta no circuito.
+2. Ligar a colmeia, pelo fusível de `3 A`, na entrada do `XL4015` nº 2 sem carga e regular a saída em `10,5 V`. Ele só abaixa a tensão, e a saída máxima fica cerca de 1 V abaixo da entrada.
+3. Limite de corrente: girar o trimpot de corrente ao **mínimo**, pôr o multímetro em `10 A` na saída e subir devagar até `0,5 A`, por menos de 10 s de cada vez. **Esse curto pelo multímetro só vale na saída do `XL4015`**, nunca nos `LM2596` ou na colmeia. Conferir de novo os `10,5 V`.
 4. **O `−` da saída não é o mesmo `−` da entrada.** Há um resistor de medição entre eles. Só o `−` da saída vai para o circuito. Juntar os dois desliga o limite sem aviso.
 5. Alimentar um buck por vez e regular em vazio: `BUCK1-ESP` `5,05 V`, `BUCK2-LED` `5,05 V`, `XL-SERVOS` `6,50 V`. No `XL-SERVOS`, ajustar também o limite em `1,5 A` pelo método do passo 3. Os `3,0 a 3,5 A` finais ficam para o E11.
 6. Testar os dois de 5 V com resistor de `10 Ω / 10 W` (`~0,5 A`, esquenta), com o limite de treino em `1 A`: a tensão deve ficar acima de `4,9 V`. **Não usar os resistores do kit**, que são de 1/4 W. Travar o trimpot.
@@ -103,7 +122,7 @@ A fonte Dell mais o segundo `XL4015` viram uma fonte de bancada com limite de co
 ### E7 — Fonte 220 V
 Segue o Estágio 1 do [`roteiro-bancada.md`](roteiro-bancada.md).
 1. Conferir a frio, com **cabo fora da tomada, `T2A` instalado e chave `IEC` ligada**: `L` e `N` sem contato com `PE`, carcaça ou saída de 12 V; `PE` com menos de `1 Ω` até a carcaça. Repetir depois da última ligação.
-2. Tampa de 220 V encaixada. Chave seletora em `220 V`, se houver.
+2. Tampa de 220 V encaixada. **Procurar a chave seletora 110/220 e deixar em `220 V` antes de ligar:** a etiqueta da fonte (`TH-12V10A`) traz duas faixas separadas, `100–120 V` e `200–220 V`, sinal de que ela pode ter seletora. Em `110`, ligada em 220 V, a fonte queima. Se não achar a chave, não energizar até confirmar. Conferir também a ordem gravada nos 5 bornes.
 3. Ligar sem nenhuma carga e regular em `12,0 V` com chave de cabo isolado, longe dos bornes de 220 V.
 4. Desligar, esperar zerar e só então pôr o capacitor no barramento, com a polaridade conferida duas vezes.
 
@@ -170,9 +189,9 @@ Canais PWM: ESCs 0 a 2, servos 4 e 5, disco 6 e 7. **Não usar o canal 3**, que 
 
 ## 7. Compras pequenas
 
-- **Necessário para o E8:** fusível lâmina de `5 A`. O de `15 A` não protege as placas, porque a fonte entrega só `10 A`.
+- **Necessário para o E4 e o E8:** fusíveis lâmina de `3 A` e de `5 A`. O de `15 A` não protege as placas, porque a fonte entrega só `10 A`.
 - **Necessário para o E4, passo 6:** 1 resistor de `10 Ω / 10 W`.
-- **Recomendado:** soquete DIP-14, fusível lâmina de `3 A` com porta-fusível para a saída da Dell.
+- **Recomendado:** soquete DIP-14.
 - Os resistores de `10 kΩ` ficam justos: o plano usa 10, e o kit deve trazer cerca de 10 por valor.
 
 ## 8. Fontes conferidas em 31/12/2026
@@ -184,3 +203,4 @@ Canais PWM: ESCs 0 a 2, servos 4 e 5, disco 6 e 7. **Não usar o canal 3**, que 
 - [Anel WS2812B](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices): capacitor, resistor e ordem de ligação.
 - Nível de entrada da `BTS7960` (`74HC244`): regra de `0,7 × VCC` da família HC; **não confirmado na placa do Allan**, medir no E5.
 - A versão 1.0 foi revisada por três especialistas independentes (eletrônica, robótica e auditoria), e as correções deles já estão neste texto. Nada foi medido no hardware ainda.
+- A versão 1.1 mudou a alimentação do E4 a E6. **Essa mudança ainda passa pelo auditor antes do E4.**

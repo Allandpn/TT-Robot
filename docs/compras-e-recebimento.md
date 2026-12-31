@@ -14,7 +14,7 @@ Versão 1.2 — 28/12/2026 · Atualizada na transição para montagem de bancada
 - **Shopee:** fusível lâmina `15 A` com porta-fusível.
 - **Amazon:** insertos térmicos M3 `Ø 4,6 × 5,7 mm` (50 un.), Durepoxi.
 - **Magazine Luiza:** cesto plástico (medido na **DEC-052**).
-- **Já tinha:** bolas (60 + 50), rolamentos `608ZZ` (4 un.), buchas americanas M6 (100), fita de feltro adesiva, parafusos `M6 × 40`, rebitador, grampos sargento, interruptor, cabo de força de bancada, fonte Dell 19,5 V (reserva bancada), ferro de solda, multímetro, óculos de proteção.
+- **Já tinha:** bolas (60 + 50), rolamentos `608ZZ` (4 un.), buchas americanas M6 (100), fita de feltro adesiva, parafusos `M6 × 40`, rebitador, grampos sargento, interruptor, cabo de força de bancada, ferro de solda, multímetro, óculos de proteção.
 
 ### Fase 2 e Mira (21/11/2026)
 - **AliExpress:** motorredutor `JGB37-520` 12 V 60 rpm com encoder Hall e suporte, 2 × flanges rígidas `6 mm`, LEDs IR 5 mm 940 nm (10 pares), placa de expansão ESP32 30P (S/V/G), 3 × servos `DS3218 PRO 20 kg 180°` (com braço alumínio 25T `alav = 20,0 mm`), 2 × buck `XL4015 CC/CV`, `XT60H` (5 pares), `MT60` (2 pares — reserva), emendas RJ45 keystone (3 un.), tomada IEC C14 com interruptor e porta-fusível.
