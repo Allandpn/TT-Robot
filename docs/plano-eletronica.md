@@ -2,6 +2,20 @@
 
 Versão 1.1 — 31/12/2026 (soldas primeiro, só com a fonte colmeia) · Ordem de trabalho da parte elétrica e do firmware (**DEC-057**). Este arquivo diz **o que fazer e em que ordem**. A pinagem continua em [`eletrica-e-pinagem.md`](eletrica-e-pinagem.md), o detalhe dos estágios em [`roteiro-bancada.md`](roteiro-bancada.md) (se a ordem ou um valor divergir, **vale este plano**) e as medidas em [`diario-bancada.md`](diario-bancada.md).
 
+## Visão geral proposta (aguarda aprovação do Allan)
+
+Substitui a numeração `S` e `E0` a `E13` depois de aprovada. Parte dos estágios do [`roteiro-bancada.md`](roteiro-bancada.md). A última coluna aponta onde está hoje o detalhe técnico, abaixo. Nenhum passo de bancada é dado antes da aprovação.
+
+| Bloco | Etapas | Quando | Detalhe atual |
+|---|---|---|---|
+| **1. Soldas e cabos, sem energia** | 1.1 Treino de solda · 1.2 Conectores de força XT60 · 1.3 Cabos de rede RJ45 · 1.4 Plaquinha `SN74AHCT125N` · 1.5 Fios dos conversores e da ponte H · 1.6 Conectores dos motores e ESCs | agora | S, E2 |
+| **2. ESP32 e sensores, só no USB** | 2.1 Gravar e testar o ESP32 · 2.2 Testar a plaquinha · 2.3 Testar os sensores IR | agora | E0 a E3 |
+| **3. Fonte e conversores** | 3.1 Ligar tomada e fonte e conferir desligado · 3.2 Primeira ligação e ajuste em 12 V · 3.3 Ajustar os 3 conversores · 3.4 Anel de LED | 3.1 agora; o resto espera fusíveis e capacitores | E7, E4, E9 |
+| **4. Motor do disco, na bancada** | 4.1 Encoder · 4.2 Ponte H e motor nos 2 sentidos | depois do bloco 3 | E5 |
+| **5. Motores do lançador, sem rodas** | 5.1 Corrigir o firmware (Claude) · 5.2 Testar cada ESC e motor · 5.3 Os 3 motores juntos | 5.1 agora; o resto depois do bloco 3, com capacitores | E8, seção 5 |
+| **6. Mira** | 6.1 Servos soltos · 6.2 Bielas e limites | depois do bloco 3 | E6, E11 |
+| **7. Montagem no cesto e testes finais** | 7.1 Eletrônica no fundo do cesto · 7.2 Cabeça e cabos · 7.3 Disco com bolas · 7.4 Lançador com rodas e bola | depois dos blocos 1 a 6 | E10, E12, E13 |
+
 ## 1. Como cada bloco funciona
 
 1. **Ficha.** O Claude entrega um passo por vez: o que ligar, o que medir e o valor esperado.
