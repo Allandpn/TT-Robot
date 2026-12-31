@@ -19,7 +19,7 @@ Versão 1.2 — 28/12/2026 · Atualizada na transição para montagem de bancada
 ### Fase 2 e Mira (21/11/2026)
 - **AliExpress:** motorredutor `JGB37-520` 12 V 60 rpm com encoder Hall e suporte, 2 × flanges rígidas `6 mm`, LEDs IR 5 mm 940 nm (10 pares), placa de expansão ESP32 30P (S/V/G), 3 × servos `DS3218 PRO 20 kg 180°` (com braço alumínio 25T `alav = 20,0 mm`), 2 × buck `XL4015 CC/CV`, `XT60H` (5 pares), `MT60` (2 pares — reserva), emendas RJ45 keystone (3 un.), tomada IEC C14 com interruptor e porta-fusível.
 - **Mercado Livre:** ponte H `BTS7960`, 2 × manípulos `M6 × 110 mm` (braçadeira da mesa), caixa de passagem termoplástica `25 × 19,6 × 10 cm` *(dispensada do robô pela **DEC-053** — eletrônica vai no fundo interno do cesto)*.
-- **Cabos de rede prontos (21/11 — serão cortados ao meio):** 1 de `2 m` (cabos internos fundo → painel) + 1 de `1 m` (vira 2 rabichos de `0,5 m` na cabeça).
+- **Cabos de rede prontos (21/11 — serão cortados ao meio):** 1 de `2 m` + 3 de `1 m` (quantidade informada pelo Allan em 31/12). Dois de `1 m` são cortados ao meio (rabichos da cabeça e cabos internos); o terceiro e o de `2 m` ficam inteiros para o Modo Chão.
 
 ### Pedido AliExpress (22/11/2026 — Black Friday)
 - **Anel de LED `WS2812B`** 24 LEDs, White PCB, `Ø 72,7 / 52,8 mm` — 2 un. (1 + reserva).

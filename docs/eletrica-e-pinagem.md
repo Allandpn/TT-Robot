@@ -52,7 +52,7 @@ Versão 9.1 — 31/12/2026 (proteções da **DEC-058**; ordem de montagem em [`p
 ## 3. Plano dos cabos de rede e pinagem pino-a-pino
 
 Sem alicate de crimpar (decisão de 21/11), atualizado para **DEC-053** (sem caixa externa):
-- **Cabos internos (fundo do cesto → painel frontal):** cortar o **cabo pronto de 2 m** (ou aproveitar trechos de `~35–50 cm` já com plugue RJ45 de fábrica) → plugue entra por trás nos 2 keystones do painel (`SINAL` e `LED`) e as pontas descascadas são soldadas na plaquinha perfurada / `LM2596 nº 2` no fundo do cesto.
+- **Cabos internos (fundo do cesto → painel frontal):** cortar ao meio **um segundo cabo pronto de 1 m** (`2 × 0,5 m`, plugues de fábrica). O de 2 m fica inteiro → plugue entra por trás nos 2 keystones do painel (`SINAL` e `LED`) e as pontas descascadas são soldadas na plaquinha perfurada / `LM2596 nº 2` no fundo do cesto.
 - **Rabichos da cabeça:** **cabo pronto de 1 m** cortado ao meio → `2 × 0,5 m` (plugues RJ45 encaixados no **bloco duplo *poka-yoke* `23,0 mm`**, pontas soldadas na cabeça).
 - **Extensores do Modo Chão:** **2 patch cords prontos de `1 m` ou `1,5 m`** de **cores totalmente diferentes** e cobre puro (evitar CCA).
 - **Acopladores RJ45 fêmea-fêmea (keystones):** precisa de apenas **4 un.** (`2` no `painel_imp` + `2` na emenda `J` do Modo Chão; há 6 comprados — não há mais keystones em caixa externa).

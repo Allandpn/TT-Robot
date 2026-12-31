@@ -59,7 +59,7 @@ Dispensado em 31/12/2026: o Allan já sabe soldar. As fichas explicam o porquê 
 Polaridade: **lado reto = `+`, lado chanfrado = `−`** em todos os XT60 do robô (**DEC-059**). Conferir sempre no bipe. Os conectores do Allan não têm marca visível, e as fontes divergem ([uma](https://flymod.net/en/txt/power_connector_faq), [outra](https://www.cloudynights.com/forums/topic/991960-paramount-xt60-details/)). Polaridade trocada aqui queima os 3 ESCs e o `XL4015` de uma vez. Encaixar macho e fêmea durante a solda, para o plástico não entortar os pinos, mas soldar um conector por vez.
 
 **1.3 Cabos de rede RJ45**
-1. **Cortar e identificar:** conferir a ordem T568B nos plugues. Cabo de 1 m ao meio (2 rabichos da cabeça); do cabo de 2 m, 50 cm a partir de cada plugue (2 cabos internos). Marcar `SINAL` em azul e `LED` em vermelho.
+1. **Cortar e identificar:** um cabo de 1 m ao meio (`CABEÇA SINAL` e `CABEÇA LED`) e outro de 1 m ao meio (`CESTO SINAL` e `CESTO LED`). Sobram inteiros um de 1 m e um de 2 m para as extensões do Modo Chão. Os plugues fotografados são T568B.
 2. **Bipe:** cada pino do plugue com a cor certa, e nenhum pino com o vizinho.
 3. **Preparar as pontas** para a solda na plaquinha (etapa 1.4) e na cabeça.
 
