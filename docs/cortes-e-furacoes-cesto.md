@@ -62,7 +62,7 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 
 > **Por que seguir esta ordem?** Fazer primeiro os **furos estruturais** (fundo/pés, `u_cesto`, suportes de parede e lâmina) e deixar os **cortes grandes de janela** (painel frontal, porta traseira e grades laterais) por último mantém o cesto 100% rígido e redondo durante toda a marcação!
 
-> **⚠️ Passo 3.1 em mudança (DEC-054, 31/12/2026): não fure nem imprima pelos valores da v2.1 abaixo.** A v3.3 (`revisao/17_pes_cesto_v1.scad`) usa `8×` sextavado **M6 × 40**, furos **`Ø 6,6 mm`** no fundo PP e no MDF (mesmas posições) e rebaixo **`Ø 16 × 8 mm`** no topo do MDF. O calço externo deixa de existir. Este passo será reescrito quando o ângulo for aprovado no cesto real com o `cupom_angulo_imp`.
+> **⚠️ Passo 3.1 em mudança (DEC-054, 31/12/2026): não fure nem imprima pelos valores da v2.1 abaixo.** A v3.4 (`revisao/17_pes_cesto_v1.scad`) usa `8×` sextavado **M6 × 40**, furos **`Ø 6,6 mm`** no fundo PP e no MDF (mesmas posições) e rebaixo **`Ø 16 × 8 mm`** no topo do MDF. O calço externo deixa de existir. Este passo será reescrito quando o ângulo for aprovado no cesto real com o `cupom_angulo_imp`.
 
 ### Passo 3.1 — Fundo Curvo PP (`h = 0`) · 4 Sapatas + 8 Calços + MDF Naval `15 mm` (`SCAD/17` v2.1)
 - **Perfil real medido do fundo PP (30/12/2026):** aro periférico toca a mesa em `z = 0`, degrau sobe **`+5,5 mm`** a `8,0 mm` da borda externa, sobe para **`+6,5 mm`** na linha dos parafusos (`r = 95,7 mm`) e chega a **`+15,5 mm`** no centro.

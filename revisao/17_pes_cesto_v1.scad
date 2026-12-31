@@ -1,6 +1,11 @@
 // =====================================================================
 // Robo de tenis de mesa - 4 PES DO CESTO ("PATAS HIBRIDO B") + CALCO INTERNO + MDF NAVAL 15 mm
-// Versao 3.3 — 31/12/2026 — EM REVISAO (nao promovida; a v2.1 continua em SCAD/)
+// Versao 3.4 — 31/12/2026 — EM REVISAO (nao promovida; a v2.1 continua em SCAD/)
+//
+// Novidades v3.3 -> v3.4 (DEC-054):
+//   - Bolso da cabeca BEM JUSTO (pedido do Allan): 10,2 -> 9,9 mm entre faces (folga 0,2, a mesma do nicho
+//     M8 que ja entrou justo na impressora dele). Boca com chanfro de 0,4 mm p/ a cabeca entrar.
+//   - NOVO cupom_bolso_imp: 3 bolsos p/ escolher o aperto (1 risco = 9,9; 2 = 10,0; 3 = 10,1 mm).
 //
 // Novidades v3.2 -> v3.3 (DEC-054):
 //   - Cabeca real medida: 9,7 mm entre faces. Bolso sextavado ajustado de 10,4 p/ 10,2 mm (folga 0,5).
@@ -39,6 +44,7 @@
 //               | "calco_int_imp"          (4x em PETG, face do MDF em Z = 0, sem suporte)
 //               | "bandeja_4_calcos_int_imp" (1x em PETG, os 4 calcos internos)
 //               | "cupom_angulo_imp"       (1x, teste do angulo: IMPRIMIR PRIMEIRO)
+//               | "cupom_bolso_imp"        (1x, teste do aperto da cabeca M6)
 //               | "gabarito_mdf_fundo_imp" (pelicula 0,40 mm p/ riscar o MDF)
 //   Perfil 2D:  "dxf2d_mdf_fundo"
 //   Teste CGAL: "t_colisao_pes"            (DEVE SAIR VAZIO!)
@@ -46,7 +52,7 @@
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel, perfil 2D ou teste CGAL
-peca = "montagem"; // [montagem, explodido, corte, sapata_pe_imp, bandeja_4_pes_imp, calco_int_imp, bandeja_4_calcos_int_imp, cupom_angulo_imp, gabarito_mdf_fundo_imp, dxf2d_mdf_fundo, t_colisao_pes]
+peca = "montagem"; // [montagem, explodido, corte, sapata_pe_imp, bandeja_4_pes_imp, calco_int_imp, bandeja_4_calcos_int_imp, cupom_angulo_imp, cupom_bolso_imp, gabarito_mdf_fundo_imp, dxf2d_mdf_fundo, t_colisao_pes]
 
 /* [Cesto REAL — DEC-052 + DEC-053 + Fundo Curvo Real (medicoes 10/12 e 30/12/2026)] */
 cesto_par      = 2.1;        // espessura REAL da parede PP do cesto
@@ -134,7 +140,8 @@ bolt_rosca_d   = 6.0;
 bolt_d         = 6.6;        // furo passante M6
 cab_ch         = 9.7;        // cabeca sextavada REAL entre faces (medida do Allan, 31/12)
 cab_h          = 4.5;        // altura REAL da cabeca (medida do Allan, 31/12)
-cab_folga      = 0.5;        // folga total entre faces no bolso
+cab_folga      = 0.2;        // folga total entre faces no bolso (0,2 = bem justo)
+bolso_chanfro  = 0.4;        // chanfro na boca do bolso (compensa o alargamento da 1a camada)
 bolso_h        = 6.0;        // fundo do bolso acima da mesa (cabeca fica 1,5 mm acima do tampo, sem contar o pad)
 porca_ch       = 9.6;        // porca M6 real (medida 10/12)
 porca_h        = 5.0;        // altura da porca M6 (norma)
@@ -188,7 +195,7 @@ z_porca_top    = z_mdf_top - mdf_reb_h + arr_h + porca_h; // topo da porca
 rosca_sobra    = z_ponta - z_porca_top;                   // rosca que passa da porca
 petg_aperto_h  = z_pp_bot + fundo_dz_ext(r_bolt_calc) - z_cab; // PETG acima da cabeca
 
-echo(str("17_pes_cesto v3.3 | M6x", bolt_len, ": pilha ", pilha_total, " mm - bolso ", bolso_h,
+echo(str("17_pes_cesto v3.4 | M6x", bolt_len, ": pilha ", pilha_total, " mm - bolso ", bolso_h,
          " - rebaixo MDF ", mdf_reb_h, " = ", pilha_total - bolso_h - mdf_reb_h, " mm presos | rosca alem da porca ",
          rosca_sobra, " mm | ponta ", z_ponta - z_mdf_top, " mm acima do MDF | PETG acima da cabeca ", petg_aperto_h,
          " mm | enxerto no furo +", fundo_dz_ext(r_bolt_calc), " mm"));
@@ -284,10 +291,13 @@ module enxerto_fundo() {
 }
 
 // Bolso sextavado da cabeca M6 + 2 pontes escalonadas + furo passante (origem = sola)
-module furo_m6_sapata() {
-    ch = cab_ch + cab_folga;
+module furo_m6_sapata(folga = cab_folga) {
+    ch = cab_ch + folga;
     module hex2d() circle(d = ch / cos(30), $fn = 6);
     translate([0, 0, -0.05]) linear_extrude(height = bolso_h + 0.05) hex2d();
+    // Chanfro na boca
+    translate([0, 0, -0.01])
+        cylinder(d1 = (ch + 2 * bolso_chanfro) / cos(30), d2 = ch / cos(30), h = bolso_chanfro, $fn = 6);
     // 1a camada do teto: abre so uma faixa da largura do furo
     linear_extrude(height = bolso_h + ponte_camada)
         intersection() { hex2d(); square([bolt_d, 30], center = true); }
@@ -596,6 +606,19 @@ module cupom_angulo_imp() {
             }
 }
 
+// 3 bolsos com folga 0,2 / 0,3 / 0,4 mm, marcados com 1 / 2 / 3 riscos na lateral (mesma posicao da sapata)
+module cupom_bolso_imp() {
+    difference() {
+        translate([-24.0, -8.0, 0]) cube([48.0, 16.0, 9.0]);
+        for (i = [0 : 2])
+            translate([(i - 1) * 16.0, 0, 0]) {
+                furo_m6_sapata(folga = 0.2 + 0.1 * i);
+                for (k = [0 : i])
+                    translate([(k - i / 2) * 2.5 - 0.5, -8.1, -1]) cube([1.0, 0.7, 12.0]);
+            }
+    }
+}
+
 // IMPRIMIR 4x em PETG — 1 calco interno virado de ponta-cabeca c/ face plana MDF em Z = 0 (0,0% overhang!)
 module calco_int_imp() {
     translate([-calco_int_cen_x, 0, z_mdf_bot])
@@ -713,6 +736,8 @@ if (peca == "montagem") {
     calco_int_imp();
 } else if (peca == "bandeja_4_calcos_int_imp") {
     bandeja_4_calcos_int_imp();
+} else if (peca == "cupom_bolso_imp") {
+    cupom_bolso_imp();
 } else if (peca == "cupom_angulo_imp") {
     cupom_angulo_imp();
 } else if (peca == "gabarito_mdf_fundo_imp") {
