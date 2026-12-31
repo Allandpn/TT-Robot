@@ -8,12 +8,12 @@ Versão 2.7 — 31/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
-### 31/12/2026 — Sapatas do cesto com sextavado M6 × 40 e diretriz de registro (`revisao/17_pes_cesto_v1.scad` v3.1)
+### 31/12/2026 — Sapatas do cesto com sextavado M6 × 40 e diretriz de registro (`revisao/17_pes_cesto_v1.scad` v3.2)
 
 | ID | Decisão | Justificativa / Impacto |
 |---|---|---|
 | **DEC-055** | **Toda decisão é documentada e toda alteração é commitada e enviada ao GitHub na mesma entrega** (pedido do Allan) | Mantém o repositório sempre atualizado. Vale também para versões ainda em revisão. Não altera a trava DEC-036: promover para `SCAD/` e exportar STL final continuam exigindo aval do Allan. |
-| **DEC-054** | **Fixar as 4 sapatas com `8×` parafusos sextavados `M6 × 40 mm` (maior rosca disponível), unir sapata e calço externo numa peça só, refazer o ângulo do apoio pelo rascunho do Allan e baixar a sapata de `15` para `11 mm`** *(CAD em revisão: falta o teste do ângulo no cesto real)* | O calço v2.1 ficou com ângulo errado e os parafusos não serviram. Pilha: sapata `11` + fundo `3` + enxerto e calço interno `15,5` + MDF `15` = `44,5 mm`. Bolso sextavado de `5 mm` na sola e rebaixo `Ø 16 × 8 mm` no MDF deixam `31,5 mm` presos e `1,9 mm` de rosca além da porca. Furos passam a `Ø 6,6 mm`, nas mesmas posições. Substitui as opções M5 × 40 e chipboard. Exige reimprimir as 4 sapatas e os 4 calços internos. **A confirmar:** os `40 mm` não incluem a cabeça; cabeça de `10 mm` entre faces. |
+| **DEC-054** | **Fixar as 4 sapatas com `8×` parafusos sextavados `M6 × 40 mm` (maior rosca disponível), unir sapata e calço externo numa peça só, refazer o ângulo do apoio pelo rascunho do Allan e baixar a sapata de `15` para `12 mm`** *(CAD em revisão: falta o teste do ângulo no cesto real)* | O calço v2.1 ficou com ângulo errado e os parafusos não serviram. Pilha: sapata `12` + fundo `3` + enxerto e calço interno `15,5` + MDF `15` = `45,5 mm`. A cabeça real tem `~4,5 mm` de altura, então o bolso sextavado de `6 mm` na sola a deixa `1,5 mm` acima da mesa. Esse bolso e rebaixo `Ø 16 × 8 mm` no MDF deixam `31,5 mm` presos e `1,9 mm` de rosca além da porca. Furos passam a `Ø 6,6 mm`, nas mesmas posições. Substitui as opções M5 × 40 e chipboard. Exige reimprimir as 4 sapatas e os 4 calços internos. **A confirmar:** os `40 mm` não incluem a cabeça; cabeça de `10 mm` entre faces. |
 
 ### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
 
