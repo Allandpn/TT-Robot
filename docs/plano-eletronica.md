@@ -62,7 +62,7 @@ Polaridade: **lado reto = `+`, lado chanfrado = `−`** em todos os XT60 do rob�
 0. **Separadores (DEC-061):** no total, 2 × `bloco_rj45_esp_imp` e 1 × `moldura_emenda_imp`. Normal: `CABEÇA` e ponta da extensão no painel. Espelhado: `CESTO` (atrás do painel) e ponta da extensão na emenda. Cada bloco leva 3 parafusos `M3 × 12` e 3 porcas. Aprovado pelo Allan em 31/12: agora só 1 espelhado (`CESTO`); a moldura e o outro espelhado ficam para o Modo Chão, quando se decide se a emenda fica solta no cabo ou presa no cano de PVC.
 1. **Cortar e identificar:** um cabo de 1 m ao meio (`CABEÇA SINAL` e `CABEÇA LED`) e outro de 1 m ao meio (`CESTO SINAL` e `CESTO LED`). Sobram inteiros um de 1 m e um de 2 m para as extensões do Modo Chão. Os plugues fotografados são T568B.
 2. **Bipe:** cada pino do plugue com a cor certa, e nenhum pino com o vizinho. Contatos para cima, trava para baixo e cabo na sua direção: o pino 1 é o da esquerda ([figura](img/pino1-rj45.png)).
-3. **Preparar as pontas** para a solda na plaquinha (etapa 1.4) e na cabeça.
+3. **Preparar as pontas** para a solda na plaquinha (etapa 1.4) e na cabeça. `SINAL`: 8 fios estanhados, todos separados. `LED`: 3 pontas, `+5 V` (pinos 3, 4, 5 e 6 juntos), `GND` (pinos 2, 7 e 8 juntos) e `DADOS` (pino 1). No bipe, nenhuma das 3 pontas pode ter continuidade com outra. Isolar e não soldar ainda.
 
 **1.4 Plaquinha `SN74AHCT125N`**
 1. Soldar com **soquete** se houver, `100 nF` entre os pinos 14 e 7, e pinos 1, 4, 10, 12 e 13 em `GND`.
