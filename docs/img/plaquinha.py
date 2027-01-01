@@ -180,6 +180,19 @@ def passo9(saida):
     d.ellipse((120,y-17,154,y+17), fill='#cbd5e1', outline='#111', width=4); d.text((175,y), 'soldar o fio neste furo', font=F(32), fill='#111', anchor='lm')
     d.ellipse((120,y+48,160,y+88), fill='white', outline='#dc2626', width=5); d.text((175,y+68), 'deixar o furo ABERTO: ali entra um fio depois', font=F(32), fill='#dc2626', anchor='lm')
     im.save(saida)
+def chip(saida):
+    im, d, xy = base('Lado das PEÇAS: onde entra o chip', 'Coluna 1 na ESQUERDA. Meia-lua do chip para cima, na direção da linha 1', False)
+    for n, v, h1, h2 in R:
+        p, q = sorted((xy(h1), xy(h2))); d.line((*p, *q), fill='#bbb', width=7); m = (p[0]+q[0])/2
+        d.rounded_rectangle((m-88,p[1]-25,m+88,p[1]+25), 16, fill='#d1d5db'); d.text((m, p[1]), VAL[v][1], font=F(26), fill='#6b7280', anchor='mm')
+    p, q = xy('N8'), xy('N9'); d.ellipse((p[0]-20,p[1]-8,p[0]+20,q[1]+8), fill='#d1d5db')
+    a, b = xy('J8'), xy('M14'); d.rounded_rectangle((a[0]+22,a[1]-34,b[0]-22,b[1]+34), 10, fill='#222')
+    m = (a[0]+b[0])/2; d.pieslice((m-26,a[1]-60,m+26,a[1]-8), 0, 180, fill='#f3ead2')
+    d.text((m, (a[1]+b[1])/2), 'SN74\nAHCT\n125N', font=F(32), fill='white', anchor='mm', align='center')
+    for n, h in CI.items():
+        x, y = xy(h); c = '#dc2626' if n == 1 else '#1d4ed8'; d.ellipse((x-25,y-25,x+25,y+25), fill='white', outline=c, width=5); d.text((x,y), str(n), font=F(28), fill=c, anchor='mm')
+    x, y = xy('J8'); d.text((x-42, y), 'pino 1 em 10/8', font=F(28), fill='#dc2626', anchor='rm')
+    im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); print('circuito conferido: OK')
