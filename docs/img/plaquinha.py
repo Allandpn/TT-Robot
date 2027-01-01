@@ -220,6 +220,22 @@ def bipe10(saida):
             d.text((x0+80,yy), f'{num(a)}  com  {num(b)}', font=F(36), fill='#111', anchor='lm')
     d.text((im.width/2, y+505), 'No 7 (capacitor), um bipe bem curto é normal.', font=F(30), fill='#555', anchor='mm')
     im.save(saida)
+# ordem de solda do chip: alterna os lados para não esquentar sempre o mesmo ponto
+ORDEM = [1,8,14,7,4,11,2,9,6,13,3,10,5,12]
+def solda_chip(saida):
+    assert sorted(ORDEM) == list(range(1, 15))
+    im0, d, xy = base('Soldar o CHIP: lado das soldas', 'Coluna 1 na DIREITA. O número na bolinha é a ORDEM de solda', True)
+    for h in [x for r in R for x in r[2:]] + list(CAP[2:]):
+        x, y = xy(h); d.ellipse((x-16,y-16,x+16,y+16), fill='#aab4c0', outline='#777')
+    for a, b in P9: d.line((*xy(a), *xy(b)), fill='#9ca3af', width=9)
+    a, b = xy('M8'), xy('J14'); d.rectangle((a[0]-40,a[1]-45,b[0]+40,b[1]+45), outline='#555', width=3)
+    for i, n in enumerate(ORDEM):
+        x, y = xy(f'J{7+n}' if n <= 7 else f'M{22-n}'); c = '#dc2626' if i < 2 else '#1d4ed8'
+        d.ellipse((x-27,y-27,x+27,y+27), fill=c, outline='#111', width=2); d.text((x,y), str(i+1), font=F(30), fill='white', anchor='mm')
+    im = Image.new('RGB', (im0.width, im0.height+150), 'white'); im.paste(im0, (0, 0)); d = ImageDraw.Draw(im)
+    for k, l in enumerate(('Comece pelas duas VERMELHAS (1 = furo 10/8, 2 = furo 13/14) e confira se o chip está encostado.', 'Depois as azuis, na ordem. 2 segundos por pino. Não solde os pinos entre si.')):
+        d.text((im.width/2, im0.height+30+k*55), l, font=F(30), fill='#111', anchor='mm')
+    im.save(saida)
 def chip(saida):
     im, d, xy = base('Lado das PEÇAS: onde entra o chip', 'Coluna 1 na ESQUERDA. Meia-lua do chip para cima, na direção da linha 1', False)
     for n, v, h1, h2 in R:
@@ -235,4 +251,4 @@ def chip(saida):
     im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); print('circuito conferido: OK')
