@@ -296,6 +296,31 @@ def passo13(saida, rede):
     for i, (a, b) in enumerate([p for p in B13_NAO if p[0] != 'C9']): d.text((860, y+330+i*60), f'{num(a)}  com  {num(b)}', font=F(34), fill='#111', anchor='lm')
     d.text((im.width/2, y+560), 'No 13/8 (ligado ao capacitor), um bipe bem curto é normal.', font=F(30), fill='#555', anchor='mm')
     im.save(saida)
+def bipe13(saida):
+    V, X = '#15803d', '#dc2626'
+    im0, d, xy = base('Mapa do BIPE do passo 13: lado das soldas', 'Coluna 1 na DIREITA', True)
+    for h in [x for r in R for x in r[2:]] + list(CAP[2:]) + list(CI.values()):
+        x, y = xy(h); d.ellipse((x-14,y-14,x+14,y+14), fill='#cbd5e1', outline='#888')
+    for a, b in P9 + P12: d.line((*xy(a), *xy(b)), fill='#cbd5e1', width=8)
+    def selo(x, y, n, c): d.ellipse((x-21,y-21,x+21,y+21), fill='white', outline=c, width=4); d.text((x,y), str(n), font=F(25), fill=c, anchor='mm')
+    off = {1: (0,42), 2: (0,42), 3: (0,-42), 4: (0,-36), 5: (0,-36), 6: (0,-36)}
+    for i, (a, b) in enumerate(P13, 1):
+        p, q = xy(a), xy(b); d.line((*p, *q), fill=V, width=12)
+        for x, y in (p, q): d.ellipse((x-20,y-20,x+20,y+20), fill=V, outline='#111', width=2)
+        selo((p[0]+q[0])/2+off[i][0], (p[1]+q[1])/2+off[i][1], i, V)
+    x, y = xy('C9'); d.ellipse((x-34,y-34,x+34,y+34), fill='#111'); d.text((x,y), 'GND', font=F(24), fill='white', anchor='mm')
+    g = [b for a, b in B13_NAO if a == 'C9']; o = [p for p in B13_NAO if p[0] != 'C9']
+    for h in {h for p in B13_NAO for h in p} - {'C9'}: x, y = xy(h); d.ellipse((x-26,y-26,x+26,y+26), outline=X, width=5)
+    im = Image.new('RGB', (im0.width, im0.height+800), 'white'); im.paste(im0, (0, 0)); d = ImageDraw.Draw(im); y0 = im0.height+15
+    def lin(x, y, n, c, txt): d.ellipse((x,y-25,x+50,y+25), fill='white', outline=c, width=4); d.text((x+25,y), str(n), font=F(27), fill=c, anchor='mm'); d.text((x+75,y), txt, font=F(35), fill='#111', anchor='lm')
+    d.text((400, y0), 'TEM que apitar (verde)', font=F(36), fill=V, anchor='mm'); d.text((1270, y0), 'NÃO pode apitar (vermelho)', font=F(36), fill=X, anchor='mm')
+    for i, (a, b) in enumerate(P13, 1): lin(170, y0+i*68, i, V, f'{num(a)}  com  {num(b)}')
+    d.text((960, y0+66), 'Uma ponta parada no GND (3/9):', font=F(30), fill='#111', anchor='lm')
+    for i, h in enumerate(g): lin(960, y0+130+i*64, i+7, X, '3/9  com  ' + num(h))
+    d.text((960, y0+130+6*64), 'Entre pinos vizinhos:', font=F(30), fill='#111', anchor='lm')
+    for i, (a, b) in enumerate(o): lin(960, y0+130+(7+i)*64, i+13, X, f'{num(a)}  com  {num(b)}')
+    d.text((420, y0+560), 'No 10 (13/8), um bipe\nbem curto é normal:\né o capacitor.', font=F(30), fill='#555', anchor='mm', align='center')
+    im.save(saida)
 def chip(saida):
     im, d, xy = base('Lado das PEÇAS: onde entra o chip', 'Coluna 1 na ESQUERDA. Meia-lua do chip para cima, na direção da linha 1', False)
     for n, v, h1, h2 in R:
@@ -311,4 +336,4 @@ def chip(saida):
     im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); passo12(D+'/plaquinha-ligacoes-2.png', redes); passo13(D+'/plaquinha-ligacoes-3.png', redes); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); passo12(D+'/plaquinha-ligacoes-2.png', redes); passo13(D+'/plaquinha-ligacoes-3.png', redes); bipe13(D+'/plaquinha-bipe-2.png'); print('circuito conferido: OK')
