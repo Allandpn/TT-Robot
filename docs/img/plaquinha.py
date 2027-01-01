@@ -138,6 +138,48 @@ def soldas(saida):
         obs = '   capacitor: um bipe bem curto é normal' if i == 0 else ''
         d.text((320,yy), f'{num(a)}  com  {num(b)}'+obs, font=F(36), fill='#111', anchor='lm')
     im.save(saida)
+# passo 9: ligacoes que nao chegam no chip nem terminam em furo de fio externo.
+# As outras curtas sao feitas com a ponta do proprio fio externo; a coluna K (11) e feita com o chip.
+P9 = [('C1','C7'),('C9','C21'),('C15','T15'),('T13','T15'),('G3','I3'),('G17','I17'),('G19','I19'),('G21','I21')]
+SOLDAR = ['C1','C3','C5','C7','C9','C12','C15','C17','C19','C21','E15','G15','I15','L15','N15','P15','R15','T15','T13','G3','I3','G17','I17','G19','I19','G21','I21']
+BIPE9_SIM = [('C1','C7'),('C9','C21'),('C21','T13'),('G3','I3'),('G17','I17'),('G19','I19'),('G21','I21')]
+BIPE9_NAO = [('C7','C9'),('C1','T13'),('C17','G17'),('I17','I19'),('I19','I21'),('P13','T13')]
+def passo9(saida):
+    assert set(P9) <= set(J)
+    pai = {}
+    def f(x):
+        pai.setdefault(x, x)
+        while pai[x] != x: x = pai[x]
+        return x
+    cob = set()
+    for a, b in P9:
+        q = reta(a, b); cob |= set(q)
+        for h in q[1:]: pai[f(h)] = f(q[0])
+    assert not cob & set(CI.values()) and set(SOLDAR) <= cob and not set(SOLDAR) & set(W), 'furo de chip ou de fio tapado'
+    assert all(f(a) == f(b) for a, b in BIPE9_SIM) and all(f(a) != f(b) for a, b in BIPE9_NAO)
+    im0, d, xy = base('Lado das SOLDAS: primeiras ligações', 'Coluna 1 na DIREITA. Furo = coluna/linha', True)
+    for r in R:
+        for h in r[2:]:
+            x, y = xy(h); d.ellipse((x-17,y-17,x+17,y+17), fill='#aab4c0', outline='#777')
+    for h in CAP[2:]:
+        x, y = xy(h); d.ellipse((x-17,y-17,x+17,y+17), fill='#aab4c0', outline='#777')
+    for a, b in P9: d.line((*xy(a), *xy(b)), fill=COR.get(redes[a], '#2563eb'), width=15)
+    for h in SOLDAR:
+        x, y = xy(h); d.ellipse((x-17,y-17,x+17,y+17), fill='#cbd5e1', outline='#111', width=4)
+    for h in W:
+        x, y = xy(h)
+        if h in cob: d.ellipse((x-20,y-20,x+20,y+20), fill='white', outline='#dc2626', width=5)
+    for i, (a, b) in enumerate(P9):
+        n = {1:'2', 2:'3', 3:'4'}.get(i, str(i+1)); q = reta(a, b); m = {1:('C10','C11'), 2:('J15','K15'), 3:('T13','T14')}.get(i, (a, b) if i else ('C4','C4'))
+        if i >= 4: x, y = xy(b)[0]-46, xy(b)[1]
+        else: x, y = xy(m[0])[0]+(-46 if i == 3 else 46 if i < 2 else 0), xy(m[1])[1]+(40 if i == 2 else 0)
+        d.ellipse((x-21,y-21,x+21,y+21), fill='white', outline='#7c3aed', width=4); d.text((x,y), n, font=F(28), fill='#7c3aed', anchor='mm')
+    x, y = xy('C8'); d.line((x-20,y-20,x+20,y+20), fill='#dc2626', width=7); d.line((x-20,y+20,x+20,y-20), fill='#dc2626', width=7)
+    d.text((x-38, y), 'NÃO ligar aqui', font=F(28), fill='#dc2626', anchor='rm')
+    im = Image.new('RGB', (im0.width, im0.height+150), 'white'); im.paste(im0, (0, 0)); d = ImageDraw.Draw(im); y = im0.height+20
+    d.ellipse((120,y-17,154,y+17), fill='#cbd5e1', outline='#111', width=4); d.text((175,y), 'soldar o fio neste furo', font=F(32), fill='#111', anchor='lm')
+    d.ellipse((120,y+48,160,y+88), fill='white', outline='#dc2626', width=5); d.text((175,y+68), 'deixar o furo ABERTO: ali entra um fio depois', font=F(32), fill='#dc2626', anchor='lm')
+    im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); print('circuito conferido: OK')
