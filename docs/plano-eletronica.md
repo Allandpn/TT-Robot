@@ -65,6 +65,8 @@ Polaridade: **lado reto = `+`, lado chanfrado = `−`** em todos os XT60 do rob�
 3. **Preparar as pontas** para a solda na plaquinha (etapa 1.4) e na cabeça. `SINAL`: 8 fios estanhados, todos separados. `LED`: 3 pontas, `+5 V` (pinos 3, 4, 5 e 6 juntos), `GND` (pinos 2, 7 e 8 juntos) e `DADOS` (pino 1). No bipe, nenhuma das 3 pontas pode ter continuidade com outra. Isolar e não soldar ainda.
 
 **1.4 Plaquinha `SN74AHCT125N`**
+Passos com o Allan: (1) separar e medir as peças, com foto da placa; (2) soldar soquete, capacitor e barramentos de `GND` e `5 V`; (3) soldar os resistores; (4) ligar os fios; (5) conferir no bipe. Peças: 6 × `330 Ω`, 8 × `10 kΩ` (6 para `GND`, 2 de pull-up dos sensores IR), 2 × `150 Ω` e 1 × `1 kΩ`. Requisitos do circuito:
+
 1. Soldar com **soquete** se houver, `100 nF` entre os pinos 14 e 7, e pinos 1, 4, 10, 12 e 13 em `GND`.
 2. **`10 kΩ` para `GND`** nas entradas 2, 5 e 9 e nos `GPIOs 16, 17 e 18`. Seguram tudo parado enquanto o ESP32 inicia.
 3. **`330 Ω` em série** nas saídas 6 e 8 (servos) e nos 3 sinais dos ESCs. Limitam a corrente se os cabos RJ45 forem trocados.
