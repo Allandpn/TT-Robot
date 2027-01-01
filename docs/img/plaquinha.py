@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Plaquinha SN74AHCT125N: confere o circuito e gera os desenhos furo a furo.
-Colunas A..U e linhas 1..21, vistas pelo lado das PECAS. Uso: python3 docs/img/plaquinha.py"""
+No codigo, colunas A..U e linhas 1..21, vistas pelo lado das PECAS. Nos desenhos as colunas
+sao numeros (A=1 ... U=21) e o furo se escreve coluna/linha: N9 = 14/9. Uso: python3 docs/img/plaquinha.py"""
 import os
 from PIL import Image, ImageDraw, ImageFont
 C = 'ABCDEFGHIJKLMNOPQRSTU'
@@ -77,7 +78,9 @@ def base(titulo, sub, espelho):
     d.text((im.width/2, 45), titulo, font=F(46), fill='#111', anchor='mm'); d.text((im.width/2, 105), sub, font=F(31), fill='#555', anchor='mm')
     d.rounded_rectangle((M-60, 190+M-60, M+20*P+60, 190+M+20*P+60), 16, fill='#f3ead2' if not espelho else '#dfe8d4', outline='#777', width=3)
     for c in C:
-        for y in (190+M-90, 190+M+20*P+90): d.text((xy(c+'1')[0], y), c, font=F(32), fill='#111', anchor='mm')
+        for y in (190+M-90, 190+M+20*P+90): d.text((xy(c+'1')[0], y), str(C.index(c)+1), font=F(32), fill='#1d4ed8', anchor='mm')
+    d.text((im.width/2, 190+M-128), 'COLUNA', font=F(26), fill='#1d4ed8', anchor='mm')
+    d.text((M-95, 190+M-60), 'LINHA', font=F(24), fill='#111', anchor='mm')
     for r in range(1, 22):
         for x in (M-95, M+20*P+95): d.text((x, xy('A%d' % r)[1]), str(r), font=F(32), fill='#111', anchor='mm')
         for c in C:
@@ -101,7 +104,7 @@ def pecas(saida):
     d.text((p[0]+38, (p[1]+q[1])/2+2), 'C1  104', font=F(28), fill='#a16207', anchor='lm')
     im.save(saida)
 def cobre(saida):
-    im, d, xy = base('Lado do COBRE: ligações', 'Placa virada como página de livro: as letras ficam ao contrário (A na direita)', True)
+    im, d, xy = base('Lado do COBRE: ligações', 'Placa virada como página de livro: a coluna 1 fica na DIREITA', True)
     for a, b in J:
         d.line((*xy(a), *xy(b)), fill=COR.get(redes[a], '#2563eb'), width=17)
     for a, b in J:
@@ -109,6 +112,32 @@ def cobre(saida):
     for p, h in CI.items():
         x, y = xy(h); d.ellipse((x-19,y-19,x+19,y+19), fill='white', outline='#111', width=3); d.text((x,y), str(p), font=F(24), fill='#111', anchor='mm')
     im.save(saida)
+# testes de bipe do passo 8: nenhum pode apitar enquanto nao ha ligacoes no cobre
+BIPE = [('N8','N9'),('C12','E13'),('G12','I13'),('P13','R14'),('N14','P13')]
+num = lambda h: '%d/%d' % (C.index(h[0])+1, int(h[1:]))
+def soldas(saida):
+    # antes das ligacoes, cada solda de peca e uma ilha separada
+    pad = {h for r in R for h in r[2:]} | set(CAP[2:]); assert all(a in pad and b in pad for a, b in BIPE)
+    base0, d0, _ = base('Lado das SOLDAS: o que medir', 'Coluna 1 na DIREITA, como você vê a placa virada. Furo = coluna/linha', True)
+    im = Image.new('RGB', (base0.width, base0.height+560), 'white'); im.paste(base0, (0, 0)); d = ImageDraw.Draw(im)
+    xy = lambda h: (M+(20-rc(h)[0])*P, 190+M+rc(h)[1]*P)
+    for n, v, a, b in R:
+        p, q = sorted((xy(a), xy(b))); cor, t = VAL[v]
+        for i in range(0, q[0]-p[0], 20): d.line((p[0]+i, p[1], min(p[0]+i+11, q[0]), p[1]), fill=cor, width=6)
+        for k in (p, q): d.ellipse((k[0]-19,k[1]-19,k[0]+19,k[1]+19), fill=cor, outline='#111', width=2)
+        m = (p[0]+q[0])/2; d.rounded_rectangle((m-62,p[1]-22,m+62,p[1]+22), 12, fill=cor); d.text((m,p[1]), t, font=F(27), fill='white', anchor='mm')
+    for h in CAP[2:]:
+        k = xy(h); d.ellipse((k[0]-19,k[1]-19,k[0]+19,k[1]+19), fill='#eab308', outline='#111', width=2)
+    k = xy('N8'); d.text((k[0]-32, k[1]+P/2), 'capacitor', font=F(26), fill='#a16207', anchor='rm')
+    y = base0.height+5; d.text((im.width/2, y), 'Bipe: NENHUM destes pares pode apitar', font=F(40), fill='#b91c1c', anchor='mm')
+    for i, (a, b) in enumerate(BIPE):
+        p, q = xy(a), xy(b); d.line((*p, *q), fill='#dc2626', width=7); u = 0.5
+        m = (p[0]+(q[0]-p[0])*u, p[1]+(q[1]-p[1])*u)
+        d.ellipse((m[0]-20,m[1]-20,m[0]+20,m[1]+20), fill='white', outline='#dc2626', width=4); d.text(m, str(i+1), font=F(28), fill='#dc2626', anchor='mm')
+        yy = y+75+i*80; d.ellipse((230,yy-26,282,yy+26), fill='white', outline='#dc2626', width=4); d.text((256,yy), str(i+1), font=F(32), fill='#dc2626', anchor='mm')
+        obs = '   capacitor: um bipe bem curto é normal' if i == 0 else ''
+        d.text((320,yy), f'{num(a)}  com  {num(b)}'+obs, font=F(36), fill='#111', anchor='lm')
+    im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); print('circuito conferido: OK')
