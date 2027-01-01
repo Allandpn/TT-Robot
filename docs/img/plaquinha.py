@@ -321,6 +321,60 @@ def bipe13(saida):
     for i, (a, b) in enumerate(o): lin(960, y0+130+(7+i)*64, i+13, X, f'{num(a)}  com  {num(b)}')
     d.text((420, y0+560), 'No 10 (13/8), um bipe\nbem curto é normal:\né o capacitor.', font=F(30), fill='#555', anchor='mm', align='center')
     im.save(saida)
+# passo 14: 10 jumpers para a expansao do ESP32: furo, escrito na expansao, cor, ponto onde a ponta nua chega, ponto do bipe
+P14 = [('B1','V (3,3 V)','vermelho','C1','C7'),('B13','G (GND)','preto','C13','C9'),('N3','D35','laranja','M3','M3'),('I7','D34','amarelo','G7','G7'),
+       ('H9','D22','verde',None,'J9'),('H12','D19','azul',None,'J12'),('O13','D21','roxo',None,'M13'),
+       ('H17','RX2','cinza',None,'I17'),('H19','TX2','branco',None,'I19'),('H21','D18','marrom',None,'I21')]
+P14_COR = dict(vermelho='#dc2626',preto='#111111',laranja='#f97316',amarelo='#facc15',verde='#16a34a',azul='#2563eb',roxo='#9333ea',cinza='#9ca3af',branco='#ffffff',marrom='#7c3f10')
+P14_REDE = {'V (3,3 V)':'3V3','G (GND)':'GND','RX2':'G16','TX2':'G17'}
+def passo14(saida, rede):
+    feito = {h for a, b in P9 + P12 + P13 for h in reta(a, b)}
+    assert len({c for _, _, c, _, _ in P14}) == len(P14) == 10
+    for h, esc, _, ponta, bip in P14:
+        n = P14_REDE.get(esc, 'G' + esc[1:])
+        assert W[h][1] == n == rede[h] == rede[bip], h
+        assert (ponta is None) == (h in feito), h
+        if ponta: assert any({h, ponta} <= set(reta(*j)) for j in J)
+    im0, d, xy = base('Passo 14: fios para o ESP32 (lado das soldas)', 'Coluna 1 na DIREITA. O fio entra pelo lado das PEÇAS e é soldado aqui', True)
+    for h in [x for r in R for x in r[2:]] + list(CAP[2:]) + list(CI.values()):
+        x, y = xy(h); d.ellipse((x-14,y-14,x+14,y+14), fill='#cbd5e1', outline='#888')
+    for a, b in P9 + P12 + P13: d.line((*xy(a), *xy(b)), fill='#b6c0cc', width=9)
+    tinta = lambda c: '#111' if c in ('branco','amarelo','cinza','laranja') else 'white'
+    def bola(d, x, y, i, c, r=27): d.ellipse((x-r,y-r,x+r,y+r), fill=P14_COR[c], outline='#111', width=3); d.text((x,y), str(i), font=F(28), fill=tinta(c), anchor='mm')
+    for i, (h, esc, c, ponta, _) in enumerate(P14, 1):
+        x, y = xy(h)
+        if ponta:
+            q = xy(ponta); m = ((x+q[0])/2, y-(22 if h == 'I7' else 0)); d.line((x, y, *m, *q), fill='#111', width=16, joint='curve'); d.line((x, y, *m, *q), fill=P14_COR[c], width=10, joint='curve'); d.ellipse((q[0]-15,q[1]-15,q[0]+15,q[1]+15), fill='#111')
+        bola(d, x, y, i, c)
+    im = Image.new('RGB', (im0.width, im0.height+960), 'white'); im.paste(im0, (0, 0)); d = ImageDraw.Draw(im); y0 = im0.height+10
+    cols = (150, 310, 560, 880, 1330)
+    for x, k in zip(cols, ('Fio', 'Cor', 'Furo', 'Solda também em', 'Vai para')): d.text((x, y0), k, font=F(32), fill='#1d4ed8', anchor='lm')
+    for i, (h, esc, c, ponta, _) in enumerate(P14, 1):
+        y = y0+i*72; bola(d, cols[0]+25, y, i, c)
+        d.text((cols[1], y), c, font=F(33), fill='#111', anchor='lm'); d.text((cols[2], y), num(h), font=F(37), fill='#111', anchor='lm')
+        d.text((cols[3], y), num(ponta) + ' (ponta nua)' if ponta else 'no fio que já passa ali', font=F(28), fill='#111' if ponta else '#555', anchor='lm'); d.text((cols[4], y), esc, font=F(37), fill='#111', anchor='lm')
+    d.text((im.width/2, y0+820), '"Vai para" = o que está escrito na placa de expansão. NÃO ligar no ESP32 ainda.', font=F(32), fill='#dc2626', anchor='mm')
+    d.text((im.width/2, y0+875), 'No fio 4, a ponta nua desvia do furo 8/7, que fica livre para outro fio.', font=F(30), fill='#555', anchor='mm')
+    im.save(saida)
+def bipe14(saida):
+    im = Image.new('RGB', (1780, 1130), 'white'); d = ImageDraw.Draw(im); V, X = '#15803d', '#dc2626'
+    d.text((890, 50), 'Mapa do BIPE do passo 14: fios do ESP32', font=F(46), fill='#111', anchor='mm')
+    d.text((890, 105), 'Uma ponta do multímetro no conector do fio, a outra no furo (lado das soldas)', font=F(30), fill='#555', anchor='mm')
+    d.text((80, 180), 'TEM que apitar', font=F(38), fill=V, anchor='lm')
+    for i, (h, esc, c, _, b) in enumerate(P14, 1):
+        y = 180+i*78; d.rounded_rectangle((80, y-24, 300, y+24), 8, fill=P14_COR[c], outline='#111', width=3); d.text((190, y), f'{i}  {c}', font=F(28), fill='#111' if c in ('branco','amarelo','cinza','laranja') else 'white', anchor='mm')
+        d.line((305, y, 560, y), fill=V, width=8); d.ellipse((560, y-20, 600, y+20), fill=V, outline='#111', width=2); d.text((620, y), num(b), font=F(36), fill='#111', anchor='lm')
+    d.line((840, 160, 840, 1080), fill='#ddd', width=3)
+    d.text((900, 180), 'NÃO pode apitar', font=F(38), fill=X, anchor='lm')
+    for k, (c, t2) in enumerate((('preto', 'GND'), ('vermelho', '3,3 V'))):
+        y = 300+k*330; d.rounded_rectangle((900, y-32, 1130, y+32), 8, fill=P14_COR[c], outline='#111', width=3); d.text((1015, y), c, font=F(30), fill='white', anchor='mm'); d.text((1015, y+55), f'({t2}) parada aqui', font=F(24), fill='#555', anchor='mm')
+        outros = [q for q in P14 if q[2] != c and not (k and q[2] == 'preto')]
+        for j, q in enumerate(outros):
+            x, yy = 1260+(j % 3)*175, y-50+(j//3)*72; d.line((1135, y, 1235, y), fill=X, width=6)
+        for j, q in enumerate(outros):
+            x, yy = 1260+(j % 3)*175, y-50+(j//3)*72; d.rounded_rectangle((x, yy-26, x+160, yy+26), 8, fill=P14_COR[q[2]], outline=X, width=4); d.text((x+80, yy), q[2], font=F(25), fill='#111' if q[2] in ('branco','amarelo','cinza','laranja') else 'white', anchor='mm')
+    d.text((900, 960), 'Tudo desligado. Nenhum fio encaixado no ESP32.', font=F(30), fill='#555', anchor='lm')
+    im.save(saida)
 def chip(saida):
     im, d, xy = base('Lado das PEÇAS: onde entra o chip', 'Coluna 1 na ESQUERDA. Meia-lua do chip para cima, na direção da linha 1', False)
     for n, v, h1, h2 in R:
@@ -336,4 +390,4 @@ def chip(saida):
     im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); passo12(D+'/plaquinha-ligacoes-2.png', redes); passo13(D+'/plaquinha-ligacoes-3.png', redes); bipe13(D+'/plaquinha-bipe-2.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); passo12(D+'/plaquinha-ligacoes-2.png', redes); passo13(D+'/plaquinha-ligacoes-3.png', redes); bipe13(D+'/plaquinha-bipe-2.png'); passo14(D+'/plaquinha-fios-esp32.png', redes); bipe14(D+'/plaquinha-bipe-3.png'); print('circuito conferido: OK')
