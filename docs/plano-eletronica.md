@@ -103,7 +103,7 @@ Roteiro na protoboard ([desenho](img/protoboard-teste.png)), só com carregador 
 
 **2.3 Testar os sensores IR**
 1. Medir de novo a fileira `V`: `3,2 a 3,4 V`.
-2. Identificar emissor e receptor. Emissor com `150 Ω` em `3,3 V`; receptor com `10 kΩ` para `3,3 V`.
+2. Identificar emissor e receptor fora do circuito, na escala de diodo, nos dois sentidos: emissor com cerca de `1,0 a 1,2` em um sentido só; receptor muda com a luz (fototransistor) ou mostra cerca de `0,6` (fotodiodo). Só depois montar. Emissor com `150 Ω` em `3,3 V`; receptor com `10 kΩ` para `3,3 V`.
 3. Medir o nó do sinal **antes** de ligar nos `GPIOs 34 e 35`: abaixo de `1,5 V` com o feixe livre, acima de `1,8 V` bloqueado, nunca acima de `3,3 V`.
 4. Passar a bola 20 vezes devagar e conferir 20 detecções. Isso não prova a bola rápida, que será testada na etapa 7.4.
 
