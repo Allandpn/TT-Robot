@@ -87,7 +87,7 @@ Conectores bullet dos motores e ESCs, começando pelo conjunto **reserva**. Conf
 2. Instalar VS Code + PlatformIO, abrir a pasta `firmware/` e compilar.
 3. **Bloqueado até conferir a placa:** na foto de 31/12, um componente pequeno ao lado do botão `EN`, perto do `VIN`, parece solto de um lado.
 4. Fora da placa de expansão, sem nenhum fio. Conferir que `3V3` e `GND` não estão em curto.
-5. Ligar no USB. Medir `3V3`: `3,2 a 3,4 V`. Medir e anotar `VIN`.
+5. Primeira ligação com a placa sozinha, sobre madeira, num carregador de celular de 5 V, e não no PC. Observar 10 s, desligar e sentir se esquentou. Religar e medir em `V⎓ 20`, uma medida por vez: `3V3` (`3,2 a 3,4 V`) com o preto no `GND` ao lado do `VIN`; `VIN` (`4,5 a 5,25 V`) com o preto no `GND` ao lado do `3V3`. Assim as pontas não ficam em pinos vizinhos. Nunca alimentar por USB e `VIN` ao mesmo tempo.
 6. Gravar o firmware v0.2 e abrir `http://192.168.4.1`. Não há motor ligado, então os botões são inofensivos.
 7. Nesta placa, `GPIO 16` está escrito `RX2`, `GPIO 17` está `TX2`, `GPIO 36` está `VP` e `GPIO 39` está `VN`. Os demais são `D` + número.
 8. Encaixar na expansão desligada, jumper `V` em `3,3 V`, e medir a fileira `V` (`3,2 a 3,4 V`) antes de ligar qualquer sensor.
