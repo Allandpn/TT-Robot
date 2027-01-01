@@ -141,7 +141,7 @@ def soldas(saida):
 # passo 9: ligacoes que nao chegam no chip nem terminam em furo de fio externo.
 # As outras curtas sao feitas com a ponta do proprio fio externo; a coluna K (11) e feita com o chip.
 P9 = [('C1','C7'),('C9','C21'),('C15','T15'),('T13','T15'),('G3','I3'),('G17','I17'),('G19','I19'),('G21','I21')]
-SOLDAR = ['C1','C3','C5','C7','C9','C12','C15','C17','C19','C21','E15','G15','I15','L15','N15','P15','R15','T15','T13','G3','I3','G17','I17','G19','I19','G21','I21']
+SOLDAR = ['C1','C3','C5','C7','C9','C12','C15','C17','C19','C21','G15','K15','P15','T15','T13','G3','I3','G17','I17','G19','I19','G21','I21']
 BIPE9_SIM = [('C1','C7'),('C9','C21'),('C21','T13'),('G3','I3'),('G17','I17'),('G19','I19'),('G21','I21')]
 BIPE9_NAO = [('C7','C9'),('C1','T13'),('C17','G17'),('I17','I19'),('I19','I21'),('P13','T13')]
 def passo9(saida):
