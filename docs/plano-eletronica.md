@@ -90,7 +90,7 @@ Conectores bullet dos motores e ESCs, começando pelo conjunto **reserva**. Conf
 5. Primeira ligação com a placa sozinha, sobre madeira, num carregador de celular de 5 V, e não no PC. Observar 10 s, desligar e sentir se esquentou. Religar e medir em `V⎓ 20`, uma medida por vez: `3V3` (`3,2 a 3,4 V`) com o preto no `GND` ao lado do `VIN`; `VIN` (`4,5 a 5,25 V`) com o preto no `GND` ao lado do `3V3`. Assim as pontas não ficam em pinos vizinhos. Nunca alimentar por USB e `VIN` ao mesmo tempo.
 6. Gravar o firmware v0.2 e abrir `http://192.168.4.1`. Não há motor ligado, então os botões são inofensivos.
 7. Nesta placa, `GPIO 16` está escrito `RX2`, `GPIO 17` está `TX2`, `GPIO 36` está `VP` e `GPIO 39` está `VN`. Os demais são `D` + número.
-8. Encaixar na expansão desligada, jumper `V` em `3,3 V`, e medir a fileira `V` (`3,2 a 3,4 V`) antes de ligar qualquer sensor.
+8. Expansão com jumper em `3.3V`–`V`. Bipe antes do encaixe: `V`/`G`, `5V`/`G` e `5V`/`V` sem apito contínuo. Encaixar desligado, USB do ESP32 para o lado dos conectores, `D23` na linha `D23` e `EN` na última. **Um furo de deslocamento põe `5 V` no `3V3`.** Bipe depois: `GND`/`G` e `3V3`/`V` apitam; `3V3`/`G` e `VIN`/`3V3` não. Alimentar só pelo USB do ESP32 e medir `V`/`G` nas linhas `D22` e `VN` (`3,2 a 3,4 V`) antes de ligar qualquer sensor. De fora para dentro, a ordem é `S`, `V`, `G` nos dois lados. Não usar os blocos de cima: o direito tem `5V` sempre vivo, e o esquerdo (`VCC`) não foi medido.
 
 **2.2 Testar a plaquinha**
 1. Energizar o pino 14 pelo **pino `VIN` do ESP32** ligado no USB. O jumper continua em `3,3 V`. Com os GPIOs soltos, levar cada entrada a `3,3 V` por um jumper → saída no máximo `0,2 V` abaixo da tensão medida no pino 14. Entrada em `GND` → menos de `0,2 V`.
