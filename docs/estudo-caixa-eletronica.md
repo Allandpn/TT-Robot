@@ -1,6 +1,6 @@
 # Caixa do ESP32 e da plaquinha: estudo
 
-01/01/2027. Pedido do Allan. **Proposta, ainda não aprovada; nada modelado.** Desenho: [`caixa-eletronica.png`](img/caixa-eletronica.png), conferido por [`caixa_eletronica.py`](img/caixa_eletronica.py).
+01/01/2027. Pedido do Allan. **Proposta, ainda não aprovada.** A prévia em CAD é `revisao/18_caixa_eletronica_v1.scad`, no PR 5 (DEC-062, proposta). Desenho: [`caixa-eletronica.png`](img/caixa-eletronica.png), conferido por [`caixa_eletronica.py`](img/caixa_eletronica.py).
 
 ## Proposta
 - **Local:** fundo do cesto, sobre o MDF de `15 mm` (DEC-053), em pé, do lado dos 12 V da fonte (`270°`, com os bornes da fonte virados para a traseira).
@@ -13,7 +13,7 @@
 | # | Medida |
 |---|---|
 | 1 | Expansão: comprimento × largura |
-| 2 | Expansão: distância entre centros dos furos, nos dois sentidos, e diâmetro |
+| 2 | Expansão: pino ou peça a menos de `3 mm` das bordas compridas (a caixa segura a placa pela borda) |
 | 3 | Altura total: de baixo da expansão ao topo do ESP32 encaixado, e ao topo de um jumper encaixado nos pinos |
 | 4 | USB do ESP32: em qual lado da expansão sai, e distância até a borda |
 | 5 | Plaquinha: comprimento × largura × espessura |
