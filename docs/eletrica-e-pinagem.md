@@ -56,7 +56,7 @@ Sem alicate de crimpar (decisão de 21/11), atualizado para **DEC-053** (sem cai
 - **Rabichos da cabeça:** **cabo pronto de 1 m** cortado ao meio → `2 × 0,5 m` (plugues RJ45 encaixados no **bloco duplo *poka-yoke* `23,0 mm`**, pontas soldadas na cabeça).
 - **Extensores do Modo Chão:** **2 patch cords prontos de `1 m` ou `1,5 m`** de **cores totalmente diferentes** e cobre puro (evitar CCA).
 - **Acopladores RJ45 fêmea-fêmea (keystones):** precisa de apenas **4 un.** (`2` no `painel_imp` + `2` na emenda `J` do Modo Chão; há 6 comprados — não há mais keystones em caixa externa).
-- **Separadores (DEC-060):** bloco normal nas portas da frente (painel e lado `CABEÇA` da emenda); bloco espelhado nas portas de trás (dentro do cesto e lado `EXTENSÃO` da emenda). Nunca usar dois blocos iguais nos dois lados de um acoplador.
+- **Separadores (DEC-061):** bloco normal nas portas da frente (painel e lado `CABEÇA` da emenda); bloco espelhado nas portas de trás (dentro do cesto e lado `EXTENSÃO` da emenda). Nunca usar dois blocos iguais nos dois lados de um acoplador.
 
 > **PERIGO CRÍTICO — TROCA DOS 2 CABOS RJ45 (`LED ↔ SINAL`) QUEIMA O ESP32:**
 > No cabo do `LED`, os pinos 3–6 levam **`+5 V` de alta corrente** (buck `LM2596 nº 2`) e o pino 7 leva **`GND`**. Na tomada `SINAL`, os pinos 3 e 6 vão direto aos **`GPIOs 17 e 18`** (`3,3 V` máx.) e o pino 7 é a saída **`+3,3 V`** do ESP32. Inverter os dois cabos injeta `5 V` direto nos GPIOs e coloca `+3,3 V` em curto!

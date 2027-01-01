@@ -1,6 +1,6 @@
 // =====================================================================
 // Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 + BLOCO POKA-YOKE (v1.3)
-// Versao 1.3 — 31/12/2026 (bloco ESPELHADO p/ tras do painel + moldura das emendas, DEC-060)
+// Versao 1.3 — 31/12/2026 (bloco ESPELHADO p/ tras do painel + moldura das emendas, DEC-061)
 //
 // 1) Resolve o travamento dos 2 acopladores RJ45 Keystone Cat6 reais
 // (medidos em 29/12/2026) no painel_imp ja impresso (09_item4_interface.scad)
@@ -41,11 +41,11 @@
 //      * 100% ZERO-SUPORTE em ambas as metades (base em Z = 0, canais abertos
 //        para cima +Z, cones M3 <= 40°, paredes >= 1,60 mm).
 //
-//  - BLOCO ESPELHADO (v1.3, DEC-060) — bloco_rj45_esp_imp:
+//  - BLOCO ESPELHADO (v1.3, DEC-061) — bloco_rj45_esp_imp:
 //    Mesma geometria do bloco normal; so a gravacao da tampa muda: LED a esquerda,
 //    SINAL a direita e "ESPELHADO" atras. Usado nas portas TRASEIRAS dos acopladores
 //    (lado de dentro do painel e entrada da emenda), onde a ordem aparece invertida.
-//  - MOLDURA DAS EMENDAS (v1.3, DEC-060) — moldura_emenda_imp:
+//  - MOLDURA DAS EMENDAS (v1.3, DEC-061) — moldura_emenda_imp:
 //    Prende 2 acopladores keystone no mesmo passo 23,0 mm e com o mesmo snap-in da
 //    torre do painel v3.8 (cotas copiadas de 09_item4_interface.scad).
 //    Frente = CABECA (bloco normal); costas = EXTENSAO (bloco espelhado).
@@ -621,7 +621,7 @@ module bloco_rj45_imp(espelhado=false) {
 }
 
 // =====================================================================
-// 4C. MOLDURA DAS EMENDAS DO MODO CHAO (v1.3, DEC-060)
+// 4C. MOLDURA DAS EMENDAS DO MODO CHAO (v1.3, DEC-061)
 // =====================================================================
 // Cotas do snap-in copiadas da torre RJ45 do painel v3.8 (09_item4_interface.scad), ja impressa.
 em_ch    = 4.0;    // espessura da placa frontal (nao cobre a janela de clique, que comeca 5,5 mm atras)
