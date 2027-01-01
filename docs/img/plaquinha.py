@@ -236,6 +236,34 @@ def solda_chip(saida):
     for k, l in enumerate(('Comece pelas duas VERMELHAS (1 = furo 10/8, 2 = furo 13/14) e confira se o chip está encostado.', 'Depois as azuis, na ordem. 2 segundos por pino. Não solde os pinos entre si.')):
         d.text((im.width/2, im0.height+30+k*55), l, font=F(30), fill='#111', anchor='mm')
     im.save(saida)
+# passo 12: GND do chip. Solda nos furos de cada trecho
+P12 = [('K8','K15'),('J8','K8'),('J11','K11'),('J14','K14'),('K9','N9'),('M9','M10'),('K12','M12')]
+P12_SOLDA = ['K8','K9','K11','K12','K14','K15','J8','J11','J14','M9','N9','M10','M12']
+def passo12(saida, rede):
+    assert all(p in J for p in P12)
+    gnd = rede['C9']; pinos = list(CI.values())
+    assert all(rede[h] == gnd for a, b in P12 for h in reta(a, b))
+    sim = [h for h in pinos if rede.get(h) == gnd]; nao = [h for h in pinos if h not in sim]
+    assert sorted(sim) == sorted(['J8','J11','J14','M9','M10','M12'])
+    im0, d, xy = base('Passo 12: GND do chip (lado das soldas)', 'Coluna 1 na DIREITA. VERDE = fio novo. Bolinha PRETA = soldar. VERMELHO = não encostar', True)
+    for h in [x for r in R for x in r[2:]] + list(CAP[2:]):
+        x, y = xy(h); d.ellipse((x-16,y-16,x+16,y+16), fill='#aab4c0', outline='#777')
+    for a, b in P9: d.line((*xy(a), *xy(b)), fill='#9ca3af', width=9)
+    for a, b in P12: d.line((*xy(a), *xy(b)), fill='#15803d', width=14)
+    for h in P12_SOLDA: x, y = xy(h); d.ellipse((x-17,y-17,x+17,y+17), fill='#111')
+    for h in nao + ['N8']:
+        x, y = xy(h); d.ellipse((x-22,y-22,x+22,y+22), fill='#fecaca', outline='#dc2626', width=6)
+    for n, (h, dx, dy) in {'A': ('K10', 33, 35), 'B': ('J8', 36, -40), 'C': ('J11', 52, 0), 'D': ('J14', 52, 0), 'E': ('L9', 0, 36), 'F': ('M10', -52, 0), 'G': ('L12', 0, 36)}.items():
+        x, y = xy(h); x += dx; y += dy
+        d.ellipse((x-22,y-22,x+22,y+22), fill='white', outline='#15803d', width=4); d.text((x,y), n, font=F(27), fill='#15803d', anchor='mm')
+    im = Image.new('RGB', (im0.width, im0.height+400), 'white'); im.paste(im0, (0, 0)); d = ImageDraw.Draw(im); y = im0.height+25
+    d.text((im.width/2, y), 'BIPE: uma ponta parada em 3/9 (GND), a outra em cada pino do chip', font=F(34), fill='#111', anchor='mm')
+    for x0, c, t1, hs in ((70, '#15803d', 'TEM que apitar', sim), (900, '#dc2626', 'NÃO pode apitar', nao)):
+        d.text((x0, y+75), t1, font=F(38), fill=c, anchor='lm')
+        for k, col in enumerate('JM'):
+            d.text((x0, y+145+k*65), '   '.join(num(h) for h in sorted((h for h in hs if h[0] == col), key=lambda h: int(h[1:]))), font=F(36), fill='#111', anchor='lm')
+    d.text((im.width/2, y+310), 'Número na tela sem apito é normal (é o chip).', font=F(30), fill='#555', anchor='mm')
+    im.save(saida)
 def chip(saida):
     im, d, xy = base('Lado das PEÇAS: onde entra o chip', 'Coluna 1 na ESQUERDA. Meia-lua do chip para cima, na direção da linha 1', False)
     for n, v, h1, h2 in R:
@@ -251,4 +279,4 @@ def chip(saida):
     im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); solda_chip(D+'/plaquinha-solda-chip.png'); passo12(D+'/plaquinha-ligacoes-2.png', redes); print('circuito conferido: OK')
