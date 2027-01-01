@@ -180,6 +180,46 @@ def passo9(saida):
     d.ellipse((120,y-17,154,y+17), fill='#cbd5e1', outline='#111', width=4); d.text((175,y), 'soldar o fio neste furo', font=F(32), fill='#111', anchor='lm')
     d.ellipse((120,y+48,160,y+88), fill='white', outline='#dc2626', width=5); d.text((175,y+68), 'deixar o furo ABERTO: ali entra um fio depois', font=F(32), fill='#dc2626', anchor='lm')
     im.save(saida)
+# bipe geral antes do chip: (par, caminho desenhado)
+B10_SIM = [['C1','C7'],['C9','C15','T15','T13'],['G3','I3'],['G17','I17'],['G19','I19'],['G21','I21']]
+B10_NAO = [('N8','N9'),('C7','C9'),('C17','G17'),('I17','I19'),('I19','I21'),('P13','T13')]
+def bipe10(saida):
+    pai = {}
+    def f(x):
+        pai.setdefault(x, x)
+        while pai[x] != x: x = pai[x]
+        return x
+    for a, b in P9:
+        q = reta(a, b)
+        for h in q[1:]: pai[f(h)] = f(q[0])
+    assert all(f(c[0]) == f(c[-1]) for c in B10_SIM) and all(f(a) != f(b) for a, b in B10_NAO)
+    im0, d, xy = base('Mapa do BIPE: lado das soldas', 'Coluna 1 na DIREITA. Encoste as pontas nas duas bolinhas de cada número', True)
+    for h in [x for r in R for x in r[2:]] + list(CAP[2:]):
+        x, y = xy(h); d.ellipse((x-16,y-16,x+16,y+16), fill='#aab4c0', outline='#777')
+    for a, b in P9: d.line((*xy(a), *xy(b)), fill='#9ca3af', width=9)
+    V, X = '#15803d', '#dc2626'; marca = []
+    for i, c in enumerate(B10_SIM):
+        for a, b in zip(c, c[1:]): d.line((*xy(a), *xy(b)), fill=V, width=13)
+        for h in (c[0], c[-1]): x, y = xy(h); d.ellipse((x-21,y-21,x+21,y+21), fill=V, outline='#111', width=2)
+        m = {0: (xy('C4')[0]+44, xy('C4')[1]), 1: (xy('K15')[0], xy('K15')[1]+42)}.get(i, (xy('H1')[0], xy(c[0])[1]-38)); marca.append((m, i+1, V))
+    for i, (a, b) in enumerate(B10_NAO):
+        p, q = xy(a), xy(b); n = 12
+        for k in range(0, n, 2): d.line((p[0]+(q[0]-p[0])*k/n, p[1]+(q[1]-p[1])*k/n, p[0]+(q[0]-p[0])*(k+1)/n, p[1]+(q[1]-p[1])*(k+1)/n), fill=X, width=8)
+        for h in (a, b):
+            x, y = xy(h); d.ellipse((x-25,y-25,x+25,y+25), outline=X, width=6)
+        m = [(p[0]+q[0])/2, (p[1]+q[1])/2]
+        if p[0] == q[0]: m[0] -= 46
+        else: m[1] -= 36
+        marca.append((tuple(m), i+7, X))
+    for m, n, c in marca: d.ellipse((m[0]-23,m[1]-23,m[0]+23,m[1]+23), fill='white', outline=c, width=4); d.text(m, str(n), font=F(27), fill=c, anchor='mm')
+    im = Image.new('RGB', (im0.width, im0.height+540), 'white'); im.paste(im0, (0, 0)); d = ImageDraw.Draw(im); y = im0.height+15
+    d.text((470, y), 'TEM que apitar', font=F(40), fill=V, anchor='mm'); d.text((1300, y), 'NÃO pode apitar', font=F(40), fill=X, anchor='mm')
+    for x0, c, L, k in ((250, V, [(c[0], c[-1]) for c in B10_SIM], 1), (1040, X, B10_NAO, 7)):
+        for i, (a, b) in enumerate(L):
+            yy = y+70+i*72; d.ellipse((x0,yy-25,x0+50,yy+25), fill='white', outline=c, width=4); d.text((x0+25,yy), str(i+k), font=F(29), fill=c, anchor='mm')
+            d.text((x0+80,yy), f'{num(a)}  com  {num(b)}', font=F(36), fill='#111', anchor='lm')
+    d.text((im.width/2, y+505), 'No 7 (capacitor), um bipe bem curto é normal.', font=F(30), fill='#555', anchor='mm')
+    im.save(saida)
 def chip(saida):
     im, d, xy = base('Lado das PEÇAS: onde entra o chip', 'Coluna 1 na ESQUERDA. Meia-lua do chip para cima, na direção da linha 1', False)
     for n, v, h1, h2 in R:
@@ -195,4 +235,4 @@ def chip(saida):
     im.save(saida)
 if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__))
-    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); print('circuito conferido: OK')
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); soldas(D+'/plaquinha-soldas.png'); passo9(D+'/plaquinha-ligacoes-1.png'); chip(D+'/plaquinha-chip.png'); bipe10(D+'/plaquinha-bipe.png'); print('circuito conferido: OK')
