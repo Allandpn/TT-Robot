@@ -59,10 +59,10 @@ Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.s
 - Fixada por aba curva na parede (`13°..38°`, `z = 24..78`, 3 furos M3 + mão-francesa).
 - **Importante:** a `moldura_dentro()` do suporte U **não cabe** abaixo de `z ≈ 24` por causa dos discos. Para evitar flexão da parede fina de PP sob o peso da cabeça (~1,2–1,4 kg no Modo Mesa), na Etapa B/D prever reforço externo maior no `u_cesto` ou contra-chapa interna restrita às zonas livres (acima de `z = 55` e abaixo de `z = −5`).
 
-> **31/12/2026 — DEC-060:** a v3.1 cortou e empurrou bem no cesto, mas a bola de cima travava entre a ponta e a contra-chapa. A v3.2 acrescenta uma rampa por cima da bola da cavidade (`z = 42..78`), da ponta até a parede.
+> **31/12/2026 — DEC-060:** a v3.1 cortou e empurrou bem no cesto, mas a bola de cima travava entre a ponta e a contra-chapa. A v3.1 fica como está. Uma segunda peça, [`revisao/18_lamina_entrada_v1.scad`](../revisao/18_lamina_entrada_v1.scad), vai antes dela: a bola da cavidade passa por um túnel e a de cima sobe por uma rampa.
 
 ### Defletor de alimentação (`SCAD/defletor_v1.scad`) — opcional
-> **31/12/2026 — DEC-060:** substituído pela v2.0 em [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad): peça única, aleta `r = 35..55`, braço em `z = 86..94` e 2 furos M3. As medidas abaixo são da v1. Testar antes só a lâmina v3.2.
+> **31/12/2026 — DEC-060:** substituído pela v2.0 em [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad): peça única, aleta `r = 35..55`, braço em `z = 86..94` e 2 furos M3. As medidas abaixo são da v1.
 
 - Espiral invertida (empurra para fora), `beta = 35°`, `r = 35..70 mm` (nunca passar de ~72 mm para não tocar a bola na cavidade em `r ≥ 76`), centrada em `180°`, folga `1,5 mm` sobre a cúpula/estrias (`z_topo = 58 mm`).
 - Preso por haste `Ø 10` (inserto M3 no topo) + braço em `z = 72–80` (acima da 1ª camada de bolas) + aba curva na parede (`180° ± 12°`, `z = 62–100`, 3 furos M3). Imprime em 2 peças sem suporte; permite girar para ajuste fino.

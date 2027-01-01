@@ -129,7 +129,8 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 
 ### Passo 3.8 — Eletrônica no Fundo (`SCAD/14` v1.2) e Defletor Opcional (`revisao/13`)
 - **Fonte `12 V / 10 A` (`berco_fonte_imp` + `tampa_220v_imp` + `par_orelhas_tampa_220v_imp`):** centralizada sobre o MDF naval `15 mm` (`h = 30,5..69,5 mm`, sobram `155 mm` livres até o piso MDF em `h = 225 mm`; raio máx. `81,5 mm` → `+14,2 mm` livres dos parafusos dos pés e `+22 mm` livres da `contra_moldura_imp`). Parafuse as 4 orelhas do berço direto no MDF naval `15 mm` com **`4×` parafuso madeira `Ø 3,0–3,5 × 12 mm`** (não atravessa o MDF!) + fita VHB opcional. Prenda a fonte no berço com **`2× M3 × 6 mm` escareados** (fundo), cole as **2 orelhas em L ambidestras (`par_orelhas_tampa_220v_imp.stl`)** nas laterais externas da `tampa_220v_imp` apoiando o degrau de `2,9 mm` sob a parede lateral para alinhamento automático e parafuse-as no MDF naval `15 mm` com **`+ 2×` parafuso madeira `Ø 3,0–3,5 × 12 mm`** (além dos `2× M3 × 6 mm` opcionais nas laterais frontais da fonte).
-- **Defletor de alimentação (`13_defletor_v1.scad` — OPCIONAL):** **NÃO furar agora!** Só instalar se os testes físicos com bolas pedirem (v2.0, **DEC-060**: `2× Ø 3,4 mm` em `180° ± 9°`, `h = 312,3 mm`, usando a própria peça como molde).
+- **Defletor de alimentação (`13_defletor_v1.scad` v2.0, DEC-060):** em teste pelo Allan. `2× Ø 3,4 mm` em `180° ± 9°`, `h = 312,3 mm`, usando a própria peça como molde.
+- **Lâmina de entrada (`18_lamina_entrada_v1.scad` v1.0, DEC-060):** em teste. `3× Ø 3,4 mm`: `-26°` em `h = 289,3` e `278,3 mm`, e `-33°` em `h = 278,3 mm`. Marcar pela própria peça, com a face reta a `1,5 mm` do ressalto da contra-chapa. Parafusos `M3 × 8` por fora, nos insertos da peça.
 
 ---
 

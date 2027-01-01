@@ -1,5 +1,5 @@
 // =====================================================================
-// Robo de tenis de mesa - LAMINA DE SAIDA v3.2 (v3.1 invertida + RAMPA contra o travamento da bola de cima) - 31/12/2026
+// Robo de tenis de mesa - LAMINA DE SAIDA v3.1 (peca ja impressa, com a lamina INVERTIDA) - 31/12/2026
 // Base: lamina_40_imp (a peca impressa e usada pelo Allan na furacao do cesto) + rascunho lamina_invert.scad (DEC-056):
 //   - ABA ANTIGA SEM MUDANCA: 13°..38°, z = 24,5..78, 3 furos [[22, 68], [33, 42], [33, 68]]. Mesma distancia do
 //     disco (base em z = 24,5 mm) e mesma distancia da contra_chapa_sup da peca impressa.
@@ -10,30 +10,26 @@
 //     A face de dentro engrossa 3,5 mm p/ a lamina nao ficar fina no alivio.
 //   - A lamina passa na frente do furo: com giro ANTI-HORARIO, a bola da cavidade entra por fora da ponta e e
 //     empurrada para o furo de saida.
-//   - v3.2 (DEC-060): RAMPA macica da ponta da lamina ate a parede, z = 42..78, por cima da bola da cavidade
-//     (topo em z = 40). Desvia p/ o centro a bola de cima que entrava entre a ponta e a contra_chapa_sup e
-//     travava o disco. A lamina sobe ate z = 78. Abaixo de z = 42 o corte e o empurrao da v3.1 nao mudam.
 // Unidades: mm. z = 0 = face de cima do tabuleiro inferior. +angulo = anti-horario. Furo de saida em 0°.
 // Precisa de 11_pedestal_v1.scad e 10_disco_v1.scad na mesma pasta. v2.0 (54c56ad) e v3.0 (f3d4c20) no Git.
 //
 // Seletores completos (peca = ...):
 //   Montagens:  "lamina"                 (montagem completa: cesto + disco + 2 enxertos 65° + lamina + bolas)
 //               | "topo"                 (vista de cima: lamina, furo e bola da cavidade entrando e saindo)
-//   Impressao:  "lamina_imp"             (IMPRIMIR 1x em PETG, de CABECA PARA BAIXO: topo z = 78 na mesa, sem suporte)
+//   Impressao:  "lamina_imp"             (IMPRIMIR 1x em PETG, em pe na base da aba, como a peca antiga)
 //               | "peca"                 (alias de lamina_imp)
 //   Testes CGAL:"t_lamina_parede"        (deve sair VAZIO — lamina+aba vs parede externa do cesto)
 //               | "t_lamina_contra"      (deve sair VAZIO — so a parte NOVA vs contra_chapa_sup; a aba e a antiga)
 //               | "t_lamina_furos"       (deve sair VAZIO — lamina+aba vs pinos Ø 3,3 nos 3 furos do cesto + porcas)
 //               | "t_lamina_disco"       (deve sair VAZIO — lamina+aba vs disco + cupula em qualquer giro)
 //               | "t_lamina_entrada"     (deve sair VAZIO — lamina vs bola da cavidade Ø 40 no caminho ate o furo)
-//               | "t_aba_antiga"         (deve sair VAZIO — aba da peca impressa que falte na v3.2)
-//               | "t_rampa_vao"          (deve sair VAZIO — lugar onde a bola de cima travava, que a rampa tem de preencher)
+//               | "t_aba_antiga"         (deve sair VAZIO — aba da peca impressa que falte na v3.1)
 // =====================================================================
 include <11_pedestal_v1.scad>
 
 /* [Visualizacao / Peca] */
 // Selecione a visualizacao, peca imprimivel ou teste CGAL
-peca = "lamina"; // [lamina, lamina_imp, peca, topo, t_lamina_parede, t_lamina_contra, t_lamina_furos, t_lamina_disco, t_lamina_entrada, t_aba_antiga, t_rampa_vao]
+peca = "lamina"; // [lamina, lamina_imp, peca, topo, t_lamina_parede, t_lamina_contra, t_lamina_furos, t_lamina_disco, t_lamina_entrada, t_aba_antiga]
 
 /* [Peca ja impressa (lamina_40_imp) — NAO MUDAR: o cesto foi furado por ela] */
 alfa    = 40;       // angulo da espiral
@@ -57,14 +53,6 @@ folga_b = 0.5;      // folga por lado para a bola da cavidade
 costas  = 3.5;      // engrossa a face interna p/ compensar o alivio da face externa
 r_cup   = 68.6;     // raio livre da cupula (r = 67)
 
-/* [Rampa contra o travamento da bola de cima (v3.2)] */
-rampa_z0    = 42;     // 2 mm acima da bola da cavidade (topo em z = 40); a bola de cima tem o centro em z = 43
-rampa_ang   = 40;     // angulo da rampa com o giro (mesmo da lamina)
-rampa_r     = 68.7;   // onde a rampa encontra a ponta da lamina
-rampa_a     = -16;
-rampa_folga = 0.6;    // folga para a parede do cesto
-z_topo      = aba_z1; // tudo termina no mesmo plano: e a base de impressao
-
 function lp(r, a) = [r*cos(a), r*sin(a)];
 function r_esp(a) = (R_cesto - 1) * exp(-(a - a_w) * PI/180 * tan(alfa));
 a_fim = a_w + ln((R_cesto - 1) / r_ponta) / tan(alfa) * 180/PI;
@@ -78,9 +66,9 @@ module fatia(a, costas = 0) {
                 cylinder(d = lam_t, h = z_l1 - z_l0, $fn = 16);
         cylinder(d = lam_t, h = z_l1 - z_l0 - lab, $fn = 16);
         translate([0, 0, z_l1 - z_l0 - lab]) hull() {
-            cylinder(d = lam_t, h = z_topo - z_l1 + lab, $fn = 16);
+            cylinder(d = lam_t, h = 0.01, $fn = 16);
             translate(lab * (sin(alfa)*[-sin(a), cos(a)] + cos(alfa)*[cos(a), sin(a)]))
-                translate([0, 0, lab - 0.01]) cylinder(d = lam_t, h = z_topo - z_l1, $fn = 16);
+                translate([0, 0, lab - 0.01]) cylinder(d = lam_t, h = 0.01, $fn = 16);
         }
     }
 }
@@ -117,22 +105,6 @@ module reforco(z0, z1) {
     translate(concat(lp(r_cesto_z(z_l1) - 9, aba_a0 + 4.5), [z0])) cylinder(d = 3, h = z1 - z0, $fn = 20);
 }
 
-// Rampa: espiral que comeca na parede, antes da ponta, e leva a bola de cima ate a ponta da lamina
-rampa_da = ln(R_cesto / rampa_r) / tan(rampa_ang) * 180/PI;
-module rampa_2d() {
-    n = 16;
-    offset(r = 1) offset(delta = -1) polygon(concat(
-        [for (i = [0 : n]) let(f = i / n) lp(rampa_r * pow((R_cesto + 1) / rampa_r, f), rampa_a - rampa_da * f)],
-        [for (i = [0 : n]) let(a = rampa_a - rampa_da + (rampa_da + rampa_a + 14.6) * i / n) lp(R_cesto + 1, a)],
-        [[104, -28.5], [85, -17], [77, -12]]));
-}
-module rampa() {
-    intersection() {
-        translate([0, 0, rampa_z0]) linear_extrude(z_topo - rampa_z0) rampa_2d();
-        cesto_int_cone(dr = -rampa_folga, z0 = rampa_z0 - 1, z1 = z_topo + 1, fn = 180);
-    }
-}
-
 // Tudo que e novo: lamina girada, emenda e mao-francesa, com os alivios
 module parte_nova() {
     n   = 12;
@@ -144,7 +116,6 @@ module parte_nova() {
                     fatia(a_w + (a_fim - a_w) * i / n, costas * min(1, i / 3));
                     fatia(a_w + (a_fim - a_w) * (i + 1) / n, costas * min(1, (i + 1) / 3));
                 }
-                rampa();
                 // Emenda macica da raiz na aba, em toda a altura da lamina
                 hull() {
                     inverte() fatia(a_w);
@@ -167,7 +138,7 @@ module parte_nova() {
         }
         furos_m3();
         ref_contra_chapa_sup_env(folga_c);
-        for (dz = [6.1, 14]) translate([0, 0, dz]) ref_contra_chapa_sup_env(folga_c);   // abre o alivio ate o topo
+        translate([0, 0, 6.1]) ref_contra_chapa_sup_env(folga_c);   // abre o alivio p/ cima: sem teto horizontal
         bola_entrando(bola_d + 2 * folga_b);
         cylinder(r = r_cup, h = 100, $fn = 120);
     }
@@ -185,8 +156,8 @@ module bola_entrando(d = bola_d) {
         translate([c[0], c[1], bola_d/2]) sphere(d = d / cos(180/24), $fn = 24);   // poligono por fora da bola
 }
 
-// De cabeca para baixo: aba, lamina e rampa terminam no mesmo plano z = 78, que vai na mesa
-module lamina_imp() { rotate([180, 0, 0]) translate([-89, 0, -z_topo]) lamina(); }
+// Em pe, na base da aba, como a peca antiga
+module lamina_imp() { translate([-89, -25, -z_l0]) lamina(); }
 
 module parede_com_furo() {
     color("Gainsboro", 0.40) difference() {
@@ -265,18 +236,9 @@ module t_lamina_entrada() {
     intersection() { lamina(); bola_entrando(); }
 }
 
-// Teste CGAL 6: aba da peca impressa que falte na v3.2 (DEVE SAIR VAZIO!)
+// Teste CGAL 6: aba da peca impressa que falte na v3.1 (DEVE SAIR VAZIO!)
 module t_aba_antiga() {
     difference() { aba_antiga(); lamina(); }
-}
-
-// Teste CGAL 7: a rampa fecha a entrada da bola de cima (DEVE SAIR VAZIO!)
-// O miolo da bola que travava (centro x = 89, y = -31, medido na simulacao) tem de estar todo dentro da rampa.
-module t_rampa_vao() {
-    difference() {
-        translate([89, -31, 44]) cylinder(d = 10, h = 30, $fn = 48);
-        lamina();
-    }
 }
 
 // Teste CGAL 4: pinos Ø 3,3 nos 3 furos JA FEITOS no cesto + porca/arruela Ø 8 por dentro (DEVE SAIR VAZIO!)
@@ -320,7 +282,6 @@ else if (peca == "topo")                    vista_topo();
 else if (peca == "t_lamina_parede")         t_lamina_parede();
 else if (peca == "t_lamina_entrada")        t_lamina_entrada();
 else if (peca == "t_aba_antiga")            t_aba_antiga();
-else if (peca == "t_rampa_vao")             t_rampa_vao();
 else if (peca == "t_lamina_contra")         t_lamina_contra();
 else if (peca == "t_lamina_furos")          t_lamina_furos();
 else if (peca == "t_lamina_disco")          t_lamina_disco();

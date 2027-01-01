@@ -1,7 +1,8 @@
-# Simulacao do disco dosador com bolas (DEC-060). pip install mujoco shapely trimesh mapbox_earcut
-#   python sim.py --n 10 --rev 1            -> lamina v3.1: repete o travamento da foto
-#   python sim.py --ramp 2 --n 28 --mu .4   -> lamina v3.2 (secoes do STL)
-#   python sim.py --ramp 2 --fin 1 --r1 55 --span 45 --n 28 --mu .4  -> com o defletor
+# Simulacao do disco dosador com bolas (DEC-060). pip install mujoco shapely trimesh mapbox_earcut scipy
+#   python sim.py --n 10 --rev 1            -> so a lamina v3.1: repete o travamento da foto
+#   python sim.py --ramp 3 --n 28 --mu .4   -> v3.1 + lamina de entrada v1.0 (18_lamina_entrada_v1.scad)
+#   python sim.py --ramp 3 --fin 1 --r1 55 --span 45 --n 28 --mu .4  -> com o defletor
+#   --ramp 1 e a rampa que desviava p/ o centro (v3.2, descartada)
 # fill = cavidades cheias ao passar em --chk graus; stall = segundos com o disco parado (inclui 0,01 s da partida).
 # Limites: atrito estimado, torque de 1 N.m suposto, e a bola some ao entrar no furo (a saida nao e avaliada).
 import os,mujoco,numpy as np,sys,math,warnings,argparse
@@ -41,7 +42,7 @@ class M:
 def g(names,extra=""): return "".join(f'<geom type="mesh" mesh="{n}" {extra}/>' for n in names)
 def spiral(r0,a0,r1,a1,n=12): # log spiral
     return [(r0*(r1/r0)**(i/n),a0+(a1-a0)*i/n) for i in range(n+1)]
-def ramp_poly(alfa=40,rin=68.7,ain=-16):
+def ramp_poly(alfa=40,rin=72.,ain=-16):
     da=math.degrees(math.log(R/rin)/math.tan(math.radians(alfa)))
     face=[P(r,a) for r,a in spiral(rin,ain,R-.6,ain-da)]
     wall=[P(R-.6,a) for a in np.linspace(ain-da,-15.1,10)]
@@ -65,13 +66,38 @@ def build(o):
             m.hull(q,dk)
     # lamina v3.1
     import json
-    L=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lam_v3_2.json' if o.ramp==2 else 'lam_v3_1.json')))
+    L=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lam_v3_1.json')))
     for z0,z1,p in L: st+=m.prism(Polygon(p).buffer(0),z0,78 if (z1==52 and o.ramp==1) else z1)
     # contra-chapa
     for y0,y1 in((-25,0),(0,25)):
         st+=m.prism(Polygon([(math.sqrt(104.5**2-y0*y0),y0),(115,y0),(115,y1),(math.sqrt(104.5**2-y1*y1),y1)]),56,71)
     st+=m.prism(box(104.5,-27,113,-13),56,70); st+=m.prism(box(104.5,13,113,27),56,70)
     if o.ramp==1: st+=m.prism(ramp_poly(o.alfa),42,78)
+    if o.ramp==3:
+        def zt(a):   # dois trechos: s1 ate z=45, slope dai em diante; z=42 em o.ac
+            d=math.radians(a-o.ac)*92; t1=math.tan(math.radians(o.s1)); d1=3/t1
+            return 42+d*t1 if d<d1 else 45+(d-d1)*math.tan(math.radians(o.slope))
+        def low(r,a=0):
+            Q=21.5+o.flare*max(0,1-(a-o.a0)/o.fl)
+            d=max(89.5-r,r-94.4,0); return max(25.,20+math.sqrt(max(0,Q*Q-d*d))) if d<Q else 25.
+        from scipy.spatial import ConvexHull
+        RR=[o.rin,74,77,80,83,86,89.5,94.4,97.5,100.5,103.5,106.5,109,111.5,113.8]
+        def ast(r): # inicio da peca neste raio: espessura = fio
+            for a in np.arange(-75,o.a1,.1):
+                if zt(a)-max(low(r),o.zf)>=o.fio: return a
+        def pt(r,u):
+            a=ast(r)+(o.a1-ast(r))*u; x,y=P(r,a); return a,x,min(y,-28.5)
+        U=[0,.12,.25,.4,.55,.7,.85,1]
+        for u1,u2 in zip(U,U[1:]):
+            for r1,r2 in zip(RR,RR[1:]):
+                q=[]
+                for r in(r1,r2):
+                    for u in(u1,u2):
+                        a,x,y=pt(r,u); q+=[(x,y,max(low(r),o.zf)),(x,y,min(zt(a),o.zmax))]
+                try:
+                    if ConvexHull(np.array(q)).volume<4: continue
+                except Exception: continue
+                m.hull(q,st)
     if o.fin:
         sp=spiral(o.r0,o.amid-o.span/2,o.r1,o.amid+o.span/2,8)
         for (r1,a1),(r2,a2) in zip(sp,sp[1:]):
@@ -140,7 +166,7 @@ def run(o,rec=None):
     return dict(exits=len(exits),revs=round(revs,2),per_half=round(len(exits)/max(.01,2*revs),2),fill=f"{sum(fill)}/{len(fill)}",stall=round(stall,2),t99=round(float(np.percentile(tq,99)),3),tmax=round(float(tq.max()),3),jam=jampos)
 def opts(a=None):
     q=argparse.ArgumentParser()
-    for k,v in dict(ramp=0,alfa=40.,fin=0,r0=35.,r1=69.,amid=180.,span=56.,ztop=94.,gate=0.,gz=42.,gr=76.,lean=0.,n=35,mu=.3,rpm=30.,rev=4.,dt=.0005,tmax=1.,seed=0,chk=250.,rx=.113).items(): q.add_argument('--'+k,type=type(v),default=v)
+    for k,v in dict(ramp=0,ac=-40.,s1=28.,zf=34.5,fio=.8,flare=0.,fl=12.,slope=50.,a0=-50.,a1=-14.,zi=26.,zmax=72.,rin=72.,tilt=0.,alfa=40.,fin=0,r0=35.,r1=69.,amid=180.,span=56.,ztop=94.,gate=0.,gz=42.,gr=76.,lean=0.,n=35,mu=.3,rpm=30.,rev=4.,dt=.0005,tmax=1.,seed=0,chk=250.,rx=.113).items(): q.add_argument('--'+k,type=type(v),default=v)
     return q.parse_args(a)
 if __name__=="__main__":
     o=opts(); print(' '.join(sys.argv[1:]),'|',run(o),flush=True)
