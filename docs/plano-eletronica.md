@@ -108,7 +108,7 @@ Roteiro na protoboard ([desenho](img/protoboard-teste.png)), só com carregador 
    Roteiro na protoboard ([desenho](img/protoboard-ir.png), conferido por [`img/protoboard_ir.py`](img/protoboard_ir.py)). Emissor: perna longa = `+`. Receptor: perna **curta** = `+` (coletor).
    - A frio, com `V` e `G` soltos da expansão e nada do circuito do chip ligado ao ESP32: resistores medidos (`150 Ω` e `10 kΩ`). Receptor tapado, escala de diodo, vermelho → preto: `c32`→`d44` cerca de `1650` ou `1`; `c40`→`d44` `1`; `c32`→`c36` cerca de `150`; `c36`→`d44` cerca de `1500`. Perto de `0` em qualquer uma reprova.
    - Ligar `V` e `G` da linha `D34` com o `S` vazio, só no carregador USB. Medir primeiro `c32`/`b44` (`3,2 a 3,4 V`), desligar, e só então o sinal em `a40`/`b44`. Longe do sol e de lâmpada que emite infravermelho.
-   - O sinal só vai ao `S` da `D34` depois de aprovado, desligado e por `1 kΩ`.
+   - O sinal só vai ao `S` da `D34` depois de aprovado, desligado e por `1 kΩ` de `c40` a `c34`, com jumper de `e34` ao `S` ([desenho](img/protoboard-ir-sinal.png)). O 2º par repete o mesmo roteiro.
 4. Passar a bola 20 vezes devagar e conferir 20 detecções. Isso não prova a bola rápida, que será testada na etapa 7.4.
 
 ### Bloco 3 — Fonte e conversores

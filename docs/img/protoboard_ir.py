@@ -60,4 +60,14 @@ led(W/2+330, -1, '#374151', 'RECEPTOR (escuro)', 'longa: c44', 'curta: e40')
 for dy in (-18,0,18):
     for i in range(6): d.line((W/2-165+i*58,y+dy,W/2-135+i*58,y+dy), fill='#dc2626', width=5)
 d.text((W/2,y+150), 'cada perna entra na ponta fêmea de um jumper; a ponta macho vai no furo indicado', font=F(28), fill='#555', anchor='mm')
-im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'protoboard-ir.png')); print('circuito conferido: OK')
+AQUI = os.path.dirname(os.path.abspath(__file__))
+im.save(os.path.join(AQUI, 'protoboard-ir.png'))
+# ---- passo 7: sinal ao GPIO 34 por 1 kOhm ----
+NOVO = ['c40', 'c34', 'e34']
+assert not set(NOVO) & set(us) and n('c34') not in (V, A, S, G) and n('c40') == S
+d.rectangle((0, 0, W, 130), fill='white')
+d.text((W/2,45), 'Sensor IR: ligando o sinal no ESP32', font=F(46), fill='#111', anchor='mm')
+d.text((W/2,100), 'novo: resistor de 1 kΩ de c40 a c34 e um jumper de e34 ao pino S da linha D34', font=F(30), fill='#555', anchor='mm')
+p, q = pos('c40'), pos('c34'); d.line((*p,*q), fill='#777', width=8); dot(p,'#db2777'); dot(q,'#db2777'); caixa(((p[0]+q[0])/2,p[1]), '1 kΩ', '#db2777', 30)
+p = pos('e34'); q = (x(32), 330); d.line((*p,*q), fill='#db2777', width=8); dot(p,'#db2777'); caixa(q, 'S da linha D34', '#db2777')
+im.save(os.path.join(AQUI, 'protoboard-ir-sinal.png')); print('circuito conferido: OK')
