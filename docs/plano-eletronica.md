@@ -38,6 +38,7 @@ Papéis: `eletronica-projetista` prepara, `robotica-firmware` cuida do código e
 7. **Ponta do multímetro sempre volta para `V`.** Esquecida em `10 A`, ela vira um curto na próxima medida.
 8. **Jumper `V` da placa de expansão nunca sai de `3,3 V`**, e nenhum plugue de servo ou ESC encaixa nela: só o fio de sinal.
 9. **Desligue na hora** se: cheiro, fumaça, estalo, placa quente demais para manter o dedo, tensão fora da faixa ou limite de corrente atuando sem motivo.
+10. **Estática, sem pulseira nem manta:** antes de pegar chip ou placa, tocar no metal sem pintura de um aparelho aterrado; segurar o chip pelo corpo e a placa pelas bordas; guardar os chips no saco antiestático ou com os pinos em papel-alumínio. Nunca energizar em cima desses dois, porque conduzem. Álcool isopropílico só com tudo desligado e longe do ferro quente: limpa, mas não tira estática.
 
 ## 3. Etapas e passos
 
