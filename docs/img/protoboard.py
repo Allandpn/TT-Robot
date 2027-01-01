@@ -22,7 +22,8 @@ assert par(2) == {r(no(CI[6])), 'b21'} and par(4) == {r(no(CI[8])), 't22'}
 us = [f for x in FIOS for f in x if f[0] not in 'TB'] + [f for p in PECAS for f in p[1:]] + list(CI.values()); assert len(us) == len(set(us))
 
 P, X0 = 66, 150
-Y = {'T+':250,'T-':316}; Y.update({c: 430+i*P for i, c in enumerate('jihgf')}); Y.update({c: 430+6*P+i*P for i, c in enumerate('edcba')})
+# como na placa do Allan: + de cima junto da letra j
+Y = {'T-':250,'T+':316}; Y.update({c: 430+i*P for i, c in enumerate('jihgf')}); Y.update({c: 430+6*P+i*P for i, c in enumerate('edcba')})
 Y['B-'] = Y['a']+114; Y['B+'] = Y['a']+180
 F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', n)
 x = lambda c: X0+(c-3)*P
@@ -32,7 +33,7 @@ d.text((W/2,105), 'coluna 1 para a esquerda, letra "a" embaixo (o desenho mostra
 d.rectangle((60,205,W-60,Y['B+']+45), fill='#f6f6f4', outline='#999', width=3)
 d.rectangle((60,Y['f']+38,W-60,Y['e']-38), fill='#ddd')
 for t in ('T+','T-','B-','B+'):
-    c = '#d11' if '+' in t else '#1d4ed8'; yy = Y[t]+(-33 if t in ('T+','B-') else 33); d.line((100,yy,W-100,yy), fill=c, width=4)
+    c = '#d11' if '+' in t else '#1d4ed8'; yy = Y[t]+(-33 if t in ('T-','B-') else 33); d.line((100,yy,W-100,yy), fill=c, width=4)
     for xx in (85,W-85): d.text((xx,Y[t]), t[1].replace('-','−'), font=F(44), fill=c, anchor='mm')
 for c in range(3,26):
     for k, y in Y.items():
@@ -57,4 +58,29 @@ COR = {'10 kΩ':'#2563eb','330 Ω':'#f97316','104':'#a16207'}
 for v, a, b in PECAS:
     p, q = pos(a), pos(b); d.line((*p,*q), fill='#888', width=7); dot(p,COR[v]); dot(q,COR[v]); m = (p[0]+q[0])/2; h = 62 if v != '104' else 24
     d.rounded_rectangle((m-h,p[1]-22,m+h,p[1]+22), 14, fill=COR[v]); d.text((m,p[1]), v, font=F(27 if h > 30 else 22), fill='white', anchor='mm')
-im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'protoboard.png')); print('circuito conferido: OK')
+AQUI = os.path.dirname(os.path.abspath(__file__))
+im.save(os.path.join(AQUI, 'protoboard.png'))
+
+# ---- Teste com energia (etapa 2.2): ESP32 no USB, 1 kOhm em serie no 3V3 ----
+EXTRA = ['j4', 'i4', 'i8', 'h8', 'a11', 'a14', 'j15', 'c12', 'c18']
+assert len(set(EXTRA + us)) == len(EXTRA) + len(us), 'furo ja usado'
+assert r(no('a11')) == r(no(CI[2])) and r(no('a14')) == r(no(CI[5])) and r(no('j15')) == r(no(CI[9])) and r(no('c12')) == r(no(CI[3]))
+assert r('t4') not in (G, V) and r('t8') not in (G, V) and r('b18') not in (G, V)
+d.rectangle((0, 0, W, 200), fill='white')
+d.text((W/2,45), 'Protoboard ligada ao ESP32: teste dos 3 canais', font=F(46), fill='#111', anchor='mm')
+d.text((W/2,105), 'fios novos destacados; mude o fio de teste só com o carregador fora da tomada', font=F(30), fill='#555', anchor='mm')
+def etq(p, t, c, dx, dy, anc='mm'):
+    q = (p[0]+dx, p[1]+dy); d.line((*p, *q), fill=c, width=7); dot(p, c)
+    bb = d.textbbox(q, t, font=F(25), anchor=anc); d.rounded_rectangle((bb[0]-10,bb[1]-8,bb[2]+10,bb[3]+8), 8, fill=c); d.text(q, t, font=F(25), fill='white', anchor=anc)
+etq((x(25),Y['T+']), 'VIN do ESP32', '#d11', -20, 62)
+etq((x(3),Y['B-']), 'GND do ESP32', '#111', 30, 120)
+etq(pos('j4'), '3V3 do ESP32', '#d97706', 40, -50)
+p, q = pos('i4'), pos('i8'); d.line((*p,*q), fill='#888', width=7); dot(p,'#9333ea'); dot(q,'#9333ea'); m=(p[0]+q[0])/2
+d.rounded_rectangle((m-62,p[1]-22,m+62,p[1]+22), 14, fill='#9333ea'); d.text((m,p[1]), '1 kΩ', font=F(27), fill='white', anchor='mm')
+p, q = pos('c12'), pos('c18'); d.line((*p,*q), fill='#888', width=7); dot(p,'#f97316'); m=(p[0]+q[0])/2
+d.rounded_rectangle((m-62,p[1]-22,m+62,p[1]+22), 14, fill='#f97316'); d.text((m,p[1]), '330 Ω', font=F(27), fill='white', anchor='mm')
+etq(pos('h8'), 'fio de TESTE', '#db2777', -110, 62)
+for f, t, dx, dy in (('a11','TESTE 1',0,64),('a14','TESTE 2',30,64),('j15','TESTE 3',90,-48)): etq(pos(f), t, '#db2777', dx, dy)
+for f, t, dx, dy in (('c18','MEDE 1',110,0),('d21','MEDE 2',60,62),('g22','MEDE 3',60,62)): etq(pos(f), t, '#0f766e', dx, dy)
+im.save(os.path.join(AQUI, 'protoboard-teste.png'))
+print('circuito conferido: OK')

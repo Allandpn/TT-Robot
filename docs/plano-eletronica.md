@@ -95,6 +95,12 @@ Conectores bullet dos motores e ESCs, começando pelo conjunto **reserva**. Conf
 **2.2 Testar a plaquinha**
 1. Energizar o pino 14 pelo **pino `VIN` do ESP32** ligado no USB. O jumper continua em `3,3 V`. Com os GPIOs soltos, levar cada entrada a `3,3 V` por um jumper → saída no máximo `0,2 V` abaixo da tensão medida no pino 14. Entrada em `GND` → menos de `0,2 V`.
 
+Roteiro na protoboard ([desenho](img/protoboard-teste.png)), só com carregador USB, nunca no PC:
+- Ligar `GND`, `VIN` e `3V3` nesta ordem e retirar ao contrário. O `3V3` passa por `1 kΩ` antes do fio de teste, e a saída 3 ganha `330 Ω`. **`3V3` na trilha `+` queima o ESP32**, e o `1 kΩ` não protege disso.
+- Antes de ligar, bipe: `+`/`−`, `j4`/`−` e `j4`/`+` sem apito contínuo.
+- Ligado, medir primeiro `+` (`4,5 a 5,25 V`) e `j4` (`3,2 a 3,4 V`). Depois as saídas: todas abaixo de `0,2 V` com o fio de teste retirado. Com ele em cada entrada, só a saída daquele canal sobe até no máximo `0,2 V` abaixo do `+`.
+- Trocar o fio de teste só 10 s depois de tirar o carregador da tomada.
+
 **2.3 Testar os sensores IR**
 1. Medir de novo a fileira `V`: `3,2 a 3,4 V`.
 2. Identificar emissor e receptor. Emissor com `150 Ω` em `3,3 V`; receptor com `10 kΩ` para `3,3 V`.
