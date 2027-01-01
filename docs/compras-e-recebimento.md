@@ -41,6 +41,7 @@ Versão 1.2 — 28/12/2026 · Atualizada na transição para montagem de bancada
 - [x] **Impressora `Bambu Lab A1` + filamentos PETG (incl. translúcido)** — comprada e em uso ✅ (últimas 6 peças finais em impressão).
 - [x] **Capacitor cerâmico `100 nF`** — recebido ✅ (confirmado na foto `104`, `Ø 5,6 mm`, p/ desacoplamento do `74AHCT125`).
 - [ ] **Fusíveis de vidro `5 × 20 mm`, `2 A` retardado (`T2A`, 250 V)** — comprar na loja local junto com os capacitores *(atenção: `F12AL250V` é `12 A` rápido e não protege a fonte de `120 W`; na falta de `T2A`, pedir no máximo `F2,5A` ou `F3A` 250 V)*.
+- [ ] **Soquete DIP-14 (`7,62 mm`)** — 1 un. (melhor 2), para a plaquinha do `SN74AHCT125N`. Comprar junto com os fusíveis, se o Allan não tiver.
 - [ ] **2 patch cords de `1 m` ou `1,5 m`** (para Modo Chão), cores diferentes, Cat5e/Cat6 redondo **cobre puro (evitar CCA)**.
 - [ ] **Cabo de força C13** (`≥ 3 × 0,75 mm²`, plugue NBR 14136 10 A) e **cabo micro-USB de dados** — conferir se já tem disponível na bancada.
 

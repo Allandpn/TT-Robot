@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Plaquinha SN74AHCT125N: confere o circuito e gera os desenhos furo a furo.
+Colunas A..U e linhas 1..21, vistas pelo lado das PECAS. Uso: python3 docs/img/plaquinha.py"""
+import os
+from PIL import Image, ImageDraw, ImageFont
+C = 'ABCDEFGHIJKLMNOPQRSTU'
+def rc(h): return C.index(h[0]), int(h[1:]) - 1
+# (nome, valor, furo 1, furo 2)
+R = [('R1','150','C1','G1'),('R2','10k','C3','G3'),('R3','1k','I3','M3'),('R4','150','C5','G5'),('R5','10k','C7','G7'),
+     ('R6','10k','G9','C9'),('R7','10k','G12','C12'),('R8','330','I13','E13'),('R9','10k','P13','T13'),('R10','330','N14','R14'),
+     ('R11','10k','C17','G17'),('R12','330','I17','M17'),('R13','10k','C19','G19'),('R14','330','I19','M19'),
+     ('R15','10k','C21','G21'),('R16','330','I21','M21')]
+CAP = ('C1','100n','N8','N9')
+CI = {**{i+1: 'J%d' % (8+i) for i in range(7)}, **{14-i: 'M%d' % (8+i) for i in range(7)}}
+# ligacoes no lado do cobre (fio nu, retas)
+J = [('B1','C1'),('C1','C7'),('G1','H1'),('G3','I3'),('M3','N3'),('G5','H5'),('G7','I7'),
+     ('G9','J9'),('H10','J10'),('G12','J12'),('I13','J13'),('E13','E14'),
+     ('C9','C21'),('K8','K15'),('C15','T15'),('T13','T15'),
+     ('J8','K8'),('J11','K11'),('J14','K14'),('K9','N9'),('M9','M10'),('K12','M12'),
+     ('M8','O8'),('M13','P13'),('M14','N14'),('R14','S14'),
+     ('G17','I17'),('M17','N17'),('G19','I19'),('M19','N19'),('G21','I21'),('M21','N21'),
+     ('B11','C11'),('B13','C13'),('B17','C17'),('B19','C19')]
+# fios que saem da placa: furo -> (texto, rede esperada)
+W = {'B1':('3V3 do ESP32','3V3'),'H1':('SINAL 7 (br/marrom)','IRLED_CAB'),'H3':('SINAL 8 (marrom)','IR_CAB'),'N3':('GPIO 35','G35'),
+     'H5':('emissor IR do cesto','IRLED_CES'),'H7':('receptor IR do cesto','G34'),'I7':('GPIO 34','G34'),
+     'H9':('GPIO 22','G22'),'H10':('LED 1 (br/laranja) DADOS','LED_OUT'),'H12':('GPIO 19','G19'),'E14':('SINAL 4 (azul)','GIRO_CAB'),
+     'O13':('GPIO 21','G21'),'S14':('SINAL 5 (br/azul)','INCL_CAB'),'O8':('+5 V (BUCK2-LED)','5V'),
+     'H17':('GPIO 16','G16'),'N17':('SINAL 1 (br/laranja)','ESC1'),'H19':('GPIO 17','G17'),'N19':('SINAL 3 (br/verde)','ESC2'),
+     'H21':('GPIO 18','G18'),'N21':('SINAL 6 (verde)','ESC3'),
+     'B11':('GND do BUCK2-LED','GND'),'B13':('GND do ESP32','GND'),'B17':('GND: SINAL 2 (laranja)','GND'),'B19':('GND do IR do cesto','GND')}
+# circuito esperado
+EXP_CI = {1:'GND',2:'G22',3:'LED_OUT',4:'GND',5:'G19',6:'GIRO_Y',7:'GND',8:'INCL_Y',9:'G21',10:'GND',11:None,12:'GND',13:'GND',14:'5V'}
+EXP_R = sorted([('150','3V3','IRLED_CAB'),('10k','3V3','IR_CAB'),('1k','G35','IR_CAB'),('150','3V3','IRLED_CES'),('10k','3V3','G34'),
+     ('10k','G22','GND'),('10k','G19','GND'),('10k','G21','GND'),('10k','G16','GND'),('10k','G17','GND'),('10k','G18','GND'),
+     ('330','GIRO_CAB','GIRO_Y'),('330','INCL_CAB','INCL_Y'),('330','ESC1','G16'),('330','ESC2','G17'),('330','ESC3','G18')])
+
+def reta(a, b):
+    (x0,y0),(x1,y1) = rc(a), rc(b); assert x0 == x1 or y0 == y1, (a, b)
+    return [C[x]+str(y+1) for x in range(min(x0,x1),max(x0,x1)+1) for y in range(min(y0,y1),max(y0,y1)+1)]
+def conferir():
+    pai = {}
+    def f(x):
+        pai.setdefault(x, x)
+        while pai[x] != x: x = pai[x]
+        return x
+    for a, b in J:
+        p = reta(a, b)
+        for q in p[1:]: pai[f(q)] = f(p[0])
+    usados = [h for r in R for h in r[2:]] + list(CAP[2:]) + list(CI.values()) + list(W)
+    assert len(usados) == len(set(usados)), 'furo usado duas vezes'
+    nome = {}
+    def dar(h, n): assert nome.setdefault(f(h), n) == n, (h, n, nome[f(h)])
+    for h, (_, n) in W.items(): dar(h, n)
+    for p, n in EXP_CI.items():
+        if n: dar(CI[p], n)
+    assert f(CI[11]) not in nome, 'pino 11 deve ficar livre'
+    assert len(set(nome.values())) == len(nome), 'mesma rede em ilhas separadas'
+    for x in usados: assert x == CI[11] or f(x) in nome, ('furo sem rede', x)
+    assert sorted((v, *sorted((nome[f(a)], nome[f(b)]))) for _, v, a, b in R) == EXP_R
+    assert {nome[f(CAP[2])], nome[f(CAP[3])]} == {'5V', 'GND'}
+    # fios externos nao podem cair debaixo do corpo de um resistor ou do CI
+    for r in R:
+        for h in reta(r[2], r[3])[1:-1]: assert h not in usados, ('sob', r[0], h)
+    for h in W: assert not (C.index(h[0]) in range(9,13) and 8 <= int(h[1:]) <= 14)
+    return {h: nome.get(f(h)) for a, b in J for h in reta(a, b)}
+redes = conferir()
+
+P, M = 74, 150
+COR = {'GND':'#222','3V3':'#d97706','5V':'#d11'}
+VAL = {'330':('#f97316','330 Ω'),'10k':('#2563eb','10 kΩ'),'150':('#16a34a','150 Ω'),'1k':('#9333ea','1 kΩ')}
+def F(n):
+    return ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', n)
+def base(titulo, sub, espelho):
+    im = Image.new('RGB', (M*2+20*P, M*2+20*P+190), 'white'); d = ImageDraw.Draw(im)
+    def xy(h):
+        c, r = rc(h); return M + (20-c if espelho else c)*P, 190+M + r*P
+    d.text((im.width/2, 45), titulo, font=F(46), fill='#111', anchor='mm'); d.text((im.width/2, 105), sub, font=F(31), fill='#555', anchor='mm')
+    d.rounded_rectangle((M-60, 190+M-60, M+20*P+60, 190+M+20*P+60), 16, fill='#f3ead2' if not espelho else '#dfe8d4', outline='#777', width=3)
+    for c in C:
+        for y in (190+M-90, 190+M+20*P+90): d.text((xy(c+'1')[0], y), c, font=F(32), fill='#111', anchor='mm')
+    for r in range(1, 22):
+        for x in (M-95, M+20*P+95): d.text((x, xy('A%d' % r)[1]), str(r), font=F(32), fill='#111', anchor='mm')
+        for c in C:
+            x, y = xy(c+str(r)); d.ellipse((x-13,y-13,x+13,y+13), fill='#d9a05b'); d.ellipse((x-6,y-6,x+6,y+6), fill='white')
+    return im, d, xy
+def ponto(d, p, cor): d.ellipse((p[0]-11,p[1]-11,p[0]+11,p[1]+11), fill=cor)
+
+def pecas(saida):
+    im, d, xy = base('Lado das PEÇAS: resistores e capacitor', 'Cobre virado para baixo. O chip ainda NÃO entra.', False)
+    a, b = xy('J8'), xy('M14')
+    d.rounded_rectangle((a[0]-22,a[1]-30,b[0]+22,b[1]+30), 10, outline='#999', width=4)
+    d.arc((a[0]+P*1.5-20,a[1]-50,a[0]+P*1.5+20,a[1]-10), 0, 180, fill='#999', width=4)
+    d.text(((a[0]+b[0])/2, (a[1]+b[1])/2), 'lugar\ndo chip', font=F(28), fill='#777', anchor='mm', align='center')
+    for n, v, h1, h2 in R:
+        p, q = sorted((xy(h1), xy(h2))); cor, t = VAL[v]
+        d.line((*p, *q), fill='#888', width=7); ponto(d, p, cor); ponto(d, q, cor)
+        m = (p[0]+q[0])/2; d.rounded_rectangle((m-88,p[1]-27,m+88,p[1]+27), 16, fill=cor)
+        d.text((m, p[1]), f'{n}  {t}', font=F(28), fill='white', anchor='mm')
+    p, q = xy('N8'), xy('N9'); d.line((*p,*q), fill='#888', width=7)
+    d.ellipse((p[0]-22,p[1]+12,p[0]+22,q[1]-12), fill='#eab308'); ponto(d,p,'#a16207'); ponto(d,q,'#a16207')
+    d.text((p[0]+38, (p[1]+q[1])/2+2), 'C1  104', font=F(28), fill='#a16207', anchor='lm')
+    im.save(saida)
+def cobre(saida):
+    im, d, xy = base('Lado do COBRE: ligações', 'Placa virada como página de livro: as letras ficam ao contrário (A na direita)', True)
+    for a, b in J:
+        d.line((*xy(a), *xy(b)), fill=COR.get(redes[a], '#2563eb'), width=17)
+    for a, b in J:
+        for h in (a, b): ponto(d, xy(h), '#fff')
+    for p, h in CI.items():
+        x, y = xy(h); d.ellipse((x-19,y-19,x+19,y+19), fill='white', outline='#111', width=3); d.text((x,y), str(p), font=F(24), fill='#111', anchor='mm')
+    im.save(saida)
+if __name__ == '__main__':
+    D = os.path.dirname(os.path.abspath(__file__))
+    pecas(D+'/plaquinha-pecas.png'); cobre(D+'/plaquinha-cobre.png'); print('circuito conferido: OK')
