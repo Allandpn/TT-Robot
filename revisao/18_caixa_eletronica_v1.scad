@@ -1,7 +1,8 @@
 // =====================================================================
 // Robo de tenis de mesa - CAIXA DO ESP32 + PLAQUINHA SN74AHCT125N
-// Versao 0.2 — 01/01/2027 (v0.2: sem tampa, a pedido do Allan) — PREVIA. NAO IMPRIMIR: medidas da expansao e da
-// plaquinha montada ainda sao PROVISORIAS (trava PEND-01).
+// Versao 0.3 — 01/01/2027 — EM REVISAO (v0.3: medidas reais do Allan, lado dos
+// conectores aberto, batente do USB e gabarito de teste; v0.2: sem tampa).
+// Nao promovido: depende do teste do gabarito e do aval do Allan (DEC-036).
 //
 // Caixa em pe no fundo do cesto, em 270° (-Y), lado dos 12 V da fonte, com
 // os bornes da fonte virados p/ a traseira. ESP32 em cima, plaquinha embaixo.
@@ -17,7 +18,7 @@
 //
 // Seletores (peca = ...):
 //   Montagens: "montagem" | "explodido"
-//   Impressao: "corpo_imp" | "base_imp" | "arruelas_imp" | "manipulo_imp"
+//   Impressao: "corpo_imp" | "base_imp" | "arruelas_imp" | "manipulo_imp" | "gabarito_imp"
 //   Testes (DEVEM SAIR VAZIOS): "t_fonte" | "t_cesto" | "t_vizinhos" | "t_placas" | "t_encaixe"
 // Unidades: mm. Frente do cesto = +X; h = 0 no fundo interno.
 // Coordenadas do corpo: X = 0 na frente do cesto, Y = altura, Z = profundidade.
@@ -25,24 +26,26 @@
 use <14_eletronica_fundo_v1.scad>
 
 /* [Visualizacao / Peca] */
-peca = "montagem"; // [montagem, explodido, corpo_imp, base_imp, arruelas_imp, manipulo_imp, t_fonte, t_cesto, t_vizinhos, t_placas, t_encaixe]
+peca = "montagem"; // [montagem, explodido, corpo_imp, base_imp, arruelas_imp, manipulo_imp, gabarito_imp, t_fonte, t_cesto, t_vizinhos, t_placas, t_encaixe]
 
-/* [PROVISORIO - medir com paquimetro (PEND-01)] */
-exp_c     = 70;    // expansao: comprimento (sentido do USB)
-exp_l     = 56;    // expansao: largura
-exp_alt   = 30;    // do fundo da expansao ao topo do jumper encaixado
-exp_usb_z = 13;    // do fundo da expansao ao centro do USB do ESP32
-exp_usb_y = 0;     // desvio do USB em relacao ao meio da largura
+/* [Medidas do Allan - 01/01/2027] */
+exp_c     = 66;    // expansao: comprimento, com a ponta estreita da frente
+exp_l     = 51;    // expansao: largura
+exp_esp   = 19.2;  // de baixo da expansao ao topo do ESP32
+jack_lat  = 1.7;   // do conector redondo ate a borda lateral
 plq_c     = 65;    // plaquinha: lado na horizontal
-plq_l     = 65;    // plaquinha: lado na vertical
-plq_alt   = 15;    // do fundo da placa a peca mais alta
-pcb_t     = 1.6;   // espessura das placas
+plq_l     = 65.2;  // plaquinha: lado na vertical
+plq_alt   = 12;    // de baixo da plaquinha ao topo do capacitor
+pcb_t     = 1.5;   // plaquinha medida; expansao SUPOSTA igual (ate 1,8 serve)
+/* [Estimado, nao medido] */
+exp_alt   = 28;    // de baixo da expansao ao topo do fio de um jumper encaixado
 
 /* [Caixa] */
 par   = 2.4;
 larg  = 82;
 prof  = 40.6;      // face aberta p/ a fonte
 apoio = 6;         // folga atras das soldas
+arr_d = 13;        // arruela impressa
 vao   = 9;         // faixa das arruelas entre as placas
 cunha = 2;         // distancia da placa de baixo ate a parede
 
@@ -63,12 +66,12 @@ py0  = par + cunha;                 // plaquinha
 ym   = py0 + plq_l + vao/2;         // fileira do meio
 ey0  = py0 + plq_l + vao;           // expansao
 yt   = ey0 + exp_l + vao/2;         // fileira de cima
-alt  = ey0 + exp_l + vao + par;     // altura total da caixa
-ex0  = larg - par - 1.6 - exp_c;    // USB encostado na parede da porta
+alt  = yt + arr_d/2 + 0.6 + par;     // altura total da caixa
+ex0  = larg - par - 1 - exp_c;      // conectores junto a parede da porta
 px0  = (larg - plq_c)/2;
-post_x = [20, 62];
+post_x = [26, 54];  // longe dos cantos recortados e do conector redondo
 e = 0.05;
-echo(str("18_caixa v0.2 | externo ", larg, " x ", prof, " x ", alt, " | topo h = ", h_mdf + base_h + alt));
+echo(str("18_caixa v0.3 | externo ", larg, " x ", prof, " x ", alt, " | topo h = ", h_mdf + base_h + alt));
 
 module furo_y(d, l) { rotate([-90,0,0]) cylinder(d=d, h=l, $fn=28); }
 
@@ -93,6 +96,8 @@ module corpo() {
         translate([x-5, par-e, 0]) rotate([90,0,90]) linear_extrude(10)
           polygon([[0,zp],[4,zp+4],[4,zp+6],[0,zp+10]]);
       }
+      // batente: segura a expansao ao empurrar o cabo USB
+      translate([ex0-1-5, ey0+15, par-e]) cube([5, 24, apoio+pcb_t+2]);
       // reforcos dos insertos laterais (rampa 45°)
       for (s = [0,1]) translate([s*larg, fix_y, 0]) mirror([s,0,0])
         translate([par-e, 5, 0]) rotate([90,0,0]) linear_extrude(10)
@@ -106,9 +111,9 @@ module corpo() {
     }
     for (x = post_x, y = [ym, yt]) translate([x, y, zp+pcb_t-0.2-ins_p]) cylinder(d=ins_d, h=20, $fn=28);
     for (x = [-e, larg-ins_p-1.5]) translate([x, fix_y, fix_z]) rotate([0,90,0]) cylinder(d=ins_d, h=ins_p+1.5+2*e, $fn=28);
-    // acesso ao USB, teto a 45°
-    translate([larg-par-1, ey0+exp_l/2+exp_usb_y, zp+exp_usb_z]) rotate([90,0,90]) linear_extrude(par+2)
-      polygon([[-9,-7],[9,-7],[9,5],[3,11],[-3,11],[-9,5]]);
+    // lado dos conectores aberto: USB do ESP32, USBs e conector da expansao.
+    // Sobram 6 mm de parede embaixo, que seguram o canto da placa ao puxar o cabo.
+    translate([larg-par-1, ey0+6, zp-3]) cube([par+2, exp_l-6+1.5, 99]);
     // ventilacao nas costas
     for (x = [30:6:52], y = [py0+8, ey0+8]) translate([x-1.25, y, -1]) cube([2.5, (y < ym ? plq_l : exp_l)-16, par+2]);
     // ventilacao no topo
@@ -116,7 +121,7 @@ module corpo() {
   }
 }
 
-bz0 = 4; bz1 = 34;                  // base termina antes das orelhas do berco
+bz0 = 4; bz1 = 33;                  // base termina antes das orelhas do berco
 module base() { // mesmas coordenadas do corpo; Y = -base_h no MDF
   difference() {
     union() {
@@ -129,7 +134,13 @@ module base() { // mesmas coordenadas do corpo; Y = -base_h no MDF
     hull() for (y = [fix_y, 40]) translate([-9, y, fix_z]) rotate([0,90,0]) cylinder(d=3.6, h=9.5, $fn=28);
   }
 }
-module arruela() difference() { cylinder(d=14, h=2.6, $fn=48); translate([0,0,-1]) cylinder(d=m3, h=9, $fn=28); }
+// teste rapido: so os apoios, para encaixar as duas placas antes da caixa inteira
+module gabarito() difference() {
+  intersection() { corpo(); translate([0,0,-1]) cube([larg, alt, 1+zp+pcb_t+2]); }
+  translate([12, py0+12, -1]) cube([larg-24, plq_l-26, 9]);
+  translate([ex0+6, ey0+12, -1]) cube([larg-ex0-18, exp_l-24, 9]);
+}
+module arruela() difference() { cylinder(d=arr_d, h=2.6, $fn=48); translate([0,0,-1]) cylinder(d=m3, h=9, $fn=28); }
 module manipulo() difference() {
   cylinder(d=15, h=8, $fn=48);
   for (a=[0:45:359]) rotate(a) translate([8.3,0,-1]) cylinder(d=3.4, h=20, $fn=20);
@@ -143,7 +154,9 @@ module placas(folga=0) {
   color("SteelBlue") translate([ex0-folga, ey0-folga, zp]) cube([exp_c+2*folga, exp_l+2*folga, pcb_t]);
   // pecas altas, recuadas da borda
   color("DarkOliveGreen", 0.6) translate([px0+6, py0+6, zp+pcb_t]) cube([plq_c-12, plq_l-12, plq_alt-pcb_t]);
-  color("DimGray", 0.6) translate([ex0+4, ey0+4, zp+pcb_t]) cube([exp_c-6, exp_l-8, exp_alt-pcb_t]);
+  color("DimGray", 0.6) translate([ex0+3, ey0+3, zp+pcb_t]) cube([49, exp_l-6, exp_alt-pcb_t]); // pinos + jumpers
+  color("Black") translate([ex0+exp_c-14.5, ey0+exp_l-jack_lat-9, zp+pcb_t]) cube([15.5, 9, 11]);  // conector redondo
+  color("Silver") translate([ex0+exp_c-8, ey0+8.5, zp+pcb_t]) cube([8.5, 9, 3.2]);                 // USB-C
 }
 module no_cesto() translate([pos_x, pos_y, h_mdf+base_h]) rotate([90,0,180]) children();
 module fonte() translate([0,0,h_mdf]) rotate([0,0,-90]) conjunto_no_cesto();
@@ -177,8 +190,9 @@ else if (peca == "corpo_imp") corpo();
 else if (peca == "base_imp") translate([0,0,base_h]) rotate([90,0,0]) base();
 else if (peca == "arruelas_imp") for (i=[0:3]) translate([i*18,0,0]) arruela();
 else if (peca == "manipulo_imp") manipulo();
+else if (peca == "gabarito_imp") gabarito();
 else if (peca == "t_fonte") intersection() { no_cesto() { conj(); manip_pos(); } fonte(); }
 else if (peca == "t_cesto") intersection() { no_cesto() { conj(); manip_pos(); } union() { cesto_fundo_com_dentes(h_vis=225); mdf(); } }
 else if (peca == "t_vizinhos") intersection() { no_cesto() { conj(); manip_pos(); } vizinhos(); }
-else if (peca == "t_placas") intersection() { placas(); translate([0,0,-0.02]) corpo(); }
-else if (peca == "t_encaixe") intersection() { base(); corpo(); }
+else if (peca == "t_placas") intersection() { placas(); union() { translate([0,0,-0.02]) corpo(); translate([0,0,0.02]) arr_pos(); } }
+else if (peca == "t_encaixe") { intersection() { base(); corpo(); } intersection() { corpo(); translate([0,0,0.02]) arr_pos(); } }
