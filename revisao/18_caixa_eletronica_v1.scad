@@ -2,7 +2,7 @@
 // Robo de tenis de mesa - CAIXA DO ESP32 + PLAQUINHA SN74AHCT125N
 // Versao 0.3 — 01/01/2027 — EM REVISAO (v0.3: medidas reais do Allan, lado dos
 // conectores aberto, batente do USB e gabarito de teste; v0.2: sem tampa).
-// Nao promovido: depende do teste do gabarito e do aval do Allan (DEC-036).
+// Nao promovido: depende de 3 medidas de conferencia e do aval do Allan (DEC-036).
 //
 // Caixa em pe no fundo do cesto, em 270° (-Y), lado dos 12 V da fonte, com
 // os bornes da fonte virados p/ a traseira. ESP32 em cima, plaquinha embaixo.
