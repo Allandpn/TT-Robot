@@ -8,6 +8,18 @@ Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
+### 31/12/2026 — Lâmina de entrada contra o travamento da bola de cima e defletor em peça única (`18_lamina_entrada_v1.scad` v1.0 + `13_defletor_v1.scad` v2.0)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-060** | **Manter a lâmina v3.1 já montada e acrescentar, antes dela, uma peça separada (lâmina de entrada) que manda para cima a bola que está sobre a bola da cavidade; refazer o defletor de alimentação em 180° como peça única com 2 furos M3** *(CAD em revisão: falta testar no cesto)* | **Teste do Allan no cesto:** o corte e o empurrão da v3.1 ficaram ótimos, mas a bola de cima entrava entre a ponta da lâmina e a `contra_chapa_sup` e era travada pela bola da cavidade (foto de 31/12). A simulação ([`revisao/simulacao_disco/`](../revisao/simulacao_disco/)) repetiu esse travamento. **Descartado:** rampa emendada na lâmina (v3.2), que desviava a bola para o centro; o Allan não quis refazer a peça pronta nem jogar a bola onde ela disputa espaço com outras. **Lâmina de entrada:** túnel `R 21,5` por onde passa a bola da cavidade e, em cima, subida de `28°` até `z = 45` e `50°` até `z = 72`. O bico suave pega a bola por baixo do meio dela; com subida única de `45°` o disco engasgava. Fixação por 3 insertos M3 na peça e 3 furos novos `Ø 3,4` no cesto. Na simulação, `0` paradas em 30 rodadas e `182/182` cavidades cheias em 235°, sem defletor. **Defletor:** aprovado pelo Allan para teste. Aleta `r = 35..55`; com 28 bolas e a lâmina de entrada, o disco parou por `0,5 a 1 s` em 2 de 6 rodadas, então observar isso com o cesto cheio. **Limites da simulação:** atrito e torque são estimados e a saída pelo furo não é avaliada. |
+
+### 31/12/2026 — Lâmina de saída invertida (`revisao/12_lamina_v1.scad` v3.1)
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-056** | **Inverter a lâmina de saída usando como base a peça já impressa (`lamina_40_imp`), que serviu de molde para a furação do cesto, e o rascunho do Allan (`lamina_invert.scad`, mesma malha de `STL/lamina_40_new.stl`)** *(CAD v3.1 em revisão: falta testar no cesto)* | A lâmina anterior não funcionou, segundo o Allan, e o cesto já está furado. **Mantido da peça impressa:** aba inteira (`13°..38°`, `z = 24,5..78`), 3 furos `[[22,68],[33,42],[33,68]]`, distância do disco e distância da `contra_chapa_sup`. **Inversão:** a lâmina antiga girada `77,133°`, como no rascunho. **Acrescentado:** emenda maciça entre lâmina e aba; `1 mm` de folga entre a parte nova e a contra-chapa; alívio na face de fora, porque sem ele a bola da cavidade apertava `2 a 3 mm` entre a lâmina e a borda do furo de saída; `3,5 mm` a mais na face de dentro para compensar. **Premissa:** giro anti-horário visto de cima, como em `docs/alimentador.md`. **Histórico:** a v3.0 (commit `f3d4c20`) partiu da v2.0 elevada, que nunca foi impressa, e foi descartada a pedido do Allan. |
+
 ### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
 
 | ID | Decisão | Justificativa / Impacto |
@@ -170,6 +182,6 @@ Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões té
 | **PEND-06** | **Gabarito ideal de aperto (`δ = 0,75 / 1,25 / 1,75 / 2,25 mm`) e perfil de roda (reto vs. côncavo/TPU)** | Fase 1.7 (testes de dispersão e spin 60–100 r/s em 240 fps) |
 | **PEND-07** | **Material definitivo das placas de motor (PETG vs. ASA/nylon-CF/alumínio)** | Fase 1.7 (após medir temperatura em uso contínuo) |
 | **PEND-08** | **Comprimento exato dos 2 patch cords extensores (1 m vs. 1,5 m)** | Ao fechar o desenho da coluna no modo chão e medir a distância real cesto → cabeça |
-| **PEND-09** | **Necessidade de defletor de alimentação, ângulo da lâmina (30°/40°/50°) e retenção axial do disco dosador na reversão** | Fase 2 (testes físicos no cesto cheio) |
+| **PEND-09** | *(31/12: ver **DEC-060**; defletor v2.0 e lâmina de entrada em teste)* **Necessidade de defletor de alimentação, ângulo da lâmina (30°/40°/50°) e retenção axial do disco dosador na reversão** | Fase 2 (testes físicos no cesto cheio) |
 | **PEND-10** | **Mola de compensação na inclinação** | Fase 3 (se o servo DS3218 aquecer/tremer sob carga) |
 | **PEND-11** | **Tabela de cores e animações do anel de LED WS2812B por tipo de efeito** | Fase 5 (firmware integrado) |

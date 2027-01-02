@@ -90,6 +90,8 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 ### Passo 3.4 — Lâmina de Saída · `+13°..+38°` (`revisao/12_lamina_v1.scad`)
 > **ATENÇÃO AO LADO CORRETO!** O disco gira no sentido **anti-horário visto de cima (`+ângulo`)**: a bola vem de `270°` (esquerda de quem olha a frente por fora), passa pelo furo `0°` e segue para `+90°` (**DIREITA** de quem olha a frente por fora!). Portanto, olhando o cesto **DE FRENTE por fora (`0°`)**, a lâmina fica à **DIREITA** do furo de saída `Ø 50 mm` (logo depois da `contra_chapa_sup`, que termina em `12,6°`).
 
+> **DEC-056 (31/12):** a lâmina invertida v3.1 usa estes mesmos 3 furos. Cesto já furado não precisa de furo novo.
+
 - Marque os **`3` furos `Ø 3,4 mm`** a partir da linha vertical de `0°` (para a **DIREITA** olhando de frente):
   - **Furo 1:** `22°` → **arco externo `44,9 mm`** de `0°`, altura **`h = 299,3 mm`**
   - **Furo 2:** `33°` → **arco externo `67,2 mm`** de `0°`, altura **`h = 273,3 mm`**
@@ -127,7 +129,8 @@ Imprima antes os **3 gabaritos esqueléticos `0,40 mm`** de [`Para impressao/`](
 
 ### Passo 3.8 — Eletrônica no Fundo (`SCAD/14` v1.2) e Defletor Opcional (`revisao/13`)
 - **Fonte `12 V / 10 A` (`berco_fonte_imp` + `tampa_220v_imp` + `par_orelhas_tampa_220v_imp`):** centralizada sobre o MDF naval `15 mm` (`h = 30,5..69,5 mm`, sobram `155 mm` livres até o piso MDF em `h = 225 mm`; raio máx. `81,5 mm` → `+14,2 mm` livres dos parafusos dos pés e `+22 mm` livres da `contra_moldura_imp`). Parafuse as 4 orelhas do berço direto no MDF naval `15 mm` com **`4×` parafuso madeira `Ø 3,0–3,5 × 12 mm`** (não atravessa o MDF!) + fita VHB opcional. Prenda a fonte no berço com **`2× M3 × 6 mm` escareados** (fundo), cole as **2 orelhas em L ambidestras (`par_orelhas_tampa_220v_imp.stl`)** nas laterais externas da `tampa_220v_imp` apoiando o degrau de `2,9 mm` sob a parede lateral para alinhamento automático e parafuse-as no MDF naval `15 mm` com **`+ 2×` parafuso madeira `Ø 3,0–3,5 × 12 mm`** (além dos `2× M3 × 6 mm` opcionais nas laterais frontais da fonte).
-- **Defletor de alimentação (`13_defletor_v1.scad` — OPCIONAL):** **NÃO furar agora!** Só instalar se os testes físicos com bolas pedirem (`3× Ø 3,4 mm` em `180° ± 8°` em `h = 301,3 mm` e `180°` em `h = 324,3 mm`).
+- **Defletor de alimentação (`13_defletor_v1.scad` v2.0, DEC-060):** em teste pelo Allan. `2× Ø 3,4 mm` em `180° ± 9°`, `h = 312,3 mm`, usando a própria peça como molde.
+- **Lâmina de entrada (`18_lamina_entrada_v1.scad` v1.0, DEC-060):** em teste. `3× Ø 3,4 mm`: `-26°` em `h = 289,3` e `278,3 mm`, e `-33°` em `h = 278,3 mm`. Marcar pela própria peça, com a face reta a `1,5 mm` do ressalto da contra-chapa. Parafusos `M3 × 8` por fora, nos insertos da peça.
 
 ---
 

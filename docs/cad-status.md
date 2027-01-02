@@ -48,8 +48,9 @@ Versão 2.1 — 02/01/2027 · Fluxo oficial (**DEC-036**): a revisão acontece n
 |---|---|---|
 | [`SCAD/10_disco_v1.scad`](../SCAD/10_disco_v1.scad) *(esp. em `revisao/`)* | **Aprovado v3.4 (30/12 — DEC-044/052):** disco superior MDF `6,3 mm` `Ø 224 mm` com cavidade corrigida p/ serra copo **`Ø 44 mm` em `xc = 91,5 mm`** + espiral 30° **100% tangente C1 (`alfa0 = 203,10°`)** (`Ø 42,4` disco / `Ø 44,4` cesto) + `cupula_imp` (`r_dome = 67 mm`, Placa 4 intacta) + **gabarito esquelético `0,40 mm` (`gabarito_disco_sup_imp.stl`, `2,9 g`, c/ 2 pilotos `Ø 2,5 mm`)** + **Customizer *select* c/ 8 seletores** + moldes 1:1 em [`revisao/gabaritos/`](../revisao/gabaritos/) | ✅ Aprovado (promovido p/ `SCAD/` + `gabarito_disco_sup_imp.stl`) |
 | [`SCAD/11_pedestal_v1.scad`](../SCAD/11_pedestal_v1.scad) *(esp. em `revisao/`)* | **Aprovado v4.5 (30/12 — DEC-049/052 — Bloco 4 real + `608ZZ`):** tabuleiro inferior inteiro `Ø 224 mm` em **MDF real `6,3 mm`** (`H = 231,3 mm`), **`JGB37-520` real**, **`bucha_608_imp` v4.3 calibrada** + **gabarito esquelético `0,40 mm` (`gabarito_disco_inf_imp.stl`, `3,9 g`, 19 furos)** (17/17 CGAL `PASS_VAZIO`) + **Customizer *select* c/ 15 seletores** | ✅ Aprovado (promovido p/ `SCAD/` + `gabarito_disco_inf_imp.stl`) |
-| [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | Lâmina de saída em espiral (30°/40°/50°, `R_cesto = 114,4`, `r_ponta = 75,5`, aba cônica `0,66°` — **DEC-052**) | 🔎 Em revisão |
-| [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | Defletor de alimentação em 180° *(opcional — `d_r1 = 67`, aba cônica `0,66°` — **DEC-052**)* | 🔎 Em revisão |
+| [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) | Lâmina de saída v3.1 invertida, montada no cesto (**DEC-056**) | 🔎 Em revisão |
+| [`revisao/13_defletor_v1.scad`](../revisao/13_defletor_v1.scad) | Defletor de alimentação em 180° v2.0 em peça única *(**DEC-060**)* | 🔎 Em revisão |
+| [`revisao/18_lamina_entrada_v1.scad`](../revisao/18_lamina_entrada_v1.scad) | Lâmina de entrada: manda para cima a bola que está sobre a da cavidade (**DEC-060**) | 🔎 Em revisão |
 
 ### Eletrônica no Fundo do Cesto, Porta Traseira e Pés (**DEC-053**)
 | Arquivo | Papel atual | Estado |
