@@ -1,7 +1,7 @@
 // =====================================================================
 // Robo de tenis de mesa - CAIXA DO ESP32 + PLAQUINHA SN74AHCT125N
-// Versao 0.5 — 01/01/2027 — EM REVISAO, aguarda o aval do Allan (DEC-036).
-// v0.5: fixacao refeita pelos furos reais da expansao (foto do Allan) e
+// Versao 1.0 — 01/01/2027 — APROVADA pelo Allan (DEC-062).
+// Fixacao feita pelos furos reais da expansao (foto do Allan) e
 // reduzida a caixa + 2 travas. Sem tampa, base, manipulo ou arruelas.
 //
 // Caixa em pe no fundo do cesto, em 270° (-Y), lado dos 12 V da fonte, com
@@ -72,7 +72,7 @@ cx  = [22, 60];                   // cunhas da plaquinha
 ab  = [56, ey0 + exp_l + 5];      // parafuso da aba de cima
 cana_ys = [45, ym];
 trava_t = 3.5;
-echo(str("18_caixa v0.5 | externo ", larg, " x ", prof, " x ", alt, " | topo h = ", h_mdf + pe_h + alt));
+echo(str("18_caixa v1.0 | externo ", larg, " x ", prof, " x ", alt, " | topo h = ", h_mdf + pe_h + alt));
 
 module pino(f) translate([xe - f[0], ey0 + f[1], 0]) {
   translate([0,0,par-e]) cylinder(d1=8, d2=4.4, h=apoio-3.4, $fn=40);
@@ -208,7 +208,7 @@ module reserva() color("Plum", 0.8) {                    // medidas NOMINAIS
   for (x=[35,51]) translate([x,57,h_mdf]) cube([14, 21, 43]); // 2x LM2596
 }
 module conj() { caixa(); trava(); aba(); }
-module travas_imp() { translate([0,-ym+8,-zp-plq_t]) trava(); translate([-ab[0]+84, -ey0-49.1, -zp-exp_t]) aba(); }
+module travas_imp() { translate([0,-ym+8,-zp-plq_t]) trava(); translate([-ab[0]+90, -ey0-49.1, -zp-exp_t]) aba(); }
 
 if (peca == "montagem") {
   color("LightSlateGray", 0.18) cesto_fundo_com_dentes(h_vis=60);
@@ -220,7 +220,7 @@ else if (peca == "passo2") { color("LimeGreen") caixa(); plaquinha(); exp_inclin
 else if (peca == "passo3") { color("LimeGreen") caixa(); plaquinha(); expansao(); translate([0,0,24]) { color("Gold") { trava(); aba(); } parafusos(12); } }
 else if (peca == "caixa_imp") caixa();
 else if (peca == "trava_imp") travas_imp();
-else if (peca == "bandeja_imp") { caixa(); translate([-4,-26,0]) travas_imp(); }
+else if (peca == "bandeja_imp") { caixa(); translate([-4,-32,0]) travas_imp(); }
 else if (peca == "t_fonte") intersection() { no_cesto() conj(); fonte(); }
 else if (peca == "t_cesto") intersection() { no_cesto() translate([0,0.02,0]) conj(); union() { cesto_fundo_com_dentes(h_vis=225); mdf(); } }
 else if (peca == "t_vizinhos") intersection() { no_cesto() conj(); vizinhos(); }
