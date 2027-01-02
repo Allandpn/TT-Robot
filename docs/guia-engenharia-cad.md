@@ -33,7 +33,7 @@ Sempre que o Allan enviar fotos cotadas à mão:
 2. **Feche as somas de cotas:** toda sequência de medidas ao longo de um lado precisa fechar com a dimensão externa total (ex.: `7,5 + 27,0 + 16,5 = 51,0 mm`; `14,5 + 49,6 + 1,9 = 66,0 mm`). Se não fechar, investigue se uma medida foi tirada borda-a-borda em vez de centro-a-centro!
 3. **Validação cruzada por pixels / homografia (obrigatória em PCBs assimétricos):**
    - Em fotos quase ortogonais de placas (especialmente a vista de baixo mostrando os furos brancos no PCB preto), corrija a perspectiva com uma homografia 2D usando os 4 cantos do PCB (`C × L` reais) ou a grade CNC de pinos `2,54 mm` e confirme as coordenadas `(L, W)` de cada furo com erro `< 0,3 mm`.
-   - **Meça também a distância do centro de cada furo até a solda ou componente mais próximo!** Isso define o diâmetro máximo seguro do topo da torre/standoff (ex.: se a solda mais próxima está a `3,8–4,2 mm` do centro do furo, o topo da torre não pode passar de `Ø 7,2 mm`, usando base mais larga `Ø 9,6 mm` abaixo da zona das soldas).
+   - **Meça também a distância do centro de cada furo até a solda ou componente mais próximo!** Meça até a **borda** da solda, não até o centro dela, e use a menor distância entre todos os furos. Isso define o diâmetro máximo seguro do topo da torre/standoff (ex.: se a borda da solda mais próxima está a `3,0 mm` do centro do furo, o topo da torre pode ter no máximo `2 × (3,0 - 0,5) = Ø 5,0 mm`, estreito demais para um inserto M3: use pino ou recorte a torre no lado da solda).
 4. **Confirme decisões de conceito antes de modelar:** se houver ambiguidade (ex.: caixa única vs. suportes separados, local exato de fixação, método de retenção da placa), faça perguntas curtas e objetivas antes de gastar tempo modelando no lugar errado.
 
 ---
@@ -154,7 +154,7 @@ Além de abrir **todos os *contact sheets* 2×2** gerados em `revisao/renders/<a
 | 4 | **Dente fino / parede-papel (`< 1,6 mm`)** | Alguma janela ou corte cruza um chanfro deixando uma lasca estreita? |
 | 5 | **Parafuso batendo no fundo do inserto** | O comprimento útil do parafuso cabe na profundidade do inserto + alívio `Ø 3,4 mm`? |
 | 6 | **Acesso de ferramenta e arruelas** | Cabe chave Allen/Philips? As porcas/arruelas de peças vizinhas (ex.: mancais `608ZZ`) têm janela de folga? |
-| 7 | **Torres/standoffs tocando soldas** | O topo da torre tem diâmetro menor que `2 × (distância até a solda mais próxima - 0,5 mm)`? |
+| 7 | **Torres/standoffs tocando soldas** | O topo da torre tem diâmetro menor que `2 × (distância até a borda da solda mais próxima - 0,5 mm)`? |
 | 8 | **Espelhamento de furação** | O lado DC Jack / USB-C na vista de topo bate com a foto vista por cima **e** com `t_alinhamento_furos = VAZIO`? |
 | 9 | **Folga de montagem real em PETG** | Há `0,4 mm`/lado nas placas e `≥ 0,1 mm`/face em peças móveis? |
 | 10 | **Bandeja multi-peça** | Todas as peças estão em `Z = 0` com `gap ≥ 10 mm` reais e dentro de `240 × 240 mm`? |
