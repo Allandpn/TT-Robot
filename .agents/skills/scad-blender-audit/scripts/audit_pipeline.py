@@ -30,10 +30,14 @@ SCAD_FATAL_MARKERS = (
     "parser error",
     "syntax error",
     "can't open include file",
+    "can't open library",
+    "ignoring unknown",
     "error:",
 )
 
 PECA_SELECTOR_RE = re.compile(r'peca\s*==\s*"([^"]+)"')
+COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
+INCLUDE_RE = re.compile(r"^\s*include\s*<([^>]+)>", re.MULTILINE)
 
 
 def find_repo_root(start: Path) -> Path:
@@ -94,9 +98,27 @@ def find_blender() -> str:
     )
 
 
+def known_selectors(scad_path: Path, _seen: set | None = None) -> set[str]:
+    """Seletores tratados no .scad e nos arquivos que ele inclui.
+
+    Um seletor inexistente gera modelo vazio no OpenSCAD. Sem esta conferencia,
+    um nome de teste digitado errado sairia como PASS_VAZIO.
+    """
+    seen = _seen if _seen is not None else set()
+    path = scad_path.resolve()
+    if path in seen or not path.exists():
+        return set()
+    seen.add(path)
+    text = COMMENT_RE.sub("", path.read_text(encoding="utf-8", errors="ignore"))
+    found = set(PECA_SELECTOR_RE.findall(text))
+    for inc in INCLUDE_RE.findall(text):
+        found |= known_selectors(path.parent / inc, seen)
+    return found
+
+
 def discover_selectors(scad_path: Path) -> tuple[list[str], list[str]]:
     """Autodetecta seletores imprimiveis e de teste caso o usuario use --auto."""
-    text = scad_path.read_text(encoding="utf-8", errors="ignore")
+    text = COMMENT_RE.sub("", scad_path.read_text(encoding="utf-8", errors="ignore"))
     seen = []
     for match in PECA_SELECTOR_RE.findall(text):
         if match not in seen:
@@ -146,6 +168,9 @@ def run_openscad(openscad_bin: str, scad_path: Path, selector: str, out_stl: Pat
     low = combined.lower()
     is_empty = any(m in low for m in EMPTY_OPENSCAD_MARKERS)
     has_fatal = any(m in low for m in SCAD_FATAL_MARKERS)
+    if is_empty and "warning:" in low:
+        # Vazio acompanhado de aviso (ex.: import ausente) nao prova ausencia de colisao
+        has_fatal = True
     stl_size = out_stl.stat().st_size if out_stl.exists() else 0
 
     return {
@@ -257,6 +282,12 @@ def main() -> int:
         print("ERRO: nenhum seletor informado ou detectado. Use --parts e/ou --tests.")
         return 2
 
+    missing = sorted(set(parts + tests) - known_selectors(scad_path))
+    if missing:
+        print(f"ERRO: seletor(es) inexistente(s) em {scad_path.name}: {', '.join(missing)}")
+        print("Nada foi auditado. Um seletor inexistente sai vazio e pareceria aprovado.")
+        return 2
+
     openscad_bin = find_openscad()
     blender_bin = find_blender() if parts else ""
     blender_script = Path(__file__).resolve().parent / "blender_check.py"
@@ -278,9 +309,13 @@ def main() -> int:
         if res["has_fatal"]:
             status = "FAIL_SCAD_ERROR"
             ok = False
-        elif res["is_empty"] or not res["stl_exists"]:
+        elif res["is_empty"]:
             status = "PASS_VAZIO"
             ok = True
+        elif not res["stl_exists"]:
+            # Sem STL e sem a mensagem de modelo vazio: o OpenSCAD falhou, nao e aprovacao
+            status = f"FAIL_SCAD_ERROR (rc={res['returncode']}, sem STL)"
+            ok = False
         else:
             status = f"FAIL_COLISAO ({res['stl_bytes']} bytes)"
             ok = False
@@ -351,6 +386,8 @@ def main() -> int:
     # Boletim compacto em stdout (modo economico de tokens)
     verdict = "PASS_TECNICO (aguardando inspecao visual do contact sheet)" if overall_ok else "REPROVADO"
     print(f"=== AUDITORIA CAD+BLENDER: {report['scad']} ===")
+    if overall_ok and not tests:
+        verdict = "INCOMPLETO (nenhum teste CGAL executado; malha sem erro)"
     print(f"VEREDITO AUTOMATICO: {verdict}")
 
     if report["tests"]:

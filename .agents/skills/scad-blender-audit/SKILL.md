@@ -32,7 +32,7 @@ Esta skill implementa o procedimento determinístico e econômico de auditoria C
    *(Em ambientes Linux sem `python`, use `python3`. Opcionalmente use `--auto` para detectar seletores automaticamente ou `--no-render` para rechecagem geométrica rápida sem render.)*
 
 3. **Interpretar o boletim enxuto do `stdout`:**
-   - **Testes CGAL:** todos devem retornar `PASS | <teste>: PASS_VAZIO`. Qualquer `FAIL_COLISAO` ou `FAIL_SCAD_ERROR` reprova imediatamente.
+   - **Testes CGAL:** todos devem retornar `PASS | <teste>: PASS_VAZIO`. Seletor inexistente interrompe a auditoria. Qualquer `FAIL_COLISAO` ou `FAIL_SCAD_ERROR` reprova imediatamente.
    - **Malha e imprimibilidade A1:** exigir `manifold=True`, `min_Z` dentro de `±0,05 mm`, `base >= 4 mm²`, `dims <= 240 mm` e `flut=0` (zero ilhas desconexas flutuando).
    - **Avisos de overhang (`> 50°`):** verificar no *contact sheet* se correspondem a pontes curtas/rebaixos previstos (ex.: rasgos **DEC-040** `5,2 × 2,6 mm`, escareados) ou se há superfície sem apoio que exige correção.
 

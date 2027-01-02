@@ -35,8 +35,29 @@ Ao trabalhar em qualquer peça CAD (OpenSCAD), revisão, auditoria ou exportaç�
        --parts <seletor_imp_1> <seletor_imp_2> ... \
        --tests <teste_cgal_1> <teste_cgal_2> ...
      ```
-   - Exija `PASS_VAZIO` em 100% dos testes CGAL, `manifold = True`, `min_Z = 0`, `flut = 0`, e confira manualmente os 10 pontos críticos da Seção 4.3 de [`docs/guia-engenharia-cad.md`](docs/guia-engenharia-cad.md) antes de emitir `APROVADO`.
+   - Exija `PASS_VAZIO` em 100% dos testes CGAL, `manifold = True`, `min_Z = 0`, `flut = 0`, e confira manualmente os 12 pontos críticos da Seção 4.3 de [`docs/guia-engenharia-cad.md`](docs/guia-engenharia-cad.md) antes de emitir `APROVADO`.
 
 5. **Fluxo DEC-036 (Revisão → Aprovação do Allan → STLs Finais):**
    - **Antes do "aprovado" do Allan:** atualize `revisao/LEIA-ME.md`, faça `git commit` + `git push` apenas de `revisao/*.scad`, `revisao/renders/*.png` e `revisao/LEIA-ME.md`, e apresente o boletim + massa PETG + *contact sheets*.
    - **Somente após "aprovado" explícito do Allan:** promova para `SCAD/`, exporte os STLs em `Para impressao/` via OpenSCAD CLI (`Simple: yes`), classifique pelos **Perfis A–E (DEC-050)** em `Para impressao/LEIA-ME.md`, atualize `docs/cad-status.md`, `docs/medicoes-reais.md` e `revisao/LEIA-ME.md`, e finalize com `git commit` + `git push`.
+
+---
+
+## Organização dos agentes no Claude Code (DEC-063)
+
+A conversa principal é o **Orquestrador** de [`AGENTS.md`](AGENTS.md). O Allan pediu o uso de agentes especializados neste projeto. Os papéis ficam em `.agents/agents/` (fonte única, compartilhada com o Gemini), e `.claude/agents/` só os registra no Claude Code.
+
+| Área | Quem faz | Quem revisa, em contexto limpo |
+|---|---|---|
+| Peças 3D | `cad-modeler` | `cad-auditor` |
+| Eletrônica | `eletronica-projetista` | `auditor-bancada` |
+| Robótica e firmware | `robotica-firmware` | `auditor-bancada` |
+| Documentação, Git e STLs finais | `doc-steward` | Orquestrador, conferindo o `git diff` |
+
+1. **Peça nova ou alterada:** medidas → `cad-modeler` → `cad-auditor` → correção (até 2 ciclos) → `doc-steward` → Allan. O Orquestrador também abre as imagens antes de mostrar a peça.
+2. **Peça que encosta em placa, fio ou motor:** o `eletronica-projetista` confere, antes do CAD, conectores, calor, passagem de fios e cabeças de parafuso.
+3. **Se o agente não aparecer na lista da sessão,** use um agente geral e mande-o ler o papel em `.agents/agents/`.
+4. **Ferramentas em máquina Linux nova:** `apt-get update && apt-get install -y openscad blender`. Sem as duas, não há auditoria: diga isso em vez de aprovar.
+5. **Git nas conversas do Claude:** commit e push na branch da conversa, com pull request para `main`. O push direto em `main`, citado no guia, nas regras, no papel do `doc-steward` e em `docs/cad-status.md`, vale para o fluxo do Gemini. Antes de começar, rode `git fetch` e veja os pull requests abertos, para não refazer ou contradizer trabalho paralelo.
+6. **Plano e diário da eletrônica:** se `docs/plano-eletronica.md` e `docs/diario-bancada.md` não estiverem em `main`, leia-os na branch `claude/project-thread-bf9vxz` (PR 3). Sem o diário, a etapa fica `BLOQUEADO`.
+7. **Nome de STL em `Para impressao/` é único:** confira em `main` e nos pull requests abertos antes de criar.
