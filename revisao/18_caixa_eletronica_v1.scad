@@ -1,8 +1,9 @@
 // =====================================================================
 // Robo de tenis de mesa - CAIXA DO ESP32 + PLAQUINHA SN74AHCT125N
-// Versao 0.3 — 01/01/2027 — EM REVISAO (v0.3: medidas reais do Allan, lado dos
+// Versao 0.4 — 01/01/2027 — EM REVISAO (v0.4: medidas de conferencia e bandeja;
+// v0.3: medidas reais do Allan, lado dos
 // conectores aberto, batente do USB e gabarito de teste; v0.2: sem tampa).
-// Nao promovido: depende de 3 medidas de conferencia e do aval do Allan (DEC-036).
+// Nao promovido: aguarda o aval do Allan (DEC-036).
 //
 // Caixa em pe no fundo do cesto, em 270° (-Y), lado dos 12 V da fonte, com
 // os bornes da fonte virados p/ a traseira. ESP32 em cima, plaquinha embaixo.
@@ -18,7 +19,7 @@
 //
 // Seletores (peca = ...):
 //   Montagens: "montagem" | "explodido"
-//   Impressao: "corpo_imp" | "base_imp" | "arruelas_imp" | "manipulo_imp" | "gabarito_imp"
+//   Impressao: "corpo_imp" | "base_imp" | "arruelas_imp" | "manipulo_imp" | "gabarito_imp" | "bandeja_imp" (tudo, 1x)
 //   Testes (DEVEM SAIR VAZIOS): "t_fonte" | "t_cesto" | "t_vizinhos" | "t_placas" | "t_encaixe"
 // Unidades: mm. Frente do cesto = +X; h = 0 no fundo interno.
 // Coordenadas do corpo: X = 0 na frente do cesto, Y = altura, Z = profundidade.
@@ -26,10 +27,13 @@
 use <14_eletronica_fundo_v1.scad>
 
 /* [Visualizacao / Peca] */
-peca = "montagem"; // [montagem, explodido, corpo_imp, base_imp, arruelas_imp, manipulo_imp, gabarito_imp, t_fonte, t_cesto, t_vizinhos, t_placas, t_encaixe]
+peca = "montagem"; // [montagem, explodido, corpo_imp, base_imp, arruelas_imp, manipulo_imp, gabarito_imp, bandeja_imp, t_fonte, t_cesto, t_vizinhos, t_placas, t_encaixe]
 
 /* [Medidas do Allan - 01/01/2027] */
-exp_c     = 66;    // expansao: comprimento, com a ponta estreita da frente
+exp_c     = 66.2;  // expansao: comprimento total da placa
+exp_con   = 2;     // conectores avancam alem da ponta da placa
+sob_exp   = 3;     // pinos por baixo da expansao
+sob_plq   = 3;     // soldas por baixo da plaquinha
 exp_l     = 51;    // expansao: largura
 exp_esp   = 19.2;  // de baixo da expansao ao topo do ESP32
 jack_lat  = 1.7;   // do conector redondo ate a borda lateral
@@ -71,7 +75,7 @@ ex0  = larg - par - 1 - exp_c;      // conectores junto a parede da porta
 px0  = (larg - plq_c)/2;
 post_x = [26, 54];  // longe dos cantos recortados e do conector redondo
 e = 0.05;
-echo(str("18_caixa v0.3 | externo ", larg, " x ", prof, " x ", alt, " | topo h = ", h_mdf + base_h + alt));
+echo(str("18_caixa v0.4 | externo ", larg, " x ", prof, " x ", alt, " | topo h = ", h_mdf + base_h + alt));
 
 module furo_y(d, l) { rotate([-90,0,0]) cylinder(d=d, h=l, $fn=28); }
 
@@ -85,7 +89,7 @@ module corpo() {
       // apoios das placas
       for (x = post_x, y = [ym, yt]) translate([x, y, par-e]) {
         intersection() {
-          cylinder(d=14, h=apoio+e, $fn=40);
+          cylinder(d=arr_d, h=apoio+e, $fn=40);
           translate([-7,-7,0]) cube([14, min(14, alt-par-y+7+e), 20]);
         }
         cylinder(d=8, h=apoio+e+pcb_t-0.2, $fn=32);
@@ -112,8 +116,8 @@ module corpo() {
     for (x = post_x, y = [ym, yt]) translate([x, y, zp+pcb_t-0.2-ins_p]) cylinder(d=ins_d, h=20, $fn=28);
     for (x = [-e, larg-ins_p-1.5]) translate([x, fix_y, fix_z]) rotate([0,90,0]) cylinder(d=ins_d, h=ins_p+1.5+2*e, $fn=28);
     // lado dos conectores aberto: USB do ESP32, USBs e conector da expansao.
-    // Sobram 6 mm de parede embaixo, que seguram o canto da placa ao puxar o cabo.
-    translate([larg-par-1, ey0+6, zp-3]) cube([par+2, exp_l-6+1.5, 99]);
+    // Sobram 5 mm de parede embaixo, que seguram o canto da placa ao puxar o cabo.
+    translate([larg-par-1, ey0+5, zp-3]) cube([par+2, exp_l-5+1.5, 99]);
     // ventilacao nas costas
     for (x = [30:6:52], y = [py0+8, ey0+8]) translate([x-1.25, y, -1]) cube([2.5, (y < ym ? plq_l : exp_l)-16, par+2]);
     // ventilacao no topo
@@ -152,11 +156,12 @@ module manipulo() difference() {
 module placas(folga=0) {
   color("SeaGreen") translate([px0-folga, py0-folga, zp]) cube([plq_c+2*folga, plq_l+2*folga, pcb_t]);
   color("SteelBlue") translate([ex0-folga, ey0-folga, zp]) cube([exp_c+2*folga, exp_l+2*folga, pcb_t]);
+  color("DarkOrange") { translate([px0+5, py0+5, zp-sob_plq]) cube([plq_c-10, plq_l-10, sob_plq]); translate([ex0+3, ey0+3, zp-sob_exp]) cube([exp_c-5, exp_l-6, sob_exp]); }
   // pecas altas, recuadas da borda
   color("DarkOliveGreen", 0.6) translate([px0+6, py0+6, zp+pcb_t]) cube([plq_c-12, plq_l-12, plq_alt-pcb_t]);
   color("DimGray", 0.6) translate([ex0+3, ey0+3, zp+pcb_t]) cube([49, exp_l-6, exp_alt-pcb_t]); // pinos + jumpers
-  color("Black") translate([ex0+exp_c-14.5, ey0+exp_l-jack_lat-9, zp+pcb_t]) cube([15.5, 9, 11]);  // conector redondo
-  color("Silver") translate([ex0+exp_c-8, ey0+8.5, zp+pcb_t]) cube([8.5, 9, 3.2]);                 // USB-C
+  color("Black") translate([ex0+exp_c-14.5, ey0+exp_l-jack_lat-9, zp+pcb_t]) cube([14.5+exp_con, 9, 11]);  // conector redondo
+  color("Silver") translate([ex0+exp_c-8, ey0+8.5, zp+pcb_t]) cube([8+exp_con, 9, 3.2]);                 // USB-C
 }
 module no_cesto() translate([pos_x, pos_y, h_mdf+base_h]) rotate([90,0,180]) children();
 module fonte() translate([0,0,h_mdf]) rotate([0,0,-90]) conjunto_no_cesto();
@@ -191,6 +196,12 @@ else if (peca == "base_imp") translate([0,0,base_h]) rotate([90,0,0]) base();
 else if (peca == "arruelas_imp") for (i=[0:3]) translate([i*18,0,0]) arruela();
 else if (peca == "manipulo_imp") manipulo();
 else if (peca == "gabarito_imp") gabarito();
+else if (peca == "bandeja_imp") {
+  corpo();
+  translate([par, -6, base_h]) rotate([90,0,0]) translate([0,0,-bz0]) base();
+  for (i=[0:3]) translate([larg+14, 10+i*18, 0]) arruela();
+  translate([larg+14, 90, 0]) manipulo();
+}
 else if (peca == "t_fonte") intersection() { no_cesto() { conj(); manip_pos(); } fonte(); }
 else if (peca == "t_cesto") intersection() { no_cesto() { conj(); manip_pos(); } union() { cesto_fundo_com_dentes(h_vis=225); mdf(); } }
 else if (peca == "t_vizinhos") intersection() { no_cesto() { conj(); manip_pos(); } vizinhos(); }
