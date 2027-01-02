@@ -1,6 +1,6 @@
 // =====================================================================
-// Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 + BLOCO POKA-YOKE (v1.2)
-// Versao 1.2 — 29/12/2026 (Opcao 2 v1.2 aberta em +-Y + Bloco Duplo Poka-Yoke RJ45)
+// Robo de tenis de mesa - ADAPTADORES RJ45 KEYSTONE CAT6 + BLOCO POKA-YOKE (v1.3)
+// Versao 1.3 — 31/12/2026 (bloco ESPELHADO p/ tras do painel + moldura das emendas, DEC-061)
 //
 // 1) Resolve o travamento dos 2 acopladores RJ45 Keystone Cat6 reais
 // (medidos em 29/12/2026) no painel_imp ja impresso (09_item4_interface.scad)
@@ -41,19 +41,34 @@
 //      * 100% ZERO-SUPORTE em ambas as metades (base em Z = 0, canais abertos
 //        para cima +Z, cones M3 <= 40°, paredes >= 1,60 mm).
 //
+//  - BLOCO ESPELHADO (v1.3, DEC-061) — bloco_rj45_esp_imp:
+//    Mesma geometria do bloco normal; so a gravacao da tampa muda: LED a esquerda,
+//    SINAL a direita e "ESPELHADO" atras. Usado nas portas TRASEIRAS dos acopladores
+//    (lado de dentro do painel e entrada da emenda), onde a ordem aparece invertida.
+//  - MOLDURA DAS EMENDAS (v1.3, DEC-061) — moldura_emenda_imp:
+//    Prende 2 acopladores keystone no mesmo passo 23,0 mm e com o mesmo snap-in da
+//    torre do painel v3.8 (cotas copiadas de 09_item4_interface.scad).
+//    Frente = CABECA (bloco normal); costas = EXTENSAO (bloco espelhado).
+//
 // Unidades: mm.
 //
 // Seletores completos (peca = ...):
 //   Montagens / Didaticas / Comparacoes / Cortes:
-//     "passo_a_passo_op2" | "montagem_completa_op2_pokayoke" | "explodido_bloco_rj45"
+//     "montagem_emenda" | "montagem_painel_costas"
+//     | "passo_a_passo_op2" | "montagem_completa_op2_pokayoke" | "explodido_bloco_rj45"
 //     | "corte_bloco_rj45" | "comparacao_op1_op2" | "montagem_op1_calco"
 //     | "montagem_op2_rente" | "corte_op1" | "corte_op2"
 //   Impressao (Z = 0, ZERO suporte):
-//     "bloco_rj45_imp" | "op1_calco_rj45_imp" | "op2_trava_rj45_imp"
+//     "bloco_rj45_imp" | "bloco_rj45_esp_imp" | "moldura_emenda_imp"
+//     | "op1_calco_rj45_imp" | "op2_trava_rj45_imp"
 //   Pecas individuais (referencial do painel/pivo):
-//     "bloco_rj45_base" | "bloco_rj45_tampa" | "op1_calco_rj45" | "op2_trava_rj45"
+//     "bloco_rj45_base" | "bloco_rj45_tampa" | "bloco_rj45_tampa_esp"
+//     | "moldura_emenda" | "op1_calco_rj45" | "op2_trava_rj45"
 //   Testes CGAL (todos devem retornar VAZIO):
 //     "t_bloco_painel" | "t_bloco_plugs" | "t_bloco_metades"
+//     | "t_esp_painel" | "t_esp_plugs" | "t_moldura_keystone" | "t_moldura_blocos"
+//   Testes que devem COLIDIR (guarda contra encaixe deslocado 23 mm):
+//     "x_desloc_frente_esq" | "x_desloc_frente_dir" | "x_desloc_costas_esq" | "x_desloc_costas_dir"
 //     | "t_op1_painel" | "t_op1_keystone" | "t_op2_painel"
 //     | "t_op2_cesto" | "t_op2_keystone"
 // =====================================================================
@@ -62,7 +77,7 @@ use <09_item4_interface.scad>
 
 /* [Visualizacao / Peca] */
 // Selecione a vista didatica, montagem, explodido, corte, peca imprimivel ou teste CGAL
-peca = "passo_a_passo_op2"; // [passo_a_passo_op2, montagem_completa_op2_pokayoke, explodido_bloco_rj45, corte_bloco_rj45, comparacao_op1_op2, montagem_op1_calco, montagem_op2_rente, corte_op1, corte_op2, bloco_rj45_imp, op1_calco_rj45_imp, op2_trava_rj45_imp, bloco_rj45_base, bloco_rj45_tampa, op1_calco_rj45, op2_trava_rj45, t_bloco_painel, t_bloco_plugs, t_bloco_metades, t_op1_painel, t_op1_keystone, t_op2_painel, t_op2_cesto, t_op2_keystone]
+peca = "montagem_emenda"; // [montagem_emenda, montagem_painel_costas, passo_a_passo_op2, montagem_completa_op2_pokayoke, explodido_bloco_rj45, corte_bloco_rj45, comparacao_op1_op2, montagem_op1_calco, montagem_op2_rente, corte_op1, corte_op2, bloco_rj45_imp, bloco_rj45_esp_imp, moldura_emenda_imp, op1_calco_rj45_imp, op2_trava_rj45_imp, bloco_rj45_base, bloco_rj45_tampa, bloco_rj45_tampa_esp, moldura_emenda, op1_calco_rj45, op2_trava_rj45, t_bloco_painel, t_bloco_plugs, t_bloco_metades, t_esp_painel, t_esp_plugs, t_moldura_keystone, t_moldura_blocos, x_desloc_frente_esq, x_desloc_frente_dir, x_desloc_costas_esq, x_desloc_costas_dir, t_op1_painel, t_op1_keystone, t_op2_painel, t_op2_cesto, t_op2_keystone]
 
 /* [Keystone RJ45 Cat6 Real (medicao 29/12/2026)] */
 ks_body_w   = 14.2;   // largura real do corpo do acoplador (X)
@@ -176,7 +191,7 @@ bl_m3_porca_d  = bl_m3_porca_ch / cos(30);             // ~6,41 mm (girada 30° 
 bl_m3_porca_h  = 3.6;                                  // nicho fundo p/ M3x12 engatar ~1,8 mm (4 fios) na porca
 bl_m3_cone_h   = 1.8;                                  // transicao hex->furo em 39,9° (< 42° -> 0,00% overhang!)
 
-echo(str("16_ADAPTADOR_RJ45 v1.2 | Keystone vao=", ks_vao_real,
+echo(str("16_ADAPTADOR_RJ45 v1.3 | Keystone vao=", ks_vao_real,
          " mm | furo=", ks_furo_w, "x", ks_furo_h,
          " | ext=", adapt_ext_w, "x", adapt_ext_h,
          " (par +-X=", (adapt_ext_w - ks_furo_w)/2, " mm)"));
@@ -529,7 +544,7 @@ module bloco_rj45_base() {
 //         funciona como batente frontal anti-recuo ao plugar no painel!
 //       * Parte inferior (-Y) permanece 100% aberta p/ apertar o capuz snagless!
 //   - 3x furos M3 escareados DIN 7991 (38,3° -> 0% overhang) + gravacoes "SINAL" e "LED".
-module bloco_rj45_tampa() {
+module bloco_rj45_tampa(espelhado=false) {
     z_colar_degrau = z_plug_colar1 + 0.10; // -44,6 mm (0,1 mm atras do colar azul)
     color("SteelBlue") difference() {
         // Corpo solido de y = y_pm ate y = y_pm + 7,0 (incluindo aba frontal 3,5 mm)
@@ -569,8 +584,10 @@ module bloco_rj45_tampa() {
         // Faixa frontal livre z_bl0 + 0,5 (-43,0 mm): >= 2,5 mm livres dos 3 escareados M3 e >= 2,2 mm da borda!
         // Orientacao conferida: visto de cima (+Y -> -Y) em frente ao painel (+Z -> -Z),
         // +x_texto = +X (esq->dir), +y_texto = -Z (em direcao ao painel), +z_texto = +Y (dextrogira!).
-        bloco_rotulo("SINAL", ks_xs[0], z_bl0 + 0.5, 3.5);
-        bloco_rotulo("LED",   ks_xs[1], z_bl0 + 0.5, 3.5);
+        // Espelhado (v1.3): visto por tras do acoplador, LED fica a esquerda e SINAL a direita.
+        bloco_rotulo(espelhado ? "LED" : "SINAL", ks_xs[0], z_bl0 + 0.5, 3.5);
+        bloco_rotulo(espelhado ? "SINAL" : "LED", ks_xs[1], z_bl0 + 0.5, 3.5);
+        if (espelhado) bloco_rotulo("ESPELHADO", bl_xc, z_bl1 - 2.4, 2.8);
     }
 }
 
@@ -585,7 +602,7 @@ module bloco_rotulo(txt, x_pos, z_pos, tam=3.8) {
 
 // Impressao conjunta das 2 metades (bloco_rj45_base + bloco_rj45_tampa lado a lado em Z = 0)
 // Ambas apoiam a face externa 100% plana na mesa PEI com todos os canais abertos para cima (+Z)!
-module bloco_rj45_imp() {
+module bloco_rj45_imp(espelhado=false) {
     passo_x = bl_w + 8.0; // 58,0 mm (folga 8,0 mm entre as 2 metades -> 108 x 19,5 x 7,0 mm)
     z_mid_b = (z_bl0 + z_bl1) / 2;
     z_mid_t = (z_bl_aba0 + z_bl1) / 2;
@@ -600,8 +617,72 @@ module bloco_rj45_imp() {
     translate([+passo_x / 2, 0, 0])
         rotate([-90, 0, 0])
             translate([-bl_xc, -(y_pm + bl_metade_h), -z_mid_t])
-                bloco_rj45_tampa();
+                bloco_rj45_tampa(espelhado);
 }
+
+// =====================================================================
+// 4C. MOLDURA DAS EMENDAS DO MODO CHAO (v1.3, DEC-061)
+// =====================================================================
+// Cotas do snap-in copiadas da torre RJ45 do painel v3.8 (09_item4_interface.scad), ja impressa.
+em_ch    = 4.0;    // espessura da placa frontal (nao cobre a janela de clique, que comeca 5,5 mm atras)
+em_y0    = -20.0;  // borda inferior da placa (rel. y_pm)
+em_y1    =  20.0;  // borda superior da placa (rel. y_pm)
+em_x0    =  -6.0;  // torre: x = -6..36 (42,0 mm)
+em_x1    =  36.0;
+em_h     =  27.30; // altura da torre
+em_stop  = z_p_frente - 9.95;   // batente dos ressaltos +-X
+em_bar0  = z_p_frente - 11.25;  // barra de trava: costas
+em_bar1  = z_p_frente - 8.75;   // barra de trava: frente (face do dente)
+// Guardas contra encaixe deslocado de 1 porta (23 mm), que ligaria SINAL em LED:
+// a placa larga barra o plugue solto na frente e as 2 colunas barram nas costas.
+em_plw   = 74.0;                // placa: x = -22..52
+em_col_x = [-20.0, 44.0];       // inicio em X das 2 colunas
+em_col_w = 6.0;
+em_col_h = 16.0;                // altura em Y
+function em_y(za) = y_pm + (za - 10.80);
+
+module emenda_rotulo(txt, x, y, tam, costas=false) {
+    z = costas ? z_p_frente - em_ch : z_p_frente;
+    translate([x, y_pm + y, z]) rotate([0, costas ? 180 : 0, 0])
+        translate([0, 0, -0.6]) linear_extrude(0.8)
+            text(txt, size=tam, font="Liberation Sans:style=Bold", halign="center", valign="center", $fn=8);
+}
+
+module moldura_emenda() {
+    color("DarkOrange") difference() {
+        union() {
+            translate([bl_xc, y_pm + (em_y0 + em_y1)/2, z_p_frente - em_ch])
+                linear_extrude(em_ch) retangulo_chanfrado_2d(em_plw, em_y1 - em_y0, 3.0);
+            for (xc = em_col_x)
+                translate([xc, y_pm - em_col_h/2, z_p_frente - ks_len])
+                    cube([em_col_w, em_col_h, ks_len - 0.5]);
+            translate([em_x0, y_pm - em_h/2, em_stop])
+                cube([em_x1 - em_x0, em_h, z_p_frente - em_stop - 0.5]);
+            translate([em_x0, em_y(20.55), em_bar0])
+                cube([em_x1 - em_x0, y_pm + em_h/2 - em_y(20.55), em_bar1 - em_bar0]);
+        }
+        for (xk = ks_xs) {
+            // A) passagem do corpo | B) canal da aba fixa | C) canal da haste | D) janela do dente
+            translate([xk - 7.30, em_y(0.85), em_bar0 - 2]) cube([14.60, 16.50, 15.25]);
+            translate([xk - 4.00, em_y(-0.35), em_stop - 2]) cube([8.00, 1.55, 5.55]);
+            translate([xk - 4.90, em_y(17.00), em_bar0 - 2]) cube([9.80, 3.55, 7.75]);
+            translate([xk - 4.90, em_y(19.00), em_bar1]) cube([9.80, y_pm + 13.70 - em_y(19.00), 3.25]);
+        }
+        for (c = [false, true]) {
+            emenda_rotulo("SINAL", ks_xs[0], 16.8, 3.5, c);
+            emenda_rotulo("LED",   ks_xs[1], 16.8, 3.5, c);
+            emenda_rotulo(c ? "EXTENSÃO" : "CABEÇA", bl_xc, -16.7, 3.2, c);
+        }
+    }
+}
+
+// Impressao: face da CABECA na mesa, torre para cima (mesma orientacao do painel_imp)
+module moldura_emenda_imp()
+    rotate([0, 180, 0]) translate([-bl_xc, -y_pm, -z_p_frente]) moldura_emenda();
+
+// Leva pecas do lado da frente para a porta TRASEIRA do acoplador (giro de 180 graus em Y)
+module nas_costas()
+    translate([2*bl_xc, 0, 2*z_p_frente - ks_len]) rotate([0, 180, 0]) children();
 
 // =====================================================================
 // 5. AUXILIARES DE MONTAGEM, VISUALIZACAO E REFERENCIA DO CESTO
@@ -655,6 +736,26 @@ module plug_pos(xk, cabo_len=28.0) {
 // =====================================================================
 // 6. SELETORES DE VISUALIZACAO, IMPRESSAO E TESTES CGAL
 // =====================================================================
+
+// --- v1.3: emenda do Modo Chao e lado de dentro do painel ---
+module blocos_e_plugs(espelhado=false, plugs=true) {
+    bloco_rj45_base();
+    bloco_rj45_tampa(espelhado);
+    if (plugs) for (xk = ks_xs) plug_pos(xk, cabo_len=22.0);
+}
+if (peca == "montagem_emenda") vista_painel() {
+    moldura_emenda();
+    for (xk = ks_xs) ref_keystone_v38(xk);
+    blocos_e_plugs();
+    nas_costas() blocos_e_plugs(espelhado=true);
+}
+if (peca == "montagem_painel_costas") vista_painel() {
+    painel_cesto();
+    trava_xt60();
+    contra_chapa_painel();
+    for (xk = ks_xs) ref_keystone_v38(xk);
+    nas_costas() blocos_e_plugs(espelhado=true);
+}
 
 // --- 6.00 (PADRAO v1.2). Vista didatica em 3 estagios: encaixe da Opcao 2 v1.2 (+Y/-Y abertos) ---
 // Cores didaticas: luva Op2 = LARANJA | corpo keystone = BRANCO | gancho +Y = VERMELHO
@@ -794,12 +895,16 @@ if (peca == "corte_op2") vista_painel() difference() {
 
 // --- 6F. Pecas imprimiveis (Z = 0, ZERO suporte) ---
 if (peca == "bloco_rj45_imp")     bloco_rj45_imp();
+if (peca == "bloco_rj45_esp_imp") bloco_rj45_imp(espelhado=true);
+if (peca == "moldura_emenda_imp") moldura_emenda_imp();
 if (peca == "op1_calco_rj45_imp") op1_calco_rj45_imp();
 if (peca == "op2_trava_rj45_imp") op2_trava_rj45_imp();
 
 // --- 6G. Pecas individuais no referencial do painel/pivo ---
 if (peca == "bloco_rj45_base")  bloco_rj45_base();
 if (peca == "bloco_rj45_tampa") bloco_rj45_tampa();
+if (peca == "bloco_rj45_tampa_esp") bloco_rj45_tampa(espelhado=true);
+if (peca == "moldura_emenda")   moldura_emenda();
 if (peca == "op1_calco_rj45")   op1_calco_rj45();
 if (peca == "op2_trava_rj45")   op2_trava_rj45();
 
@@ -836,6 +941,53 @@ if (peca == "t_bloco_metades") intersection() {
     bloco_rj45_base();
     translate([0, 0.05, 0]) bloco_rj45_tampa();
 }
+
+// --- Testes v1.3 (bloco espelhado e moldura das emendas) ---
+// D) Bloco espelhado por tras do painel vs painel, trava XT60, contra-chapa, acopladores, parede e ressaltos do cesto
+if (peca == "t_esp_painel") intersection() {
+    nas_costas() blocos_e_plugs(espelhado=true, plugs=false);
+    union() {
+        painel_cesto();
+        trava_xt60();
+        contra_chapa_painel();
+        parede_cesto_real();
+        ref_ressaltos_cesto();
+        for (xk = ks_xs) ref_keystone_v38(xk);
+    }
+}
+
+// E) Bloco espelhado vs 2 plugues reais
+if (peca == "t_esp_plugs") intersection() {
+    blocos_e_plugs(espelhado=true, plugs=false);
+    for (xk = ks_xs) plug_pos(xk);
+}
+
+// F) Moldura vs 2 acopladores reais travados
+if (peca == "t_moldura_keystone") intersection() {
+    moldura_emenda();
+    for (xk = ks_xs) ref_keystone_v38(xk);
+}
+
+// G) Moldura vs bloco normal na frente e bloco espelhado nas costas
+if (peca == "t_moldura_blocos") intersection() {
+    moldura_emenda();
+    union() {
+        blocos_e_plugs(plugs=false);
+        nas_costas() blocos_e_plugs(espelhado=true, plugs=false);
+    }
+}
+
+// H) Encaixe deslocado de 1 porta: a intersecao NAO pode ser vazia (a moldura tem de barrar o plugue solto)
+module desloc(dx, costas) intersection() {
+    moldura_emenda();
+    translate([dx, 0, 0])
+        if (costas) nas_costas() for (xk = ks_xs) plug_pos(xk);
+        else for (xk = ks_xs) plug_pos(xk);
+}
+if (peca == "x_desloc_frente_esq") desloc(-23, false);
+if (peca == "x_desloc_frente_dir") desloc( 23, false);
+if (peca == "x_desloc_costas_esq") desloc(-23, true);
+if (peca == "x_desloc_costas_dir") desloc( 23, true);
 
 // --- Testes v1.0 (Opcao 1 e Opcao 2 — 100% preservados) ---
 

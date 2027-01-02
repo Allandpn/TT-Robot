@@ -1,6 +1,6 @@
-# Elétrica, Diagrama de Blocos e Pinagem (v9.0)
+# Elétrica, Diagrama de Blocos e Pinagem (v9.1)
 
-Versão 9.0 — 28/12/2026 · **Manual elétrico oficial vigente** após **DEC-048 / DEC-052 / DEC-053** e encerramento de `PEND-01`: consolida a migração da eletrônica para o **fundo interno do cesto (`h = 0..225 mm`)** sem caixa externa (`DEC-053`), piso falso em **`H = 231,3 mm`** (`DEC-052`), painel frontal em **`h = 70..110 mm`** (`23,0 mm` entre keystones RJ45), convenção angular da Mira B (`DEC-048`), proteção física *poka-yoke* contra troca de cabos RJ45 e todas as salvaguardas de bancada.
+Versão 9.1 — 31/12/2026 (proteções da **DEC-058**; ordem de montagem em [`plano-eletronica.md`](plano-eletronica.md)) · **Manual elétrico oficial vigente** após **DEC-048 / DEC-052 / DEC-053** e encerramento de `PEND-01`: consolida a migração da eletrônica para o **fundo interno do cesto (`h = 0..225 mm`)** sem caixa externa (`DEC-053`), piso falso em **`H = 231,3 mm`** (`DEC-052`), painel frontal em **`h = 70..110 mm`** (`23,0 mm` entre keystones RJ45), convenção angular da Mira B (`DEC-048`), proteção física *poka-yoke* contra troca de cabos RJ45 e todas as salvaguardas de bancada.
 
 ---
 
@@ -52,10 +52,11 @@ Versão 9.0 — 28/12/2026 · **Manual elétrico oficial vigente** após **DEC-0
 ## 3. Plano dos cabos de rede e pinagem pino-a-pino
 
 Sem alicate de crimpar (decisão de 21/11), atualizado para **DEC-053** (sem caixa externa):
-- **Cabos internos (fundo do cesto → painel frontal):** cortar o **cabo pronto de 2 m** (ou aproveitar trechos de `~35–50 cm` já com plugue RJ45 de fábrica) → plugue entra por trás nos 2 keystones do painel (`SINAL` e `LED`) e as pontas descascadas são soldadas na plaquinha perfurada / `LM2596 nº 2` no fundo do cesto.
+- **Cabos internos (fundo do cesto → painel frontal):** cortar ao meio **um segundo cabo pronto de 1 m** (`2 × 0,5 m`, plugues de fábrica). O de 2 m fica inteiro → plugue entra por trás nos 2 keystones do painel (`SINAL` e `LED`) e as pontas descascadas são soldadas na plaquinha perfurada / `LM2596 nº 2` no fundo do cesto.
 - **Rabichos da cabeça:** **cabo pronto de 1 m** cortado ao meio → `2 × 0,5 m` (plugues RJ45 encaixados no **bloco duplo *poka-yoke* `23,0 mm`**, pontas soldadas na cabeça).
 - **Extensores do Modo Chão:** **2 patch cords prontos de `1 m` ou `1,5 m`** de **cores totalmente diferentes** e cobre puro (evitar CCA).
 - **Acopladores RJ45 fêmea-fêmea (keystones):** precisa de apenas **4 un.** (`2` no `painel_imp` + `2` na emenda `J` do Modo Chão; há 6 comprados — não há mais keystones em caixa externa).
+- **Separadores (DEC-061):** bloco normal nas portas da frente (painel e lado `CABEÇA` da emenda); bloco espelhado nas portas de trás (dentro do cesto e lado `EXTENSÃO` da emenda). Nunca usar dois blocos iguais nos dois lados de um acoplador.
 
 > **PERIGO CRÍTICO — TROCA DOS 2 CABOS RJ45 (`LED ↔ SINAL`) QUEIMA O ESP32:**
 > No cabo do `LED`, os pinos 3–6 levam **`+5 V` de alta corrente** (buck `LM2596 nº 2`) e o pino 7 leva **`GND`**. Na tomada `SINAL`, os pinos 3 e 6 vão direto aos **`GPIOs 17 e 18`** (`3,3 V` máx.) e o pino 7 é a saída **`+3,3 V`** do ESP32. Inverter os dois cabos injeta `5 V` direto nos GPIOs e coloca `+3,3 V` em curto!
@@ -84,10 +85,11 @@ Sem alicate de crimpar (decisão de 21/11), atualizado para **DEC-053** (sem cai
 | 4 | Azul | **Servo Giro** (PWM 50–333 Hz) | **`5 V` via `74AHCT125`** (unidirecional) |
 | 5 | Branco/Azul | **Servo Inclinação** | **`5 V` via `74AHCT125`** (unidirecional) |
 | 6 | Verde | **ESC 3** (roda inf. `305,33°` — DEC-047) | `3,3 V` direto ESP32 (`GPIO 18`) |
-| 7 | Branco/Marrom | **`+3,3 V`** (alimentação IR chegada) | Baixa corrente (~25 mA) |
-| 8 | Marrom | **IR chegada (sinal)** | Retorno para ESP32 (`GPIO 35`) |
+| 7 | Branco/Marrom | **Emissor IR chegada** (`+3,3 V` **através de `150 Ω` na plaquinha**) | Direto ao anodo do emissor, sem outro resistor na cabeça. Curto limitado a ~22 mA (**DEC-058**) |
+| 8 | Marrom | **IR chegada (sinal)** | Retorno para ESP32 (`GPIO 35`), com pull-up `10 kΩ` e `1 kΩ` em série na plaquinha |
 
 > **Cuidados obrigatórios nesta linha:**
+> 0. **Proteções na plaquinha (DEC-058):** `330 Ω` em série nos pinos 1, 3, 4, 5 e 6. **Terra dos servos:** o negativo do servo vai só no `OUT−` do `XL4015`, e o pino 2 só no `IN−` (GND da cabeça). Unir `OUT−` ao GND contorna o resistor de medição e desliga o limite de corrente.
 > 1. **Laço de terra (*ground loop*):** conectar sempre o **`XT60` (`12 V + GND 16 AWG`)** *antes* de energizar e **nunca** ligar a cabeça sem o `XT60` plugado, para evitar que correntes de motores/servos tentem retornar pelo pino 2 (`24 AWG`) do RJ45.
 > 2. **Diafonia (*crosstalk*) no par Verde (pinos 3 e 6 — `ESC 2` e `ESC 3`):** como as 8 vias estão ocupadas, `ESC 2` e `ESC 3` dividem o par Verde sem GND interno ao par. Em **PWM 200 Hz** (padrão do [`firmware/src/main.cpp`](../firmware/src/main.cpp)), isso opera estável sem problema; caso teste **DSHOT bidirecional (Bluejay)** na Fase 1.6, validar obrigatoriamente **já com o extensor de 2 m conectado** — se houver perda de pacotes/erro de CRC, usar o **Plano B (PWM / DSHOT unidirecional + curvas calibradas)**.
 
@@ -107,6 +109,7 @@ Montado em pequena placa perfurada no fundo do cesto, perto do ESP32, com **capa
 - **Canal 1 (Anel de LED):** pino 1 (`/1OE`) = `GND` · pino 2 (`1A`) = `GPIO 22` (ESP32) · **pino 3 (`1Y`)** → pino 1 do RJ45 LED → resistor `330 Ω` junto ao anel → `DIN`
 - **Canal 2 (Servo Giro):** pino 4 (`/2OE`) = `GND` · pino 5 (`2A`) = `GPIO 19` (ESP32) · pino 6 (`2Y`) → pino 4 do RJ45 Sinais
 - **Canal 3 (Servo Inclinação):** pino 10 (`/3OE`) = `GND` · pino 9 (`3A`) = `GPIO 21` (ESP32) · pino 8 (`3Y`) → pino 5 do RJ45 Sinais
+- **Resistores (DEC-058):** `10 kΩ` para `GND` nas entradas 2, 5 e 9; `330 Ω` em série nas saídas 6 e 8 (a saída 3 já tem o `330 Ω` junto ao anel)
 - **Canal 4 (não usado — travado em nível conhecido):** **pino 13 (`/4OE`) = `GND`** · **pino 12 (`4A`) = `GND`** · pino 11 (`4Y`) = **desconectado (livre)**
 
 ---
@@ -151,19 +154,19 @@ Critérios de segurança aplicados:
   - `JGB37-520` disco: ~0,4–1,0 A normal (~2–3 A em travamento).
   - `ESP32` + 24 LEDs a 30% brilho (~0,4 A em 5 V): ~0,3–0,4 A em 12 V.
 - **Proteção contra OCP da fonte e frenagem regenerativa (*damped light*):**
-  - Como o fusível lâmina DC (`15 A`) é maior que a corrente nominal da fonte (`10 A`), picos simultâneos desarmam o OCP interno da fonte e reiniciam o ESP32. Manter **partida escalonada (`400 ms` entre motores)** e **rampa ≥ `0,8 s`** (já implementados em [`firmware/src/main.cpp`](../firmware/src/main.cpp)).
+  - Como o fusível lâmina DC (`15 A`) é maior que a corrente nominal da fonte (`10 A`), picos simultâneos desarmam o OCP interno da fonte e reiniciam o ESP32. Manter **partida escalonada (`400 ms` entre motores)** e **rampa ≥ `0,8 s`** (a rampa existe em [`firmware/src/main.cpp`](../firmware/src/main.cpp), mas **o escalonamento da v0.2 tem defeito**: ver a seção 4 de [`plano-eletronica.md`](plano-eletronica.md)).
   - **Frenagem ativa (*damped light*):** diferentemente de baterias LiPo, uma fonte chaveada colmeia **não absorve energia regenerada**; frear 3 brushless bruscamente devolve pico de tensão (*back-EMF*) na linha de `12 V`, podendo disparar OVP da fonte ou estressar `LM2596` / `XL4015` / `BTS7960`. **Desativar ou suavizar *damped light* nos ESCs**, desacelerar sempre por rampa suave (exceto emergência) e **não omitir os capacitores `1000 µF / 25 V`** nos barramentos (`12 V`, `6,5 V` e `5 V` do anel LED).
 - **Resistores (kit DIYGBA 1/4 W 1%):**
   - Emissores IR: `150 Ω` em `3,3 V` (~14–23 mA; se precisar mais alcance, `100 Ω`).
   - Receptores IR (testar no multímetro se fototransistor ou fotodiodo antes de ligar): pull-up `10 kΩ` para `3,3 V` + leitura ADC1 com histerese no firmware.
   - `DIN` do anel de LED: **`330 Ω`** soldado junto ao anel.
   - Divisor `12 V → 3,3 V` (fusível / `IS`): `10 kΩ` (topo) + `3,3 kΩ` (base) → `2,98 V` (na saída `IS` da `BTS7960`, a faixa normal fica baixa no ADC do ESP32; usar `IS` apenas como corte auxiliar de emergência e o encoder como detector primário).
-- **Ponte H `BTS7960`:** confirmar em bancada se os pinos lógicos (`RPWM / LPWM / R_EN / L_EN`) acionam com folga em `3,3 V` quando `VCC` lógico está em `5 V` (se necessário, alimentar `VCC` lógico da `BTS7960` em `3,3 V`).
+- **Ponte H `BTS7960` (DEC-058):** alimentar o `VCC` lógico em **`3,3 V` desde o início**, com `10 kΩ` de `GPIO 27` para `GND`. Em `5 V`, a entrada da placa pede ~`3,5 V`, acima do que o ESP32 entrega. Não ligar os pinos `IS` por enquanto.
 - **Checklist obrigatório antes de energizar (regras anti-queima):**
   1. **Fusível AC `IEC C14`:** instalar **`T2A` (`5 × 20 mm`, 2 A retardado, 250 V)** — ou na falta de retardado local, no máximo **`F2,5A` ou `F3A` (`250 V`)**. **Nunca** usar o `10 A` original nem `F12A` (`12 A`), pois não protegem uma fonte de `120 W` (`~0,65 A` em `220 V`).
-  2. **Gravação USB no PC:** **sempre desligar a chave `IEC C14`** (ou soltar o `+5 V` vindo do `LM2596 nº 1`) antes de conectar o cabo micro-USB ao computador, evitando conflito entre o buck de `5 V` e a porta USB.
-  3. **Pré-regulagem em vazio:** regular os dois `LM2596` em **`5,05 V` (`5,0–5,1 V`)** e o `XL4015` em **`6,50 V` / limite `~3,5 A`** com multímetro **antes** de conectar qualquer placa, LED ou servo (travar trimpots com gota de esmalte depois).
+  2. **Gravação USB no PC:** tirar **da tomada** a fonte colmeia **e** a fonte de treino, e soltar o `+5 V` do `LM2596 nº 1`, antes de conectar o cabo micro-USB ao computador.
+  3. **Pré-regulagem em vazio:** regular os dois `LM2596` em **`5,05 V` (`5,0–5,1 V`)** e o `XL4015` em **`6,50 V`** (limite `1,5 A` até a etapa 6.1 e `3,0–3,5 A` na etapa 6.2, pelo método da etapa 3.3 do plano, nunca em vazio) com multímetro **antes** de conectar qualquer placa, LED ou servo (travar trimpots com gota de esmalte depois).
   4. **Encoder `JGB37-520` em `3,3 V`:** conferir a serigrafia real da placa do motor (`M+, Vcc, A, B, G, M−`) antes de plugar o cabo `PH2.0 6P` e alimentar `Vcc` **estritamente em `3,3 V`**.
   5. **Placa de expansão ESP32 30P (`S/V/G`):** manter o jumper da fileira `V` travado em **`3,3 V`** e **remover/isolar** fios centrais de energia (`5 V` / `6,5 V`) de qualquer cabo de servo ou ESC que vá à placa.
-  6. **Polaridades:** **`XT60`** — lado reto = negativo (`−`), lado chanfrado = positivo (`+`); **capacitores eletrolíticos** — faixa clara = negativo (`−`); **anel `WS2812B`** — conectar `GND` antes do `+5 V` e limitar brilho inicial a `20–30%`.
+  6. **Polaridades:** **`XT60`** — **lado reto = `+`, lado chanfrado = `−`** em todos os XT60 do robô (**DEC-059**). Conferir sempre no bipe; **capacitores eletrolíticos** — faixa clara = negativo (`−`); **anel `WS2812B`** — conectar `GND` antes do `+5 V` e limitar brilho inicial a `20–30%`.
   7. **Segurança operacional:** parada física pelo interruptor da `IEC C14`; **nunca girar rodas sem a capa frontal fechada e óculos de proteção**; esperar as rodas pararem completamente antes de tocar na cabeça; firmware nunca religa motores automaticamente após boot ou erro.

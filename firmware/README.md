@@ -2,6 +2,8 @@
 
 Versão 0.2 — 29/12/2026 · Controle seguro dos 3 ESCs (`LittleBee 30A-S`) + diagnóstico em tempo real dos **2 pares IR (`GPIO 34` cesto e `GPIO 35` cabeça)** via página web no celular (Wi-Fi AP do ESP32) e Monitor Serial (`115200`).
 
+> **Antes de ligar qualquer ESC (etapa 5.2):** a v0.2 tem defeitos conhecidos na parada por perda de Wi-Fi, na espera de 3 s, na partida escalonada e na rampa. Serve para o bloco 2. Lista em [`docs/plano-eletronica.md`](../docs/plano-eletronica.md), seção 4.
+
 ## Segurança e recursos implementados
 - **Pinos livres no boot:** `GPIO 16` (ESC 1 — sup. 65,3°), `GPIO 17` (ESC 2 — esq. 185,3°), `GPIO 18` (ESC 3 — inf. 305,3°, conforme **DEC-047**), de acordo com [`docs/eletrica-e-pinagem.md`](../docs/eletrica-e-pinagem.md) (v9.0).
 - **Diagnóstico dos 2 pares IR (ADC1 `3,3 V`, amostragem ~200 Hz):** leitura ao vivo de tensão (`V`), ADC bruto (`0–4095`), mínimo/máximo registrados, estado (`LIVRE` / `BLOQUEADO` com histerese `1,50–1,80 V`) e contador de detecções para `GPIO 34` (IR saída cesto) e `GPIO 35` (IR chegada cabeça), com botão **Zerar Min/Max** e log a cada 1 s no Monitor Serial.
