@@ -33,7 +33,7 @@ Sempre que o Allan enviar fotos cotadas à mão:
 2. **Feche as somas de cotas:** toda sequência de medidas ao longo de um lado precisa fechar com a dimensão externa total (ex.: `7,5 + 27,0 + 16,5 = 51,0 mm`; `14,5 + 49,6 + 1,9 = 66,0 mm`). Se não fechar, investigue se uma medida foi tirada borda-a-borda em vez de centro-a-centro!
 3. **Validação cruzada por pixels / homografia (obrigatória em PCBs assimétricos):**
    - Em fotos quase ortogonais de placas (especialmente a vista de baixo mostrando os furos brancos no PCB preto), corrija a perspectiva com uma homografia 2D usando os 4 cantos do PCB (`C × L` reais) ou a grade CNC de pinos `2,54 mm` e confirme as coordenadas `(L, W)` de cada furo com erro `< 0,3 mm`.
-   - **Meça também a distância do centro de cada furo até a solda ou componente mais próximo!** Isso define o diâmetro máximo seguro do topo da torre/standoff (ex.: se a solda mais próxima está a `3,8–4,2 mm` do centro do furo, o topo da torre não pode passar de `Ø 7,2 mm`, usando base mais larga `Ø 9,6 mm` abaixo da zona das soldas).
+   - **Meça também a distância do centro de cada furo até a solda ou componente mais próximo!** Meça até a **borda** da solda, não até o centro dela, e use a menor distância entre todos os furos. Isso define o diâmetro máximo seguro do topo da torre/standoff (ex.: se a borda da solda mais próxima está a `3,0 mm` do centro do furo, o topo da torre pode ter no máximo `2 × (3,0 - 0,5) = Ø 5,0 mm`, estreito demais para um inserto M3: use pino ou recorte a torre no lado da solda).
 4. **Confirme decisões de conceito antes de modelar:** se houver ambiguidade (ex.: caixa única vs. suportes separados, local exato de fixação, método de retenção da placa), faça perguntas curtas e objetivas antes de gastar tempo modelando no lugar errado.
 
 ---
@@ -114,6 +114,13 @@ Todo `.scad` deve incluir **3 famílias de seletores de teste** usando `intersec
 - Crie cilindros-parafuso (`Ø 2,85 mm` p/ furos `Ø 3,0 mm`) centrados nos postes/furos **da sua peça** e faça `intersection()` contra o **PCB/peça fantasma perfurada** (com furos reais `Ø 3,0 mm`) e contra todos os furos conjugados (`base_pivo`, `arruela_pivo`, `manipulo`, `trava_perf`).
 - **Por que isso é imbatível:** se um único furo estiver deslocado `0,15 mm` ou espelhado por engano, o cilindro corta a parede do furo no PCB fantasma e o CGAL **reprova imediatamente**!
 
+### 3.4 Teste do teste — `VAZIO` só vale se o teste consegue reprovar
+Um resultado vazio também aparece quando o teste não compara nada. Antes de aceitar `PASS_VAZIO`:
+1. **Sabotagem:** copie a pasta inteira (`mkdir -p /tmp/sab && cp -r revisao /tmp/sab/`), por causa dos `include`. Rode o teste na cópia intacta, que deve dar `PASS_VAZIO`. Depois desloque `0,5 mm` **só um dos lados** (o fantasma ou a peça) e rode de novo: tem de dar `FAIL_COLISAO`. `FAIL_SCAD_ERROR` não conta. Exemplo de 02/01/2027: com um furo deslocado só no PCB fantasma, o `t_alinhamento_furos` da caixa `18` v1.1 reprovou, como devia.
+   - **O teste não prova a medida.** Se a peça e o fantasma usam o mesmo vetor de furos (`esp_furos_lw`, na caixa `18`), uma cota errada desloca os dois juntos e o resultado continua `VAZIO`. Confira o vetor contra `docs/medicoes-reais.md` e a foto.
+2. **Fantasma completo:** o CGAL só enxerga o que foi desenhado. O fantasma precisa ter barras de pinos, conectores com o plugue encaixado, **cabeças de parafuso**, arruelas, fios e espaço da chave.
+3. **Seletor existente:** o `audit_pipeline.py` recusa seletores que não existem no `.scad`. Antes de 02/01/2027, um nome digitado errado saía como `PASS_VAZIO`.
+
 ---
 
 ## 4. Etapa 4 — Auditoria Independente (OpenSCAD + Blender Headless)
@@ -137,7 +144,7 @@ python3 .agents/skills/scad-blender-audit/scripts/audit_pipeline.py \
 - **Overhangs `> 50°`:** ideal **`0,0%`**; qualquer valor `> 0%` precisa ser investigado no *contact sheet* e **reprovado** se puder ser eliminado por inclinação `≤ 42–45°` ou ajuste geométrico (só se tolera ponte ultracurta inevitável como teto `≤ 1,5 mm` de inserto horizontal).
 
 ### 4.3 Inspeção visual obrigatória (NUNCA pule!)
-Além de abrir **todos os *contact sheets* 2×2** gerados em `revisao/renders/<arquivo>__<seletor>_audit_2x2.png` (`Topo-Esq: Isométrica | Topo-Dir: Frente | Base-Esq: Costas | Base-Dir: Base Z=0`), gere também renders das vistas de integração (`montagem`, `montagem_aberta`, `corte`, `explodido`) em `revisao/renders/` e inspecione visualmente **os 10 pontos que o código automático não detecta**:
+Além de abrir **todos os *contact sheets* 2×2** gerados em `revisao/renders/<arquivo>__<seletor>_audit_2x2.png` (`Topo-Esq: Isométrica | Topo-Dir: Frente | Base-Esq: Costas | Base-Dir: Base Z=0`), gere também renders das vistas de integração (`montagem`, `montagem_aberta`, `corte`, `explodido`) em `revisao/renders/` e inspecione visualmente **os 12 pontos que o código automático não detecta**:
 
 | # | Armadilha invisível ao script automático | O que verificar visualmente e no código |
 |---|---|---|
@@ -147,10 +154,12 @@ Além de abrir **todos os *contact sheets* 2×2** gerados em `revisao/renders/<a
 | 4 | **Dente fino / parede-papel (`< 1,6 mm`)** | Alguma janela ou corte cruza um chanfro deixando uma lasca estreita? |
 | 5 | **Parafuso batendo no fundo do inserto** | O comprimento útil do parafuso cabe na profundidade do inserto + alívio `Ø 3,4 mm`? |
 | 6 | **Acesso de ferramenta e arruelas** | Cabe chave Allen/Philips? As porcas/arruelas de peças vizinhas (ex.: mancais `608ZZ`) têm janela de folga? |
-| 7 | **Torres/standoffs tocando soldas** | O topo da torre tem diâmetro menor que `2 × (distância até a solda mais próxima - 0,5 mm)`? |
+| 7 | **Torres/standoffs tocando soldas** | O topo da torre tem diâmetro menor que `2 × (distância até a borda da solda mais próxima - 0,5 mm)`? |
 | 8 | **Espelhamento de furação** | O lado DC Jack / USB-C na vista de topo bate com a foto vista por cima **e** com `t_alinhamento_furos = VAZIO`? |
 | 9 | **Folga de montagem real em PETG** | Há `0,4 mm`/lado nas placas e `≥ 0,1 mm`/face em peças móveis? |
 | 10 | **Bandeja multi-peça** | Todas as peças estão em `Z = 0` com `gap ≥ 10 mm` reais e dentro de `240 × 240 mm`? |
+| 11 | **Cabeça de parafuso batendo em componente** | A cabeça (`Ø 5,5 mm` no M3) cabe em volta do furo, sem tocar barra de pinos ou conector? O fantasma tem essas peças? |
+| 12 | **Teste que não consegue reprovar** | A sabotagem da Seção 3.4 foi feita e reprovou? |
 
 ### 4.4 Ciclo de correção
 - Se **REPROVADO**, liste cada falha com **causa-raiz exata** (arquivo, módulo, linhas e valores) e **instrução objetiva de correção**, devolva ao modelador e **reaudite tudo do zero** (CGAL + Blender + renders).
@@ -201,6 +210,7 @@ Além de abrir **todos os *contact sheets* 2×2** gerados em `revisao/renders/<a
 - [ ] **100% Zero-Suporte na A1** (`Z = 0`, `≤ 240 mm`, tetos `40°`, mãos-francesas `≤ 45°`, rebaixos voltados p/ `+Z_print` sem cone invertido, paredes `≥ 2,4 mm`).
 - [ ] **Ferragens e DEC-040 conferidos** (insertos M3 `Ø 4,0 × 6,7`, compatibilidade macho × fêmea, sentido de compressão, engajamento de rosca, passador externo sem romper parede interna).
 - [ ] **3/3 testes CGAL `PASS_VAZIO`** (`t_colisao_interno`, `t_colisao_cesto` em múltiplos ângulos, `t_alinhamento_furos`).
+- [ ] **Teste do teste feito** (sabotagem reprovou; fantasma com pinos, plugues e cabeças de parafuso).
 - [ ] **Auditoria independente executada** (`audit_pipeline.py` + inspeção visual de todos os *contact sheets* 2×2 e vistas de montagem/corte).
 - [ ] **Checkpoint de revisão em `revisao/`** (commit + push, sem tocar em `SCAD/` ou `Para impressao/`).
 - [ ] **Promoção final DEC-036** somente após `"aprovado"` explícito do Allan (`SCAD/` + `Para impressao/*.stl` + docs + commit + push).
