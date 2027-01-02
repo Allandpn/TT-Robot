@@ -8,6 +8,12 @@ Versão 2.6 — 28/12/2026 · **Registro oficial (ADR) de todas as decisões té
 
 ## 1. Decisões fechadas (ordem cronológica reversa)
 
+### 01/01/2027 — Caixa do ESP32 e da plaquinha (`18_caixa_eletronica_v1.scad`) — aprovada pelo Allan
+
+| ID | Decisão | Justificativa / Impacto |
+|---|---|---|
+| **DEC-062** | **Uma caixa em pé para o ESP32 com expansão (em cima) e a plaquinha `SN74AHCT125N` (embaixo), no fundo do cesto em `270°`, lado dos 12 V, com os bornes da fonte virados para a traseira. Caixa aberta, sem tampa, com 3 pés parafusados no MDF e 2 travas (barra e aba). Lado oposto (`90°`) reservado para a `BTS7960` e os 2 `LM2596`.** Desenho em [`SCAD/18_caixa_eletronica_v1.scad`](../SCAD/18_caixa_eletronica_v1.scad) v1.0 | Pedido do Allan; parte do estudo `docs/estudo-caixa-eletronica.md` (PR 3). Em pé porque a plaquinha (`65 mm`) não cabe deitada ao lado da fonte; fora de cima da fonte por causa do calor. **Decisões do Allan (01/01/2027):** sem tampa, porque o cesto já protege; sem gabarito, para não gastar material; **v0.4 rejeitada**, porque a fixação ignorava os furos da expansão e a da plaquinha não estava clara. **Fixação:** os 2 furos `Ø 3` do lado dos USBs descem em pinos `Ø 2,4` (a cabeça M3 bateria no plástico dos pinos pretos); a ponta da antena entra sob um lábio (os 2 furos dali ficam debaixo do ESP32); a plaquinha entra sob 2 cunhas, entre 2 batentes, sem ser furada. Barra com 2 `M3×8` segura as duas placas; aba com 1 `M3×8` segura a borda de cima da expansão. A auditoria independente pediu a aba, os batentes e menos folga no lábio; aplicados, com os 6 testes `t_*` vazios. Ferragens: 3 insertos M3, 3 `M3×8`, 3 parafusos de madeira `3×12`. Montar antes do piso das bolas; trocar placas exige tirar o piso. **Aprovada pelo Allan em 01/01/2027** e na auditoria final (sem Blender); STL em `Para impressao/caixa_esp32_imp.stl`. **Pendente:** medidas da `BTS7960` e dos `LM2596` para o lado reservado. |
+
 ### 28/12/2026 — Eletrônica no fundo do cesto (`h = 0..225 mm`), porta traseira com `IEC C14`, ventilação cruzada passiva e capa isolante `220 V` (`14_eletronica_fundo_v1.scad` + `15_porta_traseira_cesto_v1.scad`)
 
 | ID | Decisão | Justificativa / Impacto |
