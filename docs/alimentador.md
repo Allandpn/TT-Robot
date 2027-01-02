@@ -52,6 +52,8 @@ Arquivos em revisão (`revisao/`): [`10_disco_v1.scad`](../revisao/10_disco_v1.s
 ## 5. Lâmina de saída e defletor de alimentação (DEC-026)
 
 ### Lâmina de saída (`SCAD/lamina_v1.scad`)
+> **31/12/2026 — DEC-056:** esta lâmina não funcionou, segundo o Allan. A versão invertida, com a mesma aba, os mesmos 3 furos e a mesma altura sobre o disco, está em revisão em [`revisao/12_lamina_v1.scad`](../revisao/12_lamina_v1.scad) v3.1. Ela passa na frente do furo e empurra a bola da cavidade para a saída.
+
 - Espiral logarítmica com ângulo constante `alfa` (testar **30°, 40° padrão e 50°**), começando na parede em `14°` (borda do furo ~12,3°) até a ponta interna em `r = 78 mm`.
 - PETG `4 mm`, `z = 24..52 mm` (`1,5 mm` acima do disco superior), reforço superior +3 mm para trás com chanfro de 45° (imprime em pé sem suporte).
 - Fixada por aba curva na parede (`13°..38°`, `z = 24..78`, 3 furos M3 + mão-francesa).
