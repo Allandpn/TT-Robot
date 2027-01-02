@@ -1,6 +1,6 @@
 # Ficha de Medições Reais (Recebimento com Paquímetro)
 
-Versão 2.2 — 28/12/2026 · **Fonte única de conferência física (`PEND-01` — ✅ 100% ENCERRADA!)** para revisão e exportação de todos os STLs em [`Para impressao/`](../Para%20impressao/). Cada cota está ligada diretamente ao arquivo e parâmetro OpenSCAD que ela controla.
+Versão 2.3 — 02/01/2027 · **Fonte única de conferência física (`PEND-01` — ✅ 100% ENCERRADA!)** para revisão e exportação de todos os STLs em [`Para impressao/`](../Para%20impressao/). Cada cota está ligada diretamente ao arquivo e parâmetro OpenSCAD que ela controla.
 
 > **Como medir sem erro:**
 > - **Entre centros (furos / PCD):** meça da **borda esquerda de um furo até a borda esquerda do outro furo** (ou da borda interna + diâmetro de 1 furo). Nunca confunda o diâmetro externo do corpo com o círculo dos furos!
@@ -9,14 +9,14 @@ Versão 2.2 — 28/12/2026 · **Fonte única de conferência física (`PEND-01` 
 
 ---
 
-## Resumo do Status (`28/12/2026` — **4/4 blocos 100% medidos ✅**)
+## Resumo do Status (`02/01/2027` — **6/6 blocos 100% medidos ✅**)
 
 | Bloco | O que destrava | Status |
 |---|---|---|
-| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` (`SCAD/09`) | ✅ **100% Medido e STLs Exportados** *(Placa 8 — 23/12)* |
-| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`SCAD/06` e `SCAD/07`) | ✅ **100% Medido e STLs Exportados** *(Placas 9A/9C/10B — `b_buchas` impressas 24/12)* |
+| **Seção 1 — Painel Frontal do Cesto (`09`)** | `painel_imp` + `trava_xt60_imp` (`SCAD/09`) | ✅ **100% Medido e STLs Exportados** *(Placa 8 — 23–30/12)* |
+| **Seção 2 — Mira B + Colar (`06` / `07`)** | **9 arquivos / 20 sólidos** (`SCAD/06` e `SCAD/07`) | ✅ **100% Medido e STLs Exportados** *(Placas 9A/9C/10B — v3.3 29/12)* |
 | **Seção 3 — Cabeça Lançadora (`04` / `05`)** | **6 arquivos / 8 sólidos** (`SCAD/04` e `SCAD/05`) + **Lote 2 definido** | ✅ **100% Medido e STLs Exportados** *(Placas 11A/12B/13E — 24/12)* |
-| **Seção 4 — Eletrônica no Fundo & Porta Traseira (`14` / `15` — DEC-053)** | **6 arquivos / 7 sólidos**: `tampa_220v_imp`, `berco_fonte_imp`, `moldura_traseira_imp`, `contra_moldura_imp`, `porta_traseira_imp`, `2× grade_vent_imp` | ✅ **100% Medido em 24/12 (v1.1 auditada `APROVADO`, aguardando aprovação DEC-036)** |
+| **Seção 4 — Eletrônica no Fundo, Porta Traseira & Caixa ESP32 (`14` / `15` / `18` — DEC-053)** | `tampa_220v_imp`, `berco_fonte_imp`, `par_orelhas_tampa_220v_imp`, `moldura_traseira_imp`, `trava_iec_imp`, `contra_moldura_imp`, `porta_traseira_imp`, `2× grade_vent_imp` + **5 STLs Caixa ESP32 (`18` v1.1)** | ✅ **100% Medido e STLs Exportados** *(Placas 14A–14C & 16 — 28/12–02/01)* |
 | **Seção 5 — Cesto Plástico (DEC-052) + PVC DN 50 + Porcas M6/M8** | `u_cesto`, `contra_chapas`, `suporte_parede`, `lamina`, `u_cano_luva`, `adaptador_pvc`, `bracadeira` | ✅ **100% Medido e Impresso** *(Placas 2, 5, 6 e 7A)* |
 | **Seção 6 — `JGB37-520`, Flange `6 mm` e MDF `6,3 mm`** | `cupula`, `bucha_608`, `suporte_motor`, `cubo`, `3× mancal_608` (`SCAD/10` e `SCAD/11`) | ✅ **100% Medido e Impresso** *(Placas 4, 7A e 7C)* |
 
@@ -80,17 +80,20 @@ Versão 2.2 — 28/12/2026 · **Fonte única de conferência física (`PEND-01` 
 
 ---
 
-## 4. Eletrônica no Fundo do Cesto, Fonte Colmeia e Tomada `IEC C14` (`revisao/14_eletronica_fundo_v1.scad`, `15_porta_traseira_cesto_v1.scad`) — ✅ 100% MEDIDO EM 24/12/2026 (`PEND-01` 100% ENCERRADA!)
+## 4. Eletrônica no Fundo do Cesto, Fonte Colmeia, Tomada `IEC C14` & Caixa ESP32 (`SCAD/14_eletronica_fundo_v1.scad`, `15_porta_traseira_cesto_v1.scad`, `18_caixa_esp32_v1.scad`) — ✅ 100% MEDIDO (`24/12/2026–01/01/2027`, `PEND-01` ENCERRADA!)
 
-> **Arquitetura final (DEC-053):** eletrônica acomodada no **fundo interno do cesto (`h = 0..225 mm`, `Ø int ~223 mm`)**, **dispensando a caixa elétrica termoplástica externa** (`DEC-014`). Destrava os **2 últimos `.scad`** (6 arquivos / 7 sólidos — v1.1 auditada **`APROVADO`**, 100% Zero-Suporte, aguardando aprovação DEC-036).
+> **Arquitetura final (DEC-053):** eletrônica acomodada no **fundo interno do cesto (`h = 0..225 mm`, `Ø int ~223 mm`)**, **dispensando a caixa elétrica termoplástica externa** (`DEC-014`). Fonte colmeia no fundo (MDF naval `15 mm`) + **Caixa Articulada/Basculante `0°..40°` sob o tabuleiro MDF `6,3 mm` (`h = 225,0 mm`)** (`SCAD/18_caixa_esp32_v1.scad` v1.1 promovido e 5 STLs exportados em `02/01/2027`).
 
 | Componente / Cota | Como medir | Valor nominal / esperado | Medido (mm) | Obs. / Conferência |
 |---|---|---|---|---|
-| **Caixa elétrica termoplástica externa** | — | `~250 × 196 × 100` *(antigo)* | **Dispensada (DEC-053)** | Eletrônica integrada no fundo do cesto (`h = 0..225 mm`) com porta traseira removível em `180°` + ventilação passiva cruzada (`41,95 cm²`) |
-| **Fonte colmeia `12 V / 10 A`** — envelope externo (C × L × A) | Dimensões externas totais da carcaça metálica | — | **`110,0 × 78,5 × 36,0`** | Aplicado em `14_eletronica_fundo_v1.scad` v1.1 (`berco_fonte_imp` + `tampa_220v_imp`) |
+| **Caixa elétrica termoplástica externa** | — | `~250 × 196 × 100` *(antigo)* | **Dispensada (DEC-053)** | Eletrônica integrada no fundo do cesto (`h = 0..225 mm`) com porta traseira removível em `180°` + ventilação passiva cruzada (`38,56 cm²`) |
+| **Fonte colmeia `12 V / 10 A`** — envelope externo (C × L × A) | Dimensões externas totais da carcaça metálica | — | **`110,0 × 78,5 × 36,0`** | Aplicado em `SCAD/14_eletronica_fundo_v1.scad` (`berco_fonte_imp` + `tampa_220v_imp`) |
 | **Fonte colmeia** — régua de bornes `220 V / 12 V` | Largura × Altura + recuos frontal, lateral esquerdo (`220 V`) e direito (`12 V`) | — | **`48,8 × 17,0`** / recuo frontal **`3,5`** / esq. **`10,8`** / dir. **`17,5`** | `tampa_220v_imp` isola 100% o lado `220 V` c/ divisória física `2,0 mm` separando `220 V × 12 V` + gravação `"220V"` |
-| **Fonte colmeia** — furos de fixação (fundo e laterais) | Posições a partir dos cantos/topo + diâmetro/rosca | `M3` | **Fundo (2× diagonais):** `5,0 × 4,5` e rasgo `5,0 × 2,1` nos cantos opostos · **Laterais (2×/lado):** a `8,5` do topo (`4,5` da frente e rasgo `3,5` do fundo) · todos **`Ø 3,1` (`M3 × 6 mm`)** | `berco_fonte_imp` usa `2× M3 × 6 mm` escareados no fundo; `tampa_220v_imp` usa `2× M3 × 6 mm` nos furos laterais frontais |
+| **Fonte colmeia** — furos de fixação (fundo e laterais) | Posições a partir dos cantos/topo + diâmetro/rosca | `M3` | **Fundo (2× diagonais):** `5,0 × 4,5` e rasgo `5,0 × 2,1` nos cantos opostos · **Laterais (2×/lado):** a `8,5` do topo (`4,5` da frente e rasgo `3,5` do fundo) · todos **`Ø 3,1` (`M3 × 6 mm`)** | `berco_fonte_imp` usa `2× M3 × 6 mm` escareados no fundo; `tampa_220v_imp` usa `2× M3 × 6 mm` nos furos laterais frontais + `par_orelhas_tampa_220v_imp` |
 | **Tomada `IEC C14`** (c/ interruptor e porta-fusível — medido 30/12) | Corpo atrás da aba + aba frontal no paquímetro + chanfros `4,5 mm` (`18,0 mm` plano) + 4 travinhas `1.0` (`0,7–1,0 mm`) | — | **Corpo `46,7 × 27,1 × 18,5`** / **aba `50,2 × 30,8 × 3,3`** / **travas `1.0`** | Aplicado em `SCAD/15_porta_traseira_cesto_v1.scad` **v1.3** — **sanduíche entrando por trás** (janela frontal `46,8 × 27,2` em parede `2,0 mm` + bolso/colar `50,8 × 31,6` + **`trava_iec_imp`** c/ janela cabos `42,6 × 23,6` e `2× M3 × 12 DIN 912`; ventilação total `38,56 cm²`) |
+| **`ESP32 ESP32S 30P Expansion board` + ESP32 DevKit V1** *(medido 01/01/2027 — 6 fotos paquímetro)* | Envelope PCB (L conectores→antena × W DC→USB-C × altura total face inf.→blindagem), espessura PCB, soldas inf. e geometria ponta/conectores | — | **`66,0 × 51,0 × 19,2`** (PCB `1,6`, soldas `~2,2`); ponta língua **`33,5`** + degrau **`11,0`**; **DC Jack** borda `1,7` / eixo **`8,3`**; **USB-C** `8,5` + **`11,5`** até **Micro-USB** | Aplicado em `SCAD/18_caixa_esp32_v1.scad` **v1.1** (`esp_l = 66,0`, `esp_w = 51,0`, `7,0 mm` livres atrás p/ soldas, janela lateral aberta limpa `48,9 mm` em `+X`) |
+| **`ESP32 ESP32S 30P Expansion board`** — 4 furos de fixação `Ø 3,0 mm` *(medido 01/01/2027)* | Posições em trapézio assimétrico (`L` a partir da borda dos conectores; `W` a partir da borda DC Jack) | `Ø 3,0` | **`L = 14,5`** (`W = 2,3` e `48,7`, entre centros **`46,4`**) · **`L = 64,1`** (`W = 7,5` e `34,5`, entre centros **`27,0`**, `dL = 49,6`) | 4 torres escalonadas c/ insertos M3 `Ø 4,0 × 6,7` (`4× M3 × 6 mm`); prova anti-espelhamento (regra mão direita) e `t_alinhamento_furos` = `PASS_VAZIO` |
+| **Placa perfurada `SN74AHCT125N`** *(medido 01/01/2027)* | Envelope externo (`X × Y × espessura`) e altura total c/ componentes (CI + resistores + cap `100 nF`) | — | **`65,0 × 65,2 × 1,5`** / alt. total **`12,0`** (margem lisa periférica `3,0`) | Aplicado em `SCAD/18_caixa_esp32_v1.scad` **v1.1**: alojamento `65,9 × 66,1 mm`, berço contínuo Zero-Suporte c/ **`6,6 mm` livres atrás** p/ soldas/fios + 2 presilhas `trava_perf_imp` (`2× M3 × 8 mm`) |
 | **Insertos `M3` (`4,6 × 5,7`) + pontas `900M`** | Encaixe no ferro de solda e teste no `cupom_teste.stl` (`Ø 4,0 × 6,7`) | `Ø 4,6 × 5,7` | **Testados e aprovados ✅** | Fixação mecânica validada no cupom PETG |
 
 ---
